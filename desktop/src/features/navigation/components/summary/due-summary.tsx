@@ -3,8 +3,6 @@ import { DUE_FILTERS } from "@/features/views/constants/due-filters"
 
 import { DueCount } from "@/features/navigation/components/summary/due-count"
 
-const SHOWN_FILTERS = DUE_FILTERS.filter((due) => due.value !== "week")
-
 export function DueSummary() {
   const counts = useFilterCounts()
 
@@ -14,7 +12,7 @@ export function DueSummary() {
       aria-label="Due dates"
       className="flex shrink-0 items-center gap-0.5"
     >
-      {SHOWN_FILTERS.map((due) => (
+      {DUE_FILTERS.map((due) => (
         <DueCount
           key={due.value}
           due={due}

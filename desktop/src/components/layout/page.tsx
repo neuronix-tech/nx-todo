@@ -50,7 +50,7 @@ export function Page({
     >
       <div className="flex h-11 shrink-0 items-center gap-3 px-3">
         {breadcrumbs.length > 0 && (
-          <Breadcrumb className="min-w-0">
+          <Breadcrumb className="min-w-0 lg:max-w-72 lg:shrink-0">
             <BreadcrumbList className="flex-nowrap text-sm">
               {breadcrumbs.map((crumb) => (
                 <Fragment key={crumb.href}>

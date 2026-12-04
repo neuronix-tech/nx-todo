@@ -44,7 +44,8 @@ capture shortcut opens the same form above any application.
 | Later | After that | The date |
 
 Finished and hidden tasks only show the date and never count as late. Next to the
-search, small numbers say how many are late, due today and due soon. Clicking one shows only
+search, small numbers say how many are late, due today, due soon and due in
+the next 7 days. Clicking one shows only
 those, and a zero does not show. Each board column has the same counts. `⌘K` finds them by name.
 
 ## Blocked tasks
