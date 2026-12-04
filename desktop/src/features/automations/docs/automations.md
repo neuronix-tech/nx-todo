@@ -3,7 +3,9 @@
 An automation has one trigger, optional conditions and one or more actions, which run in
 order. If an action fails, the rest do not run and the reason is shown in Recent runs.
 
-Triggers come from tasks, Orca, Linear and GitHub. Importing existing work when an
+Triggers and actions come from tasks and from each connected application. A disconnected
+one does not offer its own. An action on an item, like moving a Linear issue, runs on every
+item of that application in the task. Importing existing work when an
 application is first connected only counts as "Task is created".
 
 "Run command" runs in your shell for up to five minutes. It receives the task as
@@ -11,4 +13,5 @@ application is first connected only counts as "Task is created".
 
 "Notify me" needs the permission in Settings. Clicking a notification opens its task.
 
-An automation never starts itself again through the changes it makes.
+An automation never starts itself again through the changes it makes. A status it sets in
+another application does not move the task or start other automations.

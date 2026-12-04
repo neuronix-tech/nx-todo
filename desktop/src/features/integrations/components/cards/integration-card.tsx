@@ -12,6 +12,7 @@ import { ResourceIcon } from "@/features/resources/components/badges/resource-ic
 
 function syncLabel(integration: IntegrationOverview): string {
   if (!integration.isEnabled) return "Not connected"
+  if (integration.isBuiltIn) return "Ready"
   if (integration.lastError) return integration.lastError
   if (!integration.lastSyncedAt) return "Syncing..."
   return `Synced ${formatRelativeTime(integration.lastSyncedAt)}`
@@ -48,7 +49,7 @@ export function IntegrationCard({
           <ToneDot color={syncTone(integration)} />
           <TruncatedText text={syncLabel(integration)} />
         </span>
-        {integration.isEnabled && (
+        {integration.isEnabled && !integration.isBuiltIn && (
           <Button
             variant="outline"
             size="sm"

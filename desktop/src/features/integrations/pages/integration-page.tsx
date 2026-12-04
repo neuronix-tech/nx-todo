@@ -10,6 +10,7 @@ import { DataLoading } from "@/components/feedback/data-loading"
 import { PageContainer } from "@/components/layout/page-container"
 import { PageContent, PageSection } from "@/components/layout/page-section"
 import { SettingsCard } from "@/components/layout/settings-card"
+import { IntegrationActions } from "@/features/integrations/components/settings/integration-actions"
 import { IntegrationSwitch } from "@/features/integrations/components/settings/integration-switch"
 import { StatusMappingRow } from "@/features/integrations/components/settings/status-mapping-row"
 import { SyncSettingsCard } from "@/features/integrations/components/settings/sync-settings-card"
@@ -36,6 +37,7 @@ export function IntegrationPage() {
             <PageSection title="Sync">
               <SyncSettingsCard integration={integration} />
             </PageSection>
+            <IntegrationActions provider={integration.provider} />
             {integration.mappings.length > 0 && (
               <PageSection
                 title="Statuses"

@@ -94,6 +94,22 @@ impl Issue {
         Ok(list.issues)
     }
 
+    pub async fn search(context: &AppContext, query: &str) -> AppResult<Vec<Self>> {
+        let list: IssueList = context
+            .orca
+            .call(&[
+                "linear",
+                "search",
+                query,
+                "--workspace",
+                "all",
+                "--limit",
+                "30",
+            ])
+            .await?;
+        Ok(list.issues)
+    }
+
     pub async fn get(context: &AppContext, identifier: &str) -> AppResult<Self> {
         let reply: IssueReply = context.orca.call(&["linear", "issue", identifier]).await?;
         Ok(reply.issue)

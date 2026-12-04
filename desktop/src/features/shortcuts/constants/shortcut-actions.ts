@@ -15,18 +15,18 @@ export const SHORTCUT_ACTIONS = {
   goToSettings: { label: "Settings", group: "pages", keys: "Mod+6" },
   openTask: { label: "Open", group: "task", keys: "Enter" },
   openFirstLink: {
-    label: "Open its first link",
+    label: "Open its first app",
     group: "task",
     keys: "Mod+Enter",
   },
-  openLinks: { label: "Open all its links", group: "task", keys: "O" },
+  openLinks: { label: "Open all its apps", group: "task", keys: "O" },
   setStatus: { label: "Status", group: "task", keys: "S" },
   setPriority: { label: "Priority", group: "task", keys: "P" },
   setTags: { label: "Tags", group: "task", keys: "T" },
   setProject: { label: "Project", group: "task", keys: "R" },
   setDueDate: { label: "Due date", group: "task", keys: "D" },
   setBlockers: { label: "Blocked by", group: "task", keys: "B" },
-  attachLink: { label: "Attach link", group: "task", keys: "A" },
+  attachLink: { label: "Attach", group: "task", keys: "A" },
   deleteTask: { label: "Delete", group: "task", keys: "Backspace" },
 } as const
 

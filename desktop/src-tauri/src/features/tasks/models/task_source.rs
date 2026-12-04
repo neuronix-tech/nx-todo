@@ -21,6 +21,7 @@ impl From<Provider> for TaskSource {
             Provider::Orca => Self::Orca,
             Provider::Linear => Self::Linear,
             Provider::Github => Self::Github,
+            Provider::Link => Self::Manual,
         }
     }
 }

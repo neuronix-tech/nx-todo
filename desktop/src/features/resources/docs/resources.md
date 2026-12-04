@@ -1,10 +1,9 @@
-# Links
+# Attached items
 
-A task can have any number of links. Clicking one opens the real thing: a worktree in
+A task can have any number of items from your applications. Clicking one opens the real thing: a worktree in
 Orca, an issue in Linear, a pull request, a chat in WhatsApp, a folder in Finder.
 
-`A` opens a list with the worktrees, issues and pull requests of the connected
-applications. Pasting something there attaches it:
+`A` attaches one. See `integrations.md`. With the "Link" integration, or pasting at once:
 
 | Pasted | Becomes |
 | --- | --- |

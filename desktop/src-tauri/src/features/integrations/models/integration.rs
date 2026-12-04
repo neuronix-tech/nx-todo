@@ -3,8 +3,8 @@ use std::time::Duration;
 use async_trait::async_trait;
 
 use super::{
-    available_item::AvailableItem, item_snapshot::ItemSnapshot, provider::Provider,
-    sync_settings::SyncSettings,
+    available_item::AvailableItem, item_action::ItemAction, item_details::ItemDetails,
+    item_snapshot::ItemSnapshot, provider::Provider, sync_settings::SyncSettings,
 };
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
@@ -19,13 +19,37 @@ pub trait Integration: Send + Sync {
 
     fn default_settings(&self) -> SyncSettings;
 
+    fn is_built_in(&self) -> bool {
+        false
+    }
+
     async fn check_connection(&self, context: &AppContext) -> AppResult<()>;
 
     async fn sync(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<()>;
 
-    async fn list_items(&self, context: &AppContext) -> AppResult<Vec<AvailableItem>>;
+    async fn search_items(
+        &self,
+        context: &AppContext,
+        query: &str,
+    ) -> AppResult<Vec<AvailableItem>>;
 
     async fn read_item(&self, context: &AppContext, external_id: &str) -> AppResult<ItemSnapshot>;
+
+    async fn list_actions(&self, context: &AppContext) -> AppResult<Vec<ItemAction>>;
+
+    async fn read_details(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+    ) -> AppResult<ItemDetails>;
+
+    async fn run_action(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+        key: &str,
+        value: &str,
+    ) -> AppResult<String>;
 
     async fn push_status(
         &self,

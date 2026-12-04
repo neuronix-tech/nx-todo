@@ -1,6 +1,6 @@
 import type { ReactElement } from "react"
 
-import { useAttachLinkStore } from "@/features/resources/store/attach-link-store"
+import { useAttachStore } from "@/features/integrations/store/attach-store"
 import { openTaskResources } from "@/features/resources/services/open-task-resources"
 import { useDeleteTask } from "@/features/tasks/queries/use-delete-task"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
@@ -21,7 +21,7 @@ import {
   IconCircleHalf2,
   IconExternalLink,
   IconFolder,
-  IconLink,
+  IconPlugConnected,
   IconLock,
   IconTag,
   IconTrash,
@@ -34,7 +34,7 @@ interface TaskContextMenuProps {
 
 export function TaskContextMenu({ task, children }: TaskContextMenuProps) {
   const openQuickPicker = useTaskDialogStore((state) => state.openQuickPicker)
-  const openAttach = useAttachLinkStore((state) => state.openAttach)
+  const openAttach = useAttachStore((state) => state.openAttach)
   const { mutate: remove } = useDeleteTask()
   const { mutate: openAll } = useDesktopMutation(openTaskResources)
 
@@ -74,14 +74,14 @@ export function TaskContextMenu({ task, children }: TaskContextMenuProps) {
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem onClick={() => openAttach(task.id)}>
-          <IconLink />
-          Attach link
+          <IconPlugConnected />
+          Attach
           <TaskMenuShortcut action="attachLink" />
         </ContextMenuItem>
         {task.resources.length > 0 && (
           <ContextMenuItem onClick={() => openAll(task.id)}>
             <IconExternalLink />
-            Open links
+            Open attached
             <TaskMenuShortcut action="openLinks" />
           </ContextMenuItem>
         )}

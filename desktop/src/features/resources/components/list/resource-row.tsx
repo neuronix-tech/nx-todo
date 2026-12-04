@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
-import { WorktreeDetails } from "@/features/resources/components/list/worktree-details"
+import { ItemPanel } from "@/features/integrations/components/items/item-panel"
 import {
   IconDots,
   IconFolderOpen,
@@ -97,7 +97,7 @@ export function ResourceRow({ resource }: { resource: Resource }) {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      {resource.provider === "orca" && <WorktreeDetails resource={resource} />}
+      {resource.externalId && <ItemPanel resource={resource} />}
     </li>
   )
 }

@@ -1,4 +1,4 @@
-import { useAttachLinkStore } from "@/features/resources/store/attach-link-store"
+import { useAttachStore } from "@/features/integrations/store/attach-store"
 import { openTaskResources } from "@/features/resources/services/open-task-resources"
 import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
@@ -10,16 +10,16 @@ import { IssuePicker } from "@/features/integrations/components/selectors/issue-
 import { WorktreePicker } from "@/features/integrations/components/selectors/worktree-picker"
 import { ResourceRow } from "@/features/resources/components/list/resource-row"
 import { TaskSection } from "@/features/tasks/components/detail/task-section"
-import { IconLink } from "@tabler/icons-react"
+import { IconPlugConnected } from "@tabler/icons-react"
 
 export function TaskLinks({ task }: { task: Task }) {
   const { mutate: openAll, isPending } = useDesktopMutation(openTaskResources)
-  const openAttach = useAttachLinkStore((state) => state.openAttach)
+  const openAttach = useAttachStore((state) => state.openAttach)
   const shortcut = useShortcutLabel("attachLink")
 
   return (
     <TaskSection
-      title="Links"
+      title="From your apps"
       actions={
         <div className="flex items-center gap-1">
           <IssuePicker taskId={task.id} />
@@ -49,8 +49,8 @@ export function TaskLinks({ task }: { task: Task }) {
         className="w-full justify-start text-muted-foreground"
         onClick={() => openAttach(task.id)}
       >
-        <IconLink />
-        Attach link
+        <IconPlugConnected />
+        Attach
         <Kbd className="ml-auto">{shortcut}</Kbd>
       </Button>
     </TaskSection>

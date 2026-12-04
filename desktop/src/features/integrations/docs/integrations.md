@@ -31,6 +31,24 @@ the task with its branch, or with the Linear issue named in its branch.
 Connecting an application only reads. "nx-todo → Linear" starts off, because a team sees
 those changes. Changes to send are saved first and retried up to ten times.
 
+## Attaching
+
+`A` on a task shows the connected applications. After choosing one, people search inside it:
+first what is theirs, then everything else. Pasting a link attaches it at once. "Link" is an
+integration that is always ready, for pages, files, folders and chats.
+
+## What can be done with an item
+
+| Item | Actions |
+| --- | --- |
+| Linear issue | `LI04` Status, `LI05` Priority, `LI06` Due date, `LI07` Comment |
+| Orca worktree | `OR04` Column, `OR05` Comment |
+| GitHub pull request | `GH07` Comment, `GH08` Approve |
+
+They are on the task page, in `⌘K` with their code, and as steps of an automation. Each
+integration declares its own, and those of a disconnected one disappear. The task page also
+shows the details and comments of the item, updated every 30 seconds.
+
 ## Creating
 
 "New worktree" and "New issue" in a task create them in Orca and Linear, already linked.

@@ -10,14 +10,19 @@ your Mac only for the apps you connect.
 **It is built for speed, with your hands on the keyboard.** Inspired by Raycast: call it, type
 a few letters, press `Enter` and go back to work.
 
+**It is the hub of all your work.** Connect your apps and use them from here: search inside
+them, attach what you find to a task, change it and comment on it without leaving. Every
+action has a code, like `TA05`, that you can type in `⌘K`.
+
 | Keys | What they do |
 | --- | --- |
 | `⌘⇧Space` | Create a task from any application |
-| `⌘K` | Find any task, link or command |
+| `⌘K` | Find anything, or run any action. Type "urgent" and the task becomes urgent. |
 | `⌘1` to `⌘6` | Go to a page. `Esc` goes up one level. |
 | `C` | Create a task |
 | `F` | Filter the tasks |
 | `S` `P` `D` | Change the status, priority or due date of the selected task |
+| `A` | Attach something from your apps |
 | `⌘Enter` | Open the real thing behind the task |
 | `?` | See every shortcut. Change them in Settings. |
 

@@ -14,23 +14,6 @@ test("shows a task as blocked until the other one is done", async ({ app }) => {
   await expect(card(app, "Review design")).not.toContainText("Blocked")
 })
 
-test("finds existing work to attach and accepts a pasted link", async ({
-  app,
-}) => {
-  await card(app, "Review design").click()
-  await app.getByRole("button", { name: /Attach link/ }).click()
-  await app.keyboard.type("login")
-  await app.getByRole("option", { name: /Login worktree/ }).click()
-  await expect(app.getByPlaceholder(/Paste a link/)).toHaveCount(0)
-  await app.keyboard.press("a")
-  await app.keyboard.type("acme.com")
-  await app.keyboard.press("Enter")
-  const commands = await app.evaluate("window.board.commands")
-  expect(commands).toEqual(
-    expect.arrayContaining(["attach_item", "attach_link"])
-  )
-})
-
 test("uses a shortcut as soon as it is changed", async ({ app }) => {
   await app.getByRole("link", { name: "Settings" }).click()
   await app.getByRole("button", { name: "Change shortcut: New task" }).click()

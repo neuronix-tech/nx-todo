@@ -12,7 +12,7 @@ import { SidebarProvider } from "@/components/ui/sidebar"
 import { CommandPalette } from "@/features/navigation/components/palette/command-palette"
 import { AppSidebar } from "@/features/navigation/components/sidebar/app-sidebar"
 import { SidebarToggle } from "@/features/navigation/components/sidebar/sidebar-toggle"
-import { AttachLinkDialog } from "@/features/resources/components/dialogs/attach-link-dialog"
+import { AttachDialog } from "@/features/integrations/components/attach/attach-dialog"
 import { ShortcutsDialog } from "@/features/shortcuts/components/shortcuts-dialog"
 import { CreateTaskDialog } from "@/features/tasks/components/dialogs/create-task-dialog"
 import { TaskQuickPicker } from "@/features/tasks/components/dialogs/task-quick-picker"
@@ -45,7 +45,7 @@ export function MainLayout() {
       </main>
       <CreateTaskDialog />
       <TaskQuickPicker />
-      <AttachLinkDialog />
+      <AttachDialog />
       <CommandPalette />
       <ShortcutsDialog />
     </SidebarProvider>

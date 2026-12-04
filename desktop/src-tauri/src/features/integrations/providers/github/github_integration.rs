@@ -2,13 +2,20 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 
-use super::{pull_request::PullRequest, sync_pull_requests::sync_pull_requests};
+use super::{
+    pull_request::PullRequest,
+    pull_request_actions::{
+        pull_request_actions, read_pull_request_details, run_pull_request_action,
+    },
+    sync_pull_requests::sync_pull_requests,
+};
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
     features::{
         integrations::models::{
-            available_item::AvailableItem, integration::Integration, item_snapshot::ItemSnapshot,
-            provider::Provider, sync_settings::SyncSettings,
+            available_item::AvailableItem, integration::Integration, item_action::ItemAction,
+            item_details::ItemDetails, item_snapshot::ItemSnapshot, provider::Provider,
+            sync_settings::SyncSettings,
         },
         resources::{models::resource::Resource, services::open_uri::open_uri},
     },
@@ -45,9 +52,17 @@ impl Integration for GithubIntegration {
         sync_pull_requests(context, settings).await
     }
 
-    async fn list_items(&self, context: &AppContext) -> AppResult<Vec<AvailableItem>> {
-        Ok(PullRequest::list_mine(context)
-            .await?
+    async fn search_items(
+        &self,
+        context: &AppContext,
+        query: &str,
+    ) -> AppResult<Vec<AvailableItem>> {
+        let pull_requests = if query.is_empty() {
+            PullRequest::list_mine(context).await?
+        } else {
+            PullRequest::search(context, query).await?
+        };
+        Ok(pull_requests
             .into_iter()
             .map(|pull_request| AvailableItem {
                 provider: Provider::Github,
@@ -66,6 +81,35 @@ impl Integration for GithubIntegration {
             metadata: pull_request.metadata(),
             description: pull_request.body,
         })
+    }
+
+    async fn list_actions(&self, _context: &AppContext) -> AppResult<Vec<ItemAction>> {
+        Ok(pull_request_actions())
+    }
+
+    async fn read_details(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+    ) -> AppResult<ItemDetails> {
+        read_pull_request_details(context, resource.external_id.as_deref().unwrap_or_default())
+            .await
+    }
+
+    async fn run_action(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+        key: &str,
+        value: &str,
+    ) -> AppResult<String> {
+        run_pull_request_action(
+            context,
+            resource.external_id.as_deref().unwrap_or_default(),
+            key,
+            value,
+        )
+        .await
     }
 
     async fn push_status(

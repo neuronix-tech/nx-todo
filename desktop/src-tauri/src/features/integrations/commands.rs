@@ -10,7 +10,8 @@ use crate::{
     features::integrations::{
         models::{
             available_item::AvailableItem, integration::Integration,
-            integration_overview::IntegrationOverview, linear_team::LinearTeam, provider::Provider,
+            integration_overview::IntegrationOverview, item_action::ItemAction,
+            item_details::ItemDetails, linear_team::LinearTeam, provider::Provider,
             sync_settings::SyncSettings, worktree_repository::WorktreeRepository,
         },
         repository::{
@@ -20,9 +21,10 @@ use crate::{
         services::{
             self,
             create_worktree::create_worktree,
-            registry::{find_integration, integrations},
+            registry::{find_integration, integration_for, integrations},
         },
     },
+    features::resources::repository::find_resource::get_resource,
 };
 
 #[derive(Deserialize)]
@@ -45,6 +47,7 @@ pub async fn list_integrations(
         overviews.push(IntegrationOverview {
             provider: integration.provider(),
             is_enabled: row.is_enabled,
+            is_built_in: integration.is_built_in(),
             settings: row.settings.0,
             mappings: list_mappings(&context.db, integration.provider()).await?,
             last_synced_at: row.last_synced_at,
@@ -145,11 +148,45 @@ pub async fn create_task_issue(
 }
 
 #[tauri::command]
-pub async fn list_available_items(
+pub async fn search_items(
     context: State<'_, SharedContext>,
     provider: Provider,
+    query: String,
 ) -> AppResult<Vec<AvailableItem>> {
-    require_integration(provider)?.list_items(&context).await
+    require_integration(provider)?
+        .search_items(&context, query.trim())
+        .await
+}
+
+#[tauri::command]
+pub async fn list_item_actions(
+    context: State<'_, SharedContext>,
+    provider: Provider,
+) -> AppResult<Vec<ItemAction>> {
+    require_integration(provider)?.list_actions(&context).await
+}
+
+#[tauri::command]
+pub async fn read_item_details(
+    context: State<'_, SharedContext>,
+    resource_id: String,
+) -> AppResult<ItemDetails> {
+    let resource = get_resource(&context.db, &resource_id).await?;
+    integration_for(&resource.provider)
+        .read_details(&context, &resource)
+        .await
+}
+
+#[tauri::command]
+pub async fn run_item_action(
+    context: State<'_, SharedContext>,
+    resource_id: String,
+    key: String,
+    value: String,
+) -> AppResult<()> {
+    let resource = get_resource(&context.db, &resource_id).await?;
+    services::run_item_action::run_item_action(&context, &resource, &key, &value, &Actor::User)
+        .await
 }
 
 #[tauri::command]

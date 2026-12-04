@@ -1,6 +1,6 @@
 import { useOpenResource } from "@/features/resources/queries/use-open-resource"
 import { openTaskResources } from "@/features/resources/services/open-task-resources"
-import { useAttachLinkStore } from "@/features/resources/store/attach-link-store"
+import { useAttachStore } from "@/features/integrations/store/attach-store"
 import type { ShortcutAction } from "@/features/shortcuts/constants/shortcut-actions"
 import { useTask } from "@/features/tasks/hooks/use-task"
 import { useDeleteTask } from "@/features/tasks/queries/use-delete-task"
@@ -14,7 +14,7 @@ export function useTaskShortcuts() {
   const { focusedTaskId, columns, focusTask } = useTaskFocusStore()
   const { openTask, closeTask } = useOpenTask()
   const openQuickPicker = useTaskDialogStore((state) => state.openQuickPicker)
-  const openAttach = useAttachLinkStore((state) => state.openAttach)
+  const openAttach = useAttachStore((state) => state.openAttach)
   const task = useTask(focusedTaskId)
   const { mutate: remove } = useDeleteTask()
   const { mutate: openResource } = useOpenResource()

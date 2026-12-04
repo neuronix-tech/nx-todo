@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router"
 
-import { ACTIONS, CONDITIONS } from "@/features/automations/constants/steps"
+import { CONDITIONS } from "@/features/automations/constants/steps"
 import { automationSchema } from "@/features/automations/schemas/automation-schema"
 import { saveAutomation } from "@/features/automations/services/save-automation"
+import { useActionDetails } from "@/features/automations/hooks/use-action-details"
+import { toActionInput } from "@/features/automations/utils/to-action-input"
 import { buildDraft } from "@/features/automations/utils/build-draft"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import type { Automation, AutomationInput } from "@/types/bindings/automations"
@@ -21,6 +23,7 @@ export function AutomationForm({
   automation: Automation | null
 }) {
   const [draft, setDraft] = useState(() => buildDraft(automation))
+  const actionDetails = useActionDetails()
   const [error, setError] = useState<string>()
   const navigate = useNavigate()
   const { mutate, isPending } = useDesktopMutation(
@@ -36,10 +39,21 @@ export function AutomationForm({
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const { name, ...definition } = draft
+    const isIncomplete = draft.actions.some((step) => {
+      const detail = actionDetails.find(({ kind }) => kind === step.kind)
+      return (detail?.valueKind || detail?.options) && !step.value.trim()
+    })
+    if (isIncomplete) {
+      setError("Choose a value for each step.")
+      return
+    }
     const result = automationSchema.safeParse({
       name,
       isEnabled: automation?.isEnabled ?? true,
-      definition,
+      definition: {
+        ...definition,
+        actions: draft.actions.map(toActionInput),
+      },
     })
     if (result.success) mutate(result.data)
     else setError(result.error.issues[0]?.message)
@@ -78,7 +92,7 @@ export function AutomationForm({
         <StepList
           title="Then"
           addLabel="Action"
-          details={ACTIONS}
+          details={actionDetails}
           steps={draft.actions}
           onChange={(actions) => setDraft({ ...draft, actions })}
         />

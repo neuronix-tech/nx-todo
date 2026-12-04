@@ -10,14 +10,16 @@ interface IntegrationDetail {
   label: string
   description: string
   itemLabel: string
+  itemsLabel: string
   settings: SettingDetail[]
 }
 
 export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
   orca: {
     label: "Orca",
-    description: "Worktrees and agents.",
+    description: "Worktrees and their agents.",
     itemLabel: "Orca column",
+    itemsLabel: "worktrees",
     settings: [
       {
         key: "createTasks",
@@ -48,8 +50,9 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
   },
   linear: {
     label: "Linear",
-    description: "Your issues.",
+    description: "Issues, their comments and properties.",
     itemLabel: "Linear status",
+    itemsLabel: "issues",
     settings: [
       {
         key: "createTasks",
@@ -80,8 +83,9 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
   },
   github: {
     label: "GitHub",
-    description: "Pull requests.",
+    description: "Pull requests and their reviews.",
     itemLabel: "pull request status",
+    itemsLabel: "pull requests",
     settings: [
       {
         key: "createTasks",
@@ -99,6 +103,13 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
         hint: "Merging or closing a pull request moves its task.",
       },
     ],
+  },
+  link: {
+    label: "Link",
+    description: "Any web page, file, folder or chat.",
+    itemLabel: "",
+    itemsLabel: "links",
+    settings: [],
   },
 }
 

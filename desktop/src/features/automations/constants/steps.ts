@@ -1,3 +1,4 @@
+import type { StepDetail } from "@/features/automations/types/step-detail"
 import type { Action, Condition } from "@/types/bindings/automations"
 
 export type ValueKind =
@@ -9,17 +10,12 @@ export type ValueKind =
   | "repository"
   | "team"
   | "script"
+  | "text"
   | "linearStatus"
 
-export type ListValueKind = Exclude<ValueKind, "script">
+export type ListValueKind = Exclude<ValueKind, "script" | "text">
 
-interface StepDetail<Kind extends string> {
-  kind: Kind
-  label: string
-  valueKind: ValueKind | null
-}
-
-export const CONDITIONS: StepDetail<Condition["kind"]>[] = [
+export const CONDITIONS: (StepDetail & { kind: Condition["kind"] })[] = [
   { kind: "statusIs", label: "Status is", valueKind: "status" },
   { kind: "priorityIs", label: "Priority is", valueKind: "priority" },
   { kind: "projectIs", label: "Project is", valueKind: "project" },
@@ -27,7 +23,7 @@ export const CONDITIONS: StepDetail<Condition["kind"]>[] = [
   { kind: "sourceIs", label: "Comes from", valueKind: "source" },
 ]
 
-export const ACTIONS: StepDetail<Action["kind"]>[] = [
+export const ACTIONS: (StepDetail & { kind: Action["kind"] })[] = [
   { kind: "setStatus", label: "Move task to", valueKind: "status" },
   { kind: "setPriority", label: "Set priority to", valueKind: "priority" },
   { kind: "setProject", label: "Set project to", valueKind: "project" },
@@ -36,9 +32,15 @@ export const ACTIONS: StepDetail<Action["kind"]>[] = [
     kind: "createWorktree",
     label: "Create worktree in",
     valueKind: "repository",
+    provider: "orca",
   },
-  { kind: "createIssue", label: "Create issue in", valueKind: "team" },
+  {
+    kind: "createIssue",
+    label: "Create issue in",
+    valueKind: "team",
+    provider: "linear",
+  },
   { kind: "runScript", label: "Run command", valueKind: "script" },
-  { kind: "openLinks", label: "Open its links", valueKind: null },
+  { kind: "openLinks", label: "Open its apps", valueKind: null },
   { kind: "notify", label: "Notify me", valueKind: null },
 ]

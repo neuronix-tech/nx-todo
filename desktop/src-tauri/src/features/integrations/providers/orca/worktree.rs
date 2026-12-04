@@ -1,7 +1,10 @@
 use serde::Deserialize;
 
 use crate::{
-    core::{context::app_context::AppContext, errors::app_error::AppResult},
+    core::{
+        context::app_context::AppContext,
+        errors::app_error::{AppError, AppResult},
+    },
     features::resources::models::{
         detected_link::DetectedLink, resource_metadata::ResourceMetadata,
     },
@@ -51,6 +54,14 @@ impl Worktree {
             .into_iter()
             .filter(|worktree| !worktree.is_archived && !worktree.bot_home)
             .collect())
+    }
+
+    pub async fn find(context: &AppContext, id: &str) -> AppResult<Self> {
+        Self::list(context)
+            .await?
+            .into_iter()
+            .find(|worktree| worktree.worktree_id == id)
+            .ok_or(AppError::NotFound("The worktree"))
     }
 
     pub fn title(&self) -> &str {

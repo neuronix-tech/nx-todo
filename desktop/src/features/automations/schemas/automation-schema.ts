@@ -21,6 +21,14 @@ const actionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("addTag"), value: requiredValue }),
   z.object({ kind: z.literal("createWorktree"), value: requiredValue }),
   z.object({ kind: z.literal("createIssue"), value: requiredValue }),
+  z.object({
+    kind: z.literal("changeItem"),
+    value: z.object({
+      provider: z.enum(["orca", "linear", "github", "link"]),
+      key: z.string(),
+      value: z.string(),
+    }),
+  }),
   z.object({ kind: z.literal("runScript"), value: requiredValue }),
   z.object({ kind: z.literal("openLinks") }),
   z.object({ kind: z.literal("notify") }),

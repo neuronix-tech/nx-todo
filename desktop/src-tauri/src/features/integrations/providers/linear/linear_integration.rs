@@ -5,6 +5,7 @@ use serde_json::Value;
 
 use super::{
     issue::Issue,
+    issue_actions::{list_issue_actions, read_issue_details, run_issue_action},
     sync_issues::sync_issues,
     team_states::{default_status, read_team_states},
 };
@@ -14,8 +15,8 @@ use crate::{
         integrations::{
             models::{
                 available_item::AvailableItem, external_status::ExternalStatus,
-                integration::Integration, item_snapshot::ItemSnapshot, provider::Provider,
-                sync_settings::SyncSettings,
+                integration::Integration, item_action::ItemAction, item_details::ItemDetails,
+                item_snapshot::ItemSnapshot, provider::Provider, sync_settings::SyncSettings,
             },
             repository::status_mappings::list_mappings,
         },
@@ -55,9 +56,17 @@ impl Integration for LinearIntegration {
         sync_issues(context, settings).await
     }
 
-    async fn list_items(&self, context: &AppContext) -> AppResult<Vec<AvailableItem>> {
-        Ok(Issue::list_assigned(context)
-            .await?
+    async fn search_items(
+        &self,
+        context: &AppContext,
+        query: &str,
+    ) -> AppResult<Vec<AvailableItem>> {
+        let issues = if query.is_empty() {
+            Issue::list_assigned(context).await?
+        } else {
+            Issue::search(context, query).await?
+        };
+        Ok(issues
             .into_iter()
             .map(|issue| AvailableItem {
                 provider: Provider::Linear,
@@ -76,6 +85,28 @@ impl Integration for LinearIntegration {
             description: issue.description().to_owned(),
             status: issue.state.name,
         })
+    }
+
+    async fn list_actions(&self, context: &AppContext) -> AppResult<Vec<ItemAction>> {
+        list_issue_actions(context).await
+    }
+
+    async fn read_details(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+    ) -> AppResult<ItemDetails> {
+        read_issue_details(context, issue_id(resource)).await
+    }
+
+    async fn run_action(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+        key: &str,
+        value: &str,
+    ) -> AppResult<String> {
+        run_issue_action(context, issue_id(resource), key, value).await
     }
 
     async fn push_status(
@@ -109,6 +140,13 @@ impl Integration for LinearIntegration {
     async fn open(&self, _context: &AppContext, resource: &Resource) -> AppResult<()> {
         open_uri(&resource.uri).await
     }
+}
+
+fn issue_id(resource: &Resource) -> &str {
+    resource
+        .external_id
+        .as_deref()
+        .unwrap_or(resource.title.as_str())
 }
 
 fn choose_target<'a>(

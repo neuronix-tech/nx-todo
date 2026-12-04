@@ -1,12 +1,12 @@
 import { create } from "zustand"
 
-interface AttachLinkState {
+interface AttachState {
   taskId: string | null
   openAttach: (taskId: string) => void
   closeAttach: () => void
 }
 
-export const useAttachLinkStore = create<AttachLinkState>((set) => ({
+export const useAttachStore = create<AttachState>((set) => ({
   taskId: null,
   openAttach: (taskId) => set({ taskId }),
   closeAttach: () => set({ taskId: null }),

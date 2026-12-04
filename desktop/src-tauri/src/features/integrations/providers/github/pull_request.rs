@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
-use serde::Deserialize;
+use serde::{Deserialize, de::DeserializeOwned};
+use serde_json::json;
 
 use crate::{
     core::{
@@ -43,6 +44,11 @@ struct Search {
 }
 
 #[derive(Deserialize)]
+struct SearchReply {
+    search: Search,
+}
+
+#[derive(Deserialize)]
 struct OpenPullRequests {
     requested: Search,
     authored: Search,
@@ -70,6 +76,17 @@ impl PullRequest {
             ..pull_request
         });
         Ok(requested.chain(open.authored.nodes).collect())
+    }
+
+    pub async fn search(context: &AppContext, text: &str) -> AppResult<Vec<Self>> {
+        let query = json!(format!("is:pr archived:false involves:@me {text}"));
+        let reply: SearchReply = context
+            .github
+            .query(&format!(
+                "query {{ search(query: {query}, type: ISSUE, first: 30) {{ nodes {{ {FIELDS} }} }} }}"
+            ))
+            .await?;
+        Ok(reply.search.nodes)
     }
 
     pub async fn read_many(context: &AppContext, ids: &[String]) -> AppResult<Vec<Self>> {
@@ -141,6 +158,26 @@ impl PullRequest {
 
 pub fn is_closed(status_kind: &str) -> bool {
     matches!(status_kind, "merged" | "closed")
+}
+
+pub fn pull_request_selector(id: &str, fields: &str) -> Option<String> {
+    let (owner, name, number) = parse_id(id)?;
+    Some(format!(
+        "repository(owner: \"{owner}\", name: \"{name}\")
+           {{ pullRequest(number: {number}) {{ {fields} }} }}"
+    ))
+}
+
+pub async fn find_by_id<T: DeserializeOwned>(context: &AppContext, selector: &str) -> AppResult<T> {
+    let mut reply: HashMap<String, HashMap<String, Option<T>>> = context
+        .github
+        .query(&format!("query {{ {selector} }}"))
+        .await?;
+    reply
+        .remove("repository")
+        .and_then(|mut repository| repository.remove("pullRequest"))
+        .flatten()
+        .ok_or(AppError::NotFound("The pull request"))
 }
 
 fn parse_id(id: &str) -> Option<(&str, &str, i32)> {

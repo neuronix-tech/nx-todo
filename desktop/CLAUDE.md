@@ -84,10 +84,16 @@ An integration implements `Integration` in
 - Connecting an application only reads. It never moves anything anywhere.
 - A change that came from an application is never sent back to it.
 - A missing item is removed after two checks, never because of one empty answer.
-- Writing where other people can see it, like Linear, is off until the user turns
-  it on.
+- Syncing on its own to where other people can see it, like Linear, is off until the
+  user turns it on.
+- `search_items` finds anything in the application, not only what is assigned to the
+  user. `read_details` returns what the task page shows of an item.
+- `list_actions` declares what can be done with an item and its transaction codes, and
+  `run_action` does it. The task page, `⌘K` and automations are built from them: never
+  write a control, a transaction or an automation step for a single integration.
+- A change that the application refuses is an error the user reads, never a success.
 
-A link that only opens something needs no integration: add it to `detect_link.rs`
+What has no integration is attached with "Link". Its icon comes from `detect_link.rs`
 and `resources/constants/providers.tsx`.
 
 # Rule 7: How to check your work

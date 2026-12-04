@@ -4,6 +4,8 @@ import {
   TRIGGERS,
 } from "@/features/automations/constants/triggers"
 import { useValueOptions } from "@/features/automations/hooks/use-value-options"
+import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integration-details"
+import { useIntegrations } from "@/features/integrations/queries/use-integrations"
 import type { TriggerKind } from "@/types/bindings/automations"
 
 import { ValuePicker } from "@/features/automations/components/forms/value-picker"
@@ -24,7 +26,18 @@ export function TriggerEditor({
   onChange,
 }: TriggerEditorProps) {
   const options = useValueOptions()
+  const { data: integrations = [] } = useIntegrations()
   const { valueKind } = triggerDetail(trigger)
+
+  const triggers = TRIGGERS.filter(
+    (option) =>
+      option.value === trigger ||
+      option.provider === "nx-todo" ||
+      integrations.some(
+        (integration) =>
+          integration.provider === option.provider && integration.isEnabled
+      )
+  )
 
   function handleTrigger(value: string) {
     if (isTriggerKind(value)) onChange(value, null)
@@ -39,9 +52,13 @@ export function TriggerEditor({
         <ValuePicker
           label="Trigger"
           value={trigger}
-          options={TRIGGERS.map((option) => ({
+          options={triggers.map((option) => ({
             value: option.value,
             label: option.label,
+            detail:
+              option.provider === "nx-todo"
+                ? undefined
+                : INTEGRATION_DETAILS[option.provider].label,
             icon:
               option.provider === "nx-todo" ? (
                 <IconChecklist />

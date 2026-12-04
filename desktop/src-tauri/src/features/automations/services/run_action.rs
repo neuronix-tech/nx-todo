@@ -1,8 +1,18 @@
 use crate::{
-    core::{context::app_context::AppContext, errors::app_error::AppResult, events::actor::Actor},
+    core::{
+        context::app_context::AppContext,
+        errors::app_error::{AppError, AppResult},
+        events::actor::Actor,
+    },
     features::{
-        automations::{models::action::Action, services::run_script::run_script},
-        integrations::services::{create_issue::create_issue, create_worktree::create_worktree},
+        automations::{
+            models::action::{Action, ItemChange},
+            services::run_script::run_script,
+        },
+        integrations::services::{
+            create_issue::create_issue, create_worktree::create_worktree,
+            run_item_action::run_item_action,
+        },
         notifications::services::deliver_notification::deliver_notification,
         resources::services::open_resource::open_resource,
         tasks::{
@@ -35,6 +45,7 @@ pub async fn run_action(
         Action::CreateIssue(team_key) => {
             return create_issue(context, &task.id, team_key, actor).await;
         }
+        Action::ChangeItem(change) => return change_items(context, task, change, actor).await,
         Action::RunScript(script) => return run_script(script, task).await,
         Action::OpenLinks => {
             for resource in &task.resources {
@@ -47,4 +58,27 @@ pub async fn run_action(
         }
     };
     change_task(context, &task.id, &change, actor).await
+}
+
+async fn change_items(
+    context: &AppContext,
+    task: &Task,
+    change: &ItemChange,
+    actor: &Actor,
+) -> AppResult<()> {
+    let items: Vec<_> = task
+        .resources
+        .iter()
+        .filter(|resource| resource.provider == change.provider.key())
+        .collect();
+    if items.is_empty() {
+        return Err(AppError::Invalid(format!(
+            "The task has nothing from {}.",
+            change.provider.label()
+        )));
+    }
+    for item in items {
+        run_item_action(context, item, &change.key, &change.value, actor).await?;
+    }
+    Ok(())
 }

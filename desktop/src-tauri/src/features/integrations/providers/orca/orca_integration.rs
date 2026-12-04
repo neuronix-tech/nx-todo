@@ -6,18 +6,16 @@ use serde_json::Value;
 use super::{
     sync_worktrees::{default_status, sync_worktrees},
     worktree::Worktree,
+    worktree_actions::{list_worktree_actions, read_worktree_details, run_worktree_action},
 };
 use crate::{
-    core::{
-        context::app_context::AppContext,
-        errors::app_error::{AppError, AppResult},
-    },
+    core::{context::app_context::AppContext, errors::app_error::AppResult},
     features::{
         integrations::{
             models::{
-                available_item::AvailableItem, integration::Integration,
-                item_snapshot::ItemSnapshot, provider::Provider, status_mapping::StatusMapping,
-                sync_settings::SyncSettings,
+                available_item::AvailableItem, integration::Integration, item_action::ItemAction,
+                item_details::ItemDetails, item_snapshot::ItemSnapshot, provider::Provider,
+                status_mapping::StatusMapping, sync_settings::SyncSettings,
             },
             repository::status_mappings::list_mappings,
         },
@@ -56,10 +54,19 @@ impl Integration for OrcaIntegration {
         sync_worktrees(context, settings).await
     }
 
-    async fn list_items(&self, context: &AppContext) -> AppResult<Vec<AvailableItem>> {
+    async fn search_items(
+        &self,
+        context: &AppContext,
+        query: &str,
+    ) -> AppResult<Vec<AvailableItem>> {
+        let query = query.to_lowercase();
         Ok(Worktree::list(context)
             .await?
             .into_iter()
+            .filter(|worktree| {
+                let text = format!("{} {}", worktree.title(), worktree.repo).to_lowercase();
+                query.split_whitespace().all(|term| text.contains(term))
+            })
             .map(|worktree| AvailableItem {
                 provider: Provider::Orca,
                 title: worktree.title().to_owned(),
@@ -70,17 +77,35 @@ impl Integration for OrcaIntegration {
     }
 
     async fn read_item(&self, context: &AppContext, external_id: &str) -> AppResult<ItemSnapshot> {
-        let worktree = Worktree::list(context)
-            .await?
-            .into_iter()
-            .find(|worktree| worktree.worktree_id == external_id)
-            .ok_or(AppError::NotFound("The worktree"))?;
+        let worktree = Worktree::find(context, external_id).await?;
         Ok(ItemSnapshot {
             link: worktree.link(),
             metadata: worktree.metadata(),
             status: worktree.workspace_status,
             description: String::new(),
         })
+    }
+
+    async fn list_actions(&self, context: &AppContext) -> AppResult<Vec<ItemAction>> {
+        list_worktree_actions(context).await
+    }
+
+    async fn read_details(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+    ) -> AppResult<ItemDetails> {
+        read_worktree_details(context, resource.external_id.as_deref().unwrap_or_default()).await
+    }
+
+    async fn run_action(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+        key: &str,
+        value: &str,
+    ) -> AppResult<String> {
+        run_worktree_action(context, resource, key, value).await
     }
 
     async fn push_status(
@@ -125,7 +150,7 @@ impl Integration for OrcaIntegration {
     }
 }
 
-fn selector_for(resource: &Resource) -> String {
+pub fn selector_for(resource: &Resource) -> String {
     let id = resource.external_id.as_deref().unwrap_or_default();
     if id.starts_with("folder:") {
         id.to_owned()

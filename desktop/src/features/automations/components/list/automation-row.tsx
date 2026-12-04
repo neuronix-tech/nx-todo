@@ -1,5 +1,6 @@
 import { Link } from "react-router"
 
+import { useActionDetails } from "@/features/automations/hooks/use-action-details"
 import { useValueOptions } from "@/features/automations/hooks/use-value-options"
 import { saveAutomation } from "@/features/automations/services/save-automation"
 import { useAutomationDialogStore } from "@/features/automations/store/automation-dialog-store"
@@ -15,6 +16,7 @@ import { IconTrash } from "@tabler/icons-react"
 
 export function AutomationRow({ automation }: { automation: Automation }) {
   const options = useValueOptions()
+  const actions = useActionDetails()
   const openDelete = useAutomationDialogStore((state) => state.openDelete)
   const { mutate } = useDesktopMutation((isEnabled: boolean) =>
     saveAutomation(automation.id, { ...automation, isEnabled })
@@ -30,7 +32,7 @@ export function AutomationRow({ automation }: { automation: Automation }) {
           <TruncatedText text={automation.name} />
         </Link>
         <TruncatedText
-          text={describeAutomation(automation, options)}
+          text={describeAutomation(automation, options, actions)}
           className="text-xs text-muted-foreground"
         />
       </div>

@@ -8,6 +8,7 @@ pub enum Provider {
     Orca,
     Linear,
     Github,
+    Link,
 }
 
 impl Provider {
@@ -16,6 +17,7 @@ impl Provider {
             Self::Orca => "orca",
             Self::Linear => "linear",
             Self::Github => "github",
+            Self::Link => "link",
         }
     }
 
@@ -24,6 +26,7 @@ impl Provider {
             Self::Orca => "Orca",
             Self::Linear => "Linear",
             Self::Github => "GitHub",
+            Self::Link => "Link",
         }
     }
 }

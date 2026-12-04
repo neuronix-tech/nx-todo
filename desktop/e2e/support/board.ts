@@ -1,14 +1,22 @@
 import type { SavedView, ViewConfig } from "@/types/bindings/views"
+import type { ItemDetails, Provider } from "@/types/bindings/integrations"
 import type { NewTask, Task, TaskText } from "@/types/bindings/tasks"
 
 interface Board {
   tasks: Task[]
   texts: Record<string, TaskText>
+  automation: unknown
   opened: string[]
   commands: string[]
 }
 
 interface CommandArgs {
+  taskId: string
+  provider: Provider
+  externalId: string
+  query: string
+  key: string
+  value: string
   id: string
   statusId: string
   nextTaskId: string | null
@@ -50,7 +58,13 @@ export function seedTask(values: Partial<Task>): Task {
 export function installBackend(tasks: Task[]) {
   const callbacks: EventCallback[] = []
   const listeners: number[] = []
-  const board: Board = { tasks, texts: {}, opened: [], commands: [] }
+  const board: Board = {
+    tasks,
+    texts: {},
+    automation: null,
+    opened: [],
+    commands: [],
+  }
   const statuses = [
     ["todo", "To do", "slate", "open"],
     ["in-progress", "In progress", "amber", "active"],
@@ -70,9 +84,10 @@ export function installBackend(tasks: Task[]) {
     { id: "client", name: "Client" },
     { id: "internal", name: "Internal" },
   ]
-  const integrations = ["orca", "linear", "github"].map((provider) => ({
+  const integrations = ["orca", "linear", "github", "link"].map((provider) => ({
     provider,
-    isEnabled: provider === "orca",
+    isEnabled: provider !== "github",
+    isBuiltIn: provider === "link",
     settings: {
       createTasks: true,
       removeTasks: true,
@@ -93,6 +108,48 @@ export function installBackend(tasks: Task[]) {
     lastSyncedAt: "2026-01-01T00:00:00.000Z",
     lastError: null,
   }))
+
+  const item: ItemDetails = {
+    title: "Fix login",
+    facts: [{ label: "Team", value: "Engineering" }],
+    comments: [],
+    actions: [
+      {
+        key: "status",
+        code: "LI04",
+        label: "Status",
+        input: "choice",
+        value: "Todo",
+        options: [
+          { value: "Todo", label: "Todo" },
+          { value: "In Review", label: "In Review" },
+        ],
+      },
+      {
+        key: "comment",
+        code: "LI07",
+        label: "Comment",
+        input: "text",
+        value: null,
+        options: [],
+      },
+    ],
+  }
+  const emptyMetadata = {
+    repository: null,
+    branch: null,
+    path: null,
+    agentState: null,
+    agentTitle: null,
+    agentMessage: null,
+    comment: null,
+    statusLabel: null,
+    statusKind: null,
+    scope: null,
+    priority: null,
+    dueDate: null,
+    labels: [],
+  }
 
   function readText(id: string) {
     const text = board.texts[id] ?? {
@@ -123,14 +180,58 @@ export function installBackend(tasks: Task[]) {
     },
     list_tags: () => [{ id: "sales", name: "sales", color: "violet" }],
     list_integrations: () => integrations,
-    list_available_items: () => [
-      {
-        provider: "orca",
-        externalId: "repo::login",
-        title: "Login worktree",
-        detail: "Website",
-      },
-    ],
+    search_items: ({ provider, query }) =>
+      provider === "linear"
+        ? [
+            {
+              provider,
+              externalId: "ENG-1",
+              title: "Fix login",
+              detail: "ENG-1",
+            },
+            ...(query
+              ? [
+                  {
+                    provider,
+                    externalId: "ENG-9",
+                    title: query,
+                    detail: "ENG-9",
+                  },
+                ]
+              : []),
+          ]
+        : [],
+    list_item_actions: ({ provider }) =>
+      provider === "linear" ? item.actions : [],
+    read_item_details: () => item,
+    run_item_action: ({ key, value }) => {
+      const action = item.actions.find((current) => current.key === key)
+      if (action?.input === "choice") action.value = value
+      else {
+        item.comments.push({
+          id: `${item.comments.length}`,
+          author: "You",
+          body: value,
+          createdAt: "2026-01-01T00:00:00.000Z",
+        })
+      }
+    },
+    attach_item: ({ taskId, provider, externalId }) => {
+      find(taskId).resources.push({
+        id: externalId,
+        taskId,
+        provider,
+        externalId,
+        title: externalId,
+        uri: "https://linear.app",
+        externalStatus: "Todo",
+        metadata: { ...emptyMetadata, statusLabel: "Todo" },
+      })
+    },
+    save_automation: ({ input }) => {
+      board.automation = input
+      return "automation"
+    },
     list_worktree_repositories: () => [{ id: "site", displayName: "Website" }],
     list_activity: () => [],
     get_preferences: () => ({ captureShortcut: "CmdOrCtrl+Shift+Space" }),

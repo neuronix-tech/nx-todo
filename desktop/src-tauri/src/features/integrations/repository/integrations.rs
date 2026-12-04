@@ -27,7 +27,7 @@ pub async fn read_integration(
     .fetch_optional(db)
     .await?;
     Ok(row.unwrap_or_else(|| IntegrationRow {
-        is_enabled: false,
+        is_enabled: integration.is_built_in(),
         settings: Json(integration.default_settings()),
         last_synced_at: None,
         last_error: None,
