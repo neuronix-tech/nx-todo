@@ -3,20 +3,23 @@ import { usePageView } from "@/features/views/hooks/use-page-view"
 import { useToday } from "@/hooks/dates/use-today"
 import type { NewTask } from "@/types/bindings/tasks"
 
+function onlyOne<Value>(values: Value[]): Value | undefined {
+  return values.length === 1 ? values[0] : undefined
+}
+
 export function useNewTaskDefaults(): Partial<NewTask> {
+  const { scope } = useTaskListPage()
   const { filters } = usePageView()
-  const { path, project } = useTaskListPage()
   const today = useToday()
-  const [statusId, ...otherStatuses] = filters.statusIds
-  const [priority, ...otherPriorities] = filters.priorities
-  const [projectId, ...otherProjects] = filters.projectIds
+  const statusId = onlyOne(scope?.statusIds ?? filters.statusIds)
+  const priority = onlyOne(scope?.priorities ?? filters.priorities)
+  const projectId = onlyOne(scope?.projectIds ?? filters.projectIds)
 
   return {
-    tagIds: filters.tagIds,
-    ...(statusId && otherStatuses.length === 0 && { statusId }),
-    ...(priority && otherPriorities.length === 0 && { priority }),
-    ...(projectId && otherProjects.length === 0 && { projectId }),
-    ...(path === "/due" && { dueDate: today }),
-    ...(project && { projectId: project.id }),
+    tagIds: [...(scope?.tagIds ?? []), ...filters.tagIds],
+    ...(scope?.due?.includes("today") && { dueDate: today }),
+    ...(statusId && { statusId }),
+    ...(priority && { priority }),
+    ...(projectId && { projectId }),
   }
 }

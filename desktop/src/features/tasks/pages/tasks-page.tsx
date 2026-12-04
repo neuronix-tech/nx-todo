@@ -26,7 +26,7 @@ import { IconPlus } from "@tabler/icons-react"
 
 export function TasksPage() {
   const { isLoading, total, tasks, statuses } = useVisibleTasks()
-  const { title, parents, isMissing } = useTaskListPage()
+  const { title, scope, parents, isMissing } = useTaskListPage()
   const { layout, clearFilters } = usePageView()
   const openCreate = useTaskDialogStore((state) => state.openCreate)
   const defaults = useNewTaskDefaults()
@@ -56,7 +56,7 @@ export function TasksPage() {
         </>
       }
     >
-      {total > 0 && <DueSummary />}
+      {total > 0 && !scope?.due && <DueSummary />}
       <FilterBar />
       <DataLoading isLoading={isLoading}>
         {total === 0 && <EmptyBoard />}

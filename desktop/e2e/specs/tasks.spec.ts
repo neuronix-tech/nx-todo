@@ -18,7 +18,7 @@ test("uses a shortcut as soon as it is changed", async ({ app }) => {
   await app.getByRole("link", { name: "Settings" }).click()
   await app.getByRole("button", { name: "Change shortcut: New task" }).click()
   await app.keyboard.press("n")
-  await app.getByRole("link", { name: /^Tasks/ }).click()
+  await app.getByRole("link", { name: /^All tasks/ }).click()
   await app.keyboard.press("c")
   await expect(app.getByPlaceholder("What needs to be done?")).toHaveCount(0)
   await app.keyboard.press("n")

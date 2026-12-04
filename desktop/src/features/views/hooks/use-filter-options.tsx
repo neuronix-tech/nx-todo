@@ -1,4 +1,5 @@
 import { useFilterCounts } from "@/features/navigation/hooks/use-filter-counts"
+import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
 import { useProjects } from "@/features/projects/queries/use-projects"
 import { useTags } from "@/features/tags/queries/use-tags"
 import { PRIORITIES } from "@/features/tasks/constants/priorities"
@@ -20,11 +21,21 @@ interface FilterOption extends PickerOption {
 }
 
 export function useFilterOptions(): FilterOption[] {
+  const { scope } = useTaskListPage()
   const { filters, toggleFilter } = usePageView()
   const { data: statuses = [] } = useStatuses()
   const { data: tags = [] } = useTags()
   const { data: projects = [] } = useProjects()
   const counts = useFilterCounts()
+
+  const hidden = [
+    scope?.due && "Due",
+    scope?.statusIds && "Status",
+    scope?.priorities && "Priority",
+    scope?.tagIds && "Tag",
+    scope?.projectIds && "Project",
+    scope?.sources && "Source",
+  ]
 
   const options: FilterOption[] = [
     ...DUE_FILTERS.map((due) => ({
@@ -87,5 +98,9 @@ export function useFilterOptions(): FilterOption[] {
       toggle: () => toggleFilter("sources", source.value),
     })),
   ]
-  return options.filter((option) => option.isActive || option.detail !== "0")
+  return options.filter(
+    (option) =>
+      !hidden.includes(option.group) &&
+      (option.isActive || option.detail !== "0")
+  )
 }

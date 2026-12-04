@@ -1,5 +1,9 @@
 import { useDroppable } from "@dnd-kit/core"
-import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
+import {
+  rectSortingStrategy,
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable"
 
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useNewTaskDefaults } from "@/features/views/hooks/use-new-task-defaults"
@@ -19,9 +23,10 @@ import { IconPlus } from "@tabler/icons-react"
 interface BoardColumnProps {
   status: Status
   tasks: Task[]
+  isAlone: boolean
 }
 
-export function BoardColumn({ status, tasks }: BoardColumnProps) {
+export function BoardColumn({ status, tasks, isAlone }: BoardColumnProps) {
   const openCreate = useTaskDialogStore((state) => state.openCreate)
   const defaults = useNewTaskDefaults()
   const { setNodeRef, isOver } = useDroppable({ id: status.id })
@@ -51,11 +56,17 @@ export function BoardColumn({ status, tasks }: BoardColumnProps) {
           </Button>
         </Hint>
       </header>
-      <SortableContext items={tasks} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        items={tasks}
+        strategy={isAlone ? rectSortingStrategy : verticalListSortingStrategy}
+      >
         <div
           ref={setNodeRef}
           className={cn(
-            "no-scrollbar flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto rounded-lg p-0.5 pb-8 transition-colors",
+            "no-scrollbar min-h-0 flex-1 gap-1.5 overflow-y-auto rounded-lg p-0.5 pb-8 transition-colors",
+            isAlone
+              ? "grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] content-start items-start"
+              : "flex flex-col",
             isOver && "bg-muted/40"
           )}
         >

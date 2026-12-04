@@ -47,6 +47,7 @@ export function TaskBoard({ tasks, statuses }: TaskBoardProps) {
             key={column.status.id}
             status={column.status}
             tasks={column.tasks}
+            isAlone={columns.length === 1}
           />
         ))}
       </div>

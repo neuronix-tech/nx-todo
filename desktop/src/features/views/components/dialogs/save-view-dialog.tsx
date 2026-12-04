@@ -13,11 +13,9 @@ export function SaveViewDialog() {
   const isOpen = useSaveViewStore((state) => state.isOpen)
   const closeSave = useSaveViewStore((state) => state.closeSave)
   const { config, clearFilters } = usePageView()
-  const { project } = useTaskListPage()
+  const { scope } = useTaskListPage()
   const navigate = useNavigate()
-  const filters = project
-    ? { ...config.filters, projectIds: [project.id] }
-    : config.filters
+  const filters = { ...config.filters, ...scope }
   const { mutate, isPending } = useDesktopMutation(
     (name: string) => saveView(null, name, { ...config, filters }),
     {

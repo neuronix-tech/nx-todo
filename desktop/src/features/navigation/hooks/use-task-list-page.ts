@@ -1,43 +1,103 @@
+import { useMemo } from "react"
 import { useLocation } from "react-router"
 
 import { taskListPath } from "@/features/navigation/utils/page-paths"
 import { useProjects } from "@/features/projects/queries/use-projects"
+import { useTags } from "@/features/tags/queries/use-tags"
+import { PRIORITIES } from "@/features/tasks/constants/priorities"
+import { DUE_FILTERS } from "@/features/views/constants/due-filters"
+import { SOURCES } from "@/features/views/constants/sources"
 import { useViews } from "@/features/views/queries/use-views"
+import { useStatuses } from "@/features/workflow/queries/use-statuses"
+import type { ViewFilters } from "@/types/bindings/views"
+
+interface Entry {
+  name: string
+  scope?: Partial<ViewFilters>
+}
+
+const PARENTS: Record<string, { label: string; href: string }> = {
+  projects: { label: "Projects", href: "/projects" },
+  views: { label: "Views", href: "/views" },
+}
 
 export function useTaskListPage() {
   const path = taskListPath(useLocation().pathname)
+  const { data: statuses } = useStatuses()
+  const { data: tags } = useTags()
   const { data: projects } = useProjects()
   const { data: views } = useViews()
-  const [, section, id] = path.split("/")
-  const project = projects?.find((current) => current.id === id) ?? null
+  const [, section = "", id = ""] = path.split("/")
   const view = views?.find((current) => current.id === id) ?? null
 
-  if (section === "projects") {
-    return {
-      path,
-      project,
-      view: null,
-      title: project?.name ?? "",
-      parents: [{ label: "Projects", href: "/projects" }],
-      isMissing: projects !== undefined && project === null,
+  const entry = useMemo((): Entry | null | undefined => {
+    function find<Item>(
+      items: Item[] | undefined,
+      isMatch: (item: Item) => boolean,
+      build: (item: Item) => Entry
+    ) {
+      const item = items?.find(isMatch)
+      return item ? build(item) : items && null
     }
-  }
-  if (section === "views") {
-    return {
-      path,
-      project: null,
-      view,
-      title: view?.name ?? "",
-      parents: [{ label: "Views", href: "/views" }],
-      isMissing: views !== undefined && view === null,
+
+    switch (section) {
+      case "status":
+        return find(
+          statuses,
+          (status) => status.id === id,
+          ({ name }) => ({ name, scope: { statusIds: [id] } })
+        )
+      case "priority":
+        return find(
+          PRIORITIES,
+          ({ value }) => value === id,
+          ({ label, value }) => ({
+            name: label,
+            scope: { priorities: [value] },
+          })
+        )
+      case "due":
+        return find(
+          DUE_FILTERS,
+          ({ value }) => value === id,
+          ({ label, value }) => ({ name: label, scope: { due: [value] } })
+        )
+      case "tags":
+        return find(
+          tags,
+          (tag) => tag.id === id,
+          ({ name }) => ({ name, scope: { tagIds: [id] } })
+        )
+      case "sources":
+        return find(
+          SOURCES,
+          ({ value }) => value === id,
+          ({ label, value }) => ({ name: label, scope: { sources: [value] } })
+        )
+      case "projects":
+        return find(
+          projects,
+          (project) => project.id === id,
+          ({ name }) => ({ name, scope: { projectIds: [id] } })
+        )
+      case "views":
+        return find(
+          views,
+          (current) => current.id === id,
+          ({ name }) => ({ name })
+        )
+      default:
+        return { name: "All tasks" }
     }
-  }
+  }, [section, id, statuses, tags, projects, views])
+
+  const parent = PARENTS[section]
   return {
     path,
-    project: null,
-    view: null,
-    title: section === "due" ? "Due" : "Tasks",
-    parents: [],
-    isMissing: false,
+    view,
+    title: entry?.name ?? "",
+    scope: entry?.scope,
+    parents: parent ? [parent] : [],
+    isMissing: entry === null,
   }
 }

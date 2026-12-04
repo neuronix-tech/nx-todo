@@ -115,15 +115,31 @@ test("leaves no button highlighted after a click and a shortcut", async ({
 test("collapses and expands every section with one click or one key", async ({
   app,
 }) => {
-  const client = app
-    .locator("[data-slot=sidebar-container]")
-    .getByRole("link", { name: /^Client/ })
+  const high = app.getByRole("link", { name: /^High/ })
   await app.getByRole("button", { name: "Collapse all sections" }).click()
-  await expect(client).toHaveCount(0)
+  await expect(high).toHaveCount(0)
   await app.getByRole("button", { name: "Expand all sections" }).click()
-  await expect(client).toBeVisible()
+  await expect(high).toBeVisible()
   await app.keyboard.press("Shift+{")
-  await expect(client).toHaveCount(0)
-  await app.getByRole("button", { name: "Expand projects" }).click()
-  await expect(client).toBeVisible()
+  await expect(high).toHaveCount(0)
+  await app.getByRole("button", { name: "Priority" }).click()
+  await expect(high).toBeVisible()
+})
+
+test("selects exactly one page, whatever is clicked", async ({ app }) => {
+  const sidebar = app.locator("[data-slot=sidebar-container]")
+  const selected = sidebar.locator("a[data-active]")
+  const links = sidebar.getByRole("link")
+  const total = await links.count()
+  expect(total).toBeGreaterThan(18)
+  for (let index = 0; index < total; index++) {
+    await links.nth(index).click()
+    await expect(selected).toHaveCount(1)
+    expect(await selected.getAttribute("href")).toBe(
+      await links.nth(index).getAttribute("href")
+    )
+  }
+  await links.first().click()
+  await card(app, "Review design").click()
+  await expect(selected).toHaveCount(1)
 })

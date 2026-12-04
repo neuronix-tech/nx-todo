@@ -18,7 +18,7 @@ action has a code, like `TA05`, that you can type in `⌘K`.
 | --- | --- |
 | `⌘⇧Space` | Create a task from any application |
 | `⌘K` | Find anything, or run any action. Type "urgent" and the task becomes urgent. |
-| `⌘1` to `⌘7` | Go to a page. `Esc` goes up one level. |
+| `⌘1` to `⌘6` | Go to a page. `Esc` goes up one level. |
 | `C` | Create a task |
 | `/` `F` | Search or filter the open page |
 | `S` `P` `D` | Change the status, priority or due date of the selected task |

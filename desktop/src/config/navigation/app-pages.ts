@@ -2,7 +2,6 @@ import type { ShortcutAction } from "@/features/shortcuts/constants/shortcut-act
 
 import {
   IconBolt,
-  IconCalendarDue,
   IconChecklist,
   IconFolder,
   IconPlugConnected,
@@ -26,13 +25,6 @@ export const APP_PAGES: AppPage[] = [
     icon: IconChecklist,
     shortcut: "goToTasks",
     code: "TA00",
-  },
-  {
-    title: "Due",
-    path: "/due",
-    icon: IconCalendarDue,
-    shortcut: "goToDue",
-    code: "DU00",
   },
   {
     title: "Projects",

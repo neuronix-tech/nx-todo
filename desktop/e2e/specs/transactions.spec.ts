@@ -24,7 +24,7 @@ test("changes the current task by typing the result", async ({ app }) => {
 })
 
 test("asks for the task when none is open", async ({ app }) => {
-  await app.keyboard.press("Meta+7")
+  await app.keyboard.press("Meta+6")
   await run(app, "ta04")
   await app.keyboard.type("fix login")
   await app.keyboard.press("Enter")
@@ -35,7 +35,7 @@ test("asks for the task when none is open", async ({ app }) => {
 })
 
 test("goes into a task with Tab and back with Backspace", async ({ app }) => {
-  await app.keyboard.press("Meta+7")
+  await app.keyboard.press("Meta+6")
   await app.keyboard.press("Meta+k")
   await app.keyboard.type("fix login")
   await app.keyboard.press("Tab")

@@ -2,6 +2,7 @@ import { useMemo } from "react"
 
 import { usePageTasks } from "@/features/views/hooks/use-page-tasks"
 import { usePageView } from "@/features/views/hooks/use-page-view"
+import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
 import { useProjects } from "@/features/projects/queries/use-projects"
 import { useTags } from "@/features/tags/queries/use-tags"
 import { useTaskSearch } from "@/features/views/hooks/use-task-search"
@@ -17,15 +18,17 @@ export function useVisibleTasks() {
   const { value: search } = useTaskSearch()
   const { data: projects } = useProjects()
   const { data: tags } = useTags()
+  const { scope } = useTaskListPage()
   const tasks = usePageTasks()
   const { data: statuses } = useStatuses()
 
   const today = useToday()
 
   return useMemo(() => {
+    const statusIds = scope?.statusIds ?? filters.statusIds
     const shownStatuses = (statuses ?? []).filter((status) =>
-      filters.statusIds.length > 0
-        ? filters.statusIds.includes(status.id)
+      statusIds.length > 0
+        ? statusIds.includes(status.id)
         : status.category !== "archived"
     )
     const shownIds = new Set(shownStatuses.map((status) => status.id))
@@ -47,5 +50,5 @@ export function useVisibleTasks() {
       statuses: shownStatuses,
       tasks: sortTasks(visible, sort),
     }
-  }, [search, projects, tags, filters, sort, tasks, statuses, today])
+  }, [scope, search, projects, tags, filters, sort, tasks, statuses, today])
 }

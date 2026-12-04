@@ -22,6 +22,6 @@ export const useViewStore = create<ViewState>()(
           ),
         })),
     }),
-    { name: "nx-todo-pages" }
+    { name: "nx-todo-page-filters" }
   )
 )
