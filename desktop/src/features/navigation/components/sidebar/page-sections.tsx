@@ -30,7 +30,7 @@ export function PageSections() {
 
   return (
     <>
-      <SidebarSection title="Views">
+      <SidebarSection title="Tasks">
         <SidebarPage
           href="/"
           icon={<IconInbox />}

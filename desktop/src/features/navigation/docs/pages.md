@@ -4,7 +4,7 @@ The sidebar only has pages. Filters and search are inside each page.
 
 | Section                        | Pages                                                   |
 | ------------------------------ | ------------------------------------------------------- |
-| Views                          | All tasks, and one for each status                      |
+| Tasks                          | All tasks, and one for each status                      |
 | Due                            | Late, Today, Soon and Next 7 days                       |
 | Saved views                    | The filters someone saved                               |
 | Priority, Tags, Apps, Projects | One for each                                            |

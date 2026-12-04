@@ -1,5 +1,5 @@
 export const SIDEBAR_GROUPS = [
-  { title: "Views", code: "SB10" },
+  { title: "Tasks", code: "SB10" },
   { title: "Due", code: "SB11" },
   { title: "Saved views", code: "SB12" },
   { title: "Priority", code: "SB13" },
