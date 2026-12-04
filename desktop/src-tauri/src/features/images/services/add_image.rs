@@ -14,12 +14,12 @@ const SIZE_LIMIT: usize = 20 * 1024 * 1024;
 pub async fn add_image(db: &SqlitePool, data: &[u8]) -> AppResult<String> {
     if image_type(data).is_none() {
         return Err(AppError::Invalid(
-            "That image cannot be added. Use PNG, JPEG, GIF or WebP.".into(),
+            "This image can't be added. Use a PNG, JPEG, GIF or WebP file.".into(),
         ));
     }
     if data.len() > SIZE_LIMIT {
         return Err(AppError::Invalid(
-            "That image is too large. Use one under 20 MB.".into(),
+            "This image is too large. Use one under 20 MB.".into(),
         ));
     }
     let source = format!("{LOCAL_SCHEME}{}", new_id());

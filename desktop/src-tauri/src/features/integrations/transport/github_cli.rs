@@ -38,14 +38,14 @@ impl GithubCli {
 
     pub async fn query<T: DeserializeOwned>(&self, query: &str) -> AppResult<T> {
         let path = self.path.as_ref().ok_or_else(|| {
-            AppError::External("The GitHub CLI is not installed on this Mac.".into())
+            AppError::External("Install the GitHub CLI (gh) to connect GitHub.".into())
         })?;
         let parameter = format!("query={query}");
         let output = run_command(path, &["api", "graphql", "-f", &parameter], CALL_LIMIT).await?;
         let reply: GithubReply<T> = serde_json::from_str(&output.stdout).map_err(|error| {
             log::warn!("{error}: {}", output.stderr);
             AppError::External(
-                "GitHub is not responding. Check that you are signed in with gh auth login.".into(),
+                "GitHub isn't responding. Run “gh auth login” in the terminal to sign in, then try again.".into(),
             )
         })?;
         Ok(reply.data)

@@ -65,11 +65,11 @@ export function IntegrationChoice({
               onSelect={() => onChoose({ kind: "link", link, title: link })}
             >
               <IconLink />
-              <span className="truncate">Attach “{link}”</span>
+              <span className="truncate">Add the link “{link}”</span>
             </CommandItem>
           </CommandGroup>
         )}
-        <CommandGroup heading="Attach from">
+        <CommandGroup heading="Link to">
           {active.map(({ provider }) => (
             <CommandItem
               key={provider}
@@ -94,7 +94,7 @@ export function IntegrationChoice({
           )}
         </CommandGroup>
         {attached.length > 0 && (
-          <CommandGroup heading="Attached">
+          <CommandGroup heading="Already linked">
             {attached.map((app) => (
               <CommandItem
                 key={app.id}

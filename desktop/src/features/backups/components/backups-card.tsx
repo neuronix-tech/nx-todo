@@ -33,8 +33,8 @@ export function BackupsCard() {
         }
       />
       <SettingRow
-        label="Export"
-        hint="Saves a copy of everything wherever you choose."
+        label="Export a backup"
+        hint="Save a copy of all your data in a file."
         control={
           <Button
             variant="outline"
@@ -47,8 +47,8 @@ export function BackupsCard() {
         }
       />
       <SettingRow
-        label="Restore"
-        hint="Replaces everything here with a backup."
+        label="Restore a backup"
+        hint="Replace all your data with a backup."
         control={
           <Button
             variant="outline"
@@ -63,8 +63,8 @@ export function BackupsCard() {
         isOpen={restorePath !== null}
         onOpenChange={() => setRestorePath(null)}
         title="Restore this backup?"
-        description="Your current tasks are replaced and nx-todo restarts."
-        confirmLabel="Restore"
+        description="All your current data will be replaced, and nx-todo will restart."
+        confirmLabel="Replace my data"
         onConfirm={() => restorePath && restore(restorePath)}
       />
     </SettingsCard>

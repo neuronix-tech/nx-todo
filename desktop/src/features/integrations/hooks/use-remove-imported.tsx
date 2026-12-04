@@ -21,8 +21,8 @@ export function useRemoveImported() {
     {
       onSuccess: (_, { provider }) =>
         successToast(
-          "Tasks removed.",
-          `Nothing changed in ${INTEGRATION_DETAILS[provider].label}.`
+          "Tasks deleted.",
+          `Nothing was deleted in ${INTEGRATION_DETAILS[provider].label}.`
         ),
     }
   )
@@ -33,25 +33,25 @@ export function useRemoveImported() {
         const { label, itemsLabel } = INTEGRATION_DETAILS[request.provider]
         const source = request.group ?? label
         if (count === 0) {
-          successToast(`No unchanged tasks from ${source}.`)
+          successToast(`There are no tasks to delete from ${source}.`)
           return
         }
         const tasks = countOf(count, "tasks")
         confirm({
-          title: `Remove ${tasks} from ${source}?`,
-          description: `Your ${itemsLabel} stay in ${label}. Tasks you moved, planned or wrote in stay here. A backup is saved first.`,
+          title: `Delete the ${tasks} imported from ${source}?`,
+          description: `Your ${itemsLabel} will stay in ${label}, and the tasks you edited will be kept. A backup is saved first.`,
           consequences:
             projects.length > 0
               ? [
                   {
                     id: "projects",
                     icon: <IconFolder className="size-4 shrink-0" />,
-                    title: `${countOf(projects.length, "projects")} left empty`,
-                    text: `Deleted here too: ${projects.join(", ")}.`,
+                    title: `${countOf(projects.length, "empty projects")} will be deleted too`,
+                    text: projects.join(", "),
                   },
                 ]
               : [],
-          confirmLabel: `Remove ${tasks}`,
+          confirmLabel: `Delete ${tasks}`,
           onConfirm: () => remove(request),
         })
       },

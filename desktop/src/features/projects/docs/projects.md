@@ -7,4 +7,4 @@ Images are kept on the Mac, so they show without internet. Only images that Orca
 that are on GitHub are copied.
 
 An icon can be changed from the Projects page or with `PR02`: a symbol, an emoji, one or two
-letters, or an image. It stays until "Use the synced one" is chosen.
+letters, or an image. It stays until "Use the original icon" is chosen.

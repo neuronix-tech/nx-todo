@@ -91,7 +91,7 @@ async fn an_automation_changes_the_items_of_a_task() {
     .await;
     assert_eq!(
         missing.expect_err("there is no issue").to_string(),
-        "The task has nothing from Linear."
+        "This task isn't linked to Linear."
     );
 }
 

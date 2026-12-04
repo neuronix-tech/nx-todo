@@ -31,7 +31,7 @@ export function LinkInput({ onBack, onChoose }: LinkInputProps) {
             onSelect={() => onChoose({ kind: "link", link, title: link })}
           >
             <IconLink />
-            <span className="truncate">Attach “{link}”</span>
+            <span className="truncate">Add the link “{link}”</span>
           </CommandItem>
         )}
       </CommandList>

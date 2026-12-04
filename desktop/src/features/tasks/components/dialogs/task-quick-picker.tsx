@@ -85,7 +85,7 @@ export function TaskQuickPicker() {
     >
       {task && picker?.field === "status" && (
         <OptionList
-          placeholder="Set status..."
+          placeholder="Choose a status..."
           options={statusOptions}
           selected={[task.statusId]}
           onSelect={(value) => applyAndClose({ field: "statusId", value })}
@@ -93,7 +93,7 @@ export function TaskQuickPicker() {
       )}
       {task && picker?.field === "priority" && (
         <OptionList
-          placeholder="Set priority..."
+          placeholder="Choose a priority..."
           options={PRIORITY_OPTIONS}
           selected={[task.priority]}
           onSelect={setPriority}
@@ -101,7 +101,7 @@ export function TaskQuickPicker() {
       )}
       {task && picker?.field === "project" && (
         <OptionList
-          placeholder="Set project..."
+          placeholder="Choose a project..."
           createLabel="Create project"
           options={projectOptions}
           selected={task.projectId ? [task.projectId] : []}
@@ -121,7 +121,7 @@ export function TaskQuickPicker() {
       )}
       {task && picker?.field === "blockers" && (
         <OptionList
-          placeholder="Blocked by..."
+          placeholder="Choose the tasks that block this one..."
           options={taskOptions}
           selected={task.blockerIds}
           onSelect={toggleBlocker}
@@ -129,7 +129,7 @@ export function TaskQuickPicker() {
       )}
       {task && picker?.field === "merge" && (
         <OptionList
-          placeholder="Merge with..."
+          placeholder="Choose the task to merge into this one..."
           options={taskOptions}
           selected={[]}
           onSelect={handleMerge}

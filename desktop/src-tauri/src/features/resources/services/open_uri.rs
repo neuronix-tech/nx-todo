@@ -49,6 +49,6 @@ async fn run_open(args: &[&str]) -> AppResult<()> {
     }
     log::warn!("{}", output.stderr);
     Err(AppError::External(
-        "No application on this Mac can open that link.".into(),
+        "No application on this Mac can open this link.".into(),
     ))
 }

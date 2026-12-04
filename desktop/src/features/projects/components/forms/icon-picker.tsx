@@ -70,7 +70,7 @@ export function IconPicker({
         autoFocus
         autoComplete="off"
         aria-label="Search icons"
-        placeholder="Search, or type letters or an emoji..."
+        placeholder="Search icons, or type an emoji or two letters..."
         value={search}
         onChange={(event) => handleSearch(event.target.value)}
         onKeyDown={handleKeyDown}
@@ -145,7 +145,7 @@ export function IconPicker({
           />
         </Button>
         <span className="text-[0.6875rem] text-muted-foreground">
-          or paste one
+          or paste an image
         </span>
         {hasOwnIcon && (
           <Button
@@ -155,7 +155,7 @@ export function IconPicker({
             onClick={onFollow}
           >
             <IconRefresh />
-            Use the synced one
+            Use the original icon
           </Button>
         )}
       </footer>

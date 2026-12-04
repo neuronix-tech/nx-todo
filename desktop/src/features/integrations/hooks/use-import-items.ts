@@ -21,7 +21,7 @@ export function useImportItems(provider: Provider) {
     {
       onSuccess: (_, externalIds) =>
         successToast(
-          `${countOf(externalIds.length, INTEGRATION_DETAILS[provider].itemsLabel)} added.`
+          `${countOf(externalIds.length, INTEGRATION_DETAILS[provider].itemsLabel)} imported.`
         ),
     }
   )

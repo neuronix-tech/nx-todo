@@ -94,7 +94,7 @@ export function ItemSearch({
           </p>
         )}
         {!isSearching && creatable.length > 0 && (
-          <CommandGroup heading="Create from this task">
+          <CommandGroup heading="Create a new one">
             {creatable.map((choice) => (
               <CommandItem
                 key={choice.title}

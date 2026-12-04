@@ -21,7 +21,7 @@ export function DueCount({ due, count }: DueCountProps) {
   if (count === 0 && !isActive) return null
 
   return (
-    <Hint label={isActive ? "Show all" : `Show ${due.label.toLowerCase()}`}>
+    <Hint label={isActive ? "Show all tasks" : due.action}>
       <Button
         variant="ghost"
         size="sm"

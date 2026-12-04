@@ -42,7 +42,7 @@ export function TaskContextMenu({ task, children }: TaskContextMenuProps) {
   return (
     <ContextMenu>
       <ContextMenuTrigger render={children} />
-      <ContextMenuContent className="w-48">
+      <ContextMenuContent className="w-56">
         <ContextMenuItem onClick={() => openQuickPicker(task.id, "status")}>
           <IconCircleHalf2 />
           Status
@@ -76,18 +76,18 @@ export function TaskContextMenu({ task, children }: TaskContextMenuProps) {
         <ContextMenuSeparator />
         <ContextMenuItem onClick={() => openQuickPicker(task.id, "merge")}>
           <IconArrowMerge />
-          Merge with
+          Merge with another task
           <TaskMenuShortcut action="mergeTask" />
         </ContextMenuItem>
         <ContextMenuItem onClick={() => openAttach(task.id)}>
           <IconPlugConnected />
-          Attach
+          Link to an app
           <TaskMenuShortcut action="attachLink" />
         </ContextMenuItem>
         {task.resources.length > 0 && (
           <ContextMenuItem onClick={() => openAll(task.id)}>
             <IconExternalLink />
-            Open attached
+            Open linked items
             <TaskMenuShortcut action="openLinks" />
           </ContextMenuItem>
         )}
@@ -97,7 +97,7 @@ export function TaskContextMenu({ task, children }: TaskContextMenuProps) {
           onClick={() => askToDelete(task)}
         >
           <IconTrash />
-          Delete
+          Delete task
           <TaskMenuShortcut action="deleteTask" />
         </ContextMenuItem>
       </ContextMenuContent>

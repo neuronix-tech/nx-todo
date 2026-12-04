@@ -36,7 +36,7 @@ export function TagsCard() {
       <NoDataEmptyState
         icon={<IconTag />}
         title="No tags yet"
-        description="Create one from the tag picker of any task."
+        description="You can create tags when you edit a task."
       />
     )
   }
@@ -64,9 +64,9 @@ export function TagsCard() {
       <ConfirmDialog
         isOpen={deleting !== null}
         onOpenChange={() => setDeleting(null)}
-        title={`Delete “${deleted?.name}”?`}
-        description="It is removed from every task."
-        confirmLabel="Delete"
+        title={`Delete the tag “${deleted?.name}”?`}
+        description="It will be removed from all your tasks."
+        confirmLabel="Delete tag"
         onConfirm={() => deleted && remove(deleted.id)}
       />
     </EditableList>

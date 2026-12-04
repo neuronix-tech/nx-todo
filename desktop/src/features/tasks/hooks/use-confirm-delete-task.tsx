@@ -23,7 +23,7 @@ function listConsequences({ subtasks, resources }: Task): Consequence[] {
     id: "subtasks",
     icon: <IconListCheck className="size-4 shrink-0" />,
     title: countOf(subtasks.length, "subtasks"),
-    text: "Deleted with the task.",
+    text: "They will be deleted too.",
   }
   return [deleted, ...kept]
 }
@@ -32,14 +32,13 @@ export function useConfirmDeleteTask() {
   const confirm = useConfirmStore((state) => state.confirm)
   const { mutate: remove } = useDeleteTask()
   const undo = useShortcutLabel("undo")
-  const search = useShortcutLabel("search")
 
   return (task: Task, beforeDelete?: () => void) => {
     confirm({
-      title: `Delete “${task.title}”?`,
-      description: `${undo} brings it back. Later, use “Restore a deleted task” in ${search}.`,
+      title: `Delete the task “${task.title}”?`,
+      description: `You can undo this with ${undo}.`,
       consequences: listConsequences(task),
-      confirmLabel: "Delete",
+      confirmLabel: "Delete task",
       onConfirm: () => {
         beforeDelete?.()
         remove(task)

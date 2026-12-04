@@ -23,6 +23,8 @@ pub fn register_capture_shortcut(app: &AppHandle, shortcut: &str) -> AppResult<(
         .and(previous)
         .map_err(|error| {
             log::warn!("{error}");
-            AppError::Invalid("Another application already uses that shortcut.".into())
+            AppError::Invalid(
+                "Another application already uses this shortcut. Choose a different one.".into(),
+            )
         })
 }

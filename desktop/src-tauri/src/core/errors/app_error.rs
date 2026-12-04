@@ -11,15 +11,15 @@ pub enum AppError {
     Invalid(String),
     #[error("{0}")]
     External(String),
-    #[error("The local database could not complete the operation.")]
+    #[error("Your data could not be saved. Please try again.")]
     Database(#[from] sqlx::Error),
-    #[error("The local database could not be updated to this version.")]
+    #[error("Your data could not be updated to this version of nx-todo.")]
     Migration(#[from] sqlx::migrate::MigrateError),
-    #[error("The received data has an unexpected format.")]
+    #[error("nx-todo could not read the answer from the other app.")]
     Format(#[from] serde_json::Error),
-    #[error("The file could not be read or written.")]
+    #[error("The file could not be opened or saved.")]
     File(#[from] std::io::Error),
-    #[error("The desktop could not complete the operation.")]
+    #[error("Something went wrong. Please try again.")]
     Desktop(#[from] tauri::Error),
 }
 

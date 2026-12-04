@@ -19,7 +19,9 @@ test("assigns a task to an app and takes it away", async ({ app }) => {
   await app.keyboard.press("a")
   await app.keyboard.type("remove eng")
   await app.keyboard.press("Enter")
-  await expect(app.getByRole("alertdialog")).toContainText("stays in Linear")
+  await expect(app.getByRole("alertdialog")).toContainText(
+    "will not be deleted from Linear"
+  )
   await app.keyboard.press("Meta+Enter")
   await expect(card(app, "Review design")).toBeHidden()
 })

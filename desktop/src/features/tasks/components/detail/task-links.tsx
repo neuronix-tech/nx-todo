@@ -52,7 +52,7 @@ export function TaskLinks({ task }: { task: Task }) {
         onClick={() => openAttach(task.id)}
       >
         <IconPlugConnected />
-        Attach
+        Link to an app
         <Kbd className="ml-auto">{shortcut}</Kbd>
       </Button>
     </TaskSection>

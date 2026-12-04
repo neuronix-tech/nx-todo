@@ -38,15 +38,15 @@ export function useSetIntegrationEnabled() {
 
   function describeDisconnect(provider: Provider): string {
     if (provider === "link") {
-      return "The links in your tasks stay. You cannot attach others until you connect it again."
+      return "The links in your tasks will stay, but you won't be able to add new ones."
     }
     const { label } = INTEGRATION_DETAILS[provider]
     const count = tasks.filter(({ resources }) =>
       resources.some((resource) => resource.provider === provider)
     ).length
-    const kept = `Nothing is deleted in ${label}.`
+    const kept = `Nothing will be deleted in ${label}.`
     if (count === 0) return kept
-    return `${countOf(count, "tasks")} linked to it will stay here but stop following ${label}. ${kept}`
+    return `The ${countOf(count, "tasks")} linked to ${label} will stay in nx-todo but won't update anymore. ${kept}`
   }
 
   function setEnabled(change: Change) {
@@ -57,7 +57,7 @@ export function useSetIntegrationEnabled() {
     confirm({
       title: `Disconnect ${INTEGRATION_DETAILS[change.provider].label}?`,
       description: describeDisconnect(change.provider),
-      confirmLabel: "Disconnect",
+      confirmLabel: `Disconnect ${INTEGRATION_DETAILS[change.provider].label}`,
       onConfirm: () => mutate(change),
     })
   }

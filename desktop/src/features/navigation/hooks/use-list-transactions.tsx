@@ -67,19 +67,22 @@ export function useListTransactions(): GlobalTransaction[] {
     ...(hasFilters ? filtered : []),
     {
       code: "VI04",
-      title: "Show tasks by several filters",
+      title: "Show tasks that match several filters",
       area: "Views",
       icon: <IconListSearch />,
-      ask: { placeholder: "Write them together, like urgent today..." },
+      ask: { placeholder: "Type your filters, for example: urgent today" },
       run: (search) => {
         const [list] = findLists(search)
         if (list) list.open()
-        else errorToast(`No filters match “${search}”.`)
+        else
+          errorToast(
+            `No filters match “${search}”. Try something like “urgent today”.`
+          )
       },
     },
     ...DUE_FILTERS.map((due, index) => ({
       code: `VI${10 + index}`,
-      title: `Show ${due.label.toLowerCase()}`,
+      title: due.action,
       area: "Due tasks",
       icon: <DueLevelIcon level={due.level} />,
       run: () => runOnList(() => showOnly("due", due.value)),

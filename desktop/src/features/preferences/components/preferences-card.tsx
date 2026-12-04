@@ -51,7 +51,7 @@ export function PreferencesCard() {
       />
       <SettingRow
         label="Quick capture"
-        hint="Creates a task from any application."
+        hint="Press this shortcut in any application to create a task."
         control={
           <ShortcutRecorder
             label="Quick capture"

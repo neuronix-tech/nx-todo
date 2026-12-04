@@ -35,7 +35,7 @@ export function ShortcutsDialog() {
       isOpen={isOpen}
       onOpenChange={setOpen}
       title="Keyboard shortcuts"
-      description="Change them in Settings."
+      description="You can change these shortcuts in Settings."
       size="3xl"
     >
       <div className="grid grid-cols-3 gap-8 overflow-y-auto px-4 pt-2 pb-5">

@@ -21,10 +21,10 @@ test("merges two tasks with the keyboard", async ({ app }) => {
 test("moves a source to another task", async ({ app }) => {
   await card(app, "Send proposal").click()
   await app.getByRole("button", { name: "Link options" }).click()
-  await app.getByRole("menuitem", { name: "Move to" }).click()
+  await app.getByRole("menuitem", { name: "Move to another task" }).click()
   await app.keyboard.type("fix login")
   await app.keyboard.press("Enter")
-  await expect(app.getByText("Source moved.")).toBeVisible()
+  await expect(app.getByText("Moved to another task.")).toBeVisible()
   await app.keyboard.press("Escape")
   await expect(card(app, "Fix login")).toContainText("+52 81")
 })
@@ -32,11 +32,11 @@ test("moves a source to another task", async ({ app }) => {
 test("asks about two tasks that may be the same", async ({ app }) => {
   await card(app, "Review design").click()
   const found = app.getByRole("list", { name: "Possible duplicates" })
-  await expect(found).toContainText("May be the same as NX-3 Fix login")
-  await found.getByRole("button", { name: "Keep apart" }).click()
+  await expect(found).toContainText("This may be a duplicate of NX-3 Fix login")
+  await found.getByRole("button", { name: "Not a duplicate" }).click()
   await expect(found).toBeHidden()
   await app.keyboard.press("Meta+5")
   await expect(
-    app.getByRole("switch", { name: "Join the same issue" })
+    app.getByRole("switch", { name: "Merge tasks with the same issue" })
   ).toBeChecked()
 })

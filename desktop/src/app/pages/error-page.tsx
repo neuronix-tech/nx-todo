@@ -12,7 +12,7 @@ export function ErrorPage() {
       <NoDataEmptyState
         icon={<IconAlertTriangle />}
         title="This page stopped working"
-        description="Your tasks are safe. Reload to continue."
+        description="Your tasks are safe. Reload the page to continue."
         action={
           <Button autoFocus onClick={() => window.location.assign("/")}>
             Reload

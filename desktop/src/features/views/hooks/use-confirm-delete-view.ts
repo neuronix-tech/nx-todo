@@ -9,9 +9,9 @@ export function useConfirmDeleteView() {
 
   return ({ id, name }: SavedView) =>
     confirm({
-      title: `Delete “${name}”?`,
-      description: "Only the saved filters are deleted. Its tasks stay.",
-      confirmLabel: "Delete",
+      title: `Delete the view “${name}”?`,
+      description: "Your tasks will not be deleted.",
+      confirmLabel: "Delete view",
       onConfirm: () => remove(id),
     })
 }

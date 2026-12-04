@@ -56,7 +56,7 @@ pub fn detect_link(input: &str) -> AppResult<DetectedLink> {
         "whatsapp" => DetectedLink::new("whatsapp", "WhatsApp", url.as_str()),
         "javascript" | "data" | "file" => {
             return Err(AppError::Invalid(
-                "That kind of link cannot be opened.".into(),
+                "This kind of link can't be opened.".into(),
             ));
         }
         scheme => DetectedLink::new("app", capitalize(scheme), url.as_str()),

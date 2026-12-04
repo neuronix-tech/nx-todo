@@ -29,7 +29,7 @@ export function SettingsPage() {
         {matches("Data backups export restore") && (
           <PageSection
             title="Data"
-            description="Everything lives on this Mac. A backup is saved every day and kept for two weeks."
+            description="All your data is stored on this Mac. nx-todo saves a backup every day and keeps it for two weeks."
           >
             <BackupsCard />
           </PageSection>

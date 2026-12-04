@@ -12,8 +12,10 @@ test("says what happens to the links of a task before deleting it", async ({
   await card(app, "Review design").hover()
   await app.keyboard.press("Backspace")
   const warning = app.getByRole("alertdialog")
-  await expect(warning).toContainText("Delete “Review design”?")
-  await expect(warning).toContainText("The issue stays in Linear.")
+  await expect(warning).toContainText("Delete the task “Review design”?")
+  await expect(warning).toContainText(
+    "The issue will not be deleted from Linear."
+  )
   await app.keyboard.press("Enter")
   await expect(warning).toBeHidden()
   await expect(card(app, "Review design")).toBeVisible()
@@ -31,14 +33,14 @@ test("asks from the menu, the page and search", async ({ app }) => {
   const warning = app.getByRole("alertdialog")
   await card(app, "Send proposal").click({ button: "right" })
   await app.getByRole("menuitem", { name: /Delete/ }).click()
-  await expect(warning).toContainText("It stays in WhatsApp.")
+  await expect(warning).toContainText("It will not be deleted from WhatsApp.")
   await app.keyboard.press("Escape")
   await expect(warning).toBeHidden()
 
   await card(app, "Send proposal").click()
   await app.getByRole("button", { name: "Link options" }).click()
-  await app.getByRole("menuitem", { name: "Detach" }).click()
-  await expect(warning).toContainText("It stays in WhatsApp.")
+  await app.getByRole("menuitem", { name: "Remove from task" }).click()
+  await expect(warning).toContainText("It will not be deleted from WhatsApp.")
   await app.keyboard.press("Escape")
   await expect(warning).toBeHidden()
   await app.getByRole("button", { name: "Delete task" }).click()
@@ -49,7 +51,7 @@ test("asks from the menu, the page and search", async ({ app }) => {
   await app.keyboard.press("Meta+k")
   await app.keyboard.type("TA13")
   await app.keyboard.press("Enter")
-  await expect(warning).toContainText("Delete “Send proposal”?")
+  await expect(warning).toContainText("Delete the task “Send proposal”?")
   await app.keyboard.press("Meta+Enter")
   await expect(app.getByText("Task deleted.")).toBeVisible()
 })
@@ -58,7 +60,7 @@ test("asks before disconnecting an app", async ({ app }) => {
   await app.keyboard.press("Meta+5")
   await app.getByRole("switch", { name: "Connect Linear" }).click()
   await expect(app.getByRole("alertdialog")).toContainText(
-    "Nothing is deleted in Linear."
+    "Nothing will be deleted in Linear."
   )
   await app.keyboard.press("Enter")
   await expect(app.getByRole("alertdialog")).toBeHidden()
@@ -76,10 +78,10 @@ test("asks before removing the tasks of an app from search", async ({
   await app.getByRole("option", { name: "Everything from Orca" }).waitFor()
   await app.keyboard.press("Enter")
   await expect(app.getByRole("alertdialog")).toContainText(
-    "Remove 2 tasks from Orca?"
+    "Delete the 2 tasks imported from Orca?"
   )
   await expect(app.getByRole("alertdialog")).toContainText(
-    "1 project left empty"
+    "1 empty project will be deleted too"
   )
 })
 
@@ -87,7 +89,7 @@ test("restores a deleted task from search", async ({ app }) => {
   await card(app, "Review design").hover()
   await app.keyboard.press("Backspace")
   await expect(app.getByRole("alertdialog")).toContainText(
-    "⌘Z brings it back. Later, use “Restore a deleted task” in ⌘K."
+    "You can undo this with ⌘Z."
   )
   await app.keyboard.press("Meta+Enter")
   await expect(card(app, "Review design")).toHaveCount(0)

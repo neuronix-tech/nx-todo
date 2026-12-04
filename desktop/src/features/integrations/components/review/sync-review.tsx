@@ -42,12 +42,12 @@ export function SyncReview({
   return (
     <PageSection
       title="Sync now"
-      description={`Choose the ${groupsLabel} you want from ${label}. Nothing is added until you press the button.`}
+      description={`Choose which ${groupsLabel} to import from ${label}. Nothing is imported until you click the button.`}
       actions={
         chosen.length > 0 && (
           <Button disabled={!canAdd} onClick={handleAdd}>
             {isPending && <Spinner />}
-            Add {countOf(chosen.length, itemsLabel)}
+            Import {countOf(chosen.length, itemsLabel)}
             <Kbd>⌘↵</Kbd>
           </Button>
         )

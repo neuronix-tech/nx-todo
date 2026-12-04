@@ -45,7 +45,7 @@ export function IntegrationPage() {
             {integration.mappings.length > 0 && (
               <PageSection
                 title="Statuses"
-                description={`Choose the status that matches each ${detail.itemLabel}. Ignored ones are left out.`}
+                description={`Choose which status your tasks get for each ${detail.itemLabel}.`}
               >
                 <SettingsCard>
                   {integration.mappings.map((mapping) => (

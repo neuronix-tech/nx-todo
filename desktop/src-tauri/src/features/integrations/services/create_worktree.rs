@@ -46,15 +46,19 @@ pub async fn create_worktree(
 
     let _lock = context.sync_lock.lock().await;
     let reply: Value = context.orca.call(&args).await?;
-    let path = reply["worktree"]["path"]
-        .as_str()
-        .ok_or_else(|| AppError::External("Orca did not return the new worktree.".into()))?;
+    let path = reply["worktree"]["path"].as_str().ok_or_else(|| {
+        AppError::External(
+            "Orca didn't confirm the new worktree. Check in Orca if it was created.".into(),
+        )
+    })?;
     let worktree = Worktree::list(context)
         .await?
         .into_iter()
         .find(|worktree| worktree.path == path)
         .ok_or_else(|| {
-            AppError::External("The new worktree is not on the Orca board yet.".into())
+            AppError::External(
+                "The worktree was created, but it isn't on your Orca board yet.".into(),
+            )
         })?;
     attach_worktree(context, task_id, &worktree).await?;
     let started_status = list_mappings(&context.db, Provider::Orca)

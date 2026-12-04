@@ -33,7 +33,8 @@ export function useIntegrationTransactions(): GlobalTransaction[] {
     ({ provider, groups }: { provider: Provider; groups: string[] }) =>
       addNewItems(provider, groups),
     {
-      onSuccess: (count) => successToast(`${countOf(count, "items")} added.`),
+      onSuccess: (count) =>
+        successToast(`${countOf(count, "items")} imported.`),
     }
   )
   const { mutate: addGroup } = useDesktopMutation(
@@ -43,7 +44,10 @@ export function useIntegrationTransactions(): GlobalTransaction[] {
     },
     {
       onSuccess: (count, { group }) =>
-        successToast(`${group} chosen.`, `${countOf(count, "items")} added.`),
+        successToast(
+          `${group} was added.`,
+          `${countOf(count, "items")} imported.`
+        ),
     }
   )
   const { data: preferences } = usePreferences()
@@ -68,8 +72,8 @@ export function useIntegrationTransactions(): GlobalTransaction[] {
   return [
     {
       code: "IN02",
-      title: "Check apps for changes",
-      keywords: "sync now refresh",
+      title: "Sync all apps now",
+      keywords: "check changes refresh",
       area: "Integrations",
       icon: <IconRefresh />,
       run: () => sync(),
@@ -100,7 +104,7 @@ export function useIntegrationTransactions(): GlobalTransaction[] {
         const { label, codePrefix, itemsLabel } = INTEGRATION_DETAILS[provider]
         return {
           code: `${codePrefix}03`,
-          title: `Add ${countOf(newItems, `new ${itemsLabel}`)} from ${label}`,
+          title: `Import ${countOf(newItems, `new ${itemsLabel}`)} from ${label}`,
           area: "Integrations",
           keywords: "sync now import",
           icon: <ResourceIcon provider={provider} />,
@@ -112,7 +116,7 @@ export function useIntegrationTransactions(): GlobalTransaction[] {
       const groups = available[index]?.data?.groups ?? []
       return {
         code: `${codePrefix}10`,
-        title: `Add a ${groupLabel} from ${label}`,
+        title: `Import a ${groupLabel} from ${label}`,
         area: "Integrations",
         keywords: "choose sync import",
         icon: <ResourceIcon provider={provider} />,
@@ -130,11 +134,11 @@ export function useIntegrationTransactions(): GlobalTransaction[] {
       const groups = added[index]?.data ?? []
       return {
         code: `${codePrefix}09`,
-        title: `Remove unchanged tasks from ${label}`,
+        title: `Delete tasks imported from ${label}`,
         area: "Integrations",
         icon: <ResourceIcon provider={provider} />,
         ask: {
-          placeholder: "Choose what to remove...",
+          placeholder: "Choose which tasks to delete...",
           options: [
             { value: EVERYTHING, label: `Everything from ${label}` },
             ...groups.map(({ id, tasks }) => ({

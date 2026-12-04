@@ -73,7 +73,7 @@ async fn change_items(
         .collect();
     if items.is_empty() {
         return Err(AppError::Invalid(format!(
-            "The task has nothing from {}.",
+            "This task isn't linked to {}.",
             change.provider.label()
         )));
     }

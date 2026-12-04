@@ -27,7 +27,7 @@ pub async fn replace_blockers(
         .await?;
         if closes_a_loop {
             return Err(AppError::Invalid(
-                "Those tasks would end up waiting for each other.".into(),
+                "These tasks can't block each other.".into(),
             ));
         }
         sqlx::query(

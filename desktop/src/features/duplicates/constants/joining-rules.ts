@@ -11,13 +11,13 @@ export const JOINING_RULES: JoiningRuleDetail[] = [
   {
     rule: "issue",
     code: "IN03",
-    label: "Join the same issue",
-    hint: "An issue, its worktrees and its pull requests are one task.",
+    label: "Merge tasks with the same issue",
+    hint: "An issue, its worktrees and its pull requests become one task.",
   },
   {
     rule: "branch",
     code: "IN04",
-    label: "Join the same branch",
-    hint: "A worktree and a pull request of one branch are one task.",
+    label: "Merge tasks with the same branch",
+    hint: "A worktree and a pull request with the same branch become one task.",
   },
 ]

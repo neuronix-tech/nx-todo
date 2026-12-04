@@ -43,7 +43,7 @@ export function AutomationsPage() {
           <NoDataEmptyState
             icon={<IconBolt />}
             title="No automations yet"
-            description="Let nx-todo do the repetitive part: move a task when its work is done, or get notified when something becomes urgent."
+            description="Automations do repetitive work for you, like moving a task when it's done or notifying you when something is urgent."
             action={
               <Button
                 variant="outline"

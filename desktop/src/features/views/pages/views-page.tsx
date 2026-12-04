@@ -38,7 +38,7 @@ export function ViewsPage() {
           <NoDataEmptyState
             icon={<IconStack2 />}
             title="No views yet"
-            description="Filter your tasks and choose “Save view” to keep that list here."
+            description="Filter your tasks and click “Save view” to find that list here."
           />
         ) : (
           <PageContent>

@@ -18,7 +18,7 @@ export function MoveSourceDialog() {
   const { mutate: move } = useMoveSource()
   const ownTask = {
     value: OWN_TASK,
-    label: "A task of its own",
+    label: "Create a new task for it",
     icon: <IconPlus />,
   }
   const hasOthers = (task?.resources.length ?? 0) > 1
@@ -32,12 +32,12 @@ export function MoveSourceDialog() {
     <CommandDialog
       open={source !== null}
       onOpenChange={closeMove}
-      title={`Move ${shown?.title}`}
-      description="Choose its task"
+      title={`Move “${shown?.title}”`}
+      description="Choose where to move it"
     >
       <OptionList
         key={shown?.id}
-        placeholder={`Move ${shown?.title} to...`}
+        placeholder={`Choose a task for “${shown?.title}”...`}
         options={hasOthers ? [ownTask, ...tasks] : tasks}
         selected={[]}
         onSelect={handleSelect}

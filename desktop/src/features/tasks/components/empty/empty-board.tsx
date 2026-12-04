@@ -13,8 +13,8 @@ export function EmptyBoard() {
   return (
     <NoDataEmptyState
       icon={<IconChecklist />}
-      title="Your board is empty"
-      description="Create a task, or connect your apps to bring in the work you already have."
+      title="You have no tasks here"
+      description="Create your first task, or connect an app to import your existing work."
       action={
         <div className="flex items-center gap-2">
           <Button variant="outline" render={<Link to="/integrations" />}>

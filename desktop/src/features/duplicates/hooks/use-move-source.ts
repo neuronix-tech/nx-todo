@@ -20,7 +20,7 @@ export function useMoveSource() {
       onSuccess: (record, { source }) => {
         const revert = () => undoMove(record)
         remember({ title: source.title, revert })
-        successToast("Source moved.", source.title, {
+        successToast("Moved to another task.", source.title, {
           label: "Undo",
           onClick: () => void revert(),
         })

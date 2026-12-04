@@ -10,10 +10,10 @@ import { SettingRow } from "@/components/data-display/setting-rows"
 import { Button } from "@/components/ui/button"
 
 const HINTS: Record<NotificationAccess, string> = {
-  allowed: "On. Automations can notify you.",
-  denied: "Off. Turn them on in System Settings.",
-  notAsked: "Let automations notify you.",
-  unavailable: "Only available in the installed application.",
+  allowed: "Notifications are on.",
+  denied: "Notifications are off. You can turn them on in System Settings.",
+  notAsked: "Let your automations send you notifications.",
+  unavailable: "Notifications only work in the installed application.",
 }
 
 export function NotificationsRow() {
@@ -45,7 +45,7 @@ export function NotificationsRow() {
         ) : (
           access !== "unavailable" && (
             <Button variant="outline" size="sm" onClick={() => openSettings()}>
-              System Settings
+              Open System Settings
             </Button>
           )
         )

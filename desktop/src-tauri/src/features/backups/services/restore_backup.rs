@@ -14,7 +14,7 @@ const REPLACED_FILE: &str = "nx-todo.before-restore.db";
 pub async fn stage_restore(data_dir: &Path, source: &Path) -> AppResult<()> {
     if !is_backup(source).await {
         return Err(AppError::Invalid(
-            "That file is not an nx-todo backup.".into(),
+            "This file is not an nx-todo backup.".into(),
         ));
     }
     fs::copy(source, data_dir.join(PENDING_FILE))?;

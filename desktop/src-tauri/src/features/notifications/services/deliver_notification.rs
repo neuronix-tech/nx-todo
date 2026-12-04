@@ -28,7 +28,7 @@ pub async fn deliver_notification(
         }
         _ => {
             return Err(AppError::External(
-                "Notifications are off. Turn them on in Settings.".into(),
+                "Notifications are off. You can turn them on in Settings.".into(),
             ));
         }
     }

@@ -27,8 +27,8 @@ export function DuplicateRow({
   const { openTask } = useOpenTask()
   const { mutate: separate, isPending } = useDesktopMutation(keepApart)
   const names = showsBoth
-    ? `${taskCode(task)} ${task.title} and ${taskCode(other)} ${other.title}`
-    : `May be the same as ${taskCode(other)} ${other.title}`
+    ? `${taskCode(task)} ${task.title} may be a duplicate of ${taskCode(other)} ${other.title}`
+    : `This may be a duplicate of ${taskCode(other)} ${other.title}`
 
   return (
     <li className="flex min-h-9 items-center gap-2 rounded-md border border-dashed px-2.5 py-1 text-xs">
@@ -48,14 +48,14 @@ export function DuplicateRow({
           disabled={isPending}
           onClick={() => separate(duplicate.resourceId)}
         >
-          Keep apart
+          Not a duplicate
         </Button>
         <Button
           variant="outline"
           size="sm"
           onClick={() => askToMerge(task, other)}
         >
-          Merge
+          Merge tasks
         </Button>
       </span>
     </li>

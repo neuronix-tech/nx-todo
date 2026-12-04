@@ -74,7 +74,7 @@ export function useTaskEntries({
           id: `move ${resource.id}`,
           group,
           icon,
-          title: `Move ${resource.title} to another task`,
+          title: `Move “${resource.title}” to another task`,
           keywords: "split separate source duplicate",
           code: "TA15",
           select: () => onRun(() => openMove(resource)),

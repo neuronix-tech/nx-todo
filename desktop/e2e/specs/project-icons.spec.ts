@@ -6,7 +6,7 @@ test("changes the icon of a project with the keyboard", async ({ app }) => {
   await app.keyboard.press("Enter")
   await app.keyboard.type("client")
   await app.keyboard.press("Enter")
-  await expect(app.getByPlaceholder(/^Search, or type letters/)).toBeFocused()
+  await expect(app.getByPlaceholder(/^Search icons/)).toBeFocused()
   await app.keyboard.type("🦆")
   await app.keyboard.press("Enter")
   const sidebar = app.locator("[data-slot=sidebar-container]")

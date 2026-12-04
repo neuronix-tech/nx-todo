@@ -40,7 +40,7 @@ export function AttachDialog() {
     <CommandDialog
       open={taskId !== null}
       onOpenChange={closeAttach}
-      title="Attach from your apps"
+      title="Link to an app"
       description={task?.title}
       className="top-[12%] sm:max-w-xl"
     >

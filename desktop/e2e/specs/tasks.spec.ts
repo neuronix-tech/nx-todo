@@ -30,7 +30,7 @@ test("refuses a shortcut that is taken", async ({ app }) => {
   await app.getByRole("button", { name: "Change shortcut: Status" }).click()
   await app.keyboard.press("p")
   await expect(
-    app.getByText("“Priority” already uses that shortcut.")
+    app.getByText("“Priority” already uses this shortcut. Choose another one.")
   ).toBeVisible()
 })
 

@@ -21,7 +21,7 @@ export function ShortcutsCard() {
     )
     if (owner) {
       errorToast(
-        `“${SHORTCUT_ACTIONS[owner].label}” already uses that shortcut.`
+        `“${SHORTCUT_ACTIONS[owner].label}” already uses this shortcut. Choose another one.`
       )
       return
     }

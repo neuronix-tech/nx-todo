@@ -20,7 +20,7 @@ function describeAdded(
 ): string {
   const { itemsLabel, groupsLabel } = INTEGRATION_DETAILS[provider]
   if (chosenGroups.length === 0) {
-    return `Nothing. Choose the ${groupsLabel} you want below.`
+    return `Nothing yet. Choose the ${groupsLabel} you want below.`
   }
   if (created.length === 0) return "Nothing new"
   const byStatus = statuses
@@ -79,29 +79,29 @@ export function describeSync(
   const created = items.filter((item) => item.joins === null)
   const joined = items.length - created.length
   const facts = [
-    { label: "Adds", value: describeAdded(integration, created, statuses) },
     {
-      label: "New projects",
+      label: "To import",
+      value: describeAdded(integration, created, statuses),
+    },
+    {
+      label: "Projects to create",
       value: describeProjects(integration, created, news),
     },
     {
-      label: "Attaches",
+      label: "To link",
       value: joined > 0 ? `${joined} to tasks you already have` : "",
     },
     {
-      label: "Already here",
-      value:
-        news.here.length > 0
-          ? `${countOf(news.here.length, itemsLabel)}, not added again`
-          : "",
+      label: "Already imported",
+      value: news.here.length > 0 ? countOf(news.here.length, itemsLabel) : "",
     },
-    { label: "Leaves out", value: describeSkipped(integration, news) },
+    { label: "Not imported", value: describeSkipped(integration, news) },
     {
       label: `Changes in ${label}`,
       value:
         push && integration.settings.pushStatus
-          ? `None now. Later: ${push.hint}`
-          : "None",
+          ? `Nothing changes now. ${push.hint}`
+          : "Nothing changes",
     },
   ]
   return facts.filter(({ value }) => value !== "")

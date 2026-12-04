@@ -30,7 +30,7 @@ export function DeleteStatusForm({ status }: { status: Status }) {
   return (
     <form onSubmit={handleSubmit}>
       <Field className="gap-1 px-4 py-2">
-        <FieldLabel>Move its tasks to</FieldLabel>
+        <FieldLabel>Where should its tasks go?</FieldLabel>
         <StatusPicker value={replacementId} onChange={setReplacementId} />
       </Field>
       <AppDialogFooter>
@@ -38,7 +38,7 @@ export function DeleteStatusForm({ status }: { status: Status }) {
           Cancel
         </Button>
         <Button type="submit" variant="destructive" isLoading={isPending}>
-          Delete
+          Delete status
         </Button>
       </AppDialogFooter>
     </form>

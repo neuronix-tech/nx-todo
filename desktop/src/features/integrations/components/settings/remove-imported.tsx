@@ -18,8 +18,8 @@ export function RemoveImported({ provider }: { provider: Provider }) {
 
   return (
     <PageSection
-      title="Added tasks"
-      description={`Remove what you don't want here. Your ${itemsLabel} stay in ${label}.`}
+      title="Delete imported tasks"
+      description={`Only the tasks in nx-todo are deleted. Your ${itemsLabel} stay in ${label}.`}
       actions={
         <Button
           variant="outline"
@@ -27,7 +27,7 @@ export function RemoveImported({ provider }: { provider: Provider }) {
           disabled={isPending}
           onClick={() => askToRemove({ provider, group: null })}
         >
-          Remove all
+          Delete all
         </Button>
       }
     >
@@ -36,16 +36,16 @@ export function RemoveImported({ provider }: { provider: Provider }) {
           <SettingRow
             key={id}
             label={id || "Other"}
-            hint={`${countOf(tasks, "tasks")} you haven't changed`}
+            hint={`${countOf(tasks, "tasks")} you haven't edited`}
             control={
               <Button
                 variant="outline"
                 size="sm"
-                aria-label={`Remove ${id}`}
+                aria-label={`Delete the tasks of ${id}`}
                 disabled={isPending}
                 onClick={() => askToRemove({ provider, group: id })}
               >
-                Remove
+                Delete
               </Button>
             }
           />

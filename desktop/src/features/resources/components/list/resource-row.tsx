@@ -77,7 +77,7 @@ export function ResourceRow({ resource }: { resource: Resource }) {
               <IconDots />
             </DropdownMenuTrigger>
           </Hint>
-          <DropdownMenuContent align="end" className="w-40">
+          <DropdownMenuContent align="end" className="w-48">
             {LOCAL_PROVIDERS.includes(resource.provider) && (
               <DropdownMenuItem onClick={() => reveal(resource.id)}>
                 <IconFolderOpen />
@@ -92,14 +92,14 @@ export function ResourceRow({ resource }: { resource: Resource }) {
             )}
             <DropdownMenuItem onClick={() => openMove(resource)}>
               <IconArrowRight />
-              Move to...
+              Move to another task
             </DropdownMenuItem>
             <DropdownMenuItem
               variant="destructive"
               onClick={() => askToDetach(resource)}
             >
               <IconTrash />
-              Detach
+              Remove from task
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

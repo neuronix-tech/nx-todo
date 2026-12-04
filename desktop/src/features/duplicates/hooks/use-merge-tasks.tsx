@@ -36,22 +36,22 @@ export function useMergeTasks() {
   return (kept: Task, joined: Task) =>
     confirm({
       title: `Merge “${joined.title}” into “${kept.title}”?`,
-      description: `They become one task, and nothing changes in your apps. ${undo} undoes it.`,
+      description: `They will become one task. You can undo this with ${undo}.`,
       consequences: [
         {
           id: "text",
           icon: <IconFileText className="size-4 shrink-0" />,
           title: "Text, notes, subtasks and tags",
-          text: "All of them are kept.",
+          text: "Nothing will be lost.",
         },
         ...joined.resources.map(({ id, provider, title }) => ({
           id,
           icon: <ResourceIcon provider={provider} />,
           title,
-          text: "Becomes one of its sources.",
+          text: "It will be linked to the merged task.",
         })),
       ],
-      confirmLabel: "Merge",
+      confirmLabel: "Merge tasks",
       variant: "default",
       onConfirm: () => merge({ kept, joined }),
     })

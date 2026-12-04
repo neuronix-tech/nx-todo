@@ -21,19 +21,19 @@ export const SHORTCUT_ACTIONS = {
   goToSettings: { label: "Settings", group: "pages", keys: "Mod+6" },
   openTask: { label: "Open", group: "task", keys: "Enter" },
   openFirstLink: {
-    label: "Open its first app",
+    label: "Open the first linked item",
     group: "task",
     keys: "Mod+Enter",
   },
-  openLinks: { label: "Open all its apps", group: "task", keys: "O" },
+  openLinks: { label: "Open all linked items", group: "task", keys: "O" },
   setStatus: { label: "Status", group: "task", keys: "S" },
   setPriority: { label: "Priority", group: "task", keys: "P" },
   setTags: { label: "Tags", group: "task", keys: "T" },
   setProject: { label: "Project", group: "task", keys: "R" },
   setDueDate: { label: "Due date", group: "task", keys: "D" },
   setBlockers: { label: "Blocked by", group: "task", keys: "B" },
-  mergeTask: { label: "Merge", group: "task", keys: "M" },
-  attachLink: { label: "Attach", group: "task", keys: "A" },
+  mergeTask: { label: "Merge with another task", group: "task", keys: "M" },
+  attachLink: { label: "Link to an app", group: "task", keys: "A" },
   deleteTask: { label: "Delete", group: "task", keys: "Backspace" },
 } as const
 
@@ -48,7 +48,7 @@ export const SHORTCUT_ACTION_IDS =
 
 export const FIXED_SHORTCUTS = [
   { label: "Toggle sidebar", group: "anywhere", keys: "[" },
-  { label: "Up one level", group: "pages", keys: "Esc" },
+  { label: "Go up one level", group: "pages", keys: "Esc" },
   { label: "Move between tasks", group: "task", keys: "↑+↓+←+→" },
-  { label: "Next or previous", group: "task", keys: "Mod+↑+↓" },
+  { label: "Open the next or previous task", group: "task", keys: "Mod+↑+↓" },
 ] as const

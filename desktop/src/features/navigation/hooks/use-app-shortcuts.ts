@@ -48,9 +48,9 @@ async function undoLast() {
   if (!entry) return
   try {
     await entry.revert()
-    successToast("Change undone.", entry.title)
+    successToast("The change was undone.", entry.title)
   } catch {
-    errorToast("That change can no longer be undone.", entry.title)
+    errorToast("This change can't be undone anymore.", entry.title)
   }
 }
 

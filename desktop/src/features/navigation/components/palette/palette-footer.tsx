@@ -2,8 +2,8 @@ import { Kbd } from "@/components/ui/kbd"
 
 const ROOT_KEYS = [
   { keys: "↵", label: "Run" },
-  { keys: "⇥", label: "Actions of a task" },
-  { keys: ">", label: "Only transactions" },
+  { keys: "⇥", label: "Show task actions" },
+  { keys: ">", label: "Show only transactions" },
 ]
 
 const SCOPE_KEYS = [

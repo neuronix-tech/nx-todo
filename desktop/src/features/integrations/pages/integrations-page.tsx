@@ -20,7 +20,7 @@ export function IntegrationsPage() {
       <PageContent>
         <PageSection
           title="Your apps"
-          description="What you connect is available in every task, search and automation."
+          description="Connect the apps you use to work with them from your tasks."
         >
           <DataLoading isLoading={isLoading}>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-3">

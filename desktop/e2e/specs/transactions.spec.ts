@@ -41,7 +41,7 @@ test("goes into a task with Tab and back with Backspace", async ({ app }) => {
   await app.keyboard.press("Tab")
   await expect(app.getByPlaceholder(/What do you want/)).toBeFocused()
   await app.keyboard.press("Backspace")
-  await expect(app.getByPlaceholder(/Search, or type a code/)).toBeFocused()
+  await expect(app.getByPlaceholder(/^Search for tasks/)).toBeFocused()
 })
 
 test("shows only transactions after >", async ({ app }) => {

@@ -15,8 +15,8 @@ export function IntegrationActions({ provider }: { provider: Provider }) {
 
   return (
     <PageSection
-      title="What you can do"
-      description="From a task, from search with its code, or in an automation."
+      title="Available actions"
+      description="You can use these actions in a task, in search (⌘K) and in automations."
     >
       <SettingsCard>
         {actions.map(({ action }) => (

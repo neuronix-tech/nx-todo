@@ -147,7 +147,8 @@ pub async fn run_pull_request_action(
         .await?;
     if reply.values().any(Option::is_none) {
         return Err(AppError::External(
-            "GitHub did not accept the change. Check that you can review that repository.".into(),
+            "GitHub rejected the change. Check that you have permission to review this repository."
+                .into(),
         ));
     }
     Ok(format!("{message} {id}"))

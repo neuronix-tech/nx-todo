@@ -12,7 +12,7 @@ Two rules join tasks after a sync. Both are in Integrations and can be turned of
   shares, like `main`.
 
 A task with its own notes, subtasks or text is never joined into another by itself. Two like that
-show "May be the same", with "Merge" and "Keep apart".
+show "This may be a duplicate", with "Merge tasks" and "Not a duplicate".
 
 ## By hand
 

@@ -23,7 +23,11 @@ pub async fn run_script(script: &str, task: &Task) -> AppResult<()> {
         .spawn()?;
     let output = timeout(SCRIPT_LIMIT, child.wait_with_output())
         .await
-        .map_err(|_| AppError::External("The script took more than five minutes.".into()))??;
+        .map_err(|_| {
+            AppError::External(
+                "The command was stopped because it took more than five minutes.".into(),
+            )
+        })??;
     if output.status.success() {
         return Ok(());
     }
@@ -33,7 +37,7 @@ pub async fn run_script(script: &str, task: &Task) -> AppResult<()> {
         .take(MESSAGE_LIMIT)
         .collect();
     Err(AppError::External(if reason.is_empty() {
-        "The script failed.".into()
+        "The command failed.".into()
     } else {
         reason
     }))

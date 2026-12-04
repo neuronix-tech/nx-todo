@@ -38,19 +38,21 @@ impl OrcaCli {
     pub async fn call<T: DeserializeOwned>(&self, args: &[&str]) -> AppResult<T> {
         if !self.path.exists() {
             return Err(AppError::External(
-                "Orca is not installed on this Mac.".into(),
+                "Install Orca on this Mac to connect it.".into(),
             ));
         }
         let args: Vec<&str> = args.iter().copied().chain(["--json"]).collect();
         let output = run_command(&self.path, &args, CALL_LIMIT).await?;
         let reply: OrcaReply<T> = serde_json::from_str(&output.stdout).map_err(|error| {
             log::warn!("{error}: {}", output.stderr);
-            AppError::External("Orca is not responding. Check that it is open.".into())
+            AppError::External("Orca isn't responding. Make sure it's open, then try again.".into())
         })?;
         match (reply.result, reply.error) {
             (Some(result), _) => Ok(result),
             (None, Some(failure)) => Err(AppError::External(failure.message)),
-            (None, None) => Err(AppError::External("Orca returned an empty answer.".into())),
+            (None, None) => Err(AppError::External(
+                "Orca didn't answer. Please try again.".into(),
+            )),
         }
     }
 }

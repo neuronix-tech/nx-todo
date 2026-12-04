@@ -12,11 +12,11 @@ export function useDetachResource() {
     const { id, title, provider, externalId } = resource
     const kept = whatStays(provider)
     confirm({
-      title: `Detach “${title}”?`,
+      title: `Remove “${title}” from this task?`,
       description: externalId
-        ? `${kept} The task stops following it, and it is not added again by itself.`
+        ? `${kept} This task will no longer show its changes.`
         : kept,
-      confirmLabel: "Detach",
+      confirmLabel: "Remove from task",
       onConfirm: () => detach(id),
     })
   }

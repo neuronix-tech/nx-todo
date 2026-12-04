@@ -41,6 +41,6 @@ export const ACTIONS: (StepDetail & { kind: Action["kind"] })[] = [
     provider: "linear",
   },
   { kind: "runScript", label: "Run command", valueKind: "script" },
-  { kind: "openLinks", label: "Open its apps", valueKind: null },
-  { kind: "notify", label: "Notify me", valueKind: null },
+  { kind: "openLinks", label: "Open its linked items", valueKind: null },
+  { kind: "notify", label: "Send me a notification", valueKind: null },
 ]

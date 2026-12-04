@@ -80,7 +80,7 @@ const FIELDS: FieldTransaction[] = [
   },
   {
     code: "TA09",
-    title: "Set blocked by",
+    title: "Set the tasks that block it",
     field: "blockers",
     shortcut: "setBlockers",
     icon: IconLock,
@@ -121,7 +121,7 @@ export function useTaskTransactions(): TaskTransaction[] {
       ? [
           {
             code: "LI01",
-            title: "New issue from the task",
+            title: "Create an issue from the task",
             area: "Linear",
             icon: <ResourceIcon provider="linear" />,
             ask: {
@@ -140,7 +140,7 @@ export function useTaskTransactions(): TaskTransaction[] {
       ? [
           {
             code: "OR01",
-            title: "New worktree from the task",
+            title: "Create a worktree from the task",
             area: "Orca",
             icon: <ResourceIcon provider="orca" />,
             ask: {
@@ -176,16 +176,16 @@ export function useTaskTransactions(): TaskTransaction[] {
     })),
     {
       code: "TA10",
-      title: "Attach from your apps",
+      title: "Link the task to an app",
       area: "Tasks",
-      keywords: "assign unassign app integration remove",
+      keywords: "attach assign unassign app integration remove",
       icon: <IconPlugConnected />,
       shortcut: "attachLink",
       runOn: (task) => openAttach(task.id),
     },
     {
       code: "TA11",
-      title: "Open its first app",
+      title: "Open its first linked item",
       area: "Tasks",
       icon: <IconExternalLink />,
       shortcut: "openFirstLink",
@@ -196,7 +196,7 @@ export function useTaskTransactions(): TaskTransaction[] {
     },
     {
       code: "TA12",
-      title: "Open all its apps",
+      title: "Open all its linked items",
       area: "Tasks",
       icon: <IconExternalLink />,
       shortcut: "openLinks",

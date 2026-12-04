@@ -24,7 +24,7 @@ export function JoiningSection() {
   return (
     <PageSection
       title="Duplicates"
-      description="What becomes one task by itself. You can always merge tasks or move a source, and what you decide stays."
+      description="Choose when nx-todo merges duplicate tasks for you. You can also merge or separate any task yourself."
     >
       <SettingsCard>
         {JOINING_RULES.map(({ rule, label, hint }) => (

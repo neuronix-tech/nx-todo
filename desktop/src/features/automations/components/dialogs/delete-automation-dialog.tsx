@@ -20,9 +20,9 @@ export function DeleteAutomationDialog() {
     <ConfirmDialog
       isOpen={deleting !== null}
       onOpenChange={closeDelete}
-      title={`Delete “${automation?.name}”?`}
-      description="It stops running and its history is deleted."
-      confirmLabel="Delete"
+      title={`Delete the automation “${automation?.name}”?`}
+      description="It will stop running, and its history will be deleted. You can't undo this."
+      confirmLabel="Delete automation"
       onConfirm={() => automation && mutate(automation.id)}
     />
   )

@@ -49,7 +49,7 @@ export function ProjectList({ matches }: ProjectListProps) {
       <NoDataEmptyState
         icon={<IconFolder />}
         title="No projects yet"
-        description="Create one to group tasks and see them on their own page."
+        description="Create a project to group related tasks."
       />
     )
   }
@@ -95,8 +95,8 @@ export function ProjectList({ matches }: ProjectListProps) {
       <AppDialog
         isOpen={merging !== null}
         onOpenChange={() => setMerging(null)}
-        title={`Merge “${merged?.name}”`}
-        description="Its tasks and everything imported for it move to the other project."
+        title={`Merge the project “${merged?.name}”`}
+        description="All its tasks will move to the project you choose, and this project will be deleted."
         size="sm"
       >
         {merged && (
@@ -110,9 +110,9 @@ export function ProjectList({ matches }: ProjectListProps) {
       <ConfirmDialog
         isOpen={deleting !== null}
         onOpenChange={() => setDeleting(null)}
-        title={`Delete “${deleted?.name}”?`}
-        description="Its tasks stay, without a project."
-        confirmLabel="Delete"
+        title={`Delete the project “${deleted?.name}”?`}
+        description="Its tasks won't be deleted. They will have no project."
+        confirmLabel="Delete project"
         onConfirm={() => deleted && remove(deleted.id)}
       />
     </EditableList>

@@ -63,7 +63,7 @@ export function TaskContent({ task }: { task: Task }) {
                 text={text}
                 field="notes"
                 label="Notes"
-                placeholder="Write notes only you will see..."
+                placeholder="Write private notes..."
               />
             )}
           </TaskSection>

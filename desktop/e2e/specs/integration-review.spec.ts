@@ -5,7 +5,9 @@ test("adds only the projects that were chosen", async ({ app }) => {
   await app.keyboard.type("connect github")
   await app.keyboard.press("Enter")
   const page = app.getByRole("region", { name: "GitHub" })
-  await expect(page.getByText("Nothing. Choose the repositories")).toBeVisible()
+  await expect(
+    page.getByText("Nothing yet. Choose the repositories")
+  ).toBeVisible()
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0)
   await app.keyboard.press("Meta+Enter")
   expect(await app.evaluate("window.board.commands")).not.toContain(
@@ -16,7 +18,7 @@ test("adds only the projects that were chosen", async ({ app }) => {
   await app.keyboard.press("Enter")
   await expect(page.getByText("1 pull request: 1 in To do")).toBeVisible()
   await expect(page.getByText("1 in Draft")).toBeVisible()
-  await expect(page.getByText("1 pull request, not added again")).toBeVisible()
+  await expect(page.getByText("Already imported")).toBeVisible()
   await app.keyboard.press("ArrowDown")
   const item = page.getByRole("checkbox", { name: "Add export" })
   await expect(item).toBeFocused()
@@ -39,7 +41,7 @@ test("adds a project from search", async ({ app }) => {
   await app.getByRole("option", { name: "site" }).waitFor()
   await app.keyboard.type("site")
   await app.keyboard.press("Enter")
-  await expect(app.getByText("1 item added.")).toBeVisible()
+  await expect(app.getByText("1 item imported.")).toBeVisible()
   await app.keyboard.press("Meta+1")
   await expect(card(app, "Fix totals")).toBeVisible()
   await expect(card(app, "Add export")).toBeHidden()
