@@ -40,7 +40,7 @@ export function ResourceChip({ resource, taskTitle }: ResourceChipProps) {
         aria-label={`Open ${details}`}
         onClick={handleClick}
         onPointerDown={(event) => event.stopPropagation()}
-        className="flex h-6 max-w-full min-w-0 items-center gap-1.5 rounded-md border bg-background px-1.5 text-[0.6875rem] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        className="flex h-6 max-w-full min-w-0 items-center gap-1.5 rounded-md border bg-background px-1.5 text-[0.6875rem] text-muted-foreground transition-colors hover:bg-accent"
       >
         <ResourceIcon provider={resource.provider} />
         <span className="truncate">{label}</span>

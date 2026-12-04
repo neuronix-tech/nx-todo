@@ -32,7 +32,7 @@ export function SidebarSection({ title, children }: SidebarSectionProps) {
             onClick={() => toggleGroup(title)}
           />
         }
-        className="group/label h-7 gap-1 text-[0.6875rem] hover:text-sidebar-foreground"
+        className="group/label h-7 gap-1 text-[0.6875rem]"
       >
         {title}
         <IconChevronRight

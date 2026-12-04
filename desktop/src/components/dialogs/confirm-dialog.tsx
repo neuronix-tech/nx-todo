@@ -1,5 +1,4 @@
-import type { KeyboardEvent } from "react"
-
+import { useConfirmKeys } from "@/hooks/dom/use-confirm-keys"
 import type { Consequence } from "@/store/confirm/confirm-store"
 
 import { ConsequenceList } from "@/components/dialogs/consequence-list"
@@ -34,19 +33,11 @@ export function ConfirmDialog({
   onConfirm,
   onOpenChange,
 }: ConfirmDialogProps) {
-  function handleKeyDown(event: KeyboardEvent) {
-    if (event.key !== "Enter" || !event.metaKey) return
-    event.preventDefault()
-    event.stopPropagation()
-    if (isOpen && !event.repeat) onConfirm()
-  }
+  useConfirmKeys({ isOpen, onConfirm, onCancel: () => onOpenChange(false) })
 
   return (
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
-      <AlertDialogContent
-        onKeyDownCapture={handleKeyDown}
-        className="data-[size=default]:sm:max-w-md"
-      >
+      <AlertDialogContent className="data-[size=default]:sm:max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle className="break-words">{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
