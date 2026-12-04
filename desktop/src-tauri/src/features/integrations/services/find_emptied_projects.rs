@@ -26,7 +26,7 @@ pub async fn find_emptied_projects(
     let mut projects = Vec::new();
     for id in emptied {
         let project: Option<Project> = sqlx::query_as(
-            "SELECT id, name FROM projects WHERE id = ?1
+            "SELECT id, name, icon, has_own_icon FROM projects WHERE id = ?1
                AND EXISTS (SELECT 1 FROM project_sources WHERE project_id = ?1)
                AND NOT EXISTS (SELECT 1 FROM saved_views WHERE instr(config, ?1) > 0)
                AND NOT EXISTS (SELECT 1 FROM automations WHERE instr(definition, ?1) > 0)",

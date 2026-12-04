@@ -23,7 +23,7 @@ pub async fn find_or_create_project(db: &SqlitePool, name: &str) -> AppResult<Pr
     .execute(db)
     .await?;
     Ok(
-        sqlx::query_as("SELECT id, name FROM projects WHERE name = ?")
+        sqlx::query_as("SELECT id, name, icon, has_own_icon FROM projects WHERE name = ?")
             .bind(name)
             .fetch_one(db)
             .await?,

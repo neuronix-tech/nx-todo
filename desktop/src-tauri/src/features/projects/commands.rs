@@ -2,7 +2,14 @@ use tauri::State;
 
 use crate::{
     core::{context::app_context::SharedContext, errors::app_error::AppResult},
-    features::projects::{models::project::Project, repository, services},
+    features::{
+        integrations::{models::provider::Provider, providers::orca::follow_icons::ICONS_READ_KEY},
+        preferences::repository::preferences::delete_preference,
+        projects::{
+            models::{project::Project, project_icon::ProjectIcon},
+            repository, services,
+        },
+    },
 };
 
 #[tauri::command]
@@ -43,6 +50,26 @@ pub async fn merge_projects(
     target_id: String,
 ) -> AppResult<()> {
     services::merge_projects::merge_projects(&context.db, &id, &target_id).await?;
+    context.notify_data_changed();
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn set_project_icon(
+    context: State<'_, SharedContext>,
+    id: String,
+    icon: ProjectIcon,
+) -> AppResult<()> {
+    repository::project_icons::save_icon(&context.db, &id, Some(&icon), true).await?;
+    context.notify_data_changed();
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn follow_project_icon(context: State<'_, SharedContext>, id: String) -> AppResult<()> {
+    repository::project_icons::save_icon(&context.db, &id, None, false).await?;
+    delete_preference(&context.db, ICONS_READ_KEY).await?;
+    context.request_sync(Provider::Orca);
     context.notify_data_changed();
     Ok(())
 }

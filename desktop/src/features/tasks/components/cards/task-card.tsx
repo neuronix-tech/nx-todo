@@ -8,6 +8,7 @@ import type { Task } from "@/types/bindings/tasks"
 
 import { TruncatedText } from "@/components/data-display/truncated-text"
 import { ResourceChip } from "@/features/resources/components/badges/resource-chip"
+import { ProjectIcon } from "@/features/projects/components/badges/project-icon"
 import { TagBadge } from "@/features/tags/components/badges/tag-badge"
 import { BlockedBadge } from "@/features/tasks/components/badges/blocked-badge"
 import { DueDateBadge } from "@/features/tasks/components/badges/due-date-badge"
@@ -47,7 +48,7 @@ export const TaskCard = memo(function TaskCard({
         <span className="shrink-0 font-mono">{taskCode(task)}</span>
         {project && (
           <>
-            <span aria-hidden>·</span>
+            <ProjectIcon icon={project.icon} className="size-3" />
             <TruncatedText text={project.name} />
           </>
         )}

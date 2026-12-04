@@ -35,6 +35,7 @@ cd "$(dirname "$0")"
 echo "$*" >> calls.txt
 case "$1 $2" in
   "worktree ps") cat worktrees.json ;;
+  "repo list") cat repos.json ;;
   "linear list-issues") cat issues.json ;;
   "linear team") cat states.json ;;
   "linear issue") cat issue.json ;;
@@ -68,6 +69,7 @@ impl Workspace {
         let workspace = Self { context, directory };
         workspace.reply("worktrees.json", &json!({ "worktrees": [] }));
         workspace.reply("issues.json", &json!({ "issues": [] }));
+        workspace.reply("repos.json", &json!({ "repos": [] }));
         workspace.reply(
             "states.json",
             &json!({ "states": [

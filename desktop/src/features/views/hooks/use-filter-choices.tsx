@@ -10,7 +10,8 @@ import type { ViewFilters } from "@/types/bindings/views"
 import { ToneDot } from "@/components/data-display/tone-dot"
 import type { PickerOption } from "@/components/forms/option-list"
 import { DueLevelIcon } from "@/features/tasks/components/badges/due-level-icon"
-import { IconFolder, IconHash } from "@tabler/icons-react"
+import { ProjectIcon } from "@/features/projects/components/badges/project-icon"
+import { IconHash } from "@tabler/icons-react"
 
 export interface FilterChoice extends PickerOption {
   key: keyof ViewFilters
@@ -56,13 +57,13 @@ export function useFilterChoices(): FilterChoice[] {
       label: name,
       icon: <IconHash className={toneClasses(color).text} />,
     })),
-    ...projects.map(({ id, name }) => ({
+    ...projects.map(({ id, name, icon }) => ({
       key: "projectIds" as const,
       group: "Project",
       page: "projects",
       value: id,
       label: name,
-      icon: <IconFolder className="text-muted-foreground" />,
+      icon: <ProjectIcon icon={icon} />,
     })),
     ...apps.map((app) => ({
       ...app,

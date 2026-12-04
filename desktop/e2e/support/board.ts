@@ -4,6 +4,7 @@ import type {
   NewItem,
   Provider,
 } from "@/types/bindings/integrations"
+import type { Project, ProjectIcon } from "@/types/bindings/projects"
 import type { NewTask, Task, TaskText } from "@/types/bindings/tasks"
 
 interface Board {
@@ -20,6 +21,7 @@ interface CommandArgs {
   externalId: string
   externalIds: string[]
   isEnabled: boolean
+  icon: ProjectIcon
   keptId: string
   joinedId: string
   resourceId: string
@@ -91,9 +93,12 @@ export function installBackend(tasks: Task[]) {
     position,
   }))
   const views: SavedView[] = []
+  function newProject(id: string, name: string): Project {
+    return { id, name, icon: null, hasOwnIcon: false }
+  }
   const projects = [
-    { id: "client", name: "Client" },
-    { id: "internal", name: "Internal" },
+    newProject("client", "Client"),
+    newProject("internal", "Internal"),
   ]
   const integrations = ["orca", "linear", "github", "link"].map((provider) => ({
     provider,
@@ -197,9 +202,15 @@ export function installBackend(tasks: Task[]) {
     list_statuses: () => statuses,
     list_projects: () => projects,
     create_project: ({ name }) => {
-      const project = { id: name, name }
+      const project = newProject(name, name)
       projects.push(project)
       return project
+    },
+    set_project_icon: ({ id, icon }) => {
+      for (const project of projects) {
+        if (project.id === id)
+          Object.assign(project, { icon, hasOwnIcon: true })
+      }
     },
     create_task_worktree: () => null,
     set_integration_enabled: ({ provider, isEnabled }) => {

@@ -4,6 +4,7 @@ use async_trait::async_trait;
 use serde_json::Value;
 
 use super::{
+    follow_icons::follow_icons,
     sync_worktrees::{default_status, import_worktrees, list_new_worktrees, sync_worktrees},
     worktree::Worktree,
     worktree_actions::{list_worktree_actions, read_worktree_details, run_worktree_action},
@@ -51,7 +52,8 @@ impl Integration for OrcaIntegration {
     }
 
     async fn sync(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<()> {
-        sync_worktrees(context, settings).await
+        sync_worktrees(context, settings).await?;
+        follow_icons(context).await
     }
 
     async fn list_new(&self, context: &AppContext) -> AppResult<NewItems> {

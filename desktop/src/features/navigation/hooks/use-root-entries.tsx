@@ -13,7 +13,8 @@ import { useViews } from "@/features/views/queries/use-views"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import type { Automation } from "@/types/bindings/automations"
 
-import { IconBolt, IconFolder, IconStack2 } from "@tabler/icons-react"
+import { ProjectIcon } from "@/features/projects/components/badges/project-icon"
+import { IconBolt, IconStack2 } from "@tabler/icons-react"
 
 interface RootEntriesOptions {
   hasTask: boolean
@@ -75,7 +76,7 @@ export function useRootEntries({
     ...projects.map((project) => ({
       id: `project ${project.id}`,
       group: "Go to",
-      icon: <IconFolder />,
+      icon: <ProjectIcon icon={project.icon} />,
       title: project.name,
       context: "Project page",
       select: () => onRun(() => void navigate(`/projects/${project.id}`)),

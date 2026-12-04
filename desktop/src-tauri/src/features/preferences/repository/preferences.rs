@@ -51,3 +51,11 @@ pub async fn save_preference(db: &SqlitePool, key: &str, value: &str) -> AppResu
     .await?;
     Ok(())
 }
+
+pub async fn delete_preference(db: &SqlitePool, key: &str) -> AppResult<()> {
+    sqlx::query("DELETE FROM preferences WHERE key = ?")
+        .bind(key)
+        .execute(db)
+        .await?;
+    Ok(())
+}

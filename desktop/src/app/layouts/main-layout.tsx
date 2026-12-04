@@ -15,6 +15,7 @@ import { AppSidebar } from "@/features/navigation/components/sidebar/app-sidebar
 import { WindowBar } from "@/features/navigation/components/window/window-bar"
 import { MoveSourceDialog } from "@/features/duplicates/components/dialogs/move-source-dialog"
 import { AttachDialog } from "@/features/integrations/components/attach/attach-dialog"
+import { ProjectIconDialog } from "@/features/projects/components/dialogs/project-icon-dialog"
 import { ShortcutsDialog } from "@/features/shortcuts/components/shortcuts-dialog"
 import { CreateTaskDialog } from "@/features/tasks/components/dialogs/create-task-dialog"
 import { TaskQuickPicker } from "@/features/tasks/components/dialogs/task-quick-picker"
@@ -55,6 +56,7 @@ export function MainLayout() {
       <TaskQuickPicker />
       <AttachDialog />
       <MoveSourceDialog />
+      <ProjectIconDialog />
       <CommandPalette />
       <ShortcutsDialog />
       <CurrentConfirmDialog />

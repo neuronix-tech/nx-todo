@@ -9,7 +9,7 @@ import { AppDialogFooter } from "@/components/dialogs/app-dialog"
 import { OptionPicker } from "@/components/forms/option-picker"
 import { Button } from "@/components/ui/button"
 import { Field, FieldLabel } from "@/components/ui/field"
-import { IconFolder } from "@tabler/icons-react"
+import { ProjectIcon } from "@/features/projects/components/badges/project-icon"
 
 interface MergeProjectFormProps {
   project: Project
@@ -43,12 +43,12 @@ export function MergeProjectForm({ project, onClose }: MergeProjectFormProps) {
             .map((current) => ({
               value: current.id,
               label: current.name,
-              icon: <IconFolder />,
+              icon: <ProjectIcon icon={current.icon} />,
             }))}
           selected={[targetId]}
           onChange={([next]) => next && setTargetId(next)}
         >
-          <IconFolder />
+          <ProjectIcon icon={target?.icon} />
           <span className="truncate">{target?.name ?? "Choose a project"}</span>
         </OptionPicker>
       </Field>

@@ -91,6 +91,8 @@ pub fn run() {
             preferences::commands::save_capture_shortcut,
             preferences::commands::save_page_settings,
             projects::commands::create_project,
+            projects::commands::follow_project_icon,
+            projects::commands::set_project_icon,
             projects::commands::delete_project,
             projects::commands::list_projects,
             projects::commands::merge_projects,

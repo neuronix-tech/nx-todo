@@ -3,6 +3,7 @@ import { useState } from "react"
 import { useProjects } from "@/features/projects/queries/use-projects"
 import { deleteProject } from "@/features/projects/services/delete-project"
 import { renameProject } from "@/features/projects/services/rename-project"
+import { useProjectIconStore } from "@/features/projects/store/project-icon-store"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { useLastPresent } from "@/hooks/dom/use-last-present"
 import type { Project } from "@/types/bindings/projects"
@@ -15,6 +16,9 @@ import { NoDataEmptyState } from "@/components/data-display/no-data-empty-state"
 import { AppDialog } from "@/components/dialogs/app-dialog"
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog"
 import { NameDialog } from "@/components/dialogs/name-dialog"
+import { Hint } from "@/components/feedback/hint"
+import { Button } from "@/components/ui/button"
+import { ProjectIcon } from "@/features/projects/components/badges/project-icon"
 import { MergeProjectForm } from "@/features/projects/components/forms/merge-project-form"
 import { ProjectCounts } from "@/features/projects/components/list/project-counts"
 import { IconFolder } from "@tabler/icons-react"
@@ -25,6 +29,7 @@ interface ProjectListProps {
 
 export function ProjectList({ matches }: ProjectListProps) {
   const { data: projects = [] } = useProjects()
+  const openIcon = useProjectIconStore((state) => state.openIcon)
   const [editing, setEditing] = useState<Project | null>(null)
   const [deleting, setDeleting] = useState<Project | null>(null)
   const [merging, setMerging] = useState<Project | null>(null)
@@ -56,7 +61,18 @@ export function ProjectList({ matches }: ProjectListProps) {
         .map((project) => (
           <EditableListItem
             key={project.id}
-            icon={<IconFolder />}
+            icon={
+              <Hint label="Change icon">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Icon of ${project.name}`}
+                  onClick={() => openIcon(project.id)}
+                >
+                  <ProjectIcon icon={project.icon} className="size-4" />
+                </Button>
+              </Hint>
+            }
             name={project.name}
             href={`/projects/${project.id}`}
             detail={<ProjectCounts projectId={project.id} />}

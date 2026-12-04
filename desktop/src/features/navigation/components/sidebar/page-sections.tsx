@@ -13,7 +13,8 @@ import { SidebarPage } from "@/features/navigation/components/sidebar/sidebar-pa
 import { SidebarSection } from "@/features/navigation/components/sidebar/sidebar-section"
 import { ViewsSection } from "@/features/navigation/components/sidebar/views-section"
 import { DueLevelIcon } from "@/features/tasks/components/badges/due-level-icon"
-import { IconFolder, IconHash, IconInbox } from "@tabler/icons-react"
+import { ProjectIcon } from "@/features/projects/components/badges/project-icon"
+import { IconHash, IconInbox } from "@tabler/icons-react"
 
 export function PageSections() {
   const { data: statuses = [] } = useStatuses()
@@ -103,7 +104,7 @@ export function PageSections() {
             <SidebarPage
               key={project.id}
               href={`/projects/${project.id}`}
-              icon={<IconFolder className="text-muted-foreground" />}
+              icon={<ProjectIcon icon={project.icon} />}
               label={project.name}
               count={countOf(`/projects/${project.id}`)}
             />

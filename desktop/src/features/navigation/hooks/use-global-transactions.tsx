@@ -8,6 +8,8 @@ import { useListTransactions } from "@/features/navigation/hooks/use-list-transa
 import { useSidebarTransactions } from "@/features/navigation/hooks/use-sidebar-transactions"
 import { useCommandPaletteStore } from "@/features/navigation/store/command-palette-store"
 import type { GlobalTransaction } from "@/features/navigation/types/transaction"
+import { useProjectOptions } from "@/features/projects/hooks/use-project-options"
+import { useProjectIconStore } from "@/features/projects/store/project-icon-store"
 import { createProject } from "@/features/projects/services/create-project"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useNewTaskDefaults } from "@/features/views/hooks/use-new-task-defaults"
@@ -20,6 +22,7 @@ import {
   IconFolderOpen,
   IconFolderPlus,
   IconKeyboard,
+  IconPalette,
   IconPlus,
   IconSunMoon,
 } from "@tabler/icons-react"
@@ -37,6 +40,8 @@ export function useGlobalTransactions(): GlobalTransaction[] {
   const { mutate: addProject } = useDesktopMutation(createProject, {
     onSuccess: (project) => void navigate(`/projects/${project.id}`),
   })
+  const projectOptions = useProjectOptions()
+  const openIcon = useProjectIconStore((state) => state.openIcon)
   const listTransactions = useListTransactions()
   const sidebarTransactions = useSidebarTransactions()
   const integrationTransactions = useIntegrationTransactions()
@@ -65,6 +70,14 @@ export function useGlobalTransactions(): GlobalTransaction[] {
       icon: <IconFolderPlus />,
       ask: { placeholder: "Name of the project..." },
       run: (name) => addProject(name),
+    },
+    {
+      code: "PR02",
+      title: "Change the icon of a project",
+      area: "Projects",
+      icon: <IconPalette />,
+      ask: { placeholder: "Choose a project...", options: projectOptions },
+      run: openIcon,
     },
     ...listTransactions,
     ...sidebarTransactions,
