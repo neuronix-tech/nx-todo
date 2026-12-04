@@ -50,3 +50,18 @@ test("refuses a shortcut that is taken", async ({ app }) => {
     app.getByText("“Priority” already uses that shortcut.")
   ).toBeVisible()
 })
+
+test("warns about a date and stops once the task is done", async ({ app }) => {
+  await card(app, "Review design").hover()
+  await app.keyboard.press("d")
+  await app.keyboard.type("today")
+  await app.keyboard.press("Enter")
+  const due = card(app, "Review design").locator("[data-due]")
+  await expect(due).toHaveText("Today")
+  await expect(due).toHaveAttribute("data-due", "today")
+  await card(app, "Review design").hover()
+  await app.keyboard.press("s")
+  await app.keyboard.type("done")
+  await app.keyboard.press("Enter")
+  await expect(due).toHaveAttribute("data-due", "later")
+})

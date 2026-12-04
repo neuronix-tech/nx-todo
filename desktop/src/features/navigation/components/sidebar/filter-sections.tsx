@@ -3,21 +3,19 @@ import { useProjects } from "@/features/projects/queries/use-projects"
 import { useTags } from "@/features/tags/queries/use-tags"
 import { PRIORITIES } from "@/features/tasks/constants/priorities"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
-import { EMPTY_FILTERS } from "@/features/views/constants/empty-filters"
 import { SOURCES } from "@/features/views/constants/sources"
 import { useActiveFilters } from "@/features/views/hooks/use-active-filters"
 import { useViewStore } from "@/features/views/store/view-store"
-import { filterTasks } from "@/features/views/utils/filter-tasks"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { toneClasses } from "@/lib/colors/tones"
 
 import { ToneDot } from "@/components/data-display/tone-dot"
+import { DueFilterIcon } from "@/features/views/components/filters/due-filter-icon"
 import { SidebarFilter } from "@/features/navigation/components/sidebar/sidebar-filter"
 import { SidebarSection } from "@/features/navigation/components/sidebar/sidebar-section"
 import { ViewsSection } from "@/features/navigation/components/sidebar/views-section"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
 import {
-  IconCalendar,
   IconFolder,
   IconHash,
   IconInbox,
@@ -79,12 +77,9 @@ export function FilterSections() {
         {DUE_FILTERS.map((due) => (
           <SidebarFilter
             key={due.value}
-            icon={<IconCalendar className="text-muted-foreground" />}
+            icon={<DueFilterIcon due={due.value} />}
             label={due.label}
-            count={
-              filterTasks(counts.due, { ...EMPTY_FILTERS, due: [due.value] })
-                .length
-            }
+            count={counts.due.get(due.value) ?? 0}
             isActive={filters.due.includes(due.value)}
             onSelect={() => toggleFilter("due", due.value)}
           />

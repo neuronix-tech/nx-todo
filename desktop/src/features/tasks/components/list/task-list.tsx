@@ -1,4 +1,5 @@
 import { useTaskNavigation } from "@/features/tasks/hooks/use-task-navigation"
+import { isFinished } from "@/features/workflow/utils/finished-status-ids"
 import type { Task } from "@/types/bindings/tasks"
 import type { Status } from "@/types/bindings/workflow"
 
@@ -34,7 +35,7 @@ export function TaskList({ tasks, statuses }: TaskListProps) {
             <TaskRow
               key={task.id}
               task={task}
-              isDone={group.status.category === "done"}
+              isDone={isFinished(group.status)}
             />
           ))}
         </section>

@@ -22,6 +22,18 @@ selected in the sidebar.
 properties, any letter opens the one in focus, and `Enter` creates the task. The quick
 capture shortcut opens the same form above any application.
 
+## Due dates
+
+| Level | When | Shown as |
+| --- | --- | --- |
+| Late | The day has passed | Red, "2 days late" |
+| Today | It is the day | Orange, "Today" |
+| Soon | In the next three days | Yellow, "Tomorrow" or "In 3 days" |
+| Later | After that | The date |
+
+Finished and hidden tasks only show the date and never count as late. Each board column
+says how many of its tasks are late.
+
 ## Blocked tasks
 
 A task shows "Blocked" while any of the tasks it waits for is unfinished. Two tasks cannot

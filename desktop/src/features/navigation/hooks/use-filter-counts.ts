@@ -2,8 +2,11 @@ import { useMemo } from "react"
 
 import { useTasks } from "@/features/tasks/queries/use-tasks"
 import { useViewStore } from "@/features/views/store/view-store"
-import { filterTasks } from "@/features/views/utils/filter-tasks"
+import { DUE_FILTERS } from "@/features/views/constants/due-filters"
+import { filterTasks, matchesDue } from "@/features/views/utils/filter-tasks"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
+import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids"
+import { useToday } from "@/hooks/dates/use-today"
 import type { Task } from "@/types/bindings/tasks"
 
 function countBy(tasks: Task[], read: (task: Task) => (string | null)[]) {
@@ -19,6 +22,8 @@ export function useFilterCounts() {
   const { data: statuses } = useStatuses()
   const filters = useViewStore((state) => state.filters)
 
+  const today = useToday()
+
   return useMemo(() => {
     const all = tasks ?? []
     const archived = new Set(
@@ -27,27 +32,40 @@ export function useFilterCounts() {
         .map((status) => status.id)
     )
     const active = all.filter((task) => !archived.has(task.statusId))
+    const context = { today, finishedIds: finishedStatusIds(statuses ?? []) }
     const pool = filters.statusIds.length > 0 ? all : active
 
     return {
       total: active.length,
-      statuses: countBy(filterTasks(all, filters, "statusIds"), (task) => [
-        task.statusId,
-      ]),
-      priorities: countBy(filterTasks(pool, filters, "priorities"), (task) => [
-        task.priority,
-      ]),
+      statuses: countBy(
+        filterTasks(all, filters, context, "statusIds"),
+        (task) => [task.statusId]
+      ),
+      priorities: countBy(
+        filterTasks(pool, filters, context, "priorities"),
+        (task) => [task.priority]
+      ),
       tags: countBy(
-        filterTasks(pool, filters, "tagIds"),
+        filterTasks(pool, filters, context, "tagIds"),
         (task) => task.tagIds
       ),
-      sources: countBy(filterTasks(pool, filters, "sources"), (task) => [
-        task.source,
-      ]),
-      projects: countBy(filterTasks(pool, filters, "projectIds"), (task) => [
-        task.projectId,
-      ]),
-      due: filterTasks(pool, filters, "due"),
+      sources: countBy(
+        filterTasks(pool, filters, context, "sources"),
+        (task) => [task.source]
+      ),
+      projects: countBy(
+        filterTasks(pool, filters, context, "projectIds"),
+        (task) => [task.projectId]
+      ),
+      due: countBy(
+        filterTasks(pool, filters, context, "due").filter(
+          (task) => !context.finishedIds.has(task.statusId)
+        ),
+        (task) =>
+          DUE_FILTERS.map(({ value }) => value).filter((due) =>
+            matchesDue(task.dueDate, due, today)
+          )
+      ),
     }
-  }, [tasks, statuses, filters])
+  }, [tasks, statuses, filters, today])
 }

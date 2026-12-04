@@ -10,13 +10,19 @@ const tasks = [
   buildTask({ id: "c", source: "linear", priority: "high" }),
 ]
 
+const context = { today: "2026-12-04", finishedIds: new Set(["done"]) }
+
 function ids(result: typeof tasks) {
   return result.map((task) => task.id)
 }
 
 describe("filterTasks", () => {
   it("keeps every task without filters", () => {
-    expect(ids(filterTasks(tasks, EMPTY_FILTERS))).toEqual(["a", "b", "c"])
+    expect(ids(filterTasks(tasks, EMPTY_FILTERS, context))).toEqual([
+      "a",
+      "b",
+      "c",
+    ])
   })
 
   it("combines sections and accepts any value inside one", () => {
@@ -26,11 +32,20 @@ describe("filterTasks", () => {
       priorities: ["high" as const, "urgent" as const],
       tagIds: ["dev"],
     }
-    expect(ids(filterTasks(tasks, filters))).toEqual(["a"])
+    expect(ids(filterTasks(tasks, filters, context))).toEqual(["a"])
   })
 
   it("can ignore one section to count its options", () => {
     const filters = { ...EMPTY_FILTERS, sources: ["linear" as const] }
-    expect(ids(filterTasks(tasks, filters, "sources"))).toHaveLength(3)
+    expect(ids(filterTasks(tasks, filters, context, "sources"))).toHaveLength(3)
+  })
+
+  it("does not count finished tasks as late", () => {
+    const dated = [
+      buildTask({ id: "open", dueDate: "2026-12-01" }),
+      buildTask({ id: "finished", dueDate: "2026-12-01", statusId: "done" }),
+    ]
+    const filters = { ...EMPTY_FILTERS, due: ["overdue" as const] }
+    expect(ids(filterTasks(dated, filters, context))).toEqual(["open"])
   })
 })

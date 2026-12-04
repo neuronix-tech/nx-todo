@@ -67,7 +67,7 @@ export function TaskRow({ task, isDone }: TaskRowProps) {
           <div className="flex w-28 text-muted-foreground">
             {project && <TruncatedText text={project.name} />}
           </div>
-          <div className="w-16">
+          <div className="w-24">
             {task.dueDate && (
               <DueDateBadge dueDate={task.dueDate} isDone={isDone} />
             )}

@@ -1,4 +1,6 @@
 import { useChangeTask } from "@/features/tasks/queries/use-change-task"
+import { useStatuses } from "@/features/workflow/queries/use-statuses"
+import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids"
 import type { Task, TaskChange } from "@/types/bindings/tasks"
 
 import { ProjectPicker } from "@/features/projects/components/selectors/project-picker"
@@ -11,6 +13,8 @@ import { StatusPicker } from "@/features/workflow/components/selectors/status-pi
 
 export function TaskProperties({ task }: { task: Task }) {
   const { mutate } = useChangeTask()
+  const { data: statuses = [] } = useStatuses()
+  const isDone = finishedStatusIds(statuses).has(task.statusId)
 
   function apply(change: TaskChange) {
     mutate({ task, change })
@@ -55,6 +59,7 @@ export function TaskProperties({ task }: { task: Task }) {
       <TaskProperty label="Due date">
         <DueDatePicker
           variant="ghost"
+          isDone={isDone}
           value={task.dueDate}
           onChange={(value) => apply({ field: "dueDate", value })}
         />

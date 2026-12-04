@@ -1,6 +1,6 @@
 import { addDays, nextFriday, nextMonday } from "date-fns"
 
-import { formatDueDate, toDateKey } from "@/lib/format/dates"
+import { formatDay, toDateKey } from "@/lib/format/dates"
 
 import { OptionList } from "@/components/forms/option-list"
 import { IconCalendar, IconCalendarOff } from "@tabler/icons-react"
@@ -23,10 +23,9 @@ function dueDateOptions() {
     { label: "In a month", date: addDays(today, 30) },
   ].map(({ label, date }) => {
     const value = toDateKey(date)
-    const day = formatDueDate(value)
     return {
       value,
-      label: day === label ? label : `${label} · ${day}`,
+      label: `${label} · ${formatDay(value)}`,
       icon: <IconCalendar />,
     }
   })

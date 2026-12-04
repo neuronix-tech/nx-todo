@@ -1,3 +1,4 @@
+import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids"
 import type { Task } from "@/types/bindings/tasks"
 import type { Status } from "@/types/bindings/workflow"
 
@@ -6,11 +7,7 @@ export function openBlockers(
   tasks: Task[],
   statuses: Status[]
 ): Task[] {
-  const finished = new Set(
-    statuses
-      .filter(({ category }) => category === "done" || category === "archived")
-      .map((status) => status.id)
-  )
+  const finished = finishedStatusIds(statuses)
   return tasks.filter(
     (other) =>
       task.blockerIds.includes(other.id) && !finished.has(other.statusId)

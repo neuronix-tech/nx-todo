@@ -4,6 +4,7 @@ import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useNewTaskDefaults } from "@/features/views/hooks/use-new-task-defaults"
 import { cn } from "@/lib/utils"
+import { isFinished } from "@/features/workflow/utils/finished-status-ids"
 import type { Task } from "@/types/bindings/tasks"
 import type { Status } from "@/types/bindings/workflow"
 
@@ -11,6 +12,7 @@ import { ToneDot } from "@/components/data-display/tone-dot"
 import { TruncatedText } from "@/components/data-display/truncated-text"
 import { Hint } from "@/components/feedback/hint"
 import { Button } from "@/components/ui/button"
+import { LateCount } from "@/features/tasks/components/badges/late-count"
 import { BoardCard } from "@/features/tasks/components/board/board-card"
 import { IconPlus } from "@tabler/icons-react"
 
@@ -23,7 +25,7 @@ export function BoardColumn({ status, tasks }: BoardColumnProps) {
   const openCreate = useTaskDialogStore((state) => state.openCreate)
   const defaults = useNewTaskDefaults()
   const { setNodeRef, isOver } = useDroppable({ id: status.id })
-  const isDone = status.category === "done"
+  const isDone = isFinished(status)
 
   return (
     <section
@@ -36,6 +38,7 @@ export function BoardColumn({ status, tasks }: BoardColumnProps) {
         <span className="text-xs text-muted-foreground tabular-nums">
           {tasks.length}
         </span>
+        {!isDone && <LateCount tasks={tasks} />}
         <Hint label={`New task in ${status.name}`}>
           <Button
             variant="ghost"

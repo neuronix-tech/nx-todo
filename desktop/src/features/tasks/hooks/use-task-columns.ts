@@ -56,7 +56,7 @@ export function useTaskColumns(): TaskColumn[] {
     {
       id: "dueDate",
       label: "Due",
-      className: "w-24 min-w-24",
+      className: "w-28 min-w-28",
       field: "dueDate",
       sortValue: (task) => task.dueDate ?? LAST,
     },

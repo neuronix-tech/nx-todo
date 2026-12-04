@@ -1,7 +1,13 @@
-import { daysUntil, formatDueDate } from "@/lib/format/dates"
+import { DUE_LEVELS } from "@/features/tasks/constants/due-levels"
+import { dueLabel } from "@/features/tasks/utils/due-label"
+import { dueLevel } from "@/features/tasks/utils/due-level"
+import { useToday } from "@/hooks/dates/use-today"
+import { toneClasses } from "@/lib/colors/tones"
+import { formatFullDay } from "@/lib/format/dates"
 import { cn } from "@/lib/utils"
 
-import { IconCalendar } from "@tabler/icons-react"
+import { Hint } from "@/components/feedback/hint"
+import { Badge } from "@/components/ui/badge"
 
 interface DueDateBadgeProps {
   dueDate: string
@@ -9,17 +15,25 @@ interface DueDateBadgeProps {
 }
 
 export function DueDateBadge({ dueDate, isDone }: DueDateBadgeProps) {
-  const days = daysUntil(dueDate)
+  const today = useToday()
+  const level = isDone ? "later" : dueLevel(dueDate, today)
+  const { tone, icon: LevelIcon } = DUE_LEVELS[level]
+
   return (
-    <span
-      className={cn(
-        "flex items-center gap-1 text-[0.6875rem] text-muted-foreground",
-        !isDone && days === 0 && "text-amber-600 dark:text-amber-400",
-        !isDone && days < 0 && "text-red-600 dark:text-red-400"
-      )}
-    >
-      <IconCalendar className="size-3" />
-      {formatDueDate(dueDate)}
-    </span>
+    <Hint label={`Due ${formatFullDay(dueDate)}`}>
+      <Badge
+        variant="ghost"
+        data-due={level}
+        className={cn(
+          "px-1.5",
+          level === "later"
+            ? "px-0 text-muted-foreground hover:bg-transparent"
+            : toneClasses(tone).badge
+        )}
+      >
+        <LevelIcon />
+        {dueLabel(dueDate, today, isDone)}
+      </Badge>
+    </Hint>
   )
 }

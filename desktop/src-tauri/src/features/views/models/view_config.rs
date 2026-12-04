@@ -29,6 +29,7 @@ pub enum ViewSort {
 pub enum DueFilter {
     Overdue,
     Today,
+    Soon,
     Week,
 }
 

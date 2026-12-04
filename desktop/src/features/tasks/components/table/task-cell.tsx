@@ -3,6 +3,7 @@ import { useTags } from "@/features/tags/queries/use-tags"
 import { priorityDefinition } from "@/features/tasks/constants/priorities"
 import { taskCode } from "@/features/tasks/utils/task-code"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
+import { isFinished } from "@/features/workflow/utils/finished-status-ids"
 import type { Task } from "@/types/bindings/tasks"
 
 import { ToneDot } from "@/components/data-display/tone-dot"
@@ -22,7 +23,7 @@ export function TaskCell({ task, columnId }: TaskCellProps) {
   const { data: tags = [] } = useTags()
   const status = statuses.find((current) => current.id === task.statusId)
   const project = projects.find((current) => current.id === task.projectId)
-  const isDone = status?.category === "done"
+  const isDone = isFinished(status)
 
   switch (columnId) {
     case "title":
