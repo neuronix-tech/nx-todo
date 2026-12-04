@@ -25,6 +25,7 @@ interface PageProps {
   name: string
   breadcrumbs?: PageBreadcrumb[]
   search?: PageSearchProps
+  detail?: ReactNode
   actions?: ReactNode
   children: ReactNode
 }
@@ -33,6 +34,7 @@ export function Page({
   name,
   breadcrumbs = [],
   search,
+  detail,
   actions,
   children,
 }: PageProps) {
@@ -72,6 +74,7 @@ export function Page({
           </Breadcrumb>
         )}
         {search && <PageSearch {...search} />}
+        {detail}
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {actions}
         </div>

@@ -44,6 +44,7 @@ export function TasksPage() {
       name={title}
       breadcrumbs={parents}
       search={search}
+      detail={!scope?.due && <DueSummary />}
       actions={
         <>
           <FilterMenu />
@@ -56,7 +57,6 @@ export function TasksPage() {
         </>
       }
     >
-      {total > 0 && !scope?.due && <DueSummary />}
       <FilterBar />
       <DataLoading isLoading={isLoading}>
         {total === 0 && <EmptyBoard />}

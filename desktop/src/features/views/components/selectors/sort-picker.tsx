@@ -23,7 +23,7 @@ export function SortPicker() {
         }
       >
         <IconArrowsSort />
-        {selected?.label}
+        <span className="max-lg:sr-only">{selected?.label}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-36">
         <DropdownMenuRadioGroup

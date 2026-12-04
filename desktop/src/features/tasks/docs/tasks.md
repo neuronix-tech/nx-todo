@@ -43,9 +43,9 @@ capture shortcut opens the same form above any application.
 | Soon | In the next three days | Yellow, "Tomorrow" or "In 3 days" |
 | Later | After that | The date |
 
-Finished and hidden tasks only show the date and never count as late. The bar above
-the tasks says how many are late, due today and due soon, and clicking a number shows only
-those. Each board column has the same counts. `⌘K` finds them by name.
+Finished and hidden tasks only show the date and never count as late. Next to the
+search, small numbers say how many are late, due today and due soon. Clicking one shows only
+those, and a zero does not show. Each board column has the same counts. `⌘K` finds them by name.
 
 ## Blocked tasks
 

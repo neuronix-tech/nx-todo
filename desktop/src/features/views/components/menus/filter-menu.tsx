@@ -29,8 +29,8 @@ export function FilterMenu() {
     <Popover open={isOpen} onOpenChange={(next) => setOpen(next)}>
       <PopoverTrigger render={<Button variant="outline" size="sm" />}>
         <IconFilter />
-        Filter
-        <Kbd>{shortcut}</Kbd>
+        <span className="max-lg:sr-only">Filter</span>
+        <Kbd className="max-lg:hidden">{shortcut}</Kbd>
       </PopoverTrigger>
       <PopoverContent
         align="end"

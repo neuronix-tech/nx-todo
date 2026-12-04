@@ -23,7 +23,7 @@ export function PageSearch({ placeholder, value, onChange }: PageSearchProps) {
   }
 
   return (
-    <InputGroup className="w-64 min-w-32">
+    <InputGroup className="w-64 min-w-16 shrink-[99]">
       <InputGroupAddon>
         <IconSearch />
       </InputGroupAddon>
@@ -37,7 +37,7 @@ export function PageSearch({ placeholder, value, onChange }: PageSearchProps) {
         onKeyDown={handleKeyDown}
       />
       {value === "" && (
-        <InputGroupAddon align="inline-end">
+        <InputGroupAddon align="inline-end" className="max-lg:hidden">
           <Kbd>/</Kbd>
         </InputGroupAddon>
       )}
