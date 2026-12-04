@@ -2,7 +2,7 @@ import { Navigate, useParams } from "react-router"
 
 import { useAutomations } from "@/features/automations/queries/use-automations"
 
-import { PageContainer } from "@/components/layout/page-container"
+import { Page } from "@/components/layout/page"
 import { PageContent } from "@/components/layout/page-section"
 import { AutomationForm } from "@/features/automations/components/forms/automation-form"
 
@@ -17,8 +17,8 @@ export function AutomationPage() {
   }
 
   return (
-    <PageContainer
-      title={automation?.name ?? "New automation"}
+    <Page
+      name={automation?.name ?? "New automation"}
       breadcrumbs={[{ label: "Automations", href: "/automations" }]}
     >
       {(isNew || automation) && (
@@ -26,6 +26,6 @@ export function AutomationPage() {
           <AutomationForm key={id} automation={automation} />
         </PageContent>
       )}
-    </PageContainer>
+    </Page>
   )
 }

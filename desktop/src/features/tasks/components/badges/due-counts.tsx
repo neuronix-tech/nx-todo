@@ -11,7 +11,6 @@ import { Badge } from "@/components/ui/badge"
 const SHOWN_LEVELS = [
   { level: "late", label: "late" },
   { level: "today", label: "due today" },
-  { level: "soon", label: "due soon" },
 ] as const
 
 export function DueCounts({ tasks }: { tasks: Task[] }) {

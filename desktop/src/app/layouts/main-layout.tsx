@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { CommandPalette } from "@/features/navigation/components/palette/command-palette"
 import { AppSidebar } from "@/features/navigation/components/sidebar/app-sidebar"
-import { SidebarToggle } from "@/features/navigation/components/sidebar/sidebar-toggle"
+import { WindowBar } from "@/features/navigation/components/window/window-bar"
 import { AttachDialog } from "@/features/integrations/components/attach/attach-dialog"
 import { ShortcutsDialog } from "@/features/shortcuts/components/shortcuts-dialog"
 import { CreateTaskDialog } from "@/features/tasks/components/dialogs/create-task-dialog"
@@ -36,12 +36,18 @@ export function MainLayout() {
       )}
     >
       <AppSidebar />
-      <SidebarToggle />
-      <main className="relative flex h-full min-w-0 flex-1 flex-col bg-background">
-        <div inert={isTaskOpen} className="flex min-h-0 flex-1 flex-col">
-          <Outlet />
+      <WindowBar />
+      <main className="flex h-full min-w-0 flex-1 flex-col bg-background">
+        <div
+          data-tauri-drag-region
+          className="h-10 shrink-0 border-b bg-sidebar"
+        />
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div inert={isTaskOpen} className="flex min-h-0 flex-1 flex-col">
+            <Outlet />
+          </div>
+          <TaskPage />
         </div>
-        <TaskPage />
       </main>
       <CreateTaskDialog />
       <TaskQuickPicker />

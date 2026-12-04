@@ -24,7 +24,7 @@ test("changes the current task by typing the result", async ({ app }) => {
 })
 
 test("asks for the task when none is open", async ({ app }) => {
-  await app.keyboard.press("Meta+6")
+  await app.keyboard.press("Meta+7")
   await run(app, "ta04")
   await app.keyboard.type("fix login")
   await app.keyboard.press("Enter")
@@ -35,7 +35,7 @@ test("asks for the task when none is open", async ({ app }) => {
 })
 
 test("goes into a task with Tab and back with Backspace", async ({ app }) => {
-  await app.keyboard.press("Meta+6")
+  await app.keyboard.press("Meta+7")
   await app.keyboard.press("Meta+k")
   await app.keyboard.type("fix login")
   await app.keyboard.press("Tab")
@@ -67,22 +67,21 @@ test("changes an item of another app by its code", async ({ app }) => {
 })
 
 test("controls the sidebar by writing what to do", async ({ app }) => {
-  const high = app.getByRole("button", { name: /^High/ })
-  await run(app, "close the priority side bar")
-  await expect(high).toHaveCount(0)
-  await run(app, "expand priority")
-  await expect(high).toBeVisible()
+  const client = app
+    .locator("[data-slot=sidebar-container]")
+    .getByRole("link", { name: /^Client/ })
+  const mainEdge = async () => (await app.getByRole("main").boundingBox())?.x
+  await run(app, "close the projects side bar")
+  await expect(client).toHaveCount(0)
+  await run(app, "expand projects")
+  await expect(client).toBeVisible()
   await run(app, "collapse all the side bar")
-  await expect(app.getByRole("button", { name: /^All tasks/ })).toHaveCount(0)
+  await expect(client).toHaveCount(0)
   await run(app, "hide sidebar")
-  await expect
-    .poll(async () => (await app.getByRole("main").boundingBox())?.x)
-    .toBe(0)
+  await expect.poll(mainEdge).toBe(0)
   await run(app, "expand all")
-  await expect(high).toBeVisible()
-  await expect
-    .poll(async () => (await app.getByRole("main").boundingBox())?.x)
-    .toBe(232)
+  await expect(client).toBeVisible()
+  await expect.poll(mainEdge).toBe(260)
 })
 
 test("asks for the value a transaction needs", async ({ app }) => {

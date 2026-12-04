@@ -29,6 +29,12 @@ import { errorToast, successToast } from "@/components/feedback/form-toast"
 
 const PAGE_ACTIONS: ShortcutAction[] = APP_PAGES.map((page) => page.shortcut)
 
+function focusPageSearch() {
+  const fields = document.querySelectorAll<HTMLElement>("[data-page-search]")
+  const field = [...fields].find((current) => !current.closest("[inert]"))
+  field?.focus()
+}
+
 function isControl(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && target.closest("button, a") !== null
 }
@@ -64,6 +70,7 @@ export function useAppShortcuts() {
     undo: () => void undoLast(),
     help: () => setShortcutsOpen(true),
     toggleSections: toggleAll,
+    searchPage: focusPageSearch,
     goBack: () => void navigate(-1),
     goForward: () => void navigate(1),
     ...Object.fromEntries(

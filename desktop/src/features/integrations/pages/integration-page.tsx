@@ -7,7 +7,7 @@ import {
 import { useIntegrations } from "@/features/integrations/queries/use-integrations"
 
 import { DataLoading } from "@/components/feedback/data-loading"
-import { PageContainer } from "@/components/layout/page-container"
+import { Page } from "@/components/layout/page"
 import { PageContent, PageSection } from "@/components/layout/page-section"
 import { SettingsCard } from "@/components/layout/settings-card"
 import { IntegrationActions } from "@/features/integrations/components/settings/integration-actions"
@@ -26,8 +26,8 @@ export function IntegrationPage() {
   const detail = INTEGRATION_DETAILS[provider]
 
   return (
-    <PageContainer
-      title={detail.label}
+    <Page
+      name={detail.label}
       breadcrumbs={[{ label: "Integrations", href: "/integrations" }]}
       actions={integration && <IntegrationSwitch integration={integration} />}
     >
@@ -57,6 +57,6 @@ export function IntegrationPage() {
           </PageContent>
         )}
       </DataLoading>
-    </PageContainer>
+    </Page>
   )
 }

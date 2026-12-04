@@ -68,7 +68,7 @@ test("changes and comments an item without leaving the task", async ({
 })
 
 test("uses the actions of an app in an automation", async ({ app }) => {
-  await app.keyboard.press("Meta+4")
+  await app.keyboard.press("Meta+5")
   await app.getByRole("button", { name: "New automation" }).click()
   await app.keyboard.type("Review it")
   await app.getByRole("button", { name: "Step", exact: true }).click()

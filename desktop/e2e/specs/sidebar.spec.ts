@@ -8,15 +8,15 @@ function toggleButton(app: Page) {
   return app.getByRole("button", { name: "Toggle sidebar" })
 }
 
-function followTitle(app: Page): Promise<number[]> {
+function followBoard(app: Page): Promise<number[]> {
   return app.evaluate(
     (duration) =>
       new Promise<number[]>((resolve) => {
         const positions: number[] = []
         const start = performance.now()
         function read() {
-          const title = document.querySelector("[data-slot=breadcrumb-page]")
-          positions.push(title?.getBoundingClientRect().x ?? -1)
+          const board = document.querySelector("[data-task-id]")
+          positions.push(board?.getBoundingClientRect().x ?? -1)
           if (performance.now() - start < duration) requestAnimationFrame(read)
           else resolve(positions)
         }
@@ -40,7 +40,7 @@ test("slides in one direction and keeps its button in place", async ({
 }) => {
   const before = await toggleButton(app).boundingBox()
   for (const direction of [-1, 1]) {
-    const following = followTitle(app)
+    const following = followBoard(app)
     await toggleButton(app).click()
     const positions = await following
     const sorted = [...positions].sort((a, b) => (a - b) * direction)
@@ -57,7 +57,7 @@ test("never covers the board while it is resized", async ({ app }) => {
   if (!handle) throw new Error("The handle is not visible.")
   await app.mouse.move(handle.x + 4, 400)
   await app.mouse.down()
-  for (const x of [300, 350, 260]) {
+  for (const x of [300, 350, 280]) {
     await app.mouse.move(x, 400)
     const { sidebar, main } = await edges(app)
     expect(Math.abs(sidebar - main)).toBeLessThanOrEqual(1)
@@ -73,7 +73,7 @@ test("cannot be used or resized while it is closed", async ({ app }) => {
   await app.mouse.move(300, 400)
   await app.mouse.up()
   await app.keyboard.press("[")
-  await expect.poll(async () => (await edges(app)).main).toBe(232)
+  await expect.poll(async () => (await edges(app)).main).toBe(260)
   await app.getByRole("link", { name: "Settings" }).focus()
   await app.keyboard.press("[")
   await expect(app.getByRole("link", { name: "Settings" })).not.toBeFocused()
@@ -99,7 +99,7 @@ test("slides the same way with a task open", async ({ app }) => {
   await toggleButton(app).click()
   await expect.poll(async () => (await edges(app)).main).toBe(0)
   await toggleButton(app).click()
-  await expect.poll(async () => (await edges(app)).main).toBe(232)
+  await expect.poll(async () => (await edges(app)).main).toBe(260)
   await expect(app.getByRole("textbox", { name: "Title" })).toBeVisible()
 })
 
@@ -115,13 +115,15 @@ test("leaves no button highlighted after a click and a shortcut", async ({
 test("collapses and expands every section with one click or one key", async ({
   app,
 }) => {
-  const high = app.getByRole("button", { name: /^High/ })
+  const client = app
+    .locator("[data-slot=sidebar-container]")
+    .getByRole("link", { name: /^Client/ })
   await app.getByRole("button", { name: "Collapse all sections" }).click()
-  await expect(high).toHaveCount(0)
-  await expect(app.getByRole("button", { name: /^All tasks/ })).toHaveCount(0)
+  await expect(client).toHaveCount(0)
   await app.getByRole("button", { name: "Expand all sections" }).click()
-  await expect(high).toBeVisible()
+  await expect(client).toBeVisible()
   await app.keyboard.press("Shift+{")
-  await expect(high).toHaveCount(0)
-  await expect(app.getByRole("button", { name: "Priority" })).toBeVisible()
+  await expect(client).toHaveCount(0)
+  await app.getByRole("button", { name: "Expand projects" }).click()
+  await expect(client).toBeVisible()
 })

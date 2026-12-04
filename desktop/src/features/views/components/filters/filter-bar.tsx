@@ -1,5 +1,6 @@
 import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
 import { useActiveFilters } from "@/features/views/hooks/use-active-filters"
+import { useFilterMenuStore } from "@/features/views/store/filter-menu-store"
 import { useSaveViewStore } from "@/features/views/store/save-view-store"
 import { useUpdateView } from "@/features/views/hooks/use-update-view"
 import { usePageView } from "@/features/views/hooks/use-page-view"
@@ -12,6 +13,7 @@ export function FilterBar() {
   const { view } = useTaskListPage()
   const { hasChanges, clearFilter, clearFilters, reset } = usePageView()
   const { updateView, isPending } = useUpdateView()
+  const setFilterOpen = useFilterMenuStore((state) => state.setOpen)
   const openSave = useSaveViewStore((state) => state.openSave)
 
   if (filters.length === 0 && !hasChanges) return null
@@ -25,6 +27,7 @@ export function FilterBar() {
               key={filter.key}
               label={filter.label}
               values={filter.values}
+              onEdit={() => setFilterOpen(true, filter.label)}
               onRemove={() => clearFilter(filter.key)}
             />
           ))}

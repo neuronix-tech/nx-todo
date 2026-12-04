@@ -19,7 +19,11 @@ import { MergeProjectForm } from "@/features/projects/components/forms/merge-pro
 import { ProjectCounts } from "@/features/projects/components/list/project-counts"
 import { IconFolder } from "@tabler/icons-react"
 
-export function ProjectList() {
+interface ProjectListProps {
+  matches: (text: string) => boolean
+}
+
+export function ProjectList({ matches }: ProjectListProps) {
   const { data: projects = [] } = useProjects()
   const [editing, setEditing] = useState<Project | null>(null)
   const [deleting, setDeleting] = useState<Project | null>(null)
@@ -47,19 +51,23 @@ export function ProjectList() {
 
   return (
     <EditableList>
-      {projects.map((project) => (
-        <EditableListItem
-          key={project.id}
-          icon={<IconFolder />}
-          name={project.name}
-          href={`/projects/${project.id}`}
-          detail={<ProjectCounts projectId={project.id} />}
-          itemLabel="project"
-          onMerge={projects.length > 1 ? () => setMerging(project) : undefined}
-          onEdit={() => setEditing(project)}
-          onDelete={() => setDeleting(project)}
-        />
-      ))}
+      {projects
+        .filter(({ name }) => matches(name))
+        .map((project) => (
+          <EditableListItem
+            key={project.id}
+            icon={<IconFolder />}
+            name={project.name}
+            href={`/projects/${project.id}`}
+            detail={<ProjectCounts projectId={project.id} />}
+            itemLabel="project"
+            onMerge={
+              projects.length > 1 ? () => setMerging(project) : undefined
+            }
+            onEdit={() => setEditing(project)}
+            onDelete={() => setDeleting(project)}
+          />
+        ))}
       <NameDialog
         isOpen={editing !== null}
         onOpenChange={() => setEditing(null)}

@@ -12,7 +12,7 @@ export function DueSummary() {
     <div
       role="group"
       aria-label="Due dates"
-      className="grid shrink-0 grid-cols-3 gap-2 px-3 pt-3 pb-1"
+      className="grid shrink-0 grid-cols-3 gap-2 px-3 pt-1 pb-1"
     >
       {SHOWN_FILTERS.map((due) => (
         <DueTile

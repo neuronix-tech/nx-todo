@@ -2,8 +2,11 @@ import { Fragment, useRef, type ReactNode } from "react"
 import { Link } from "react-router"
 
 import { useEscapeTo } from "@/hooks/dom/use-escape-to"
-import { cn } from "@/lib/utils"
 
+import {
+  PageSearch,
+  type PageSearchProps,
+} from "@/components/layout/page-search"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,42 +15,39 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { useSidebar } from "@/components/ui/sidebar"
 
 interface PageBreadcrumb {
   label: string
   href: string
 }
 
-interface PageContainerProps {
-  title: string
-  detail?: ReactNode
-  actions?: ReactNode
+interface PageProps {
+  name: string
   breadcrumbs?: PageBreadcrumb[]
+  search?: PageSearchProps
+  actions?: ReactNode
   children: ReactNode
 }
 
-export function PageContainer({
-  title,
-  detail,
-  actions,
+export function Page({
+  name,
   breadcrumbs = [],
+  search,
+  actions,
   children,
-}: PageContainerProps) {
-  const { state } = useSidebar()
+}: PageProps) {
   const page = useRef<HTMLDivElement>(null)
   useEscapeTo(page, breadcrumbs.at(-1)?.href)
 
   return (
-    <div ref={page} className="flex min-h-0 flex-1 flex-col">
-      <header
-        data-tauri-drag-region
-        className={cn(
-          "flex h-10 shrink-0 items-center justify-between gap-4 border-b pr-2 transition-[padding] duration-200 ease-linear",
-          state === "collapsed" ? "pl-29" : "pl-3"
-        )}
-      >
-        <div className="flex min-w-0 items-center gap-2">
+    <div
+      ref={page}
+      role="region"
+      aria-label={name}
+      className="flex min-h-0 flex-1 flex-col"
+    >
+      <div className="flex h-11 shrink-0 items-center gap-3 px-3">
+        {breadcrumbs.length > 0 && (
           <Breadcrumb className="min-w-0">
             <BreadcrumbList className="flex-nowrap text-sm">
               {breadcrumbs.map((crumb) => (
@@ -65,17 +65,17 @@ export function PageContainer({
               ))}
               <BreadcrumbItem className="min-w-0">
                 <BreadcrumbPage className="truncate font-medium">
-                  {title}
+                  {name}
                 </BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          {detail}
-        </div>
-        {actions && (
-          <div className="flex shrink-0 items-center gap-2">{actions}</div>
         )}
-      </header>
+        {search && <PageSearch {...search} />}
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {actions}
+        </div>
+      </div>
       {children}
     </div>
   )

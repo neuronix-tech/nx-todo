@@ -36,7 +36,7 @@ export function useTaskListPage() {
     path,
     project: null,
     view: null,
-    title: "Tasks",
+    title: section === "due" ? "Due" : "Tasks",
     parents: [],
     isMissing: false,
   }

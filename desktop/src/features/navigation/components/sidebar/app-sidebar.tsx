@@ -1,10 +1,9 @@
-import { Link, useLocation } from "react-router"
-
 import { APP_PAGES } from "@/config/navigation/app-pages"
 import { useCommandPaletteStore } from "@/features/navigation/store/command-palette-store"
 import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
+import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
 
-import { Kbd, KbdGroup } from "@/components/ui/kbd"
+import { Kbd } from "@/components/ui/kbd"
 import {
   Sidebar,
   SidebarContent,
@@ -15,27 +14,20 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { CollapseAllButton } from "@/features/navigation/components/sidebar/collapse-all-button"
-import { FilterSections } from "@/features/navigation/components/sidebar/filter-sections"
+import { PageItem } from "@/features/navigation/components/sidebar/page-item"
+import { SidebarPages } from "@/features/navigation/components/sidebar/sidebar-pages"
 import { SidebarResizer } from "@/features/navigation/components/sidebar/sidebar-resizer"
 import { IconSearch } from "@tabler/icons-react"
 
 export function AppSidebar() {
   const setPaletteOpen = useCommandPaletteStore((state) => state.setOpen)
-  const { pathname } = useLocation()
   const isOpen = useSidebarStore((state) => state.isOpen)
+  const searchKeys = useShortcutLabel("search")
 
   return (
     <Sidebar inert={!isOpen} className="transition-[left]">
-      <div
-        data-tauri-drag-region
-        className="flex h-10 shrink-0 items-center justify-end gap-1.5 px-3"
-      >
-        <img src="/logo.png" alt="" className="pointer-events-none size-5" />
-        <span className="pointer-events-none text-sm font-semibold tracking-tight">
-          nx-todo
-        </span>
-      </div>
-      <SidebarHeader className="pt-0.5 pb-1">
+      <div className="h-10 shrink-0 border-b" />
+      <SidebarHeader className="pb-0">
         <SidebarMenu>
           <SidebarMenuItem className="flex items-center gap-1">
             <SidebarMenuButton
@@ -46,31 +38,19 @@ export function AppSidebar() {
                 <IconSearch />
                 Search
               </span>
-              <KbdGroup>
-                <Kbd>⌘</Kbd>
-                <Kbd>K</Kbd>
-              </KbdGroup>
+              <Kbd>{searchKeys}</Kbd>
             </SidebarMenuButton>
             <CollapseAllButton />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <FilterSections />
+        <SidebarPages />
       </SidebarContent>
       <SidebarFooter className="border-t">
         <SidebarMenu>
-          {APP_PAGES.filter((page) => page.path !== "/").map((page) => (
-            <SidebarMenuItem key={page.path}>
-              <SidebarMenuButton
-                size="sm"
-                isActive={pathname === page.path}
-                render={<Link to={page.path} />}
-              >
-                <page.icon />
-                <span>{page.title}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+          {APP_PAGES.filter((page) => page.path === "/settings").map((page) => (
+            <PageItem key={page.path} page={page} />
           ))}
         </SidebarMenu>
       </SidebarFooter>

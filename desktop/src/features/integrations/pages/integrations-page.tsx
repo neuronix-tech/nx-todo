@@ -1,7 +1,9 @@
+import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integration-details"
+import { useListSearch } from "@/hooks/data/use-list-search"
 import { useIntegrations } from "@/features/integrations/queries/use-integrations"
 
 import { DataLoading } from "@/components/feedback/data-loading"
-import { PageContainer } from "@/components/layout/page-container"
+import { Page } from "@/components/layout/page"
 import { PageContent, PageSection } from "@/components/layout/page-section"
 import { IntegrationCard } from "@/features/integrations/components/cards/integration-card"
 
@@ -10,8 +12,10 @@ const REFRESH_MS = 5000
 export function IntegrationsPage() {
   const { data: integrations = [], isLoading } = useIntegrations(REFRESH_MS)
 
+  const { search, matches } = useListSearch("Search apps...")
+
   return (
-    <PageContainer title="Integrations">
+    <Page name="Integrations" search={search}>
       <PageContent>
         <PageSection
           title="Your apps"
@@ -19,16 +23,20 @@ export function IntegrationsPage() {
         >
           <DataLoading isLoading={isLoading}>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-3">
-              {integrations.map((integration) => (
-                <IntegrationCard
-                  key={integration.provider}
-                  integration={integration}
-                />
-              ))}
+              {integrations
+                .filter(({ provider }) =>
+                  matches(INTEGRATION_DETAILS[provider].label)
+                )
+                .map((integration) => (
+                  <IntegrationCard
+                    key={integration.provider}
+                    integration={integration}
+                  />
+                ))}
             </div>
           </DataLoading>
         </PageSection>
       </PageContent>
-    </PageContainer>
+    </Page>
   )
 }

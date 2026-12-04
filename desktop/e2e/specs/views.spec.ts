@@ -4,7 +4,7 @@ import { card, dragTo, expect, test } from "../support/app"
 
 test("changes between the four layouts", async ({ app }) => {
   for (const layout of ["List", "Table", "Calendar", "Board"]) {
-    await app.keyboard.press("v")
+    await app.keyboard.press("Shift+V")
     await expect(
       app.getByRole("button", { name: layout, exact: true })
     ).toHaveAttribute("aria-pressed", "true")
@@ -69,7 +69,7 @@ test("keeps every key of someone who never waits for a menu to close", async ({
     await app.keyboard.type(filter)
     await app.keyboard.press("Enter")
   }
-  await app.keyboard.press("v")
+  await app.keyboard.press("Shift+V")
   await expect(app.getByRole("button", { name: /Clear status/ })).toBeVisible()
   await expect(
     app.getByRole("button", { name: /Clear priority/ })

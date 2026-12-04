@@ -1,12 +1,13 @@
 import { Link } from "react-router"
 
 import { useAutomationRuns } from "@/features/automations/queries/use-automation-runs"
+import { useListSearch } from "@/hooks/data/use-list-search"
 import { useAutomations } from "@/features/automations/queries/use-automations"
 
 import { EditableList } from "@/components/data-display/editable-list"
 import { NoDataEmptyState } from "@/components/data-display/no-data-empty-state"
 import { DataLoading } from "@/components/feedback/data-loading"
-import { PageContainer } from "@/components/layout/page-container"
+import { Page } from "@/components/layout/page"
 import { PageContent, PageSection } from "@/components/layout/page-section"
 import { Button } from "@/components/ui/button"
 import { DeleteAutomationDialog } from "@/features/automations/components/dialogs/delete-automation-dialog"
@@ -17,13 +18,15 @@ import { IconBolt, IconPlus } from "@tabler/icons-react"
 export function AutomationsPage() {
   const { data: automations = [], isLoading } = useAutomations()
   const { data: runs = [] } = useAutomationRuns()
+  const { search, matches } = useListSearch("Search automations...")
   const names = new Map(
     automations.map((automation) => [automation.id, automation.name])
   )
 
   return (
-    <PageContainer
-      title="Automations"
+    <Page
+      name="Automations"
+      search={search}
       actions={
         <Button
           size="sm"
@@ -54,9 +57,11 @@ export function AutomationsPage() {
         ) : (
           <PageContent>
             <EditableList>
-              {automations.map((automation) => (
-                <AutomationRow key={automation.id} automation={automation} />
-              ))}
+              {automations
+                .filter(({ name }) => matches(name))
+                .map((automation) => (
+                  <AutomationRow key={automation.id} automation={automation} />
+                ))}
             </EditableList>
             {runs.length > 0 && (
               <PageSection title="Recent runs">
@@ -75,6 +80,6 @@ export function AutomationsPage() {
         )}
       </DataLoading>
       <DeleteAutomationDialog />
-    </PageContainer>
+    </Page>
   )
 }

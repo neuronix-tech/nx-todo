@@ -3,12 +3,13 @@ import { Navigate } from "react-router"
 import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useNewTaskDefaults } from "@/features/views/hooks/use-new-task-defaults"
+import { useTaskSearch } from "@/features/views/hooks/use-task-search"
 import { useVisibleTasks } from "@/features/views/hooks/use-visible-tasks"
 import { usePageView } from "@/features/views/hooks/use-page-view"
 
 import { EmptyFilterState } from "@/components/data-display/empty-filter-state"
 import { DataLoading } from "@/components/feedback/data-loading"
-import { PageContainer } from "@/components/layout/page-container"
+import { Page } from "@/components/layout/page"
 import { Button } from "@/components/ui/button"
 import { DueSummary } from "@/features/navigation/components/summary/due-summary"
 import { TaskBoard } from "@/features/tasks/components/board/task-board"
@@ -29,18 +30,20 @@ export function TasksPage() {
   const { layout, clearFilters } = usePageView()
   const openCreate = useTaskDialogStore((state) => state.openCreate)
   const defaults = useNewTaskDefaults()
+  const search = useTaskSearch()
+
+  function handleClear() {
+    clearFilters()
+    search.onChange("")
+  }
 
   if (isMissing) return <Navigate to={parents[0]?.href ?? "/"} replace />
 
   return (
-    <PageContainer
-      title={title}
+    <Page
+      name={title}
       breadcrumbs={parents}
-      detail={
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {tasks.length}
-        </span>
-      }
+      search={search}
       actions={
         <>
           <FilterMenu />
@@ -59,8 +62,8 @@ export function TasksPage() {
         {total === 0 && <EmptyBoard />}
         {total > 0 && tasks.length === 0 && (
           <EmptyFilterState
-            description={`You have ${total} tasks, but none match the selected filters.`}
-            onClearFilters={clearFilters}
+            description={`You have ${total} tasks, but none match your search and filters.`}
+            onClearFilters={handleClear}
           />
         )}
         {tasks.length > 0 && layout === "board" && (
@@ -75,6 +78,6 @@ export function TasksPage() {
         )}
       </DataLoading>
       <SaveViewDialog />
-    </PageContainer>
+    </Page>
   )
 }

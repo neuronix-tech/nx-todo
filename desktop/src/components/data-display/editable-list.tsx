@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react"
+import { Children, useRef, type ReactNode } from "react"
 import { Link } from "react-router"
 
 import { useArrowFocus } from "@/hooks/dom/use-arrow-focus"
@@ -29,7 +29,13 @@ function EditableList({ children }: { children: ReactNode }) {
       ref={list}
       className="divide-y overflow-hidden rounded-lg border bg-card"
     >
-      {children}
+      {Children.count(children) > 0 ? (
+        children
+      ) : (
+        <li className="flex h-10 items-center px-4 text-xs text-muted-foreground">
+          Nothing matches your search.
+        </li>
+      )}
     </ul>
   )
 }

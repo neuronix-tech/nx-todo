@@ -10,7 +10,7 @@ export function isAllCollapsed(collapsedGroups: SidebarGroupTitle[]): boolean {
   return SIDEBAR_GROUPS.every(({ title }) => collapsedGroups.includes(title))
 }
 
-const MIN_WIDTH = 216
+const MIN_WIDTH = 260
 const MAX_WIDTH = 360
 
 interface SidebarState {
@@ -32,7 +32,7 @@ export const useSidebarStore = create<SidebarState>()(
     (set, get) => ({
       isOpen: true,
       isResizing: false,
-      width: 232,
+      width: 260,
       collapsedGroups: [],
       setOpen: (isOpen) => set({ isOpen }),
       setWidth: (width) =>
@@ -53,7 +53,7 @@ export const useSidebarStore = create<SidebarState>()(
         })),
     }),
     {
-      name: "nx-todo-sidebar",
+      name: "nx-todo-window",
       partialize: ({ isOpen, width, collapsedGroups }) => ({
         isOpen,
         width,

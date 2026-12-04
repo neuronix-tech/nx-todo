@@ -3,7 +3,7 @@ import { useStepKeys } from "@/features/tasks/hooks/use-step-keys"
 import { useTaskPage } from "@/features/tasks/hooks/use-task-page"
 import { taskCode } from "@/features/tasks/utils/task-code"
 
-import { PageContainer } from "@/components/layout/page-container"
+import { Page } from "@/components/layout/page"
 import { RenameResourceDialog } from "@/features/resources/components/dialogs/rename-resource-dialog"
 import { TaskContent } from "@/features/tasks/components/detail/task-content"
 import { TaskPageActions } from "@/features/tasks/components/detail/task-page-actions"
@@ -18,13 +18,13 @@ export function TaskPage() {
 
   return (
     <div className="absolute inset-0 z-10 flex flex-col bg-background">
-      <PageContainer
-        title={taskCode(task)}
+      <Page
+        name={taskCode(task)}
         breadcrumbs={[...parents, { label: title, href: path }]}
         actions={<TaskPageActions task={task} page={page} />}
       >
         <TaskContent key={task.id} task={task} />
-      </PageContainer>
+      </Page>
       <RenameResourceDialog />
     </div>
   )

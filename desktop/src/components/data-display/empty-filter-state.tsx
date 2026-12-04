@@ -12,12 +12,14 @@ import {
 import { IconFilterOff } from "@tabler/icons-react"
 
 interface EmptyFilterStateProps {
+  title?: string
   description: string
   onClearFilters: () => void
   className?: string
 }
 
 export function EmptyFilterState({
+  title = "No tasks match",
   description,
   onClearFilters,
   className,
@@ -28,7 +30,7 @@ export function EmptyFilterState({
         <EmptyMedia variant="icon">
           <IconFilterOff className="size-4" />
         </EmptyMedia>
-        <EmptyTitle>No tasks match your filters</EmptyTitle>
+        <EmptyTitle>{title}</EmptyTitle>
         <EmptyDescription>{description}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>

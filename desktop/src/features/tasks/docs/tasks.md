@@ -13,7 +13,7 @@ is never reused.
 | Table | One column per property. Click a header to sort and a cell to change it. |
 | Calendar | Tasks on their due date. Drag one to another day, or to "No due date". |
 
-`V` changes between them. Statuses with the meaning "Hidden" only show when they are
+`⇧V` changes between them. Statuses with the meaning "Hidden" only show when they are
 selected in the filter.
 
 ## Task page

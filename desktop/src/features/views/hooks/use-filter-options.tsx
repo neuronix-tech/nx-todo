@@ -30,7 +30,8 @@ export function useFilterOptions(): FilterOption[] {
     ...DUE_FILTERS.map((due) => ({
       value: `due-${due.value}`,
       label: due.label,
-      detail: `Due · ${counts.due.get(due.value) ?? 0}`,
+      group: "Due",
+      detail: `${counts.due.get(due.value) ?? 0}`,
       icon: <DueLevelIcon level={due.level} />,
       isActive: filters.due.includes(due.value),
       toggle: () => toggleFilter("due", due.value),
@@ -38,7 +39,8 @@ export function useFilterOptions(): FilterOption[] {
     ...statuses.map((status) => ({
       value: `status-${status.id}`,
       label: status.name,
-      detail: `Status · ${counts.statuses.get(status.id) ?? 0}`,
+      group: "Status",
+      detail: `${counts.statuses.get(status.id) ?? 0}`,
       icon: <ToneDot color={status.color} />,
       isActive: filters.statusIds.includes(status.id),
       toggle: () => toggleFilter("statusIds", status.id),
@@ -46,7 +48,8 @@ export function useFilterOptions(): FilterOption[] {
     ...PRIORITIES.map((priority) => ({
       value: `priority-${priority.value}`,
       label: priority.label,
-      detail: `Priority · ${counts.priorities.get(priority.value) ?? 0}`,
+      group: "Priority",
+      detail: `${counts.priorities.get(priority.value) ?? 0}`,
       icon: <ToneDot color={priority.tone} />,
       isActive: filters.priorities.includes(priority.value),
       toggle: () => toggleFilter("priorities", priority.value),
@@ -54,7 +57,8 @@ export function useFilterOptions(): FilterOption[] {
     ...tags.map((tag) => ({
       value: `tag-${tag.id}`,
       label: tag.name,
-      detail: `Tag · ${counts.tags.get(tag.id) ?? 0}`,
+      group: "Tag",
+      detail: `${counts.tags.get(tag.id) ?? 0}`,
       icon: <IconHash className={toneClasses(tag.color).text} />,
       isActive: filters.tagIds.includes(tag.id),
       toggle: () => toggleFilter("tagIds", tag.id),
@@ -62,7 +66,8 @@ export function useFilterOptions(): FilterOption[] {
     ...projects.map((project) => ({
       value: `project-${project.id}`,
       label: project.name,
-      detail: `Project · ${counts.projects.get(project.id) ?? 0}`,
+      group: "Project",
+      detail: `${counts.projects.get(project.id) ?? 0}`,
       icon: <IconFolder className="text-muted-foreground" />,
       isActive: filters.projectIds.includes(project.id),
       toggle: () => toggleFilter("projectIds", project.id),
@@ -70,7 +75,8 @@ export function useFilterOptions(): FilterOption[] {
     ...SOURCES.map((source) => ({
       value: `source-${source.value}`,
       label: source.label,
-      detail: `Source · ${counts.sources.get(source.value) ?? 0}`,
+      group: "Source",
+      detail: `${counts.sources.get(source.value) ?? 0}`,
       icon:
         source.value === "manual" ? (
           <IconPencil className="text-muted-foreground" />
@@ -81,7 +87,5 @@ export function useFilterOptions(): FilterOption[] {
       toggle: () => toggleFilter("sources", source.value),
     })),
   ]
-  return options.filter(
-    (option) => option.isActive || !option.detail?.endsWith("· 0")
-  )
+  return options.filter((option) => option.isActive || option.detail !== "0")
 }

@@ -3,11 +3,12 @@ import { useNavigate } from "react-router"
 
 import { useProjects } from "@/features/projects/queries/use-projects"
 import { createProject } from "@/features/projects/services/create-project"
+import { useListSearch } from "@/hooks/data/use-list-search"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 
 import { NameDialog } from "@/components/dialogs/name-dialog"
 import { DataLoading } from "@/components/feedback/data-loading"
-import { PageContainer } from "@/components/layout/page-container"
+import { Page } from "@/components/layout/page"
 import { PageContent } from "@/components/layout/page-section"
 import { Button } from "@/components/ui/button"
 import { ProjectList } from "@/features/projects/components/list/project-list"
@@ -15,6 +16,7 @@ import { IconPlus } from "@tabler/icons-react"
 
 export function ProjectsPage() {
   const { isLoading } = useProjects()
+  const { search, matches } = useListSearch("Search projects...")
   const [isCreating, setCreating] = useState(false)
   const navigate = useNavigate()
   const { mutate, isPending } = useDesktopMutation(createProject, {
@@ -22,8 +24,9 @@ export function ProjectsPage() {
   })
 
   return (
-    <PageContainer
-      title="Projects"
+    <Page
+      name="Projects"
+      search={search}
       actions={
         <Button size="sm" onClick={() => setCreating(true)}>
           <IconPlus />
@@ -33,7 +36,7 @@ export function ProjectsPage() {
     >
       <DataLoading isLoading={isLoading}>
         <PageContent>
-          <ProjectList />
+          <ProjectList matches={matches} />
         </PageContent>
       </DataLoading>
       <NameDialog
@@ -44,6 +47,6 @@ export function ProjectsPage() {
         isPending={isPending}
         onSave={mutate}
       />
-    </PageContainer>
+    </Page>
   )
 }

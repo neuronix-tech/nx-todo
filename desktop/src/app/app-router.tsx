@@ -9,6 +9,7 @@ import { IntegrationPage } from "@/features/integrations/pages/integration-page"
 import { IntegrationsPage } from "@/features/integrations/pages/integrations-page"
 import { ProjectsPage } from "@/features/projects/pages/projects-page"
 import { SettingsPage } from "@/features/settings/pages/settings-page"
+import { DuePage } from "@/features/tasks/pages/due-page"
 import { TasksPage } from "@/features/tasks/pages/tasks-page"
 import { ViewsPage } from "@/features/views/pages/views-page"
 
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
     children: [
       { path: "/", element: <TasksPage />, children: TASK },
+      { path: "/due", element: <DuePage />, children: TASK },
       { path: "/projects", element: <ProjectsPage /> },
       { path: "/projects/:id", element: <TasksPage />, children: TASK },
       { path: "/views", element: <ViewsPage /> },

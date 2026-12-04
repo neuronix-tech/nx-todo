@@ -3,6 +3,7 @@ import { useState } from "react"
 import { useViews } from "@/features/views/queries/use-views"
 import { deleteView } from "@/features/views/services/delete-view"
 import { saveView } from "@/features/views/services/save-view"
+import { useListSearch } from "@/hooks/data/use-list-search"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { useLastPresent } from "@/hooks/dom/use-last-present"
 import type { SavedView } from "@/types/bindings/views"
@@ -14,12 +15,13 @@ import {
 import { NoDataEmptyState } from "@/components/data-display/no-data-empty-state"
 import { NameDialog } from "@/components/dialogs/name-dialog"
 import { DataLoading } from "@/components/feedback/data-loading"
-import { PageContainer } from "@/components/layout/page-container"
+import { Page } from "@/components/layout/page"
 import { PageContent } from "@/components/layout/page-section"
 import { IconStack2 } from "@tabler/icons-react"
 
 export function ViewsPage() {
   const { data: views = [], isLoading } = useViews()
+  const { search, matches } = useListSearch("Search views...")
   const [editing, setEditing] = useState<SavedView | null>(null)
   const edited = useLastPresent(editing)
   const { mutate: remove } = useDesktopMutation(deleteView)
@@ -30,7 +32,7 @@ export function ViewsPage() {
   )
 
   return (
-    <PageContainer title="Views">
+    <Page name="Views" search={search}>
       <DataLoading isLoading={isLoading}>
         {views.length === 0 ? (
           <NoDataEmptyState
@@ -41,17 +43,19 @@ export function ViewsPage() {
         ) : (
           <PageContent>
             <EditableList>
-              {views.map((view) => (
-                <EditableListItem
-                  key={view.id}
-                  icon={<IconStack2 />}
-                  name={view.name}
-                  href={`/views/${view.id}`}
-                  itemLabel="view"
-                  onEdit={() => setEditing(view)}
-                  onDelete={() => remove(view.id)}
-                />
-              ))}
+              {views
+                .filter(({ name }) => matches(name))
+                .map((view) => (
+                  <EditableListItem
+                    key={view.id}
+                    icon={<IconStack2 />}
+                    name={view.name}
+                    href={`/views/${view.id}`}
+                    itemLabel="view"
+                    onEdit={() => setEditing(view)}
+                    onDelete={() => remove(view.id)}
+                  />
+                ))}
             </EditableList>
           </PageContent>
         )}
@@ -64,6 +68,6 @@ export function ViewsPage() {
         isPending={isPending}
         onSave={rename}
       />
-    </PageContainer>
+    </Page>
   )
 }
