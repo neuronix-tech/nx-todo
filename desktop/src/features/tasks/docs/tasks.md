@@ -9,9 +9,11 @@ is never reused.
 | Layout | What it is for |
 | --- | --- |
 | Board | One column per status. Drag a task to move or order it. |
-| List | The same tasks in rows, grouped by status |
+| List | The same tasks in rows, grouped by status. Drag works here too. |
 | Table | One column per property. Click a header to sort and a cell to change it. |
 | Calendar | Tasks on their due date. Drag one to another day, or to "No due date". |
+
+While a task is dragged, the column or the group where it will land is highlighted.
 
 `⇧V` changes between them. Statuses with the meaning "Hidden" only show when they are
 selected in the filter.

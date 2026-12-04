@@ -1,7 +1,15 @@
 import { useState } from "react"
-import type { DragEndEvent, DragOverEvent, DragStartEvent } from "@dnd-kit/core"
+import {
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core"
 
 import { useMoveTask } from "@/features/tasks/queries/use-move-task"
+import { detectDropTarget } from "@/features/tasks/utils/detect-drop-target"
 import { findNextTaskId } from "@/features/tasks/utils/find-next-task-id"
 import { reorderTasks } from "@/features/tasks/utils/reorder-tasks"
 import type { Task } from "@/types/bindings/tasks"
@@ -12,10 +20,19 @@ interface DragPreview {
   tasks: Task[]
 }
 
-export function useBoardDrag(tasks: Task[], statuses: Status[]) {
+const DRAG_DISTANCE_PX = 5
+
+export function useStatusDrag(tasks: Task[], statuses: Status[]) {
   const [preview, setPreview] = useState<DragPreview | null>(null)
   const { mutate: move } = useMoveTask()
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: DRAG_DISTANCE_PX },
+    })
+  )
   const shownTasks = preview?.tasks ?? tasks
+  const targetStatusId =
+    preview && shownTasks.find((task) => task.id === preview.task.id)?.statusId
 
   function handleDragStart({ active }: DragStartEvent) {
     const task = tasks.find((current) => current.id === active.id)
@@ -52,9 +69,15 @@ export function useBoardDrag(tasks: Task[], statuses: Status[]) {
   }
 
   return {
-    shownTasks,
+    groups: statuses.map((status) => ({
+      status,
+      tasks: shownTasks.filter((task) => task.statusId === status.id),
+      isTarget: status.id === targetStatusId,
+    })),
     draggedTask: preview?.task ?? null,
-    handlers: {
+    dragProps: {
+      sensors,
+      collisionDetection: detectDropTarget,
       onDragStart: handleDragStart,
       onDragOver: handleDragOver,
       onDragEnd: handleDragEnd,

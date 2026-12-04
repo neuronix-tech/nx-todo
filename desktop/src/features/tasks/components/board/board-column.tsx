@@ -24,18 +24,29 @@ interface BoardColumnProps {
   status: Status
   tasks: Task[]
   isAlone: boolean
+  isTarget: boolean
 }
 
-export function BoardColumn({ status, tasks, isAlone }: BoardColumnProps) {
+export function BoardColumn({
+  status,
+  tasks,
+  isAlone,
+  isTarget,
+}: BoardColumnProps) {
   const openCreate = useTaskDialogStore((state) => state.openCreate)
   const defaults = useNewTaskDefaults()
-  const { setNodeRef, isOver } = useDroppable({ id: status.id })
+  const { setNodeRef } = useDroppable({ id: status.id })
   const isDone = isFinished(status)
 
   return (
     <section
+      ref={setNodeRef}
       aria-label={status.name}
-      className="flex h-full min-w-56 flex-1 flex-col"
+      data-drop-target={isTarget || undefined}
+      className={cn(
+        "flex h-full min-w-56 flex-1 flex-col rounded-lg transition-colors",
+        isTarget && "bg-accent ring-2 ring-ring/60 ring-inset"
+      )}
     >
       <header className="flex h-9 shrink-0 items-center gap-2 px-1.5">
         <ToneDot color={status.color} />
@@ -61,13 +72,11 @@ export function BoardColumn({ status, tasks, isAlone }: BoardColumnProps) {
         strategy={isAlone ? rectSortingStrategy : verticalListSortingStrategy}
       >
         <div
-          ref={setNodeRef}
           className={cn(
-            "no-scrollbar min-h-0 flex-1 gap-1.5 overflow-y-auto rounded-lg p-0.5 pb-8 transition-colors",
+            "no-scrollbar min-h-0 flex-1 gap-1.5 overflow-y-auto p-0.5 pb-8",
             isAlone
               ? "grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] content-start items-start"
-              : "flex flex-col",
-            isOver && "bg-muted/40"
+              : "flex flex-col"
           )}
         >
           {tasks.map((task) => (
