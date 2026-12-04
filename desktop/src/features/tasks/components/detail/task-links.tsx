@@ -19,7 +19,7 @@ export function TaskLinks({ task }: { task: Task }) {
 
   return (
     <TaskSection
-      title="From your apps"
+      title="Sources"
       actions={
         <div className="flex items-center gap-1">
           <IssuePicker taskId={task.id} />

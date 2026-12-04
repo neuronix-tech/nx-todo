@@ -73,7 +73,8 @@ export function describeSync(
   items: NewItem[],
   statuses: Status[]
 ): SyncFact[] {
-  const { label, settings } = INTEGRATION_DETAILS[integration.provider]
+  const { label, settings, itemsLabel } =
+    INTEGRATION_DETAILS[integration.provider]
   const push = settings.find(({ key }) => key === "pushStatus")
   const created = items.filter((item) => item.joins === null)
   const joined = items.length - created.length
@@ -86,6 +87,13 @@ export function describeSync(
     {
       label: "Attaches",
       value: joined > 0 ? `${joined} to tasks you already have` : "",
+    },
+    {
+      label: "Already here",
+      value:
+        news.here.length > 0
+          ? `${countOf(news.here.length, itemsLabel)}, not added again`
+          : "",
     },
     { label: "Leaves out", value: describeSkipped(integration, news) },
     {

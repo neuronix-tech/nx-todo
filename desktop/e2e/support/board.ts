@@ -211,6 +211,7 @@ export function installBackend(tasks: Task[]) {
         name,
         createsProject: true,
       })),
+      here: ["app"],
       skipped: [
         { group: "app", status: "Draft" },
         { group: "site", status: "Draft" },

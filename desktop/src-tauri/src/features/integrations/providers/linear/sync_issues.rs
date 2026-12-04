@@ -4,6 +4,7 @@ use futures_util::future::try_join_all;
 
 use super::{
     issue::Issue,
+    link_issue::link_issue,
     refresh_issue::refresh_issue,
     team_states::{default_status, is_closed, read_team_states},
 };
@@ -27,12 +28,17 @@ use crate::{
                 follow_description::follow_description,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
+                list_here::list_here,
                 list_known::list_known,
+                same_work::SameWork,
             },
         },
         resources::{
             models::resource::Resource,
-            repository::{find_resource::list_by_provider, insert_resource::insert_resource},
+            repository::{
+                find_resource::{find_by_external_id, list_by_provider},
+                insert_resource::insert_resource,
+            },
         },
     },
 };
@@ -89,10 +95,16 @@ pub async fn list_new_issues(context: &AppContext) -> AppResult<NewItems> {
     let groups = describe_groups(context, teams).await?;
     let mut items = Vec::new();
     let mut skipped = Vec::new();
-    for issue in issues
-        .iter()
-        .filter(|issue| !known.contains(&issue.identifier) && !is_closed(&issue.state.kind))
-    {
+    let mut here = Vec::new();
+    let on_board = list_here(context, PROVIDER).await?;
+    let work = SameWork::read(context).await?;
+    for issue in issues.iter().filter(|issue| !is_closed(&issue.state.kind)) {
+        if on_board.contains(&issue.identifier) {
+            here.push(issue.team.key.clone());
+        }
+        if known.contains(&issue.identifier) {
+            continue;
+        }
         let Some(Some(status_id)) = mappings.get(&issue.state.name) else {
             skipped.push(SkippedItem {
                 group: issue.team.key.clone(),
@@ -106,13 +118,16 @@ pub async fn list_new_issues(context: &AppContext) -> AppResult<NewItems> {
             detail: issue.identifier.clone(),
             status_id: status_id.clone(),
             group: issue.team.key.clone(),
-            joins: None,
+            joins: work
+                .of_issue(&issue.identifier)
+                .map(|task| task.title.clone()),
         });
     }
     Ok(NewItems {
         groups,
         items,
         skipped,
+        here,
     })
 }
 
@@ -183,6 +198,15 @@ async fn import_issue(
     issue: &Issue,
     status_id: &str,
 ) -> AppResult<String> {
+    let work = SameWork::read(context).await?;
+    if let Some(task) = work.of_issue(&issue.identifier) {
+        link_issue(context, &task.id, &issue.identifier).await?;
+        let link = find_by_external_id(&context.db, PROVIDER.key(), &issue.identifier).await?;
+        if let Some(link) = link {
+            refresh_issue(context, settings, &link, issue, None).await?;
+        }
+        return Ok(task.id.clone());
+    }
     let imported = ImportedTask {
         title: issue.title.clone(),
         status_id: status_id.to_owned(),

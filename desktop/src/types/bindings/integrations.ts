@@ -24,7 +24,7 @@ export type LinearTeam = { key: string, name: string, };
 
 export type NewItem = { externalId: string, title: string, detail: string, group: string, statusId: string, joins: string | null, };
 
-export type NewItems = { groups: Array<ItemGroup>, items: Array<NewItem>, skipped: Array<SkippedItem>, };
+export type NewItems = { groups: Array<ItemGroup>, items: Array<NewItem>, skipped: Array<SkippedItem>, here: Array<string>, };
 
 export type Provider = "orca" | "linear" | "github" | "link";
 

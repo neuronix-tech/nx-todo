@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use super::{
-    attach_worktree::{attach_worktree, refresh_worktree},
+    attach_worktree::{attach_worktree, link_worktree_issue, refresh_worktree},
     worktree::Worktree,
 };
 use crate::{
@@ -23,9 +23,11 @@ use crate::{
                 describe_groups::describe_groups,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
+                list_here::list_here,
                 list_known::list_known,
                 pull_status::pull_status,
                 release_resource::release_resource,
+                same_work::SameWork,
             },
         },
         resources::{
@@ -64,6 +66,7 @@ pub async fn sync_worktrees(context: &AppContext, settings: &SyncSettings) -> Ap
         match known.remove(&worktree.worktree_id) {
             Some(resource) => {
                 update_known(context, settings, &resource, worktree, status_id).await?;
+                link_worktree_issue(context, &resource.task_id, worktree).await?;
             }
             None => {
                 if let Some(status_id) = status_id
@@ -94,7 +97,13 @@ pub async fn list_new_worktrees(context: &AppContext) -> AppResult<NewItems> {
     let groups = describe_groups(context, repositories).await?;
     let mut items = Vec::new();
     let mut skipped = Vec::new();
+    let mut here = Vec::new();
+    let on_board = list_here(context, PROVIDER).await?;
+    let work = SameWork::read(context).await?;
     for worktree in &worktrees {
+        if on_board.contains(&worktree.worktree_id) {
+            here.push(worktree.repo.clone());
+        }
         if known.contains(&worktree.worktree_id) {
             continue;
         }
@@ -115,13 +124,17 @@ pub async fn list_new_worktrees(context: &AppContext) -> AppResult<NewItems> {
             detail: worktree.repo.clone(),
             status_id: status_id.clone(),
             group: worktree.repo.clone(),
-            joins: issue.map(|issue| issue.title),
+            joins: issue.map(|issue| issue.title).or_else(|| {
+                let same = work.of_branch(worktree.branch_name(), Provider::Github);
+                same.map(|task| task.title.clone())
+            }),
         });
     }
     Ok(NewItems {
         groups,
         items,
         skipped,
+        here,
     })
 }
 
@@ -204,22 +217,25 @@ async fn import_worktree(
         Some(issue) => find_by_external_id(&context.db, Provider::Linear.key(), issue).await?,
         None => None,
     };
-    let task_id = match linked_task {
-        Some(resource) => {
-            restore_task(context, &resource.task_id).await?;
-            resource.task_id
-        }
-        None => {
-            let imported = ImportedTask {
-                title: worktree.title().to_owned(),
-                status_id: status_id.to_owned(),
-                project: settings.assign_project.then(|| worktree.repo.clone()),
-                priority: Priority::None,
-                due_date: None,
-                labels: Vec::new(),
-            };
-            import_task(context, PROVIDER, imported).await?
-        }
+    let work = SameWork::read(context).await?;
+    let same = work
+        .of_branch(worktree.branch_name(), Provider::Github)
+        .map(|task| task.id.clone());
+    let task_id = if let Some(resource) = linked_task {
+        restore_task(context, &resource.task_id).await?;
+        resource.task_id
+    } else if let Some(task_id) = same {
+        task_id
+    } else {
+        let imported = ImportedTask {
+            title: worktree.title().to_owned(),
+            status_id: status_id.to_owned(),
+            project: settings.assign_project.then(|| worktree.repo.clone()),
+            priority: Priority::None,
+            due_date: None,
+            labels: Vec::new(),
+        };
+        import_task(context, PROVIDER, imported).await?
     };
     attach_worktree(context, &task_id, worktree).await?;
     context.notify_data_changed();

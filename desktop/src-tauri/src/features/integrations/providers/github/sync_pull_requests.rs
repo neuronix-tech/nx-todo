@@ -1,9 +1,6 @@
 use std::collections::HashMap;
 
-use super::{
-    find_related_task::find_related_task,
-    pull_request::{PullRequest, is_closed},
-};
+use super::pull_request::{PullRequest, is_closed};
 use crate::{
     core::{
         context::app_context::AppContext,
@@ -24,8 +21,10 @@ use crate::{
                 follow_description::follow_description,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
+                list_here::list_here,
                 list_known::list_known,
                 pull_status::pull_status,
+                same_work::SameWork,
             },
         },
         resources::{
@@ -35,7 +34,7 @@ use crate::{
                 update_resource::refresh_resource,
             },
         },
-        tasks::{models::priority::Priority, repository::read_tasks::get_task},
+        tasks::models::priority::Priority,
     },
 };
 
@@ -103,8 +102,14 @@ pub async fn list_new_pull_requests(context: &AppContext) -> AppResult<NewItems>
     let groups = describe_groups(context, repositories).await?;
     let mut items: Vec<NewItem> = Vec::new();
     let mut skipped = Vec::new();
+    let mut here = Vec::new();
+    let on_board = list_here(context, PROVIDER).await?;
+    let work = SameWork::read(context).await?;
     for pull_request in &open {
         let id = pull_request.id();
+        if on_board.contains(&id) {
+            here.push(pull_request.repository.name.clone());
+        }
         if known.contains(&id) || items.iter().any(|item| item.external_id == id) {
             continue;
         }
@@ -115,10 +120,9 @@ pub async fn list_new_pull_requests(context: &AppContext) -> AppResult<NewItems>
             });
             continue;
         };
-        let joins = match find_related_task(context, pull_request).await? {
-            Some(task_id) => Some(get_task(&context.db, &task_id).await?.title),
-            None => None,
-        };
+        let joins = work
+            .of_branch(&pull_request.head_ref_name, Provider::Orca)
+            .map(|task| task.title.clone());
         items.push(NewItem {
             external_id: id,
             title: pull_request.title.clone(),
@@ -132,6 +136,7 @@ pub async fn list_new_pull_requests(context: &AppContext) -> AppResult<NewItems>
         groups,
         items,
         skipped,
+        here,
     })
 }
 
@@ -172,9 +177,10 @@ async fn import(
     pull_request: &PullRequest,
     status_id: &str,
 ) -> AppResult<String> {
-    let related = find_related_task(context, pull_request).await?;
-    let task_id = match related {
-        Some(task_id) => task_id,
+    let work = SameWork::read(context).await?;
+    let same = work.of_branch(&pull_request.head_ref_name, Provider::Orca);
+    let task_id = match same {
+        Some(task) => task.id.clone(),
         None => {
             let imported = ImportedTask {
                 title: pull_request.title.clone(),

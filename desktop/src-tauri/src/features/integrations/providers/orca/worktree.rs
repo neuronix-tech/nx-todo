@@ -72,6 +72,10 @@ impl Worktree {
         }
     }
 
+    pub fn branch_name(&self) -> &str {
+        self.branch.trim_start_matches("refs/heads/")
+    }
+
     fn current_agent(&self) -> Option<&Agent> {
         let working = self.agents.iter().find(|agent| agent.state == "working");
         working
@@ -90,7 +94,7 @@ impl Worktree {
         let agent = self.current_agent();
         ResourceMetadata {
             repository: Some(self.repo.clone()),
-            branch: Some(self.branch.trim_start_matches("refs/heads/").to_owned()),
+            branch: Some(self.branch_name().to_owned()),
             path: Some(self.path.clone()),
             agent_state: agent.map(|agent| agent.state.clone()),
             agent_title: agent.and_then(|agent| agent.conversation_name.clone()),

@@ -28,4 +28,5 @@ pub struct NewItems {
     pub groups: Vec<ItemGroup>,
     pub items: Vec<NewItem>,
     pub skipped: Vec<SkippedItem>,
+    pub here: Vec<String>,
 }

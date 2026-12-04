@@ -16,6 +16,7 @@ test("adds only the projects that were chosen", async ({ app }) => {
   await app.keyboard.press("Enter")
   await expect(page.getByText("1 pull request: 1 in To do")).toBeVisible()
   await expect(page.getByText("1 in Draft")).toBeVisible()
+  await expect(page.getByText("1 pull request, not added again")).toBeVisible()
   await app.keyboard.press("ArrowDown")
   const item = page.getByRole("checkbox", { name: "Add export" })
   await expect(item).toBeFocused()
