@@ -12,6 +12,7 @@ export function buildResource(provider: string): Resource {
     metadata: {
       repository: null,
       branch: null,
+      linkedIssue: null,
       path: null,
       agentState: null,
       agentTitle: null,

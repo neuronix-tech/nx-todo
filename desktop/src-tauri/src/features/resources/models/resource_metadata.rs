@@ -7,6 +7,7 @@ use ts_rs::TS;
 pub struct ResourceMetadata {
     pub repository: Option<String>,
     pub branch: Option<String>,
+    pub linked_issue: Option<String>,
     pub path: Option<String>,
     pub agent_state: Option<String>,
     pub agent_title: Option<String>,

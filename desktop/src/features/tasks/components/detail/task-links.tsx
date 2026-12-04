@@ -6,6 +6,7 @@ import type { Task } from "@/types/bindings/tasks"
 
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
+import { TaskDuplicates } from "@/features/duplicates/components/list/task-duplicates"
 import { IssuePicker } from "@/features/integrations/components/selectors/issue-picker"
 import { WorktreePicker } from "@/features/integrations/components/selectors/worktree-picker"
 import { ResourceRow } from "@/features/resources/components/list/resource-row"
@@ -37,6 +38,7 @@ export function TaskLinks({ task }: { task: Task }) {
         </div>
       }
     >
+      <TaskDuplicates task={task} />
       {task.resources.length > 0 && (
         <ul className="flex flex-col gap-1">
           {task.resources.map((resource) => (

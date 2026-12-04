@@ -69,3 +69,12 @@ pub async fn count_missed_poll(db: &SqlitePool, id: &str) -> AppResult<i32> {
     .fetch_one(db)
     .await?)
 }
+
+pub async fn set_placed(db: &SqlitePool, id: &str, is_placed: bool) -> AppResult<()> {
+    sqlx::query("UPDATE resources SET is_placed = ? WHERE id = ?")
+        .bind(is_placed)
+        .bind(id)
+        .execute(db)
+        .await?;
+    Ok(())
+}

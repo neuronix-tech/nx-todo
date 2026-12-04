@@ -13,6 +13,7 @@ export interface Confirmation {
   description: string
   consequences?: Consequence[]
   confirmLabel: string
+  variant?: "default" | "destructive"
   onConfirm: () => void
 }
 

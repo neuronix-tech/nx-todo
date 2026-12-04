@@ -1,3 +1,4 @@
+import { useMoveSourceStore } from "@/features/duplicates/store/move-source-store"
 import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integration-details"
 import { useItemActions } from "@/features/integrations/queries/use-item-actions"
 import { runItemAction } from "@/features/integrations/services/run-item-action"
@@ -31,6 +32,7 @@ export function useTaskEntries({
   const values = useTaskValues(task)
   const actions = useItemActions()
   const { mutate: openResource } = useOpenResource()
+  const openMove = useMoveSourceStore((state) => state.openMove)
   const { mutate: runItem } = useDesktopMutation(runItemAction)
   if (!task) return []
   const group = `${taskCode(task)} ${task.title}`
@@ -67,6 +69,15 @@ export function useTaskEntries({
           icon,
           title: `Open ${resource.title}`,
           select: () => onRun(() => openResource(resource.id)),
+        },
+        {
+          id: `move ${resource.id}`,
+          group,
+          icon,
+          title: `Move ${resource.title} to another task`,
+          keywords: "split separate source duplicate",
+          code: "TA15",
+          select: () => onRun(() => openMove(resource)),
         },
         ...itemActions.map(({ provider, action }) => ({
           id: `item ${resource.id} ${action.key}`,

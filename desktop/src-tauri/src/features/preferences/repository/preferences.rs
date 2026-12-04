@@ -1,7 +1,12 @@
 use sqlx::SqlitePool;
 
+use super::joining_rules::is_rule_enabled;
 use crate::{
-    core::errors::app_error::AppResult, features::preferences::models::preferences::Preferences,
+    core::errors::app_error::AppResult,
+    features::{
+        duplicates::models::joining_rule::JoiningRule,
+        preferences::models::preferences::Preferences,
+    },
 };
 
 const CAPTURE_SHORTCUT_KEY: &str = "capture_shortcut";
@@ -10,7 +15,14 @@ pub const DEFAULT_CAPTURE_SHORTCUT: &str = "CmdOrCtrl+Shift+Space";
 
 pub async fn read_preferences(db: &SqlitePool) -> AppResult<Preferences> {
     let stored = read_preference(db, CAPTURE_SHORTCUT_KEY).await?;
+    let mut joining_rules = Vec::new();
+    for rule in [JoiningRule::Issue, JoiningRule::Branch] {
+        if is_rule_enabled(db, rule).await? {
+            joining_rules.push(rule);
+        }
+    }
     Ok(Preferences {
+        joining_rules,
         capture_shortcut: stored.unwrap_or_else(|| DEFAULT_CAPTURE_SHORTCUT.to_owned()),
     })
 }

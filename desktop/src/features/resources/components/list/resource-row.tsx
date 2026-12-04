@@ -1,3 +1,4 @@
+import { useMoveSourceStore } from "@/features/duplicates/store/move-source-store"
 import { resourceProvider } from "@/features/resources/constants/providers"
 import { useOpenResource } from "@/features/resources/queries/use-open-resource"
 import { useDetachResource } from "@/features/resources/hooks/use-detach-resource"
@@ -20,6 +21,7 @@ import {
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
 import { ItemPanel } from "@/features/integrations/components/items/item-panel"
 import {
+  IconArrowRight,
   IconDots,
   IconFolderOpen,
   IconPencil,
@@ -30,6 +32,7 @@ const LOCAL_PROVIDERS = ["orca", "folder", "file"]
 
 export function ResourceRow({ resource }: { resource: Resource }) {
   const { mutate: open } = useOpenResource()
+  const openMove = useMoveSourceStore((state) => state.openMove)
   const askToDetach = useDetachResource()
   const { mutate: reveal } = useDesktopMutation(revealResource)
   const openRename = useRenameResourceStore((state) => state.openRename)
@@ -87,6 +90,10 @@ export function ResourceRow({ resource }: { resource: Resource }) {
                 Rename
               </DropdownMenuItem>
             )}
+            <DropdownMenuItem onClick={() => openMove(resource)}>
+              <IconArrowRight />
+              Move to...
+            </DropdownMenuItem>
             <DropdownMenuItem
               variant="destructive"
               onClick={() => askToDetach(resource)}

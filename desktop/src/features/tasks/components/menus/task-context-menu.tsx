@@ -17,6 +17,7 @@ import {
 import { TaskMenuShortcut } from "@/features/tasks/components/menus/task-menu-shortcut"
 import {
   IconAntennaBars5,
+  IconArrowMerge,
   IconCalendar,
   IconCircleHalf2,
   IconExternalLink,
@@ -73,6 +74,11 @@ export function TaskContextMenu({ task, children }: TaskContextMenuProps) {
           <TaskMenuShortcut action="setBlockers" />
         </ContextMenuItem>
         <ContextMenuSeparator />
+        <ContextMenuItem onClick={() => openQuickPicker(task.id, "merge")}>
+          <IconArrowMerge />
+          Merge with
+          <TaskMenuShortcut action="mergeTask" />
+        </ContextMenuItem>
         <ContextMenuItem onClick={() => openAttach(task.id)}>
           <IconPlugConnected />
           Attach

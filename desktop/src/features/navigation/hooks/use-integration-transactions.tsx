@@ -1,5 +1,8 @@
 import { useQueries } from "@tanstack/react-query"
 
+import { JOINING_RULES } from "@/features/duplicates/constants/joining-rules"
+import { setJoiningRule } from "@/features/duplicates/services/set-joining-rule"
+import { usePreferences } from "@/features/preferences/queries/use-preferences"
 import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integration-details"
 import { useSetIntegrationEnabled } from "@/features/integrations/hooks/use-set-integration-enabled"
 import { useIntegrations } from "@/features/integrations/queries/use-integrations"
@@ -12,11 +15,12 @@ import { syncNow } from "@/features/integrations/services/sync-now"
 import type { GlobalTransaction } from "@/features/navigation/types/transaction"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { countOf } from "@/lib/format/count-of"
+import type { JoiningRule } from "@/types/bindings/duplicates"
 import type { Provider } from "@/types/bindings/integrations"
 
 import { successToast } from "@/components/feedback/form-toast"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
-import { IconRefresh } from "@tabler/icons-react"
+import { IconArrowMerge, IconRefresh } from "@tabler/icons-react"
 
 const EVERYTHING = "everything"
 const FRESH_MS = 60_000
@@ -42,6 +46,11 @@ export function useIntegrationTransactions(): GlobalTransaction[] {
         successToast(`${group} chosen.`, `${countOf(count, "items")} added.`),
     }
   )
+  const { data: preferences } = usePreferences()
+  const { mutate: setRule } = useDesktopMutation(
+    ({ rule, isEnabled }: { rule: JoiningRule; isEnabled: boolean }) =>
+      setJoiningRule(rule, isEnabled)
+  )
   const { askToRemove } = useRemoveImported()
   const apps = integrations.filter(({ isBuiltIn }) => !isBuiltIn)
   const connected = apps.filter(({ isEnabled }) => isEnabled)
@@ -65,6 +74,16 @@ export function useIntegrationTransactions(): GlobalTransaction[] {
       icon: <IconRefresh />,
       run: () => sync(),
     },
+    ...JOINING_RULES.map(({ rule, code, label }) => {
+      const isEnabled = preferences?.joiningRules.includes(rule) ?? true
+      return {
+        code,
+        title: `Turn ${isEnabled ? "off" : "on"} “${label}”`,
+        area: "Duplicates",
+        icon: <IconArrowMerge />,
+        run: () => setRule({ rule, isEnabled: !isEnabled }),
+      }
+    }),
     ...integrations.map(({ provider, isEnabled }) => {
       const { label, codePrefix } = INTEGRATION_DETAILS[provider]
       return {

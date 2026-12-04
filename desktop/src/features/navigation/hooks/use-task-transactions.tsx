@@ -21,6 +21,7 @@ import { successToast } from "@/components/feedback/form-toast"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
 import {
   IconAntennaBars5,
+  IconArrowMerge,
   IconCalendar,
   IconCircleDot,
   IconExternalLink,
@@ -83,6 +84,13 @@ const FIELDS: FieldTransaction[] = [
     field: "blockers",
     shortcut: "setBlockers",
     icon: IconLock,
+  },
+  {
+    code: "TA14",
+    title: "Merge with another task",
+    field: "merge",
+    shortcut: "mergeTask",
+    icon: IconArrowMerge,
   },
 ]
 

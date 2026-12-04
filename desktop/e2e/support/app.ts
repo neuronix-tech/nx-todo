@@ -23,6 +23,7 @@ const DEFAULT_TASKS = [
         metadata: {
           repository: null,
           branch: null,
+          linkedIssue: null,
           path: null,
           agentState: null,
           agentTitle: null,

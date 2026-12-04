@@ -4,7 +4,7 @@ import { taskCode } from "@/features/tasks/utils/task-code"
 import type { PickerOption } from "@/components/forms/option-list"
 import { PriorityIcon } from "@/features/tasks/components/badges/priority-icon"
 
-export function useBlockerOptions(taskId: string | null): PickerOption[] {
+export function useTaskOptions(taskId: string | null): PickerOption[] {
   const { data: tasks = [] } = useTasks()
   return tasks
     .filter((task) => task.id !== taskId)

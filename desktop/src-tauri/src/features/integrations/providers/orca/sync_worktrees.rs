@@ -12,6 +12,8 @@ use crate::{
     },
     features::{
         automations::models::trigger_kind::TriggerKind,
+        duplicates::models::joining_rule::JoiningRule,
+        duplicates::services::same_work::SameWork,
         integrations::{
             models::{
                 new_items::{NewItem, NewItems, SkippedItem},
@@ -27,9 +29,9 @@ use crate::{
                 list_known::list_known,
                 pull_status::pull_status,
                 release_resource::release_resource,
-                same_work::SameWork,
             },
         },
+        preferences::repository::joining_rules::is_rule_enabled,
         resources::{
             models::resource::Resource,
             repository::{
@@ -213,9 +215,12 @@ async fn import_worktree(
     worktree: &Worktree,
     status_id: &str,
 ) -> AppResult<String> {
+    let joins_issues = is_rule_enabled(&context.db, JoiningRule::Issue).await?;
     let linked_task = match &worktree.linked_linear_issue {
-        Some(issue) => find_by_external_id(&context.db, Provider::Linear.key(), issue).await?,
-        None => None,
+        Some(issue) if joins_issues => {
+            find_by_external_id(&context.db, Provider::Linear.key(), issue).await?
+        }
+        _ => None,
     };
     let work = SameWork::read(context).await?;
     let same = work

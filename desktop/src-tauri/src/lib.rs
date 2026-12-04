@@ -13,9 +13,9 @@ use crate::{
     },
     core::context::app_context::SharedContext,
     features::{
-        automations, backups, capture, images, images::services::serve_image::serve_image,
-        integrations, notifications, preferences, projects, resources, tags, tasks, views,
-        workflow,
+        automations, backups, capture, duplicates, images,
+        images::services::serve_image::serve_image, integrations, notifications, preferences,
+        projects, resources, tags, tasks, views, workflow,
     },
 };
 
@@ -58,6 +58,13 @@ pub fn run() {
             integrations::commands::attach_item,
             integrations::commands::create_task_issue,
             integrations::commands::create_task_worktree,
+            duplicates::commands::keep_apart,
+            duplicates::commands::list_duplicates,
+            duplicates::commands::merge_tasks,
+            duplicates::commands::move_source,
+            duplicates::commands::set_joining_rule,
+            duplicates::commands::undo_merge,
+            duplicates::commands::undo_move,
             integrations::commands::choose_group,
             integrations::commands::list_added_groups,
             integrations::commands::preview_removal,

@@ -1,9 +1,9 @@
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
+    features::duplicates::services::join_same_work::join_same_work,
     features::integrations::{
         models::integration::Integration,
         repository::integrations::{read_integration, record_sync},
-        services::join_same_work::join_same_work,
     },
 };
 

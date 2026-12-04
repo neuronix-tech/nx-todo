@@ -16,6 +16,7 @@ use crate::{
     },
     features::{
         automations::models::trigger_kind::TriggerKind,
+        duplicates::services::same_work::SameWork,
         integrations::{
             models::{
                 new_items::{NewItem, NewItems, SkippedItem},
@@ -30,7 +31,6 @@ use crate::{
                 intake::Intake,
                 list_here::list_here,
                 list_known::list_known,
-                same_work::SameWork,
             },
         },
         resources::{

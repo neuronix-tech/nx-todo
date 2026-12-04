@@ -23,4 +23,7 @@ pub struct Resource {
     #[serde(skip)]
     #[ts(skip)]
     pub missed_polls: i32,
+    #[serde(skip)]
+    #[ts(skip)]
+    pub is_placed: bool,
 }

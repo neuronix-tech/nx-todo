@@ -34,13 +34,7 @@ ones and `09` removes.
 Each external status matches a status here, or is not imported. Orca does not share the
 names of custom columns, so they can be named in its settings.
 
-The same work is one task, whatever comes first. "Sources" in the task lists every place it is in.
-
-- A worktree or pull request belongs to the issue it is linked to or that its branch names.
-- A worktree and a pull request with the same branch are the same work, except for branches
-  that everyone shares, like `main`.
-- Two tasks that turn out to be the same are joined after a sync. One with its own notes,
-  subtasks or text is never replaced, so two like that stay apart.
+The same work is one task, whatever comes first. See `duplicates.md`.
 
 ## Changes
 

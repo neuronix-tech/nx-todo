@@ -2,15 +2,16 @@ use super::worktree::Worktree;
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
     features::{
+        duplicates::models::joining_rule::JoiningRule,
         integrations::{
             models::provider::Provider, providers::linear::link_issue::link_issue,
-            repository::ignored_items::list_ignored, services::join_same_work::join_tasks,
+            repository::ignored_items::list_ignored,
         },
+        preferences::repository::joining_rules::is_rule_enabled,
         resources::repository::{
             find_resource::find_by_external_id, insert_resource::insert_resource,
             update_resource::refresh_resource,
         },
-        tasks::repository::read_tasks::list_tasks,
     },
 };
 
@@ -38,26 +39,15 @@ pub async fn link_worktree_issue(
     let Some(issue) = &worktree.linked_linear_issue else {
         return Ok(());
     };
-    let provider = Provider::Linear;
-    match find_by_external_id(&context.db, provider.key(), issue).await? {
-        None if !list_ignored(&context.db, provider.key())
-            .await?
-            .contains(issue) =>
-        {
-            link_issue(context, task_id, issue).await
-        }
-        Some(resource) if resource.task_id != task_id => {
-            let tasks = list_tasks(&context.db).await?;
-            let find = |id: &str| tasks.iter().find(|task| task.id == id);
-            match (find(task_id), find(&resource.task_id)) {
-                (Some(first), Some(second)) => {
-                    join_tasks(context, Provider::Orca, first, second).await
-                }
-                _ => Ok(()),
-            }
-        }
-        _ => Ok(()),
+    let provider = Provider::Linear.key();
+    let is_known = find_by_external_id(&context.db, provider, issue)
+        .await?
+        .is_some()
+        || list_ignored(&context.db, provider).await?.contains(issue);
+    if is_known || !is_rule_enabled(&context.db, JoiningRule::Issue).await? {
+        return Ok(());
     }
+    link_issue(context, task_id, issue).await
 }
 
 pub async fn refresh_worktree(

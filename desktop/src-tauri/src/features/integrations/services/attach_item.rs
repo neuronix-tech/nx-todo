@@ -12,7 +12,10 @@ use crate::{
                 registry::find_integration,
             },
         },
-        resources::repository::insert_resource::insert_resource,
+        resources::repository::{
+            find_resource::find_by_external_id, insert_resource::insert_resource,
+            update_resource::set_placed,
+        },
         tasks::repository::activity::record_activity,
     },
 };
@@ -25,6 +28,20 @@ pub async fn attach_item(
     actor: &Actor,
 ) -> AppResult<()> {
     let _lock = context.sync_lock.lock().await;
+    attach(context, task_id, provider, external_id, actor).await?;
+    if let Some(resource) = find_by_external_id(&context.db, provider.key(), external_id).await? {
+        set_placed(&context.db, &resource.id, true).await?;
+    }
+    Ok(())
+}
+
+async fn attach(
+    context: &AppContext,
+    task_id: &str,
+    provider: Provider,
+    external_id: &str,
+    actor: &Actor,
+) -> AppResult<()> {
     if claim_resource(context, task_id, provider.key(), external_id, actor).await? {
         return Ok(());
     }

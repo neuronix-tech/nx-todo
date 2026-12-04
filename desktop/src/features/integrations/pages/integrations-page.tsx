@@ -5,6 +5,7 @@ import { useIntegrations } from "@/features/integrations/queries/use-integration
 import { DataLoading } from "@/components/feedback/data-loading"
 import { Page } from "@/components/layout/page"
 import { PageContent, PageSection } from "@/components/layout/page-section"
+import { JoiningSection } from "@/features/duplicates/components/settings/joining-section"
 import { IntegrationCard } from "@/features/integrations/components/cards/integration-card"
 
 const REFRESH_MS = 5000
@@ -36,6 +37,7 @@ export function IntegrationsPage() {
             </div>
           </DataLoading>
         </PageSection>
+        <JoiningSection />
       </PageContent>
     </Page>
   )

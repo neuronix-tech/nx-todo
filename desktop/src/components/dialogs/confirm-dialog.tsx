@@ -20,6 +20,7 @@ interface ConfirmDialogProps {
   description: string
   consequences?: Consequence[]
   confirmLabel: string
+  variant?: "default" | "destructive"
   onConfirm: () => void
   onOpenChange: (isOpen: boolean) => void
 }
@@ -30,6 +31,7 @@ export function ConfirmDialog({
   description,
   consequences = [],
   confirmLabel,
+  variant = "destructive",
   onConfirm,
   onOpenChange,
 }: ConfirmDialogProps) {
@@ -47,7 +49,7 @@ export function ConfirmDialog({
         )}
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          <AlertDialogAction variant={variant} onClick={onConfirm}>
             {confirmLabel}
             <Kbd>⌘↵</Kbd>
           </AlertDialogAction>

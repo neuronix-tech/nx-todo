@@ -25,7 +25,7 @@ test("drags a task into an empty column", async ({ app }) => {
 
 test("opens every action with a right click", async ({ app }) => {
   await card(app, "Review design").click({ button: "right" })
-  await expect(app.getByRole("menuitem")).toHaveCount(8)
+  await expect(app.getByRole("menuitem")).toHaveCount(9)
   await app.getByRole("menuitem", { name: "Status" }).click()
   await app.getByRole("option", { name: "Done" }).click()
   await expect(column(app, "Done")).toContainText("Review design")

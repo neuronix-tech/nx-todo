@@ -32,6 +32,7 @@ export const SHORTCUT_ACTIONS = {
   setProject: { label: "Project", group: "task", keys: "R" },
   setDueDate: { label: "Due date", group: "task", keys: "D" },
   setBlockers: { label: "Blocked by", group: "task", keys: "B" },
+  mergeTask: { label: "Merge", group: "task", keys: "M" },
   attachLink: { label: "Attach", group: "task", keys: "A" },
   deleteTask: { label: "Delete", group: "task", keys: "Backspace" },
 } as const

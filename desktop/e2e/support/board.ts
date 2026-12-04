@@ -20,6 +20,9 @@ interface CommandArgs {
   externalId: string
   externalIds: string[]
   isEnabled: boolean
+  keptId: string
+  joinedId: string
+  resourceId: string
   settings: string
   group: string
   isChosen: boolean
@@ -158,6 +161,7 @@ export function installBackend(tasks: Task[]) {
   const emptyMetadata = {
     repository: null,
     branch: null,
+    linkedIssue: null,
     path: null,
     agentState: null,
     agentTitle: null,
@@ -315,7 +319,40 @@ export function installBackend(tasks: Task[]) {
     },
     list_worktree_repositories: () => [{ id: "site", displayName: "Website" }],
     list_activity: () => [],
-    get_preferences: () => ({ captureShortcut: "CmdOrCtrl+Shift+Space" }),
+    get_preferences: () => ({
+      captureShortcut: "CmdOrCtrl+Shift+Space",
+      joiningRules: ["issue", "branch"],
+    }),
+    list_duplicates: () =>
+      board.tasks.some(({ id }) => id === "b") &&
+      board.tasks.some(({ id }) => id === "c") &&
+      !board.commands.includes("keep_apart")
+        ? [
+            {
+              firstId: "b",
+              secondId: "c",
+              resourceId: "r",
+              rule: "issue",
+              shared: "ENG-7",
+            },
+          ]
+        : [],
+    keep_apart: () => null,
+    merge_tasks: ({ keptId, joinedId }) => {
+      find(keptId).resources.push(...find(joinedId).resources)
+      board.tasks = board.tasks.filter(({ id }) => id !== joinedId)
+      return { keptId, joinedId }
+    },
+    move_source: ({ resourceId, taskId }) => {
+      const from = board.tasks.find(({ resources }) =>
+        resources.some(({ id }) => id === resourceId)
+      )
+      const source = from?.resources.find(({ id }) => id === resourceId)
+      if (!from || !source) return null
+      from.resources = from.resources.filter(({ id }) => id !== resourceId)
+      find(taskId).resources.push({ ...source, taskId })
+      return { resourceId }
+    },
     get_notification_access: () => "notAsked",
     create_task: ({ input }) => {
       const id = `created-${board.tasks.length}`

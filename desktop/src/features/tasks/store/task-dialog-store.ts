@@ -3,7 +3,7 @@ import { create } from "zustand"
 import type { NewTask } from "@/types/bindings/tasks"
 
 export type QuickPickerField =
-  "status" | "priority" | "tags" | "project" | "dueDate" | "blockers"
+  "status" | "priority" | "tags" | "project" | "dueDate" | "blockers" | "merge"
 
 interface TaskDialogState {
   draft: Partial<NewTask> | null

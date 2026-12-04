@@ -4,8 +4,10 @@ import { useProjectOptions } from "@/features/projects/hooks/use-project-options
 import { createTag } from "@/features/tags/services/create-tag"
 import { createProject } from "@/features/projects/services/create-project"
 import { useTagOptions } from "@/features/tags/hooks/use-tag-options"
-import { useBlockerOptions } from "@/features/tasks/hooks/use-blocker-options"
+import { useTaskOptions } from "@/features/tasks/hooks/use-task-options"
 import { useTask } from "@/features/tasks/hooks/use-task"
+import { useTasks } from "@/features/tasks/queries/use-tasks"
+import { useMergeTasks } from "@/features/duplicates/hooks/use-merge-tasks"
 import { useChangeTask } from "@/features/tasks/queries/use-change-task"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useStatusOptions } from "@/features/workflow/hooks/use-status-options"
@@ -23,7 +25,9 @@ export function TaskQuickPicker() {
   const statusOptions = useStatusOptions()
   const projectOptions = useProjectOptions()
   const tagOptions = useTagOptions()
-  const blockerOptions = useBlockerOptions(task?.id ?? null)
+  const taskOptions = useTaskOptions(task?.id ?? null)
+  const { data: tasks = [] } = useTasks()
+  const askToMerge = useMergeTasks()
   const { mutate: change } = useChangeTask()
   const { mutate: addTag } = useDesktopMutation(createTag, {
     onSuccess: (tag) => toggleTag(tag.id),
@@ -64,6 +68,12 @@ export function TaskQuickPicker() {
 
   function setPriority(value: string) {
     if (isPriority(value)) applyAndClose({ field: "priority", value })
+  }
+
+  function handleMerge(otherId: string) {
+    const other = tasks.find(({ id }) => id === otherId)
+    close()
+    if (task && other) askToMerge(task, other)
   }
 
   return (
@@ -112,9 +122,17 @@ export function TaskQuickPicker() {
       {task && picker?.field === "blockers" && (
         <OptionList
           placeholder="Blocked by..."
-          options={blockerOptions}
+          options={taskOptions}
           selected={task.blockerIds}
           onSelect={toggleBlocker}
+        />
+      )}
+      {task && picker?.field === "merge" && (
+        <OptionList
+          placeholder="Merge with..."
+          options={taskOptions}
+          selected={[]}
+          onSelect={handleMerge}
         />
       )}
       {task && picker?.field === "dueDate" && (

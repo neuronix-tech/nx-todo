@@ -95,6 +95,7 @@ impl Worktree {
         ResourceMetadata {
             repository: Some(self.repo.clone()),
             branch: Some(self.branch_name().to_owned()),
+            linked_issue: self.linked_linear_issue.clone(),
             path: Some(self.path.clone()),
             agent_state: agent.map(|agent| agent.state.clone()),
             agent_title: agent.and_then(|agent| agent.conversation_name.clone()),
