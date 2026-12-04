@@ -9,6 +9,7 @@ export interface PaletteEntry {
   icon: ReactNode
   title: string
   context?: string
+  keywords?: string
   code?: string
   shortcut?: ShortcutAction
   task?: Task

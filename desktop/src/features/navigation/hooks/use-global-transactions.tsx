@@ -1,26 +1,26 @@
 import { useNavigate } from "react-router"
 
 import { APP_PAGES } from "@/config/navigation/app-pages"
-import { syncNow } from "@/features/integrations/services/sync-now"
-import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
+import { useExportBackup } from "@/features/backups/hooks/use-export-backup"
+import { openBackupsFolder } from "@/features/backups/services/open-backups-folder"
+import { useIntegrationTransactions } from "@/features/navigation/hooks/use-integration-transactions"
+import { useListTransactions } from "@/features/navigation/hooks/use-list-transactions"
+import { useSidebarTransactions } from "@/features/navigation/hooks/use-sidebar-transactions"
 import { useCommandPaletteStore } from "@/features/navigation/store/command-palette-store"
 import type { GlobalTransaction } from "@/features/navigation/types/transaction"
+import { createProject } from "@/features/projects/services/create-project"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useNewTaskDefaults } from "@/features/views/hooks/use-new-task-defaults"
-import { usePageView } from "@/features/views/hooks/use-page-view"
-import { DUE_FILTERS } from "@/features/views/constants/due-filters"
-import { LAYOUTS } from "@/features/views/constants/layouts"
-import { useFilterMenuStore } from "@/features/views/store/filter-menu-store"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { isDarkTheme, useThemeStore } from "@/store/theme/theme-store"
 
-import { DueLevelIcon } from "@/features/tasks/components/badges/due-level-icon"
 import {
   IconBolt,
-  IconFilter,
+  IconDownload,
+  IconFolderOpen,
+  IconFolderPlus,
   IconKeyboard,
   IconPlus,
-  IconRefresh,
   IconSunMoon,
 } from "@tabler/icons-react"
 
@@ -29,18 +29,17 @@ export function useGlobalTransactions(): GlobalTransaction[] {
   const setShortcutsOpen = useCommandPaletteStore(
     (state) => state.setShortcutsOpen
   )
-  const setFilterOpen = useFilterMenuStore((state) => state.setOpen)
   const defaults = useNewTaskDefaults()
-  const { path } = useTaskListPage()
-  const { change, showOnly } = usePageView()
   const { theme, setTheme } = useThemeStore()
-  const { mutate: sync } = useDesktopMutation(syncNow)
+  const { exportBackup } = useExportBackup()
+  const { mutate: showBackups } = useDesktopMutation(openBackupsFolder)
   const navigate = useNavigate()
-
-  function runOnList(action: () => void) {
-    void navigate(path)
-    action()
-  }
+  const { mutate: addProject } = useDesktopMutation(createProject, {
+    onSuccess: (project) => void navigate(`/projects/${project.id}`),
+  })
+  const listTransactions = useListTransactions()
+  const sidebarTransactions = useSidebarTransactions()
+  const integrationTransactions = useIntegrationTransactions()
 
   return [
     {
@@ -60,27 +59,15 @@ export function useGlobalTransactions(): GlobalTransaction[] {
       run: () => void navigate(page.path),
     })),
     {
-      code: "VI02",
-      title: "Filter tasks",
-      area: "Views",
-      icon: <IconFilter />,
-      shortcut: "filter",
-      run: () => runOnList(() => setFilterOpen(true)),
+      code: "PR01",
+      title: "New project",
+      area: "Projects",
+      icon: <IconFolderPlus />,
+      ask: { placeholder: "Name of the project..." },
+      run: (name) => addProject(name),
     },
-    ...DUE_FILTERS.map((due, index) => ({
-      code: `VI${10 + index}`,
-      title: `Show ${due.label.toLowerCase()}`,
-      area: "Due tasks",
-      icon: <DueLevelIcon level={due.level} />,
-      run: () => runOnList(() => showOnly("due", due.value)),
-    })),
-    ...LAYOUTS.map((layout, index) => ({
-      code: `VI${20 + index}`,
-      title: `Show as ${layout.label.toLowerCase()}`,
-      area: "Layout",
-      icon: <layout.icon />,
-      run: () => runOnList(() => change({ layout: layout.value })),
-    })),
+    ...listTransactions,
+    ...sidebarTransactions,
     {
       code: "AU01",
       title: "New automation",
@@ -88,17 +75,12 @@ export function useGlobalTransactions(): GlobalTransaction[] {
       icon: <IconBolt />,
       run: () => void navigate("/automations/new"),
     },
-    {
-      code: "IN02",
-      title: "Sync now",
-      area: "Integrations",
-      icon: <IconRefresh />,
-      run: () => sync(),
-    },
+    ...integrationTransactions,
     {
       code: "SE01",
       title: "Switch theme",
       area: "Settings",
+      keywords: "dark light mode",
       icon: <IconSunMoon />,
       run: () => setTheme(isDarkTheme(theme) ? "light" : "dark"),
     },
@@ -109,6 +91,20 @@ export function useGlobalTransactions(): GlobalTransaction[] {
       icon: <IconKeyboard />,
       shortcut: "help",
       run: () => setShortcutsOpen(true),
+    },
+    {
+      code: "SE03",
+      title: "Export a backup",
+      area: "Settings",
+      icon: <IconDownload />,
+      run: exportBackup,
+    },
+    {
+      code: "SE04",
+      title: "Show backups folder",
+      area: "Settings",
+      icon: <IconFolderOpen />,
+      run: () => showBackups(),
     },
   ]
 }

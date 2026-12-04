@@ -6,6 +6,7 @@ export function scopePlaceholder(scope: PaletteScope | null): string {
     return `${scope.transaction.title}: choose a task...`
   }
   if (scope.kind === "task") return "What do you want to do with it?"
+  if (scope.kind === "ask") return scope.question.placeholder
   return scope.action.input === "text"
     ? "Write it and press Enter..."
     : `Set ${scope.action.label.toLowerCase()}...`

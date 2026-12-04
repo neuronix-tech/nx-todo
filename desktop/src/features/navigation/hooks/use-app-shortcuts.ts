@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react"
 import { useLocation, useNavigate } from "react-router"
 
 import { APP_PAGES } from "@/config/navigation/app-pages"
+import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
 import { useCommandPaletteStore } from "@/features/navigation/store/command-palette-store"
 import { isTaskList } from "@/features/navigation/utils/page-paths"
 import {
@@ -51,6 +52,7 @@ export function useAppShortcuts() {
   const { showNextLayout } = usePageView()
   const setFilterOpen = useFilterMenuStore((state) => state.setOpen)
   const navigate = useNavigate()
+  const toggleAll = useSidebarStore((state) => state.toggleAll)
   const { isOpen, setOpen, setShortcutsOpen } = useCommandPaletteStore()
   const { actions: taskActions, moveFocus } = useTaskShortcuts()
   const isBoard = isTaskList(pathname)
@@ -61,6 +63,7 @@ export function useAppShortcuts() {
     search: () => setOpen(!isOpen),
     undo: () => void undoLast(),
     help: () => setShortcutsOpen(true),
+    toggleSections: toggleAll,
     goBack: () => void navigate(-1),
     goForward: () => void navigate(1),
     ...Object.fromEntries(

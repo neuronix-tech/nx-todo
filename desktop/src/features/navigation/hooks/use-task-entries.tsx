@@ -45,7 +45,15 @@ export function useTaskEntries({
         title: transaction.title,
         code: transaction.code,
         shortcut: transaction.shortcut,
-        select: () => onRun(() => transaction.runOn(task)),
+        select: () =>
+          transaction.ask
+            ? onEnter({
+                kind: "ask",
+                title: transaction.title,
+                question: transaction.ask,
+                answer: (value) => transaction.runOn(task, value),
+              })
+            : onRun(() => transaction.runOn(task, "")),
       })),
     ...task.resources.flatMap((resource) => {
       const icon = <ResourceIcon provider={resource.provider} />

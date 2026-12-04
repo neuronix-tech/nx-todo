@@ -111,3 +111,17 @@ test("leaves no button highlighted after a click and a shortcut", async ({
   await app.keyboard.press("[")
   expect(await app.locator("button:focus-visible").count()).toBe(0)
 })
+
+test("collapses and expands every section with one click or one key", async ({
+  app,
+}) => {
+  const high = app.getByRole("button", { name: /^High/ })
+  await app.getByRole("button", { name: "Collapse all sections" }).click()
+  await expect(high).toHaveCount(0)
+  await expect(app.getByRole("button", { name: /^All tasks/ })).toHaveCount(0)
+  await app.getByRole("button", { name: "Expand all sections" }).click()
+  await expect(high).toBeVisible()
+  await app.keyboard.press("Shift+{")
+  await expect(high).toHaveCount(0)
+  await expect(app.getByRole("button", { name: "Priority" })).toBeVisible()
+})

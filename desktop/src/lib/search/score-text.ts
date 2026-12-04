@@ -1,5 +1,7 @@
 import { editDistance } from "@/lib/search/edit-distance"
 
+const SMALL_WORDS = ["the", "a", "an", "my", "to", "of"]
+
 function tokenize(text: string): string[] {
   return text
     .normalize("NFD")
@@ -27,8 +29,13 @@ function scoreWord(typed: string, word: string): number {
   return distance <= typos ? 0.75 - 0.15 * distance : 0
 }
 
+function dropSmallWords(words: string[]): string[] {
+  const meaningful = words.filter((word) => !SMALL_WORDS.includes(word))
+  return meaningful.length > 0 ? meaningful : words
+}
+
 export function scoreText(search: string, text: string): number {
-  const typed = tokenize(search)
+  const typed = dropSmallWords(tokenize(search))
   const words = tokenize(text)
   if (typed.length === 0 || words.length === 0) return 0
   if (words.join(" ").startsWith(typed.join(" "))) return 1

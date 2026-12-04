@@ -1,5 +1,5 @@
+import { SORTS } from "@/features/views/constants/sorts"
 import { usePageView } from "@/features/views/hooks/use-page-view"
-import type { ViewSort } from "@/types/bindings/views"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -10,13 +10,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { IconArrowsSort } from "@tabler/icons-react"
-
-const SORTS: { value: ViewSort; label: string }[] = [
-  { value: "manual", label: "Manual" },
-  { value: "priority", label: "Priority" },
-  { value: "dueDate", label: "Due date" },
-  { value: "newest", label: "Newest" },
-]
 
 export function SortPicker() {
   const { sort, change } = usePageView()

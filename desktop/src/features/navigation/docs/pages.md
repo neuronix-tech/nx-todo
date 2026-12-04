@@ -2,6 +2,8 @@
 
 Everything has its own page. The sidebar leads to them and filters the open list, and the
 breadcrumbs say where you are and lead back. Nothing opens in a sheet from the side.
+The button next to Search, or `{`, collapses and expands every section of the sidebar. `[`
+hides it.
 
 | Page | What it has |
 | --- | --- |

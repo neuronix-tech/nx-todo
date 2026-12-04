@@ -1,3 +1,8 @@
+import { useIsIntegrationEnabled } from "@/features/integrations/hooks/use-is-integration-enabled"
+import { useLinearTeams } from "@/features/integrations/queries/use-linear-teams"
+import { useWorktreeRepositories } from "@/features/integrations/queries/use-worktree-repositories"
+import { createTaskIssue } from "@/features/integrations/services/create-task-issue"
+import { createTaskWorktree } from "@/features/integrations/services/create-task-worktree"
 import { useAttachStore } from "@/features/integrations/store/attach-store"
 import type { TaskTransaction } from "@/features/navigation/types/transaction"
 import { useOpenResource } from "@/features/resources/queries/use-open-resource"
@@ -10,7 +15,10 @@ import {
   type QuickPickerField,
 } from "@/features/tasks/store/task-dialog-store"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
+import type { Task } from "@/types/bindings/tasks"
 
+import { successToast } from "@/components/feedback/form-toast"
+import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
 import {
   IconAntennaBars5,
   IconCalendar,
@@ -84,7 +92,62 @@ export function useTaskTransactions(): TaskTransaction[] {
   const { openTask } = useOpenTask()
   const { mutate: remove } = useDeleteTask()
   const { mutate: openResource } = useOpenResource()
+  const { data: teams = [] } = useLinearTeams(useIsIntegrationEnabled("linear"))
+  const { data: repositories = [] } = useWorktreeRepositories(
+    useIsIntegrationEnabled("orca")
+  )
+  const { mutate: createIssue } = useDesktopMutation(
+    ({ taskId, team }: { taskId: string; team: string }) =>
+      createTaskIssue(taskId, team),
+    { onSuccess: () => successToast("Issue created.") }
+  )
+  const { mutate: createWorktree } = useDesktopMutation(
+    ({ taskId, repository }: { taskId: string; repository: string }) =>
+      createTaskWorktree(taskId, repository),
+    { onSuccess: () => successToast("Worktree created.") }
+  )
   const { mutate: openAll } = useDesktopMutation(openTaskResources)
+
+  const creations: TaskTransaction[] = [
+    ...(teams.length > 0
+      ? [
+          {
+            code: "LI01",
+            title: "New issue from the task",
+            area: "Linear",
+            icon: <ResourceIcon provider="linear" />,
+            ask: {
+              placeholder: "Choose a team...",
+              options: teams.map(({ key, name }) => ({
+                value: key,
+                label: name,
+              })),
+            },
+            runOn: (task: Task, team: string) =>
+              createIssue({ taskId: task.id, team }),
+          },
+        ]
+      : []),
+    ...(repositories.length > 0
+      ? [
+          {
+            code: "OR01",
+            title: "New worktree from the task",
+            area: "Orca",
+            icon: <ResourceIcon provider="orca" />,
+            ask: {
+              placeholder: "Choose a repository...",
+              options: repositories.map(({ id, displayName }) => ({
+                value: id,
+                label: displayName,
+              })),
+            },
+            runOn: (task: Task, repository: string) =>
+              createWorktree({ taskId: task.id, repository }),
+          },
+        ]
+      : []),
+  ]
 
   return [
     {
@@ -138,5 +201,6 @@ export function useTaskTransactions(): TaskTransaction[] {
       shortcut: "deleteTask",
       runOn: (task) => remove(task),
     },
+    ...creations,
   ]
 }

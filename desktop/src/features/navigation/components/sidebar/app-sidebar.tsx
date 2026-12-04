@@ -14,6 +14,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { CollapseAllButton } from "@/features/navigation/components/sidebar/collapse-all-button"
 import { FilterSections } from "@/features/navigation/components/sidebar/filter-sections"
 import { SidebarResizer } from "@/features/navigation/components/sidebar/sidebar-resizer"
 import { IconSearch } from "@tabler/icons-react"
@@ -36,7 +37,7 @@ export function AppSidebar() {
       </div>
       <SidebarHeader className="pt-0.5 pb-1">
         <SidebarMenu>
-          <SidebarMenuItem>
+          <SidebarMenuItem className="flex items-center gap-1">
             <SidebarMenuButton
               onClick={() => setPaletteOpen(true)}
               className="justify-between border text-muted-foreground"
@@ -50,6 +51,7 @@ export function AppSidebar() {
                 <Kbd>K</Kbd>
               </KbdGroup>
             </SidebarMenuButton>
+            <CollapseAllButton />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>

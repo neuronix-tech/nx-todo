@@ -65,3 +65,54 @@ test("changes an item of another app by its code", async ({ app }) => {
     app.getByRole("button", { name: "Status of ENG-1" })
   ).toContainText("In Review")
 })
+
+test("controls the sidebar by writing what to do", async ({ app }) => {
+  const high = app.getByRole("button", { name: /^High/ })
+  await run(app, "close the priority side bar")
+  await expect(high).toHaveCount(0)
+  await run(app, "expand priority")
+  await expect(high).toBeVisible()
+  await run(app, "collapse all the side bar")
+  await expect(app.getByRole("button", { name: /^All tasks/ })).toHaveCount(0)
+  await run(app, "hide sidebar")
+  await expect
+    .poll(async () => (await app.getByRole("main").boundingBox())?.x)
+    .toBe(0)
+  await run(app, "expand all")
+  await expect(high).toBeVisible()
+  await expect
+    .poll(async () => (await app.getByRole("main").boundingBox())?.x)
+    .toBe(232)
+})
+
+test("asks for the value a transaction needs", async ({ app }) => {
+  await run(app, "pr01")
+  await app.keyboard.type("Website")
+  await app.keyboard.press("Enter")
+  await expect
+    .poll(() => app.evaluate("window.board.commands"))
+    .toContain("create_project")
+  await expect(app.getByRole("main")).toContainText("Website")
+  await app.keyboard.press("Meta+1")
+  await card(app, "Review design").hover()
+  await run(app, "or01")
+  await app.keyboard.type("website")
+  await app.keyboard.press("Enter")
+  await expect
+    .poll(() => app.evaluate("window.board.commands"))
+    .toContain("create_task_worktree")
+})
+
+test("filters, sorts and clears by writing it", async ({ app }) => {
+  await run(app, "filter by high")
+  await expect(card(app, "Send proposal")).toHaveCount(0)
+  await run(app, "sort by newest")
+  await expect(app.getByRole("button", { name: "Newest" })).toBeVisible()
+  await run(app, "clear filters")
+  await expect(card(app, "Send proposal")).toBeVisible()
+})
+
+test("connects an app by writing it", async ({ app }) => {
+  await run(app, "connect github")
+  await expect(app.getByText("GitHub connected.")).toBeVisible()
+})

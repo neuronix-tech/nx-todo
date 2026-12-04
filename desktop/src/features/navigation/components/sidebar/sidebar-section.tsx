@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import type { SidebarGroupTitle } from "@/features/navigation/constants/sidebar-groups"
 import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
 import { cn } from "@/lib/utils"
 
@@ -11,7 +12,7 @@ import {
 import { IconChevronRight } from "@tabler/icons-react"
 
 interface SidebarSectionProps {
-  title: string
+  title: SidebarGroupTitle
   children: ReactNode
 }
 

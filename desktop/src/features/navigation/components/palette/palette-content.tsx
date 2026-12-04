@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from "react"
 
 import { useAllTaskEntries } from "@/features/navigation/hooks/use-all-task-entries"
+import { useAnswerEntries } from "@/features/navigation/hooks/use-answer-entries"
 import { useCurrentTask } from "@/features/navigation/hooks/use-current-task"
 import { useItemEntries } from "@/features/navigation/hooks/use-item-entries"
 import { useRootEntries } from "@/features/navigation/hooks/use-root-entries"
@@ -46,7 +47,15 @@ export function PaletteContent({ onClose }: { onClose: () => void }) {
     onClose
   )
 
-  const isText = scope?.kind === "item" && scope.action.input === "text"
+  const answers = useAnswerEntries(
+    scope?.kind === "ask" ? scope : null,
+    search,
+    run
+  )
+
+  const isText =
+    (scope?.kind === "item" && scope.action.input === "text") ||
+    (scope?.kind === "ask" && !scope.question.options)
   const entries = {
     root: isOnlyTransactions
       ? [...taskEntries.filter((entry) => entry.code), ...transactions]
@@ -54,6 +63,7 @@ export function PaletteContent({ onClose }: { onClose: () => void }) {
     task: taskEntries,
     pickTask: allTasks,
     item: itemEntries,
+    ask: answers,
   }[scope?.kind ?? "root"]
   const groups = rankEntries(entries, isText ? "" : query)
   const shown = groups.flatMap((group) => group.entries)
@@ -77,11 +87,21 @@ export function PaletteContent({ onClose }: { onClose: () => void }) {
   }
 
   function chooseTask(chosen: Task) {
-    run(() =>
-      scope?.kind === "pickTask"
-        ? scope.transaction.runOn(chosen)
-        : openTask(chosen.id)
-    )
+    if (scope?.kind !== "pickTask") {
+      run(() => openTask(chosen.id))
+      return
+    }
+    const { title, ask, runOn } = scope.transaction
+    if (ask) {
+      enter({
+        kind: "ask",
+        title,
+        question: ask,
+        answer: (value) => runOn(chosen, value),
+      })
+    } else {
+      run(() => runOn(chosen, ""))
+    }
   }
 
   function handleKeyDown(event: KeyboardEvent) {

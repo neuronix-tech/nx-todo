@@ -18,3 +18,8 @@ test("ignores accents and puts the start of the text first", () => {
 test("needs every word", () => {
   expect(scoreText("new invoice", "New task")).toBe(0)
 })
+
+test("ignores small words", () => {
+  expect(scoreText("collapse the projects", "Collapse projects")).toBe(1)
+  expect(scoreText("the", "The proposal")).toBe(1)
+})

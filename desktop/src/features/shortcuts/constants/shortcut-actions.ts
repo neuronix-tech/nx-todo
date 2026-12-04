@@ -4,6 +4,11 @@ export const SHORTCUT_ACTIONS = {
   undo: { label: "Undo", group: "anywhere", keys: "Mod+Z" },
   nextLayout: { label: "Change layout", group: "anywhere", keys: "V" },
   help: { label: "Keyboard shortcuts", group: "anywhere", keys: "?" },
+  toggleSections: {
+    label: "Collapse or expand the sidebar",
+    group: "anywhere",
+    keys: "{",
+  },
   filter: { label: "Filter", group: "anywhere", keys: "F" },
   goBack: { label: "Back", group: "pages", keys: "Mod+[" },
   goForward: { label: "Forward", group: "pages", keys: "Mod+]" },

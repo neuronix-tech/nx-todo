@@ -7,6 +7,7 @@ interface SettingDetail {
 }
 
 interface IntegrationDetail {
+  codePrefix: string
   label: string
   description: string
   itemLabel: string
@@ -16,6 +17,7 @@ interface IntegrationDetail {
 
 export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
   orca: {
+    codePrefix: "OR",
     label: "Orca",
     description: "Worktrees and their agents.",
     itemLabel: "Orca column",
@@ -49,6 +51,7 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     ],
   },
   linear: {
+    codePrefix: "LI",
     label: "Linear",
     description: "Issues, their comments and properties.",
     itemLabel: "Linear status",
@@ -82,6 +85,7 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     ],
   },
   github: {
+    codePrefix: "GH",
     label: "GitHub",
     description: "Pull requests and their reviews.",
     itemLabel: "pull request status",
@@ -105,6 +109,7 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     ],
   },
   link: {
+    codePrefix: "LK",
     label: "Link",
     description: "Any web page, file, folder or chat.",
     itemLabel: "",

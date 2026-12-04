@@ -172,6 +172,13 @@ export function installBackend(tasks: Task[]) {
     get_task_text: ({ id }) => readText(id),
     list_statuses: () => statuses,
     list_projects: () => projects,
+    create_project: ({ name }) => {
+      const project = { id: name, name }
+      projects.push(project)
+      return project
+    },
+    create_task_worktree: () => null,
+    set_integration_enabled: () => null,
     list_views: () => views,
     save_view: ({ id, name, config }) => {
       const view = { id: id ?? "view", name, config }

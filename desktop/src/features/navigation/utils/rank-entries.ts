@@ -4,7 +4,7 @@ import { scoreText } from "@/lib/search/score-text"
 const STRONG_SCORE = 0.6
 const WEAK_RATIO = 0.7
 
-type Rankable = Pick<PaletteEntry, "title" | "context" | "code">
+type Rankable = Pick<PaletteEntry, "title" | "context" | "keywords" | "code">
 
 function scoreEntry(entry: Rankable, search: string): number {
   const typed = search.replace(/\s/g, "").toLowerCase()
@@ -13,7 +13,8 @@ function scoreEntry(entry: Rankable, search: string): number {
   if (code && typed.length >= 2 && code.startsWith(typed)) return 0.8
   return Math.max(
     scoreText(search, entry.title) * 0.9,
-    scoreText(search, `${entry.title} ${entry.context ?? ""}`) * 0.6
+    scoreText(search, [entry.title, entry.context, entry.keywords].join(" ")) *
+      0.6
   )
 }
 
