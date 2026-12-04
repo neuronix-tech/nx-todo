@@ -52,7 +52,7 @@ export function ViewsPage() {
                     name={view.name}
                     href={`/views/${view.id}`}
                     itemLabel="view"
-                    onEdit={() => setEditing(view)}
+                    onRename={() => setEditing(view)}
                     onDelete={() => askToDelete(view)}
                   />
                 ))}

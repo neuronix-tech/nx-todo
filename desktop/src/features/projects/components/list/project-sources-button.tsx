@@ -1,36 +1,40 @@
 import { useProjectSourcesStore } from "@/features/projects/store/project-sources-store"
 import { describeSource } from "@/features/projects/utils/describe-source"
+import { sourceKey } from "@/features/projects/utils/source-key"
 import type { Project } from "@/types/bindings/projects"
 
-import { Hint } from "@/components/feedback/hint"
+import { ListHint } from "@/components/feedback/list-hint"
 import { Button } from "@/components/ui/button"
-import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
+import { SourceMark } from "@/features/projects/components/badges/source-mark"
+import { SourceStack } from "@/features/projects/components/badges/source-stack"
 import { IconPlugConnected } from "@tabler/icons-react"
 
 export function ProjectSourcesButton({ project }: { project: Project }) {
   const openSources = useProjectSourcesStore((state) => state.openSources)
-  const providers = [
-    ...new Set(project.sources.map(({ provider }) => provider)),
-  ]
-  const summary = project.sources
-    .map((source) => `${source.name} (${describeSource(source)})`)
-    .join(", ")
+  const { id, name, sources } = project
 
   return (
-    <Hint label={summary || "Add a source"}>
+    <ListHint
+      title={sources.length > 0 ? "Change project sources" : "Add a source"}
+      items={sources.map((source) => ({
+        id: sourceKey(source),
+        icon: <SourceMark provider={source.provider} />,
+        label: source.name,
+        detail: describeSource(source),
+      }))}
+    >
       <Button
         variant="ghost"
         size="sm"
-        aria-label={`Sources of ${project.name}`}
-        onClick={() => openSources(project.id)}
+        aria-label={`Sources of ${name}`}
+        onClick={() => openSources(id)}
       >
-        {providers.map((provider) => (
-          <ResourceIcon key={provider} provider={provider} />
-        ))}
-        {providers.length === 0 && (
+        {sources.length > 0 ? (
+          <SourceStack sources={sources} />
+        ) : (
           <IconPlugConnected className="text-muted-foreground" />
         )}
       </Button>
-    </Hint>
+    </ListHint>
   )
 }

@@ -86,7 +86,7 @@ export function ProjectList({ matches }: ProjectListProps) {
             onMerge={
               projects.length > 1 ? () => setMerging(project) : undefined
             }
-            onEdit={() => setEditing(project)}
+            onRename={() => setEditing(project)}
             onDelete={() => setDeleting(project)}
           />
         ))}

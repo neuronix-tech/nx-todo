@@ -49,7 +49,7 @@ export function TagsCard() {
           icon={<ToneDot color={tag.color} />}
           name={tag.name}
           itemLabel="tag"
-          onEdit={() => setEditing(tag)}
+          onRename={() => setEditing(tag)}
           onDelete={() => setDeleting(tag)}
         />
       ))}

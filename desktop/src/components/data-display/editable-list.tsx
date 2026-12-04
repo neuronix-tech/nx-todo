@@ -15,7 +15,8 @@ interface EditableListItemProps {
   href?: string
   detail?: ReactNode
   leading?: ReactNode
-  onEdit: () => void
+  onEdit?: () => void
+  onRename?: () => void
   onMerge?: () => void
   onDelete?: () => void
 }
@@ -48,9 +49,12 @@ function EditableListItem({
   detail,
   leading,
   onEdit,
+  onRename,
   onMerge,
   onDelete,
 }: EditableListItemProps) {
+  const editVerb = onRename ? "Rename" : "Edit"
+
   return (
     <li className="flex h-10 items-center gap-2.5 px-4 text-xs has-[a:focus-visible]:bg-accent [&>svg]:size-3.5 [&>svg]:shrink-0">
       {leading}
@@ -66,12 +70,12 @@ function EditableListItem({
         <TruncatedText text={name} className="flex-1" />
       )}
       {detail}
-      <Hint label={`Edit ${itemLabel}`}>
+      <Hint label={`${editVerb} ${itemLabel}`}>
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={`Edit ${name}`}
-          onClick={onEdit}
+          aria-label={`${editVerb} ${name}`}
+          onClick={onRename ?? onEdit}
         >
           <IconPencil />
         </Button>
