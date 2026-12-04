@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 
 import { useTasks } from "@/features/tasks/queries/use-tasks"
+import { taskApps } from "@/features/tasks/utils/task-apps"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
 import { matchesDue } from "@/features/views/utils/filter-tasks"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
@@ -30,7 +31,7 @@ export function usePageCounts() {
       if (archived.has(task.statusId)) continue
       add("/")
       add(`/priority/${task.priority}`)
-      add(`/sources/${task.source}`)
+      for (const app of taskApps(task)) add(`/apps/${app}`)
       if (task.projectId) add(`/projects/${task.projectId}`)
       for (const tagId of task.tagIds) add(`/tags/${tagId}`)
       if (finished.has(task.statusId)) continue

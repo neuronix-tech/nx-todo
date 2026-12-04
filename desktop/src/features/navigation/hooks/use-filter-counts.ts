@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 
 import { useTasks } from "@/features/tasks/queries/use-tasks"
+import { taskApps } from "@/features/tasks/utils/task-apps"
 import { usePageTasks } from "@/features/views/hooks/use-page-tasks"
 import { usePageView } from "@/features/views/hooks/use-page-view"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
@@ -41,8 +42,7 @@ export function useFilterCounts() {
     const pool = filters.statusIds.length > 0 ? all : active
 
     return {
-      total: everywhere.length,
-      statuses: countBy(
+      statusIds: countBy(
         filterTasks(all, filters, context, "statusIds"),
         (task) => [task.statusId]
       ),
@@ -50,15 +50,12 @@ export function useFilterCounts() {
         filterTasks(pool, filters, context, "priorities"),
         (task) => [task.priority]
       ),
-      tags: countBy(
+      tagIds: countBy(
         filterTasks(pool, filters, context, "tagIds"),
         (task) => task.tagIds
       ),
-      sources: countBy(
-        filterTasks(pool, filters, context, "sources"),
-        (task) => [task.source]
-      ),
-      projects: countBy(
+      apps: countBy(filterTasks(pool, filters, context, "apps"), taskApps),
+      projectIds: countBy(
         filterTasks(everywhere, filters, context, "projectIds"),
         (task) => [task.projectId]
       ),

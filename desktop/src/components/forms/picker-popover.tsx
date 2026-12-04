@@ -1,0 +1,87 @@
+import { useState, type KeyboardEvent, type ReactNode } from "react"
+
+import { cn } from "@/lib/utils"
+
+import { Button } from "@/components/ui/button"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+
+interface PickerContentProps {
+  initialSearch: string
+  close: () => void
+}
+
+interface PickerPopoverProps {
+  label: string
+  variant?: "outline" | "ghost"
+  className?: string
+  contentClassName?: string
+  children: ReactNode
+  renderContent: (props: PickerContentProps) => ReactNode
+}
+
+export function PickerPopover({
+  label,
+  variant = "outline",
+  className,
+  contentClassName,
+  children,
+  renderContent,
+}: PickerPopoverProps) {
+  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)
+  const [isOpen, setOpen] = useState(false)
+  const [opening, setOpening] = useState(0)
+  const [initialSearch, setInitialSearch] = useState("")
+
+  function handleOpenChange(next: boolean) {
+    setOpen(next)
+    if (next) setOpening(opening + 1)
+    else setInitialSearch("")
+  }
+
+  function close() {
+    handleOpenChange(false)
+    trigger?.focus()
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (isOpen || event.metaKey || event.ctrlKey || event.altKey) return
+    if (event.key === "ArrowDown") {
+      event.preventDefault()
+      handleOpenChange(true)
+    } else if (event.key.length === 1 && event.key !== " ") {
+      event.preventDefault()
+      setInitialSearch(event.key)
+      handleOpenChange(true)
+    }
+  }
+
+  return (
+    <Popover open={isOpen} onOpenChange={handleOpenChange}>
+      <PopoverTrigger
+        render={
+          <Button
+            ref={setTrigger}
+            type="button"
+            variant={variant}
+            size="sm"
+            aria-label={label}
+            className={cn("max-w-full min-w-0", className)}
+            onKeyDown={handleKeyDown}
+          />
+        }
+      >
+        {children}
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        className={cn("w-60 p-0", contentClassName)}
+      >
+        <div key={opening}>{renderContent({ initialSearch, close })}</div>
+      </PopoverContent>
+    </Popover>
+  )
+}

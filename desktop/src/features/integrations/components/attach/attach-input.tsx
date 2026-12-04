@@ -11,7 +11,6 @@ interface AttachInputProps {
   provider: Provider
   placeholder: string
   value: string
-  isDisabled: boolean
   onChange: (value: string) => void
   onBack: () => void
 }
@@ -20,7 +19,6 @@ export function AttachInput({
   provider,
   placeholder,
   value,
-  isDisabled,
   onChange,
   onBack,
 }: AttachInputProps) {
@@ -45,7 +43,6 @@ export function AttachInput({
         autoFocus
         placeholder={placeholder}
         value={value}
-        disabled={isDisabled}
         onValueChange={onChange}
         onKeyDown={handleKeyDown}
       />

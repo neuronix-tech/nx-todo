@@ -10,7 +10,6 @@ export function buildTask(values: Partial<Task>): Task {
     projectId: null,
     dueDate: null,
     position: 1,
-    source: "manual",
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
     tagIds: [],

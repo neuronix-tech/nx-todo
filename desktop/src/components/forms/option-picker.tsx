@@ -1,14 +1,7 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react"
-
-import { cn } from "@/lib/utils"
+import type { ReactNode } from "react"
 
 import { OptionList, type PickerOption } from "@/components/forms/option-list"
-import { Button } from "@/components/ui/button"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { PickerPopover } from "@/components/forms/picker-popover"
 
 interface OptionPickerProps {
   label: string
@@ -31,30 +24,13 @@ export function OptionPicker({
   isMultiple = false,
   placeholder,
   createLabel,
-  variant = "outline",
+  variant,
   className,
   children,
   onChange,
   onCreate,
 }: OptionPickerProps) {
-  const triggerRef = useRef<HTMLButtonElement>(null)
-  const [isOpen, setOpen] = useState(false)
-  const [opening, setOpening] = useState(0)
-  const [initialSearch, setInitialSearch] = useState("")
-
-  function handleOpenChange(next: boolean) {
-    setOpen(next)
-    if (next) setOpening(opening + 1)
-    else setInitialSearch("")
-  }
-
-  function handleSelect(value: string) {
-    if (!isMultiple) {
-      onChange([value])
-      handleOpenChange(false)
-      triggerRef.current?.focus()
-      return
-    }
+  function toggle(value: string) {
     onChange(
       selected.includes(value)
         ? selected.filter((current) => current !== value)
@@ -62,47 +38,31 @@ export function OptionPicker({
     )
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    if (isOpen || event.metaKey || event.ctrlKey || event.altKey) return
-    if (event.key === "ArrowDown") {
-      event.preventDefault()
-      handleOpenChange(true)
-    } else if (event.key.length === 1 && event.key !== " ") {
-      event.preventDefault()
-      setInitialSearch(event.key)
-      handleOpenChange(true)
-    }
-  }
-
   return (
-    <Popover open={isOpen} onOpenChange={handleOpenChange}>
-      <PopoverTrigger
-        render={
-          <Button
-            ref={triggerRef}
-            type="button"
-            variant={variant}
-            size="sm"
-            aria-label={label}
-            className={cn("max-w-full min-w-0", className)}
-            onKeyDown={handleKeyDown}
-          />
-        }
-      >
-        {children}
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-60 p-0">
+    <PickerPopover
+      label={label}
+      variant={variant}
+      className={className}
+      renderContent={({ initialSearch, close }) => (
         <OptionList
-          key={opening}
           options={options}
           selected={selected}
           placeholder={placeholder}
           initialSearch={initialSearch}
           createLabel={createLabel}
-          onSelect={handleSelect}
+          onSelect={(value) => {
+            if (isMultiple) {
+              toggle(value)
+              return
+            }
+            onChange([value])
+            close()
+          }}
           onCreate={onCreate}
         />
-      </PopoverContent>
-    </Popover>
+      )}
+    >
+      {children}
+    </PickerPopover>
   )
 }

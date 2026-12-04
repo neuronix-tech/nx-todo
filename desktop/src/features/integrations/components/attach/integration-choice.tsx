@@ -1,13 +1,14 @@
 import { useState } from "react"
-import { useNavigate } from "react-router"
 
 import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integration-details"
-import { useAttachLink } from "@/features/integrations/hooks/use-attach-link"
 import { useIntegrations } from "@/features/integrations/queries/use-integrations"
+import type {
+  AppChoice,
+  AttachedApp,
+} from "@/features/integrations/types/app-choice"
 import { looksLikeLink } from "@/lib/links/looks-like-link"
 import { matchScore } from "@/lib/search/match-score"
 import type { Provider } from "@/types/bindings/integrations"
-import type { Task } from "@/types/bindings/tasks"
 
 import {
   Command,
@@ -17,33 +18,33 @@ import {
   CommandList,
 } from "@/components/ui/command"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
-import { IconLink, IconPlugConnected } from "@tabler/icons-react"
+import { IconLink, IconPlugConnected, IconX } from "@tabler/icons-react"
 
 interface IntegrationChoiceProps {
-  task: Task
-  onChoose: (provider: Provider) => void
-  onDone: () => void
+  attached: AttachedApp[]
+  initialSearch: string
+  onEnter: (provider: Provider) => void
+  onChoose: (choice: AppChoice) => void
+  onRemove: (app: AttachedApp) => void
+  onConnect?: () => void
 }
 
 export function IntegrationChoice({
-  task,
+  attached,
+  initialSearch,
+  onEnter,
   onChoose,
-  onDone,
+  onRemove,
+  onConnect,
 }: IntegrationChoiceProps) {
-  const [search, setSearch] = useState("")
+  const [search, setSearch] = useState(initialSearch)
   const { data: integrations } = useIntegrations()
-  const { mutate: attach, isPending } = useAttachLink(task.id, onDone)
-  const navigate = useNavigate()
   const active = (integrations ?? []).filter(
     (integration) => integration.isEnabled
   )
+  const link = search.trim()
   const canPaste =
     looksLikeLink(search) && active.some(({ provider }) => provider === "link")
-
-  function handleConnect() {
-    onDone()
-    void navigate("/integrations")
-  }
 
   if (!integrations) return null
 
@@ -53,19 +54,18 @@ export function IntegrationChoice({
         autoFocus
         value={search}
         onValueChange={setSearch}
-        disabled={isPending}
         placeholder="Choose an app, or paste a link..."
       />
-      <CommandList className="max-h-96">
+      <CommandList className="max-h-[min(24rem,calc(var(--available-height,100vh)-5rem))]">
         {canPaste && (
           <CommandGroup forceMount>
             <CommandItem
               forceMount
               value="attach what was typed"
-              onSelect={() => attach(search)}
+              onSelect={() => onChoose({ kind: "link", link, title: link })}
             >
               <IconLink />
-              <span className="truncate">Attach “{search.trim()}”</span>
+              <span className="truncate">Attach “{link}”</span>
             </CommandItem>
           </CommandGroup>
         )}
@@ -74,7 +74,7 @@ export function IntegrationChoice({
             <CommandItem
               key={provider}
               value={`${INTEGRATION_DETAILS[provider].label} ${INTEGRATION_DETAILS[provider].description}`}
-              onSelect={() => onChoose(provider)}
+              onSelect={() => onEnter(provider)}
             >
               <ResourceIcon provider={provider} />
               {INTEGRATION_DETAILS[provider].label}
@@ -83,14 +83,34 @@ export function IntegrationChoice({
               </span>
             </CommandItem>
           ))}
-          <CommandItem
-            value="connect another app integration"
-            onSelect={handleConnect}
-          >
-            <IconPlugConnected />
-            Connect another app
-          </CommandItem>
+          {onConnect && (
+            <CommandItem
+              value="connect another app integration"
+              onSelect={onConnect}
+            >
+              <IconPlugConnected />
+              Connect another app
+            </CommandItem>
+          )}
         </CommandGroup>
+        {attached.length > 0 && (
+          <CommandGroup heading="Attached">
+            {attached.map((app) => (
+              <CommandItem
+                key={app.id}
+                value={`remove detach unassign ${app.title} ${app.id}`}
+                onSelect={() => onRemove(app)}
+              >
+                <ResourceIcon provider={app.provider} />
+                <span className="min-w-0 flex-1 truncate">{app.title}</span>
+                <span className="flex shrink-0 items-center gap-1 text-muted-foreground">
+                  Remove
+                  <IconX className="size-3" />
+                </span>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
       </CommandList>
     </Command>
   )

@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::features::tasks::models::{priority::Priority, task::Task, task_source::TaskSource};
+use crate::features::tasks::models::{priority::Priority, task::Task};
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
 #[serde(tag = "kind", content = "value", rename_all = "camelCase")]
@@ -11,7 +11,7 @@ pub enum Condition {
     PriorityIs(Priority),
     ProjectIs(String),
     HasTag(String),
-    SourceIs(TaskSource),
+    AppIs(String),
 }
 
 impl Condition {
@@ -21,7 +21,7 @@ impl Condition {
             Self::PriorityIs(priority) => task.priority == *priority,
             Self::ProjectIs(project_id) => task.project_id.as_ref() == Some(project_id),
             Self::HasTag(tag_id) => task.tag_ids.contains(tag_id),
-            Self::SourceIs(source) => task.source == *source,
+            Self::AppIs(app) => task.has_app(app),
         }
     }
 }

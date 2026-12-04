@@ -170,6 +170,7 @@ export function useTaskTransactions(): TaskTransaction[] {
       code: "TA10",
       title: "Attach from your apps",
       area: "Tasks",
+      keywords: "assign unassign app integration remove",
       icon: <IconPlugConnected />,
       shortcut: "attachLink",
       runOn: (task) => openAttach(task.id),

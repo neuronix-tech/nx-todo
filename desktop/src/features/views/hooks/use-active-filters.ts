@@ -1,10 +1,6 @@
-import { useProjects } from "@/features/projects/queries/use-projects"
-import { useTags } from "@/features/tags/queries/use-tags"
-import { PRIORITIES } from "@/features/tasks/constants/priorities"
-import { DUE_FILTERS } from "@/features/views/constants/due-filters"
-import { SOURCES } from "@/features/views/constants/sources"
+import { useFilterChoices } from "@/features/views/hooks/use-filter-choices"
 import { usePageView } from "@/features/views/hooks/use-page-view"
-import { useStatuses } from "@/features/workflow/queries/use-statuses"
+import { listPairs } from "@/features/views/utils/build-filters"
 import type { ViewFilters } from "@/types/bindings/views"
 
 interface ActiveFilter {
@@ -15,53 +11,14 @@ interface ActiveFilter {
 
 export function useActiveFilters(): ActiveFilter[] {
   const { filters } = usePageView()
-  const { data: statuses = [] } = useStatuses()
-  const { data: tags = [] } = useTags()
-  const { data: projects = [] } = useProjects()
+  const choices = useFilterChoices()
+  const pairs = listPairs(filters)
+  const active = new Map<string, ActiveFilter>()
 
-  const active: ActiveFilter[] = [
-    {
-      key: "statusIds",
-      label: "Status",
-      values: statuses
-        .filter((status) => filters.statusIds.includes(status.id))
-        .map((status) => status.name),
-    },
-    {
-      key: "priorities",
-      label: "Priority",
-      values: PRIORITIES.filter((priority) =>
-        filters.priorities.includes(priority.value)
-      ).map((priority) => priority.label),
-    },
-    {
-      key: "due",
-      label: "Due",
-      values: DUE_FILTERS.filter((due) => filters.due.includes(due.value)).map(
-        (due) => due.label
-      ),
-    },
-    {
-      key: "tagIds",
-      label: "Tag",
-      values: tags
-        .filter((tag) => filters.tagIds.includes(tag.id))
-        .map((tag) => tag.name),
-    },
-    {
-      key: "sources",
-      label: "Source",
-      values: SOURCES.filter((source) =>
-        filters.sources.includes(source.value)
-      ).map((source) => source.label),
-    },
-    {
-      key: "projectIds",
-      label: "Project",
-      values: projects
-        .filter((project) => filters.projectIds.includes(project.id))
-        .map((project) => project.name),
-    },
-  ]
-  return active.filter((filter) => filter.values.length > 0)
+  for (const { key, group = "", value, label } of choices) {
+    if (!pairs.some((pair) => pair[0] === key && pair[1] === value)) continue
+    const filter = active.get(key) ?? { key, label: group, values: [] }
+    active.set(key, { ...filter, values: [...filter.values, label] })
+  }
+  return [...active.values()]
 }

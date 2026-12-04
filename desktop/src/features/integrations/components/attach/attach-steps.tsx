@@ -1,18 +1,30 @@
 import { useState } from "react"
 
+import type {
+  AppChoice,
+  AttachedApp,
+} from "@/features/integrations/types/app-choice"
 import type { Provider } from "@/types/bindings/integrations"
-import type { Task } from "@/types/bindings/tasks"
 
 import { IntegrationChoice } from "@/features/integrations/components/attach/integration-choice"
 import { ItemSearch } from "@/features/integrations/components/attach/item-search"
 import { LinkInput } from "@/features/integrations/components/attach/link-input"
 
 interface AttachStepsProps {
-  task: Task
-  onDone: () => void
+  attached: AttachedApp[]
+  initialSearch?: string
+  onChoose: (choice: AppChoice) => void
+  onRemove: (app: AttachedApp) => void
+  onConnect?: () => void
 }
 
-export function AttachSteps({ task, onDone }: AttachStepsProps) {
+export function AttachSteps({
+  attached,
+  initialSearch = "",
+  onChoose,
+  onRemove,
+  onConnect,
+}: AttachStepsProps) {
   const [provider, setProvider] = useState<Provider | null>(null)
 
   function goBack() {
@@ -21,18 +33,25 @@ export function AttachSteps({ task, onDone }: AttachStepsProps) {
 
   if (provider === null) {
     return (
-      <IntegrationChoice task={task} onChoose={setProvider} onDone={onDone} />
+      <IntegrationChoice
+        attached={attached}
+        initialSearch={initialSearch}
+        onEnter={setProvider}
+        onChoose={onChoose}
+        onRemove={onRemove}
+        onConnect={onConnect}
+      />
     )
   }
   if (provider === "link") {
-    return <LinkInput task={task} onBack={goBack} onDone={onDone} />
+    return <LinkInput onBack={goBack} onChoose={onChoose} />
   }
   return (
     <ItemSearch
-      task={task}
+      attached={attached}
       provider={provider}
       onBack={goBack}
-      onDone={onDone}
+      onChoose={onChoose}
     />
   )
 }

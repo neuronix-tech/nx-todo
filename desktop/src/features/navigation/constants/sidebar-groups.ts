@@ -4,7 +4,7 @@ export const SIDEBAR_GROUPS = [
   { title: "Saved views", code: "SB12" },
   { title: "Priority", code: "SB13" },
   { title: "Tags", code: "SB14" },
-  { title: "Sources", code: "SB15" },
+  { title: "Apps", code: "SB15" },
   { title: "Projects", code: "SB16" },
 ] as const
 

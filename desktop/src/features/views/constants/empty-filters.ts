@@ -5,6 +5,6 @@ export const EMPTY_FILTERS: ViewFilters = {
   priorities: [],
   tagIds: [],
   projectIds: [],
-  sources: [],
+  apps: [],
   due: [],
 }

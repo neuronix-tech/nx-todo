@@ -52,7 +52,6 @@ export function seedTask(values: Partial<Task>): Task {
     projectId: null,
     dueDate: null,
     position: 1,
-    source: "manual",
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
     tagIds: [],
@@ -288,6 +287,11 @@ export function installBackend(tasks: Task[]) {
         })
       }
     },
+    delete_resource: ({ id }) => {
+      for (const task of board.tasks) {
+        task.resources = task.resources.filter((other) => other.id !== id)
+      }
+    },
     attach_item: ({ taskId, provider, externalId }) => {
       find(taskId).resources.push({
         id: externalId,
@@ -314,7 +318,6 @@ export function installBackend(tasks: Task[]) {
       board.tasks = [
         {
           position: 0,
-          source: "manual",
           createdAt: "2026-01-01T00:00:00.000Z",
           updatedAt: "2026-01-01T00:00:00.000Z",
           blockerIds: [],

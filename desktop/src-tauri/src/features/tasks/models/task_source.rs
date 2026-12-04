@@ -1,13 +1,9 @@
-use serde::{Deserialize, Serialize};
 use sqlx::Type;
-use ts_rs::TS;
 
 use crate::features::integrations::models::provider::Provider;
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize, Type, TS)]
-#[serde(rename_all = "lowercase")]
+#[derive(Clone, Copy, Debug, PartialEq, Type)]
 #[sqlx(rename_all = "lowercase")]
-#[ts(export, export_to = "tasks.ts")]
 pub enum TaskSource {
     Manual,
     Orca,

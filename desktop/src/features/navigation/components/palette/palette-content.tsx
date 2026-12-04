@@ -4,6 +4,7 @@ import { useAllTaskEntries } from "@/features/navigation/hooks/use-all-task-entr
 import { useAnswerEntries } from "@/features/navigation/hooks/use-answer-entries"
 import { useCurrentTask } from "@/features/navigation/hooks/use-current-task"
 import { useItemEntries } from "@/features/navigation/hooks/use-item-entries"
+import { useQuickListEntries } from "@/features/navigation/hooks/use-quick-list-entries"
 import { useRootEntries } from "@/features/navigation/hooks/use-root-entries"
 import { useTaskEntries } from "@/features/navigation/hooks/use-task-entries"
 import type { PaletteScope } from "@/features/navigation/types/palette-scope"
@@ -40,6 +41,7 @@ export function PaletteContent({ onClose }: { onClose: () => void }) {
     hasTask: currentTask !== null,
     ...options,
   })
+  const lists = useQuickListEntries(scope ? "" : query, run)
   const allTasks = useAllTaskEntries(chooseTask)
   const itemEntries = useItemEntries(
     scope?.kind === "item" ? scope : null,
@@ -59,7 +61,7 @@ export function PaletteContent({ onClose }: { onClose: () => void }) {
   const entries = {
     root: isOnlyTransactions
       ? [...taskEntries.filter((entry) => entry.code), ...transactions]
-      : [...taskEntries, ...transactions, ...places, ...allTasks],
+      : [...taskEntries, ...lists, ...transactions, ...places, ...allTasks],
     task: taskEntries,
     pickTask: allTasks,
     item: itemEntries,

@@ -148,3 +148,12 @@ html[data-window="capture"],
 html[data-window="capture"] body {
   background: transparent;
 }
+
+:is(
+    [data-slot="command-item"],
+    [data-slot^="context-menu-"],
+    [data-slot^="dropdown-menu-"]
+  )
+  :is(.text-muted-foreground, [data-slot$="-shortcut"]) {
+  color: var(--muted-foreground);
+}

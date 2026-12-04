@@ -5,8 +5,9 @@ import { taskListPath } from "@/features/navigation/utils/page-paths"
 import { useProjects } from "@/features/projects/queries/use-projects"
 import { useTags } from "@/features/tags/queries/use-tags"
 import { PRIORITIES } from "@/features/tasks/constants/priorities"
+import { appLabel } from "@/features/tasks/utils/app-label"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
-import { SOURCES } from "@/features/views/constants/sources"
+import { buildFilters } from "@/features/views/utils/build-filters"
 import { useViews } from "@/features/views/queries/use-views"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import type { ViewFilters } from "@/types/bindings/views"
@@ -14,6 +15,7 @@ import type { ViewFilters } from "@/types/bindings/views"
 interface Entry {
   name: string
   scope?: Partial<ViewFilters>
+  filters?: ViewFilters
 }
 
 const PARENTS: Record<string, { label: string; href: string }> = {
@@ -68,12 +70,13 @@ export function useTaskListPage() {
           (tag) => tag.id === id,
           ({ name }) => ({ name, scope: { tagIds: [id] } })
         )
-      case "sources":
-        return find(
-          SOURCES,
-          ({ value }) => value === id,
-          ({ label, value }) => ({ name: label, scope: { sources: [value] } })
-        )
+      case "apps":
+        return { name: appLabel(id), scope: { apps: [id] } }
+      case "show":
+        return {
+          name: "Filtered tasks",
+          filters: buildFilters([...new URLSearchParams(id)]),
+        }
       case "projects":
         return find(
           projects,
@@ -97,6 +100,7 @@ export function useTaskListPage() {
     view,
     title: entry?.name ?? "",
     scope: entry?.scope,
+    filters: entry?.filters,
     parents: parent ? [parent] : [],
     isMissing: entry === null,
   }

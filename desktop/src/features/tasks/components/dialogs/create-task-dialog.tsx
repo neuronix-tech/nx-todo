@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router"
+
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
 import { useLastPresent } from "@/hooks/dom/use-last-present"
@@ -15,11 +17,17 @@ export function CreateTaskDialog() {
   const opening = useTaskDialogStore((state) => state.opening)
   const closeCreate = useTaskDialogStore((state) => state.closeCreate)
   const focusTask = useTaskFocusStore((state) => state.focusTask)
+  const navigate = useNavigate()
   const shownDraft = useLastPresent(draft)
 
   function handleCreated(taskId: string) {
     closeCreate()
     focusTask(taskId)
+  }
+
+  function handleConnect() {
+    closeCreate()
+    void navigate("/integrations")
   }
 
   return (
@@ -36,6 +44,7 @@ export function CreateTaskDialog() {
             key={opening}
             draft={shownDraft}
             onCreated={handleCreated}
+            onConnect={handleConnect}
           />
         )}
       </DialogContent>

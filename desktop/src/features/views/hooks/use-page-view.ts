@@ -9,12 +9,20 @@ import type { ViewConfig, ViewFilters } from "@/types/bindings/views"
 type FilterKey = keyof ViewFilters
 
 export function usePageView() {
-  const { path, view } = useTaskListPage()
+  const { path, view, filters } = useTaskListPage()
   const changed = useViewStore((state) => state.pages[path])
   const changePage = useViewStore((state) => state.changePage)
   const resetPage = useViewStore((state) => state.resetPage)
   const { layout, setLayout } = useLayoutStore()
-  const config = { ...(changed ?? view?.config ?? DEFAULT_VIEW), layout }
+  const saved = changed ?? view?.config ?? DEFAULT_VIEW
+  const config = {
+    ...saved,
+    filters: {
+      ...EMPTY_FILTERS,
+      ...(changed ? saved.filters : (filters ?? saved.filters)),
+    },
+    layout,
+  }
 
   function change(next: Partial<ViewConfig>) {
     if (next.layout) setLayout(next.layout)

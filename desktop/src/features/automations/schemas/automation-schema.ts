@@ -8,10 +8,7 @@ const conditionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("priorityIs"), value: priority }),
   z.object({ kind: z.literal("projectIs"), value: requiredValue }),
   z.object({ kind: z.literal("hasTag"), value: requiredValue }),
-  z.object({
-    kind: z.literal("sourceIs"),
-    value: z.enum(["manual", "orca", "linear", "github"]),
-  }),
+  z.object({ kind: z.literal("appIs"), value: requiredValue }),
 ])
 
 const actionSchema = z.discriminatedUnion("kind", [

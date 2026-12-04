@@ -6,7 +6,7 @@ import { useWorktreeRepositories } from "@/features/integrations/queries/use-wor
 import { useProjectOptions } from "@/features/projects/hooks/use-project-options"
 import { useTagOptions } from "@/features/tags/hooks/use-tag-options"
 import { PRIORITY_OPTIONS } from "@/features/tasks/constants/priority-options"
-import { SOURCES } from "@/features/views/constants/sources"
+import { useAppOptions } from "@/features/tasks/hooks/use-app-options"
 import { useStatusOptions } from "@/features/workflow/hooks/use-status-options"
 
 import type { PickerOption } from "@/components/forms/option-list"
@@ -29,7 +29,7 @@ export function useValueOptions(): Record<ListValueKind, PickerOption[]> {
     project,
     tag,
     priority: PRIORITY_OPTIONS,
-    source: SOURCES,
+    app: useAppOptions(),
     repository: repositories.map((repository) => ({
       value: repository.id,
       label: repository.displayName,

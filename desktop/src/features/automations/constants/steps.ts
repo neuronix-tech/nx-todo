@@ -6,7 +6,7 @@ export type ValueKind =
   | "priority"
   | "project"
   | "tag"
-  | "source"
+  | "app"
   | "repository"
   | "team"
   | "script"
@@ -20,7 +20,7 @@ export const CONDITIONS: (StepDetail & { kind: Condition["kind"] })[] = [
   { kind: "priorityIs", label: "Priority is", valueKind: "priority" },
   { kind: "projectIs", label: "Project is", valueKind: "project" },
   { kind: "hasTag", label: "Has tag", valueKind: "tag" },
-  { kind: "sourceIs", label: "Comes from", valueKind: "source" },
+  { kind: "appIs", label: "Is linked to", valueKind: "app" },
 ]
 
 export const ACTIONS: (StepDetail & { kind: Action["kind"] })[] = [

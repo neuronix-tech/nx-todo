@@ -19,9 +19,10 @@ const TASK_LISTS = [
   "priority",
   "due",
   "tags",
-  "sources",
+  "apps",
   "projects",
   "views",
+  "show",
 ]
 
 const router = createBrowserRouter([

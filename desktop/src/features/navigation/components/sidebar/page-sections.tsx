@@ -3,8 +3,8 @@ import { useProjects } from "@/features/projects/queries/use-projects"
 import { useTags } from "@/features/tags/queries/use-tags"
 import { DUE_LEVELS } from "@/features/tasks/constants/due-levels"
 import { PRIORITIES } from "@/features/tasks/constants/priorities"
+import { useAppOptions } from "@/features/tasks/hooks/use-app-options"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
-import { SOURCES } from "@/features/views/constants/sources"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { toneClasses } from "@/lib/colors/tones"
 
@@ -12,21 +12,17 @@ import { ToneDot } from "@/components/data-display/tone-dot"
 import { SidebarPage } from "@/features/navigation/components/sidebar/sidebar-page"
 import { SidebarSection } from "@/features/navigation/components/sidebar/sidebar-section"
 import { ViewsSection } from "@/features/navigation/components/sidebar/views-section"
-import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
 import { DueLevelIcon } from "@/features/tasks/components/badges/due-level-icon"
-import {
-  IconFolder,
-  IconHash,
-  IconInbox,
-  IconPencil,
-} from "@tabler/icons-react"
+import { IconFolder, IconHash, IconInbox } from "@tabler/icons-react"
 
 export function PageSections() {
   const { data: statuses = [] } = useStatuses()
   const { data: tags = [] } = useTags()
   const { data: projects = [] } = useProjects()
   const counts = usePageCounts()
-  const sources = SOURCES.filter(({ value }) => counts.has(`/sources/${value}`))
+  const apps = useAppOptions().filter(({ value }) =>
+    counts.has(`/apps/${value}`)
+  )
 
   function countOf(href: string) {
     return counts.get(href) ?? 0
@@ -88,21 +84,15 @@ export function PageSections() {
           ))}
         </SidebarSection>
       )}
-      {sources.length > 0 && (
-        <SidebarSection title="Sources">
-          {sources.map((source) => (
+      {apps.length > 0 && (
+        <SidebarSection title="Apps">
+          {apps.map((app) => (
             <SidebarPage
-              key={source.value}
-              href={`/sources/${source.value}`}
-              icon={
-                source.value === "manual" ? (
-                  <IconPencil className="text-muted-foreground" />
-                ) : (
-                  <ResourceIcon provider={source.value} />
-                )
-              }
-              label={source.label}
-              count={countOf(`/sources/${source.value}`)}
+              key={app.value}
+              href={`/apps/${app.value}`}
+              icon={app.icon}
+              label={app.label}
+              count={countOf(`/apps/${app.value}`)}
             />
           ))}
         </SidebarSection>

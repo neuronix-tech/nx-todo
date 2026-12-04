@@ -5,6 +5,8 @@ use ts_rs::TS;
 use super::{priority::Priority, subtask::Subtask, task_source::TaskSource};
 use crate::features::resources::models::resource::Resource;
 
+const NO_APP: &str = "none";
+
 #[derive(Clone, Debug, FromRow, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "tasks.ts")]
@@ -23,6 +25,8 @@ pub struct Task {
     pub project_id: Option<String>,
     pub due_date: Option<String>,
     pub position: f64,
+    #[serde(skip)]
+    #[ts(skip)]
     pub source: TaskSource,
     pub created_at: String,
     pub updated_at: String,
@@ -34,4 +38,15 @@ pub struct Task {
     pub subtasks: Vec<Subtask>,
     #[sqlx(skip)]
     pub resources: Vec<Resource>,
+}
+
+impl Task {
+    pub fn has_app(&self, app: &str) -> bool {
+        if app == NO_APP {
+            return self.resources.is_empty();
+        }
+        self.resources
+            .iter()
+            .any(|resource| resource.provider == app)
+    }
 }

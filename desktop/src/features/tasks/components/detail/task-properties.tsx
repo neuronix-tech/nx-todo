@@ -6,6 +6,7 @@ import type { Task } from "@/types/bindings/tasks"
 
 import { ProjectPicker } from "@/features/projects/components/selectors/project-picker"
 import { TagPicker } from "@/features/tags/components/selectors/tag-picker"
+import { TaskApps } from "@/features/tasks/components/detail/task-apps"
 import { TaskProperty } from "@/features/tasks/components/detail/task-property"
 import { BlockerPicker } from "@/features/tasks/components/selectors/blocker-picker"
 import { DueDatePicker } from "@/features/tasks/components/selectors/due-date-picker"
@@ -64,6 +65,9 @@ export function TaskProperties({ task }: { task: Task }) {
           value={task.dueDate}
           onChange={(value) => apply({ field: "dueDate", value })}
         />
+      </TaskProperty>
+      <TaskProperty label="Apps">
+        <TaskApps task={task} />
       </TaskProperty>
     </div>
   )

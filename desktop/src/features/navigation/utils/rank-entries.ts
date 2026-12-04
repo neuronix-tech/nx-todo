@@ -4,9 +4,13 @@ import { scoreText } from "@/lib/search/score-text"
 const STRONG_SCORE = 0.6
 const WEAK_RATIO = 0.7
 
-type Rankable = Pick<PaletteEntry, "title" | "context" | "keywords" | "code">
+type Rankable = Pick<
+  PaletteEntry,
+  "title" | "context" | "keywords" | "code" | "score"
+>
 
 function scoreEntry(entry: Rankable, search: string): number {
+  if (entry.score !== undefined) return entry.score
   const typed = search.replace(/\s/g, "").toLowerCase()
   const code = entry.code?.toLowerCase()
   if (code && typed === code) return 1

@@ -3,7 +3,8 @@
 A task can have any number of items from your applications. Clicking one opens the real thing: a worktree in
 Orca, an issue in Linear, a pull request, a chat in WhatsApp, a folder in Finder.
 
-`A` attaches one. See `integrations.md`. With the "Link" integration, or pasting at once:
+`A`, "Apps" in the properties of a task, or "Apps" while creating it, attaches one that exists
+or creates one, and removes what is attached. See `integrations.md`. With the "Link" integration, or pasting at once:
 
 | Pasted                                         | Becomes                                                      |
 | ---------------------------------------------- | ------------------------------------------------------------ |

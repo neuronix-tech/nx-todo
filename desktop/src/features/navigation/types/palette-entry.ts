@@ -14,5 +14,6 @@ export interface PaletteEntry {
   shortcut?: ShortcutAction
   task?: Task
   isOnlyForSearch?: boolean
+  score?: number
   select: () => void
 }

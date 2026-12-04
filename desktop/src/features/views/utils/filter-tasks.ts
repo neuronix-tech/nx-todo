@@ -1,4 +1,5 @@
 import { dueLevel } from "@/features/tasks/utils/due-level"
+import { taskApps } from "@/features/tasks/utils/task-apps"
 import { daysUntil } from "@/lib/format/dates"
 import type { Task } from "@/types/bindings/tasks"
 import type { DueFilter, ViewFilters } from "@/types/bindings/views"
@@ -34,7 +35,7 @@ const MATCHERS: {
   tagIds: (task, values) => task.tagIds.some((tagId) => values.includes(tagId)),
   projectIds: (task, values) =>
     task.projectId !== null && values.includes(task.projectId),
-  sources: (task, values) => values.includes(task.source),
+  apps: (task, values) => taskApps(task).some((app) => values.includes(app)),
 }
 
 function matches<Key extends keyof typeof MATCHERS>(
@@ -51,7 +52,7 @@ const FILTER_KEYS = [
   "priorities",
   "tagIds",
   "projectIds",
-  "sources",
+  "apps",
 ] as const
 
 export function filterTasks(

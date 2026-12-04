@@ -13,6 +13,8 @@ two digits. `00` is the page of the area and `01` creates.
 
 - The task that is open, or the one under the pointer, comes first with its actions.
 - Typing a result applies it to that task: "urgent", "waiting", "due tomorrow".
+- Typing filters together shows those tasks: "urgent today", or an app and a priority. The
+  order does not matter. The filters can be changed or saved as a view there.
 - It controls the application too: "collapse projects", "hide sidebar", "sort by newest",
   "filter by high", "connect GitHub", "turn off" an automation.
 - A transaction that needs a value asks for it, like the name of a new project.

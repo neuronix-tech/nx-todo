@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::features::tasks::models::{priority::Priority, task_source::TaskSource};
+use crate::features::tasks::models::priority::Priority;
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -41,7 +41,7 @@ pub struct ViewFilters {
     pub priorities: Vec<Priority>,
     pub tag_ids: Vec<String>,
     pub project_ids: Vec<String>,
-    pub sources: Vec<TaskSource>,
+    pub apps: Vec<String>,
     pub due: Vec<DueFilter>,
 }
 

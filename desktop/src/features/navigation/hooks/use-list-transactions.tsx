@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router"
 
+import { useQuickLists } from "@/features/navigation/hooks/use-quick-lists"
 import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
 import type { GlobalTransaction } from "@/features/navigation/types/transaction"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
@@ -10,12 +11,14 @@ import { usePageView } from "@/features/views/hooks/use-page-view"
 import { useFilterMenuStore } from "@/features/views/store/filter-menu-store"
 import { useSaveViewStore } from "@/features/views/store/save-view-store"
 
+import { errorToast } from "@/components/feedback/form-toast"
 import { DueLevelIcon } from "@/features/tasks/components/badges/due-level-icon"
 import {
   IconArrowsSort,
   IconDeviceFloppy,
   IconFilter,
   IconFilterOff,
+  IconListSearch,
 } from "@tabler/icons-react"
 
 export function useListTransactions(): GlobalTransaction[] {
@@ -25,6 +28,7 @@ export function useListTransactions(): GlobalTransaction[] {
   const { change, showOnly, clearFilters } = usePageView()
   const hasFilters = useActiveFilters().length > 0
   const navigate = useNavigate()
+  const findLists = useQuickLists()
 
   function runOnList(action: () => void) {
     void navigate(path)
@@ -61,6 +65,18 @@ export function useListTransactions(): GlobalTransaction[] {
       run: () => runOnList(() => setFilterOpen(true)),
     },
     ...(hasFilters ? filtered : []),
+    {
+      code: "VI04",
+      title: "Show tasks by several filters",
+      area: "Views",
+      icon: <IconListSearch />,
+      ask: { placeholder: "Write them together, like urgent today..." },
+      run: (search) => {
+        const [list] = findLists(search)
+        if (list) list.open()
+        else errorToast(`No filters match “${search}”.`)
+      },
+    },
     ...DUE_FILTERS.map((due, index) => ({
       code: `VI${10 + index}`,
       title: `Show ${due.label.toLowerCase()}`,

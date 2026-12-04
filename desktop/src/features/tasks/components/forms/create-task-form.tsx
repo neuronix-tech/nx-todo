@@ -1,6 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 
+import { useAttachChoice } from "@/features/integrations/hooks/use-attach-choice"
+import type { AppChoice } from "@/features/integrations/types/app-choice"
 import { newTaskSchema } from "@/features/tasks/schemas/new-task-schema"
 import { createTask } from "@/features/tasks/services/create-task"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
@@ -10,6 +13,7 @@ import type { NewTask } from "@/types/bindings/tasks"
 
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
+import { AppPicker } from "@/features/integrations/components/selectors/app-picker"
 import { ProjectPicker } from "@/features/projects/components/selectors/project-picker"
 import { TagPicker } from "@/features/tags/components/selectors/tag-picker"
 import { DueDatePicker } from "@/features/tasks/components/selectors/due-date-picker"
@@ -20,9 +24,14 @@ import { IconLink } from "@tabler/icons-react"
 interface CreateTaskFormProps {
   draft: Partial<NewTask>
   onCreated: (taskId: string) => void
+  onConnect?: () => void
 }
 
-export function CreateTaskForm({ draft, onCreated }: CreateTaskFormProps) {
+export function CreateTaskForm({
+  draft,
+  onCreated,
+  onConnect,
+}: CreateTaskFormProps) {
   const { data: statuses = [] } = useStatuses()
   const { control, register, handleSubmit, formState } = useForm<NewTask>({
     resolver: zodResolver(newTaskSchema),
@@ -38,8 +47,13 @@ export function CreateTaskForm({ draft, onCreated }: CreateTaskFormProps) {
       ...draft,
     },
   })
+  const [apps, setApps] = useState<AppChoice[]>([])
+  const { mutate: attach } = useAttachChoice()
   const { mutate, isPending } = useDesktopMutation(createTask, {
-    onSuccess: onCreated,
+    onSuccess: (taskId) => {
+      for (const choice of apps) attach({ taskId, choice })
+      onCreated(taskId)
+    },
   })
   const titleError = formState.errors.title?.message
 
@@ -102,6 +116,7 @@ export function CreateTaskForm({ draft, onCreated }: CreateTaskFormProps) {
               <DueDatePicker value={field.value} onChange={field.onChange} />
             )}
           />
+          <AppPicker value={apps} onChange={setApps} onConnect={onConnect} />
         </div>
         <Controller
           name="links"

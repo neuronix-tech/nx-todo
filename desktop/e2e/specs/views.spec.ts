@@ -56,9 +56,7 @@ test("shows how many tasks are late and filters them", async ({ app }) => {
   await app.keyboard.press("Meta+k")
   await app.keyboard.type("late")
   await app.keyboard.press("Enter")
-  await expect(
-    summary.getByRole("button", { name: "Late: 0" })
-  ).toHaveAttribute("aria-pressed", "true")
+  await expect(app.getByRole("region", { name: "Late" })).toBeVisible()
 })
 
 test("keeps every key of someone who never waits for a menu to close", async ({
