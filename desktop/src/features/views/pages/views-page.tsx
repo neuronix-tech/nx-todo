@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { useViews } from "@/features/views/queries/use-views"
-import { deleteView } from "@/features/views/services/delete-view"
+import { useConfirmDeleteView } from "@/features/views/hooks/use-confirm-delete-view"
 import { saveView } from "@/features/views/services/save-view"
 import { useListSearch } from "@/hooks/data/use-list-search"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
@@ -24,7 +24,7 @@ export function ViewsPage() {
   const { search, matches } = useListSearch("Search views...")
   const [editing, setEditing] = useState<SavedView | null>(null)
   const edited = useLastPresent(editing)
-  const { mutate: remove } = useDesktopMutation(deleteView)
+  const askToDelete = useConfirmDeleteView()
   const { mutate: rename, isPending } = useDesktopMutation(
     async (name: string) =>
       edited && (await saveView(edited.id, name, edited.config)),
@@ -53,7 +53,7 @@ export function ViewsPage() {
                     href={`/views/${view.id}`}
                     itemLabel="view"
                     onEdit={() => setEditing(view)}
-                    onDelete={() => remove(view.id)}
+                    onDelete={() => askToDelete(view)}
                   />
                 ))}
             </EditableList>

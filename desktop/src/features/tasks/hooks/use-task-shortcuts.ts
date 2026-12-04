@@ -3,7 +3,7 @@ import { openTaskResources } from "@/features/resources/services/open-task-resou
 import { useAttachStore } from "@/features/integrations/store/attach-store"
 import type { ShortcutAction } from "@/features/shortcuts/constants/shortcut-actions"
 import { useTask } from "@/features/tasks/hooks/use-task"
-import { useDeleteTask } from "@/features/tasks/queries/use-delete-task"
+import { useConfirmDeleteTask } from "@/features/tasks/hooks/use-confirm-delete-task"
 import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
@@ -16,7 +16,7 @@ export function useTaskShortcuts() {
   const openQuickPicker = useTaskDialogStore((state) => state.openQuickPicker)
   const openAttach = useAttachStore((state) => state.openAttach)
   const task = useTask(focusedTaskId)
-  const { mutate: remove } = useDeleteTask()
+  const askToDelete = useConfirmDeleteTask()
   const { mutate: openResource } = useOpenResource()
   const { mutate: openAll } = useDesktopMutation(openTaskResources)
 
@@ -43,11 +43,11 @@ export function useTaskShortcuts() {
         setDueDate: () => openQuickPicker(task.id, "dueDate"),
         setBlockers: () => openQuickPicker(task.id, "blockers"),
         attachLink: () => openAttach(task.id),
-        deleteTask: () => {
-          closeTask()
-          moveFocus("ArrowDown")
-          remove(task)
-        },
+        deleteTask: () =>
+          askToDelete(task, () => {
+            closeTask()
+            moveFocus("ArrowDown")
+          }),
       }
     : {}
 

@@ -9,7 +9,7 @@ import { useOpenResource } from "@/features/resources/queries/use-open-resource"
 import { openTaskResources } from "@/features/resources/services/open-task-resources"
 import type { ShortcutAction } from "@/features/shortcuts/constants/shortcut-actions"
 import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
-import { useDeleteTask } from "@/features/tasks/queries/use-delete-task"
+import { useConfirmDeleteTask } from "@/features/tasks/hooks/use-confirm-delete-task"
 import {
   useTaskDialogStore,
   type QuickPickerField,
@@ -90,7 +90,7 @@ export function useTaskTransactions(): TaskTransaction[] {
   const openQuickPicker = useTaskDialogStore((state) => state.openQuickPicker)
   const openAttach = useAttachStore((state) => state.openAttach)
   const { openTask } = useOpenTask()
-  const { mutate: remove } = useDeleteTask()
+  const askToDelete = useConfirmDeleteTask()
   const { mutate: openResource } = useOpenResource()
   const { data: teams = [] } = useLinearTeams(useIsIntegrationEnabled("linear"))
   const { data: repositories = [] } = useWorktreeRepositories(
@@ -199,7 +199,7 @@ export function useTaskTransactions(): TaskTransaction[] {
       area: "Tasks",
       icon: <IconTrash />,
       shortcut: "deleteTask",
-      runOn: (task) => remove(task),
+      runOn: (task) => askToDelete(task),
     },
     ...creations,
   ]

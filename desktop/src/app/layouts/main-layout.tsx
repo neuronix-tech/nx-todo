@@ -8,6 +8,7 @@ import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
 import { useOpenedTask } from "@/features/tasks/hooks/use-opened-task"
 import { cn } from "@/lib/utils"
 
+import { CurrentConfirmDialog } from "@/components/dialogs/current-confirm-dialog"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { CommandPalette } from "@/features/navigation/components/palette/command-palette"
 import { AppSidebar } from "@/features/navigation/components/sidebar/app-sidebar"
@@ -54,6 +55,7 @@ export function MainLayout() {
       <AttachDialog />
       <CommandPalette />
       <ShortcutsDialog />
+      <CurrentConfirmDialog />
     </SidebarProvider>
   )
 }

@@ -46,6 +46,7 @@ test("keeps shortcuts working right after closing and while a message shows", as
   await card(app, "Review design").click()
   await app.keyboard.press("Escape")
   await app.keyboard.press("Backspace")
+  await app.keyboard.press("Meta+Enter")
   await expect(card(app, "Review design")).toHaveCount(0)
   await expect(app.getByText("Task deleted.")).toBeVisible()
   await app.keyboard.press("c")

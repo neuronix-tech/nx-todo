@@ -2,7 +2,7 @@ import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integrati
 import { useSetIntegrationEnabled } from "@/features/integrations/hooks/use-set-integration-enabled"
 import { useIntegrations } from "@/features/integrations/queries/use-integrations"
 import { addNewItems } from "@/features/integrations/services/add-new-items"
-import { removeImported } from "@/features/integrations/services/remove-imported"
+import { useRemoveImported } from "@/features/integrations/hooks/use-remove-imported"
 import { syncNow } from "@/features/integrations/services/sync-now"
 import type { GlobalTransaction } from "@/features/navigation/types/transaction"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
@@ -15,13 +15,11 @@ import { IconRefresh } from "@tabler/icons-react"
 export function useIntegrationTransactions(): GlobalTransaction[] {
   const { data: integrations = [] } = useIntegrations()
   const { mutate: sync } = useDesktopMutation(syncNow)
-  const { mutate: setEnabled } = useSetIntegrationEnabled()
+  const { setEnabled } = useSetIntegrationEnabled()
   const { mutate: addAll } = useDesktopMutation(addNewItems, {
     onSuccess: (count) => successToast(`${countOf(count, "items")} added.`),
   })
-  const { mutate: remove } = useDesktopMutation(removeImported, {
-    onSuccess: () => successToast("Tasks removed."),
-  })
+  const { askToRemove } = useRemoveImported()
 
   return [
     {
@@ -64,11 +62,7 @@ export function useIntegrationTransactions(): GlobalTransaction[] {
           title: `Remove unchanged tasks from ${label}`,
           area: "Integrations",
           icon: <ResourceIcon provider={provider} />,
-          ask: {
-            placeholder: "Tasks you moved, planned or wrote in stay.",
-            options: [{ value: "remove", label: "Remove them" }],
-          },
-          run: () => remove(provider),
+          run: () => askToRemove(provider),
         }
       }),
   ]

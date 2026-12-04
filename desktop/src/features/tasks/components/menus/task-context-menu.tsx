@@ -2,7 +2,7 @@ import type { ReactElement } from "react"
 
 import { useAttachStore } from "@/features/integrations/store/attach-store"
 import { openTaskResources } from "@/features/resources/services/open-task-resources"
-import { useDeleteTask } from "@/features/tasks/queries/use-delete-task"
+import { useConfirmDeleteTask } from "@/features/tasks/hooks/use-confirm-delete-task"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import type { Task } from "@/types/bindings/tasks"
@@ -35,7 +35,7 @@ interface TaskContextMenuProps {
 export function TaskContextMenu({ task, children }: TaskContextMenuProps) {
   const openQuickPicker = useTaskDialogStore((state) => state.openQuickPicker)
   const openAttach = useAttachStore((state) => state.openAttach)
-  const { mutate: remove } = useDeleteTask()
+  const askToDelete = useConfirmDeleteTask()
   const { mutate: openAll } = useDesktopMutation(openTaskResources)
 
   return (
@@ -86,7 +86,10 @@ export function TaskContextMenu({ task, children }: TaskContextMenuProps) {
           </ContextMenuItem>
         )}
         <ContextMenuSeparator />
-        <ContextMenuItem variant="destructive" onClick={() => remove(task)}>
+        <ContextMenuItem
+          variant="destructive"
+          onClick={() => askToDelete(task)}
+        >
           <IconTrash />
           Delete
           <TaskMenuShortcut action="deleteTask" />

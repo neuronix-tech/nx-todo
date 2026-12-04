@@ -1,6 +1,6 @@
 import { resourceProvider } from "@/features/resources/constants/providers"
 import { useOpenResource } from "@/features/resources/queries/use-open-resource"
-import { deleteResource } from "@/features/resources/services/delete-resource"
+import { useDetachResource } from "@/features/resources/hooks/use-detach-resource"
 import { revealResource } from "@/features/resources/services/reveal-resource"
 import { useRenameResourceStore } from "@/features/resources/store/rename-resource-store"
 import { resourceState } from "@/features/resources/utils/resource-state"
@@ -30,7 +30,7 @@ const LOCAL_PROVIDERS = ["orca", "folder", "file"]
 
 export function ResourceRow({ resource }: { resource: Resource }) {
   const { mutate: open } = useOpenResource()
-  const { mutate: remove } = useDesktopMutation(deleteResource)
+  const askToDetach = useDetachResource()
   const { mutate: reveal } = useDesktopMutation(revealResource)
   const openRename = useRenameResourceStore((state) => state.openRename)
   const state = resourceState(resource)
@@ -89,7 +89,7 @@ export function ResourceRow({ resource }: { resource: Resource }) {
             )}
             <DropdownMenuItem
               variant="destructive"
-              onClick={() => remove(resource.id)}
+              onClick={() => askToDetach(resource)}
             >
               <IconTrash />
               Detach

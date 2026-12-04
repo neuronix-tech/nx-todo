@@ -5,13 +5,13 @@ Orca, an issue in Linear, a pull request, a chat in WhatsApp, a folder in Finder
 
 `A` attaches one. See `integrations.md`. With the "Link" integration, or pasting at once:
 
-| Pasted | Becomes |
-| --- | --- |
-| A web address | The service it belongs to, or a web page |
+| Pasted                                         | Becomes                                                      |
+| ---------------------------------------------- | ------------------------------------------------------------ |
+| A web address                                  | The service it belongs to, or a web page                     |
 | An issue in Linear or a pull request in GitHub | That item, kept up to date when the application is connected |
-| A phone number | A WhatsApp chat |
-| A path like `~/Documents` | A folder or a file |
-| `app://something` | Whatever application opens it |
+| A phone number                                 | A WhatsApp chat                                              |
+| A path like `~/Documents`                      | A folder or a file                                           |
+| `app://something`                              | Whatever application opens it                                |
 
 A worktree, an issue or a pull request belongs to one task at a time. Attaching one that
 already has its own imported task moves it and removes that task.

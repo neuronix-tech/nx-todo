@@ -11,7 +11,7 @@ export function IntegrationSwitch({
   integration: IntegrationOverview
 }) {
   const { label } = INTEGRATION_DETAILS[integration.provider]
-  const { mutate, isPending } = useSetIntegrationEnabled()
+  const { setEnabled, isPending } = useSetIntegrationEnabled()
 
   if (isPending) return <Spinner />
 
@@ -20,7 +20,7 @@ export function IntegrationSwitch({
       aria-label={`Connect ${label}`}
       checked={integration.isEnabled}
       onCheckedChange={(isEnabled) =>
-        mutate({ provider: integration.provider, isEnabled })
+        setEnabled({ provider: integration.provider, isEnabled })
       }
     />
   )

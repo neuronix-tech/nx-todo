@@ -1,9 +1,8 @@
 import { Link, useLocation } from "react-router"
 
 import { pagePath } from "@/features/navigation/utils/page-paths"
-import { deleteView } from "@/features/views/services/delete-view"
+import { useConfirmDeleteView } from "@/features/views/hooks/use-confirm-delete-view"
 import { useViews } from "@/features/views/queries/use-views"
-import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 
 import { TruncatedText } from "@/components/data-display/truncated-text"
 import { Hint } from "@/components/feedback/hint"
@@ -18,7 +17,7 @@ import { IconStack2, IconTrash } from "@tabler/icons-react"
 export function ViewsSection() {
   const { data: views = [] } = useViews()
   const path = pagePath(useLocation().pathname)
-  const { mutate: remove } = useDesktopMutation(deleteView)
+  const askToDelete = useConfirmDeleteView()
 
   if (views.length === 0) return null
 
@@ -38,7 +37,7 @@ export function ViewsSection() {
             <SidebarMenuAction
               showOnHover
               aria-label="Delete view"
-              onClick={() => remove(view.id)}
+              onClick={() => askToDelete(view)}
             >
               <IconTrash className="size-3.5!" />
             </SidebarMenuAction>

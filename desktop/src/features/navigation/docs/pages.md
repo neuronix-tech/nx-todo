@@ -2,13 +2,13 @@
 
 The sidebar only has pages. Filters and search are inside each page.
 
-| Section | Pages |
-| --- | --- |
-| Views | All tasks, and one for each status |
-| Due | Late, Today, Soon and Next 7 days |
-| Saved views | The filters someone saved |
-| Priority, Tags, Sources, Projects | One for each |
-| Below | Projects, Views, Automations, Integrations and Settings |
+| Section                           | Pages                                                   |
+| --------------------------------- | ------------------------------------------------------- |
+| Views                             | All tasks, and one for each status                      |
+| Due                               | Late, Today, Soon and Next 7 days                       |
+| Saved views                       | The filters someone saved                               |
+| Priority, Tags, Sources, Projects | One for each                                            |
+| Below                             | Projects, Views, Automations, Integrations and Settings |
 
 Only one page is open at a time. A task created in a page takes what that page is about: its
 status, priority, tag, project or today's date.

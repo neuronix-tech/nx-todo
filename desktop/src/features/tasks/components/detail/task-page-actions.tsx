@@ -1,5 +1,5 @@
 import type { useTaskPage } from "@/features/tasks/hooks/use-task-page"
-import { useDeleteTask } from "@/features/tasks/queries/use-delete-task"
+import { useConfirmDeleteTask } from "@/features/tasks/hooks/use-confirm-delete-task"
 import type { Task } from "@/types/bindings/tasks"
 
 import { Hint } from "@/components/feedback/hint"
@@ -17,12 +17,7 @@ interface TaskPageActionsProps {
 }
 
 export function TaskPageActions({ task, page }: TaskPageActionsProps) {
-  const { mutate: remove } = useDeleteTask()
-
-  function handleDelete() {
-    page.closeTask()
-    remove(task)
-  }
+  const askToDelete = useConfirmDeleteTask()
 
   return (
     <div className="flex items-center gap-1">
@@ -70,7 +65,7 @@ export function TaskPageActions({ task, page }: TaskPageActionsProps) {
           variant="ghost"
           size="icon-sm"
           aria-label="Delete task"
-          onClick={handleDelete}
+          onClick={() => askToDelete(task, page.closeTask)}
         >
           <IconTrash />
         </Button>

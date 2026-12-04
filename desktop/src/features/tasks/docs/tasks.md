@@ -6,12 +6,12 @@ is never reused.
 
 ## Layouts
 
-| Layout | What it is for |
-| --- | --- |
-| Board | One column per status. Drag a task to move or order it. |
-| List | The same tasks in rows, grouped by status. Drag works here too. |
-| Table | One column per property. Click a header to sort and a cell to change it. |
-| Calendar | Tasks on their due date. Drag one to another day, or to "No due date". |
+| Layout   | What it is for                                                           |
+| -------- | ------------------------------------------------------------------------ |
+| Board    | One column per status. Drag a task to move or order it.                  |
+| List     | The same tasks in rows, grouped by status. Drag works here too.          |
+| Table    | One column per property. Click a header to sort and a cell to change it. |
+| Calendar | Tasks on their due date. Drag one to another day, or to "No due date".   |
 
 While a task is dragged, the column or the group where it will land is highlighted.
 
@@ -36,12 +36,12 @@ capture shortcut opens the same form above any application.
 
 ## Due dates
 
-| Level | When | Shown as |
-| --- | --- | --- |
-| Late | The day has passed | Red, "2 days late" |
-| Today | It is the day | Orange, "Today" |
-| Soon | In the next three days | Yellow, "Tomorrow" or "In 3 days" |
-| Later | After that | The date |
+| Level | When                   | Shown as                          |
+| ----- | ---------------------- | --------------------------------- |
+| Late  | The day has passed     | Red, "2 days late"                |
+| Today | It is the day          | Orange, "Today"                   |
+| Soon  | In the next three days | Yellow, "Tomorrow" or "In 3 days" |
+| Later | After that             | The date                          |
 
 Finished and hidden tasks only show the date and never count as late. Next to the
 search, small numbers say how many are late, due today, due soon and due in
@@ -52,6 +52,14 @@ those, and a zero does not show. Each board column has the same counts. `⌘K` f
 
 A task shows "Blocked" while any of the tasks it waits for is unfinished. Two tasks cannot
 wait for each other, directly or through others.
+
+## Deleting
+
+A warning lists what happens to the subtasks and to each linked item. Deleting a task never
+deletes anything in another application: the worktree, issue, pull request or file stays.
+`⌘Enter` confirms and `Enter` or `Esc` cancels, as in every warning.
+
+Detaching an item, deleting a view and disconnecting an application also ask first.
 
 ## Undo
 
