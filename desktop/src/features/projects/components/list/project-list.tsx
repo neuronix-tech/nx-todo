@@ -102,7 +102,7 @@ export function ProjectList({ matches }: ProjectListProps) {
         isOpen={merging !== null}
         onOpenChange={() => setMerging(null)}
         title={`Merge the project “${merged?.name}”`}
-        description="All its tasks will move to the project you choose, and this project will be deleted."
+        description="Its tasks and sources will move to the project you choose, and this project will be deleted. You can't undo this."
         size="sm"
       >
         {merged && (

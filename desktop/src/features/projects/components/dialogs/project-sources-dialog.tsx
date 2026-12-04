@@ -20,7 +20,7 @@ export function ProjectSourcesDialog() {
       isOpen={projectId !== null}
       onOpenChange={closeSources}
       title={`Sources of ${project?.name}`}
-      description="Tasks from these sources go in this project. Its name and icon follow the primary source."
+      description="Tasks from these sources go in this project. The primary source also gives it its name and icon: when they change there, they change here. Having a primary is optional."
       size="lg"
     >
       {project && (

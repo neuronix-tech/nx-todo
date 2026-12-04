@@ -3,10 +3,10 @@ import type { ProjectSource } from "@/types/bindings/projects"
 
 import { TruncatedText } from "@/components/data-display/truncated-text"
 import { Hint } from "@/components/feedback/hint"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Toggle } from "@/components/ui/toggle"
-import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
-import { IconCheck, IconX } from "@tabler/icons-react"
+import { SourceMark } from "@/features/projects/components/badges/source-mark"
+import { IconX } from "@tabler/icons-react"
 
 interface ProjectSourceRowProps {
   source: ProjectSource
@@ -20,37 +20,39 @@ export function ProjectSourceRow({
   onRemove,
 }: ProjectSourceRowProps) {
   const { name, provider, isPrimary } = source
+  const label = `${name}, ${describeSource(source)}`
+  const primaryLabel = isPrimary ? "Remove primary" : "Make primary"
 
   return (
     <li className="flex h-9 items-center gap-2.5 px-4 text-xs">
-      <ResourceIcon provider={provider} />
+      <SourceMark provider={provider} />
       <TruncatedText text={name} className="min-w-0 font-medium" />
-      <span className="mr-auto shrink-0 text-muted-foreground">
+      <span className="shrink-0 text-muted-foreground">
         {describeSource(source)}
       </span>
+      {isPrimary && <Badge variant="secondary">Primary</Badge>}
       <Hint
         label={
           isPrimary
-            ? "Stop following its name and icon"
-            : "Follow its name and icon"
+            ? "Keep this source, but stop copying its name and icon"
+            : "Use the name and icon of this source"
         }
       >
-        <Toggle
-          size="sm"
+        <Button
           variant="outline"
-          pressed={isPrimary}
-          aria-label={`Primary: ${name}, ${describeSource(source)}`}
-          onPressedChange={onPrimaryChange}
+          size="sm"
+          className="ml-auto"
+          aria-label={`${primaryLabel}: ${label}`}
+          onClick={() => onPrimaryChange(!isPrimary)}
         >
-          {isPrimary && <IconCheck />}
-          {isPrimary ? "Primary" : "Make primary"}
-        </Toggle>
+          {primaryLabel}
+        </Button>
       </Hint>
-      <Hint label="Remove source">
+      <Hint label="Remove this source from the project">
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label={`Remove ${name}, ${describeSource(source)}`}
+          aria-label={`Remove source: ${label}`}
           onClick={onRemove}
         >
           <IconX />
