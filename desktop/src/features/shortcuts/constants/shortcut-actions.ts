@@ -7,7 +7,7 @@ export const SHORTCUT_ACTIONS = {
   toggleSections: {
     label: "Collapse or expand the sidebar",
     group: "anywhere",
-    keys: "{",
+    keys: "Mod+Alt+P",
   },
   searchPage: { label: "Search this page", group: "anywhere", keys: "Mod+F" },
   filter: { label: "Filter", group: "anywhere", keys: "F" },

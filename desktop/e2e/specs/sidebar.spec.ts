@@ -120,7 +120,7 @@ test("collapses and expands every section with one click or one key", async ({
   await expect(high).toHaveCount(0)
   await app.getByRole("button", { name: "Expand all sections" }).click()
   await expect(high).toBeVisible()
-  await app.keyboard.press("Shift+{")
+  await app.keyboard.press("Meta+Alt+p")
   await expect(high).toHaveCount(0)
   await app.getByRole("button", { name: "Priority" }).click()
   await expect(high).toBeVisible()

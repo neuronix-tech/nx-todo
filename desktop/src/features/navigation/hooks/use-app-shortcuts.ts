@@ -29,6 +29,7 @@ import { errorToast, successToast } from "@/components/feedback/form-toast"
 
 const ALLOWED_WHILE_TYPING: ShortcutAction[] = [
   "searchPage",
+  "toggleSections",
   ...APP_PAGES.map((page) => page.shortcut),
 ]
 

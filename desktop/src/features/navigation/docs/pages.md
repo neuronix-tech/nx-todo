@@ -29,4 +29,4 @@ forward. The rest of it is free for tabs.
 - The manual order only changes by dragging in it. In any other order, dragging changes the
   status and nothing else.
 - `⌘1` to `⌘6` go to a page, `Esc` goes up one level, `⌘[` and `⌘]` go back and forward.
-- `[` hides the sidebar and `{` collapses its sections.
+- `[` hides the sidebar and `⌘⌥P` collapses its sections.
