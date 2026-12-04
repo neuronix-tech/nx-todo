@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router"
 
 import { MainLayout } from "@/app/layouts/main-layout"
+import { ErrorPage } from "@/app/pages/error-page"
 import { AutomationPage } from "@/features/automations/pages/automation-page"
 import { AutomationsPage } from "@/features/automations/pages/automations-page"
 import { CapturePage } from "@/features/capture/pages/capture-page"
@@ -17,6 +18,7 @@ const router = createBrowserRouter([
   { path: "/capture", element: <CapturePage /> },
   {
     element: <MainLayout />,
+    errorElement: <ErrorPage />,
     children: [
       { path: "/", element: <TasksPage />, children: TASK },
       { path: "/projects", element: <ProjectsPage /> },
