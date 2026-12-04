@@ -2,6 +2,7 @@ import { DUE_LEVELS } from "@/features/tasks/constants/due-levels"
 import type { DueFilterOption } from "@/features/views/constants/due-filters"
 import { useViewStore } from "@/features/views/store/view-store"
 import { toneClasses } from "@/lib/colors/tones"
+import { keepFocus } from "@/lib/pointer/keep-focus"
 import { cn } from "@/lib/utils"
 
 interface DueTileProps {
@@ -19,6 +20,7 @@ export function DueTile({ due, count }: DueTileProps) {
   return (
     <button
       type="button"
+      onMouseDown={keepFocus}
       aria-label={`${due.label}: ${count}`}
       aria-pressed={isActive}
       onClick={() => toggleFilter("due", due.value)}

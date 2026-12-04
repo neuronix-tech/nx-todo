@@ -3,7 +3,6 @@ import { Link } from "react-router"
 
 import { cn } from "@/lib/utils"
 
-import { Hint } from "@/components/feedback/hint"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,8 +11,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { Separator } from "@/components/ui/separator"
-import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar"
+import { useSidebar } from "@/components/ui/sidebar"
 
 interface PageBreadcrumb {
   label: string
@@ -42,18 +40,11 @@ export function PageContainer({
       <header
         data-tauri-drag-region
         className={cn(
-          "flex h-10 shrink-0 items-center justify-between gap-4 border-b px-2",
-          state === "collapsed" && "pl-21"
+          "flex h-10 shrink-0 items-center justify-between gap-4 border-b pr-2 transition-[padding] duration-200 ease-linear",
+          state === "collapsed" ? "pl-29" : "pl-3"
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <Hint label="Toggle sidebar" shortcut="[">
-            <SidebarTrigger size="icon" />
-          </Hint>
-          <Separator
-            orientation="vertical"
-            className="mx-0.5 data-vertical:h-4 data-vertical:self-center"
-          />
           <Breadcrumb>
             <BreadcrumbList className="flex-nowrap text-sm">
               {breadcrumbs.map((crumb) => (

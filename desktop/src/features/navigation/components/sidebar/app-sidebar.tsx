@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router"
 
 import { APP_PAGES } from "@/config/navigation/app-pages"
 import { useCommandPaletteStore } from "@/features/navigation/store/command-palette-store"
+import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
 
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import {
@@ -20,9 +21,10 @@ import { IconSearch } from "@tabler/icons-react"
 export function AppSidebar() {
   const setPaletteOpen = useCommandPaletteStore((state) => state.setOpen)
   const { pathname } = useLocation()
+  const isOpen = useSidebarStore((state) => state.isOpen)
 
   return (
-    <Sidebar className="transition-[left]">
+    <Sidebar inert={!isOpen} className="transition-[left]">
       <div
         data-tauri-drag-region
         className="flex h-10 shrink-0 items-center justify-end gap-1.5 px-3"
