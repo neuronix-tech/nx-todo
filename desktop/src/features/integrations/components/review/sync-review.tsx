@@ -13,22 +13,24 @@ import { PageSection } from "@/components/layout/page-section"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import { Spinner } from "@/components/ui/spinner"
-import { NewItemList } from "@/features/integrations/components/review/new-item-list"
+import { GroupChoices } from "@/features/integrations/components/review/group-choices"
 
 export function SyncReview({
   integration,
 }: {
   integration: IntegrationOverview
 }) {
-  const { provider } = integration
-  const { label, itemsLabel } = INTEGRATION_DETAILS[provider]
+  const { provider, chosenGroups } = integration
+  const { label, itemsLabel, groupsLabel } = INTEGRATION_DETAILS[provider]
   const { data, error, isPlaceholderData, refetch } = useNewItems(integration)
   const { data: statuses = [] } = useStatuses()
   const { mutate: add, isPending } = useImportItems(provider)
   const [leftOut, setLeftOut] = useState(new Set<string>())
 
-  const items = data?.items ?? []
-  const chosen = items.filter((item) => !leftOut.has(item.externalId))
+  const chosen = (data?.items ?? []).filter(
+    ({ group, externalId }) =>
+      chosenGroups.includes(group) && !leftOut.has(externalId)
+  )
   const canAdd = chosen.length > 0 && !isPending && !isPlaceholderData
 
   function handleAdd() {
@@ -40,9 +42,9 @@ export function SyncReview({
   return (
     <PageSection
       title="Sync now"
-      description={`Nothing from ${label} is added until you press the button.`}
+      description={`Choose the ${groupsLabel} you want from ${label}. Nothing is added until you press the button.`}
       actions={
-        items.length > 0 && (
+        chosen.length > 0 && (
           <Button disabled={!canAdd} onClick={handleAdd}>
             {isPending && <Spinner />}
             Add {countOf(chosen.length, itemsLabel)}
@@ -69,18 +71,17 @@ export function SyncReview({
         {!error && data && (
           <>
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 px-5 py-4">
-              {describeSync(integration, chosen, data.skipped, statuses).map(
-                (fact) => (
-                  <div key={fact.label} className="contents">
-                    <dt className="text-muted-foreground">{fact.label}</dt>
-                    <dd>{fact.value}</dd>
-                  </div>
-                )
-              )}
+              {describeSync(integration, data, chosen, statuses).map((fact) => (
+                <div key={fact.label} className="contents">
+                  <dt className="text-muted-foreground">{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
             </dl>
-            {items.length > 0 && (
-              <NewItemList
-                items={items}
+            {data.groups.length > 0 && (
+              <GroupChoices
+                integration={integration}
+                news={data}
                 leftOut={leftOut}
                 onChange={setLeftOut}
               />

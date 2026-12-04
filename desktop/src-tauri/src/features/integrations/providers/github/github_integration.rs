@@ -37,7 +37,7 @@ impl Integration for GithubIntegration {
         SyncSettings {
             create_tasks: false,
             remove_tasks: false,
-            assign_project: true,
+            assign_project: false,
             import_labels: false,
             pull_status: true,
             push_status: false,
@@ -52,8 +52,8 @@ impl Integration for GithubIntegration {
         sync_pull_requests(context, settings).await
     }
 
-    async fn list_new(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<NewItems> {
-        list_new_pull_requests(context, settings).await
+    async fn list_new(&self, context: &AppContext) -> AppResult<NewItems> {
+        list_new_pull_requests(context).await
     }
 
     async fn import(

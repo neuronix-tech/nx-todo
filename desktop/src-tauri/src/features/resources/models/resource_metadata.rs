@@ -19,3 +19,12 @@ pub struct ResourceMetadata {
     pub due_date: Option<String>,
     pub labels: Vec<String>,
 }
+
+impl ResourceMetadata {
+    pub fn group(&self) -> &str {
+        self.scope
+            .as_deref()
+            .or(self.repository.as_deref())
+            .unwrap_or_default()
+    }
+}

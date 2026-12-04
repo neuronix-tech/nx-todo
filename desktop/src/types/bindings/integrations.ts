@@ -4,9 +4,11 @@ export type ActionInput = "choice" | "text" | "date" | "nothing";
 
 export type ActionOption = { value: string, label: string, };
 
+export type AddedGroup = { id: string, tasks: number, };
+
 export type AvailableItem = { provider: Provider, externalId: string, title: string, detail: string, };
 
-export type IntegrationOverview = { provider: Provider, isEnabled: boolean, isBuiltIn: boolean, newItems: number, settings: SyncSettings, mappings: Array<StatusMapping>, lastSyncedAt: string | null, lastError: string | null, };
+export type IntegrationOverview = { provider: Provider, isEnabled: boolean, isBuiltIn: boolean, newItems: number, chosenGroups: Array<string>, settings: SyncSettings, mappings: Array<StatusMapping>, lastSyncedAt: string | null, lastError: string | null, };
 
 export type ItemAction = { key: string, code: string, label: string, input: ActionInput, options: Array<ActionOption>, value: string | null, };
 
@@ -16,15 +18,19 @@ export type ItemDetails = { title: string, facts: Array<ItemFact>, comments: Arr
 
 export type ItemFact = { label: string, value: string, };
 
+export type ItemGroup = { id: string, name: string, createsProject: boolean, };
+
 export type LinearTeam = { key: string, name: string, };
 
-export type NewItem = { externalId: string, title: string, detail: string, statusId: string, project: string | null, joins: string | null, };
+export type NewItem = { externalId: string, title: string, detail: string, group: string, statusId: string, joins: string | null, };
 
-export type NewItems = { items: Array<NewItem>, skipped: Array<SkippedStatus>, };
+export type NewItems = { groups: Array<ItemGroup>, items: Array<NewItem>, skipped: Array<SkippedItem>, };
 
 export type Provider = "orca" | "linear" | "github" | "link";
 
-export type SkippedStatus = { status: string, count: number, };
+export type Removal = { tasks: number, projects: Array<string>, };
+
+export type SkippedItem = { group: string, status: string, };
 
 export type StatusMapping = { externalStatus: string, label: string, examples: string, statusId: string | null, };
 

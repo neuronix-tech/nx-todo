@@ -16,6 +16,7 @@ pub struct IntegrationRow {
     pub last_synced_at: Option<String>,
     pub last_error: Option<String>,
     pub waiting_items: Option<Json<BTreeSet<String>>>,
+    pub chosen_groups: Json<BTreeSet<String>>,
 }
 
 pub async fn read_integration(
@@ -23,8 +24,8 @@ pub async fn read_integration(
     integration: &dyn Integration,
 ) -> AppResult<IntegrationRow> {
     let row = sqlx::query_as(
-        "SELECT is_enabled, settings, last_synced_at, last_error, waiting_items FROM integrations
-         WHERE provider = ?",
+        "SELECT is_enabled, settings, last_synced_at, last_error, waiting_items, chosen_groups
+         FROM integrations WHERE provider = ?",
     )
     .bind(integration.provider().key())
     .fetch_optional(db)
@@ -35,6 +36,7 @@ pub async fn read_integration(
         last_synced_at: None,
         last_error: None,
         waiting_items: None,
+        chosen_groups: Json::default(),
     }))
 }
 

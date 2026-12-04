@@ -20,6 +20,8 @@ interface CommandArgs {
   externalId: string
   externalIds: string[]
   isEnabled: boolean
+  group: string
+  isChosen: boolean
   query: string
   key: string
   value: string
@@ -95,10 +97,11 @@ export function installBackend(tasks: Task[]) {
     isEnabled: provider !== "github",
     isBuiltIn: provider === "link",
     newItems: 0,
+    chosenGroups: new Array<string>(),
     settings: {
       createTasks: false,
       removeTasks: true,
-      assignProject: true,
+      assignProject: false,
       importLabels: true,
       pullStatus: true,
       pushStatus: provider === "orca",
@@ -148,7 +151,7 @@ export function installBackend(tasks: Task[]) {
       title,
       detail: `acme/app#${index}`,
       statusId: "todo",
-      project: "app",
+      group: index === 0 ? "app" : "site",
       joins: null,
     })
   )
@@ -199,12 +202,19 @@ export function installBackend(tasks: Task[]) {
       for (const integration of integrations) {
         if (integration.provider !== provider) continue
         integration.isEnabled = isEnabled
-        integration.newItems = newItems.length
       }
     },
     list_new_items: () => ({
       items: newItems,
-      skipped: [{ status: "Draft", count: 2 }],
+      groups: ["app", "site"].map((name) => ({
+        id: name,
+        name,
+        createsProject: true,
+      })),
+      skipped: [
+        { group: "app", status: "Draft" },
+        { group: "site", status: "Draft" },
+      ],
     }),
     import_items: ({ externalIds }) => {
       const [example] = board.tasks
@@ -223,7 +233,17 @@ export function installBackend(tasks: Task[]) {
       )
       for (const integration of integrations) integration.newItems = 0
     },
-    count_unchanged: () => 2,
+    choose_group: ({ provider, group, isChosen }) => {
+      for (const integration of integrations) {
+        if (integration.provider !== provider) continue
+        integration.chosenGroups = [
+          ...integration.chosenGroups.filter((current) => current !== group),
+          ...(isChosen ? [group] : []),
+        ]
+      }
+    },
+    list_added_groups: () => [{ id: "app", tasks: 2 }],
+    preview_removal: () => ({ tasks: 2, projects: ["app"] }),
     list_views: () => views,
     save_view: ({ id, name, config }) => {
       const view = { id: id ?? "view", name, config }

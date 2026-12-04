@@ -12,6 +12,8 @@ interface IntegrationDetail {
   description: string
   itemLabel: string
   itemsLabel: string
+  groupLabel: string
+  groupsLabel: string
   settings: SettingDetail[]
 }
 
@@ -22,11 +24,13 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     description: "Worktrees and their agents.",
     itemLabel: "Orca column",
     itemsLabel: "worktrees",
+    groupLabel: "project",
+    groupsLabel: "projects",
     settings: [
       {
         key: "createTasks",
         label: "Add new ones automatically",
-        hint: "Worktrees created from then on become tasks without asking.",
+        hint: "In the projects you chose, later worktrees become tasks without asking.",
       },
       {
         key: "removeTasks",
@@ -35,8 +39,8 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
       },
       {
         key: "assignProject",
-        label: "Set the project",
-        hint: "New tasks take the name of their repository as project.",
+        label: "Create projects",
+        hint: "Added tasks go in a project with the name of their repository. It is created if you do not have it.",
       },
       {
         key: "pullStatus",
@@ -56,16 +60,18 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     description: "Issues, their comments and properties.",
     itemLabel: "Linear status",
     itemsLabel: "issues",
+    groupLabel: "team",
+    groupsLabel: "teams",
     settings: [
       {
         key: "createTasks",
         label: "Add new ones automatically",
-        hint: "Issues assigned to you from then on become tasks without asking.",
+        hint: "In the teams you chose, later issues assigned to you become tasks without asking.",
       },
       {
         key: "assignProject",
-        label: "Set the project",
-        hint: "New tasks take the name of their Linear team as project.",
+        label: "Create projects",
+        hint: "Added tasks go in a project with the name of their team. It is created if you do not have it.",
       },
       {
         key: "importLabels",
@@ -90,16 +96,18 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     description: "Pull requests and their reviews.",
     itemLabel: "pull request status",
     itemsLabel: "pull requests",
+    groupLabel: "repository",
+    groupsLabel: "repositories",
     settings: [
       {
         key: "createTasks",
         label: "Add new ones automatically",
-        hint: "Pull requests you open or must review from then on become tasks without asking.",
+        hint: "In the repositories you chose, later pull requests become tasks without asking.",
       },
       {
         key: "assignProject",
-        label: "Set the project",
-        hint: "New tasks take the name of their repository as project.",
+        label: "Create projects",
+        hint: "Added tasks go in a project with the name of their repository. It is created if you do not have it.",
       },
       {
         key: "pullStatus",
@@ -114,6 +122,8 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     description: "Any web page, file, folder or chat.",
     itemLabel: "",
     itemsLabel: "links",
+    groupLabel: "",
+    groupsLabel: "",
     settings: [],
   },
 }

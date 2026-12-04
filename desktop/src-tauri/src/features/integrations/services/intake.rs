@@ -5,41 +5,39 @@ use crate::{
     features::integrations::{
         models::provider::Provider,
         repository::{
+            chosen_items::{ChosenItems, read_chosen, save_waiting},
             ignored_items::list_ignored,
-            waiting_items::{read_waiting, save_waiting},
         },
     },
 };
 
 pub struct Intake {
     provider: Provider,
-    is_automatic: bool,
+    chosen: ChosenItems,
     ignored: HashSet<String>,
-    previous: Option<BTreeSet<String>>,
     waiting: BTreeSet<String>,
 }
 
 impl Intake {
     pub async fn open(context: &AppContext, provider: Provider) -> AppResult<Self> {
-        let (is_automatic, previous) = read_waiting(&context.db, provider).await?;
         Ok(Self {
             provider,
-            is_automatic,
+            chosen: read_chosen(&context.db, provider).await?,
             ignored: list_ignored(&context.db, provider.key()).await?,
-            previous,
             waiting: BTreeSet::new(),
         })
     }
 
-    pub fn accepts(&mut self, id: &str) -> bool {
-        if self.ignored.contains(id) {
+    pub fn accepts(&mut self, group: &str, id: &str) -> bool {
+        if self.ignored.contains(id) || !self.chosen.groups.contains(group) {
             return false;
         }
         let arrived_later = self
-            .previous
+            .chosen
+            .waiting
             .as_ref()
-            .is_some_and(|previous| !previous.contains(id));
-        if self.is_automatic && arrived_later {
+            .is_some_and(|waiting| !waiting.contains(id));
+        if self.chosen.is_automatic && arrived_later {
             return true;
         }
         self.waiting.insert(id.to_owned());
@@ -47,7 +45,7 @@ impl Intake {
     }
 
     pub async fn close(self, context: &AppContext) -> AppResult<()> {
-        if self.previous.as_ref() != Some(&self.waiting) {
+        if self.chosen.waiting.as_deref() != Some(&self.waiting) {
             save_waiting(&context.db, self.provider, &self.waiting).await?;
             context.notify_data_changed();
         }

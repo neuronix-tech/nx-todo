@@ -41,7 +41,7 @@ impl Integration for LinearIntegration {
         SyncSettings {
             create_tasks: false,
             remove_tasks: false,
-            assign_project: true,
+            assign_project: false,
             import_labels: true,
             pull_status: true,
             push_status: false,
@@ -57,8 +57,8 @@ impl Integration for LinearIntegration {
         sync_issues(context, settings).await
     }
 
-    async fn list_new(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<NewItems> {
-        list_new_issues(context, settings).await
+    async fn list_new(&self, context: &AppContext) -> AppResult<NewItems> {
+        list_new_issues(context).await
     }
 
     async fn import(

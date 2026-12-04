@@ -39,7 +39,7 @@ impl Integration for OrcaIntegration {
         SyncSettings {
             create_tasks: false,
             remove_tasks: true,
-            assign_project: true,
+            assign_project: false,
             import_labels: false,
             pull_status: true,
             push_status: true,
@@ -54,8 +54,8 @@ impl Integration for OrcaIntegration {
         sync_worktrees(context, settings).await
     }
 
-    async fn list_new(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<NewItems> {
-        list_new_worktrees(context, settings).await
+    async fn list_new(&self, context: &AppContext) -> AppResult<NewItems> {
+        list_new_worktrees(context).await
     }
 
     async fn import(

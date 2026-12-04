@@ -28,7 +28,7 @@ pub trait Integration: Send + Sync {
 
     async fn sync(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<()>;
 
-    async fn list_new(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<NewItems>;
+    async fn list_new(&self, context: &AppContext) -> AppResult<NewItems>;
 
     async fn import(
         &self,

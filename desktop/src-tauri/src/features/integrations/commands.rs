@@ -9,16 +9,22 @@ use crate::{
     },
     features::integrations::{
         models::{
-            available_item::AvailableItem, integration::Integration,
-            integration_overview::IntegrationOverview, item_action::ItemAction,
-            item_details::ItemDetails, linear_team::LinearTeam, new_items::NewItems,
-            provider::Provider, sync_settings::SyncSettings,
+            available_item::AvailableItem,
+            integration::Integration,
+            integration_overview::IntegrationOverview,
+            item_action::ItemAction,
+            item_details::ItemDetails,
+            linear_team::LinearTeam,
+            new_items::NewItems,
+            provider::Provider,
+            removal::{AddedGroup, Removal},
+            sync_settings::SyncSettings,
             worktree_repository::WorktreeRepository,
         },
         repository::{
+            chosen_items::forget_waiting,
             integrations::{read_integration, save_integration},
             status_mappings::{self, list_mappings, save_mapping},
-            waiting_items::forget_waiting,
         },
         services::{
             self,
@@ -51,6 +57,7 @@ pub async fn list_integrations(
             is_enabled: row.is_enabled,
             is_built_in: integration.is_built_in(),
             new_items: row.waiting_items.map_or(0, |items| items.0.len()),
+            chosen_groups: row.chosen_groups.0.into_iter().collect(),
             settings: row.settings.0,
             mappings: list_mappings(&context.db, integration.provider()).await?,
             last_synced_at: row.last_synced_at,
@@ -82,9 +89,7 @@ pub async fn list_new_items(
     context: State<'_, SharedContext>,
     provider: Provider,
 ) -> AppResult<NewItems> {
-    let integration = require_integration(provider)?;
-    let row = read_integration(&context.db, integration).await?;
-    integration.list_new(&context, &row.settings).await
+    require_integration(provider)?.list_new(&context).await
 }
 
 #[tauri::command]
@@ -101,18 +106,36 @@ pub async fn import_items(
 pub async fn remove_imported(
     context: State<'_, SharedContext>,
     provider: Provider,
+    group: Option<String>,
 ) -> AppResult<()> {
-    services::remove_imported::remove_imported(&context, provider).await
+    services::remove_imported::remove_imported(&context, provider, group.as_deref()).await
 }
 
 #[tauri::command]
-pub async fn count_unchanged(
+pub async fn preview_removal(
     context: State<'_, SharedContext>,
     provider: Provider,
-) -> AppResult<usize> {
-    Ok(services::list_unchanged::list_unchanged(&context, provider)
-        .await?
-        .len())
+    group: Option<String>,
+) -> AppResult<Removal> {
+    services::remove_imported::preview_removal(&context, provider, group.as_deref()).await
+}
+
+#[tauri::command]
+pub async fn list_added_groups(
+    context: State<'_, SharedContext>,
+    provider: Provider,
+) -> AppResult<Vec<AddedGroup>> {
+    services::remove_imported::list_added_groups(&context, provider).await
+}
+
+#[tauri::command]
+pub async fn choose_group(
+    context: State<'_, SharedContext>,
+    provider: Provider,
+    group: String,
+    is_chosen: bool,
+) -> AppResult<()> {
+    services::choose_group::choose_group(&context, provider, &group, is_chosen).await
 }
 
 #[tauri::command]

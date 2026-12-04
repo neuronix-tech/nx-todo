@@ -1,40 +1,45 @@
 import { card, expect, test } from "../support/app"
 
-test("connecting adds nothing until it is reviewed", async ({ app }) => {
+test("adds only the projects that were chosen", async ({ app }) => {
   await app.keyboard.press("Meta+k")
   await app.keyboard.type("connect github")
   await app.keyboard.press("Enter")
   const page = app.getByRole("region", { name: "GitHub" })
-  await expect(page.getByText("2 pull requests: 2 in To do")).toBeVisible()
-  await expect(page.getByText("2 in Draft")).toBeVisible()
+  await expect(page.getByText("Nothing. Choose the repositories")).toBeVisible()
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0)
+  await app.keyboard.press("Meta+Enter")
   expect(await app.evaluate("window.board.commands")).not.toContain(
     "import_items"
   )
 
-  const choice = page.getByRole("checkbox", { name: "Fix totals" })
-  await choice.focus()
+  await page.getByRole("checkbox", { name: "app" }).focus()
   await app.keyboard.press("Enter")
-  await expect(choice).not.toBeChecked()
-  await app.keyboard.press("ArrowUp")
-  await expect(page.getByRole("checkbox", { name: "Add export" })).toBeFocused()
+  await expect(page.getByText("1 pull request: 1 in To do")).toBeVisible()
+  await expect(page.getByText("1 in Draft")).toBeVisible()
+  await app.keyboard.press("ArrowDown")
+  const item = page.getByRole("checkbox", { name: "Add export" })
+  await expect(item).toBeFocused()
   await app.keyboard.press("Meta+Enter")
-  await expect(page.getByRole("checkbox", { name: "Add export" })).toBeHidden()
-  await expect(choice).toBeVisible()
+  await expect(item).toBeHidden()
 
   await app.keyboard.press("Meta+1")
   await expect(card(app, "Add export")).toBeVisible()
   await expect(card(app, "Fix totals")).toBeHidden()
 })
 
-test("adds everything new from search", async ({ app }) => {
+test("adds a project from search", async ({ app }) => {
   await app.keyboard.press("Meta+k")
   await app.keyboard.type("connect github")
   await app.keyboard.press("Enter")
-  await expect(app.getByText("2 pull requests: 2 in To do")).toBeVisible()
+  await expect(app.getByRole("checkbox", { name: "site" })).toBeVisible()
   await app.keyboard.press("Meta+k")
-  await app.keyboard.type("GH03")
+  await app.keyboard.type("GH10")
   await app.keyboard.press("Enter")
+  await app.getByRole("option", { name: "site" }).waitFor()
+  await app.keyboard.type("site")
+  await app.keyboard.press("Enter")
+  await expect(app.getByText("1 item added.")).toBeVisible()
   await app.keyboard.press("Meta+1")
-  await expect(card(app, "Add export")).toBeVisible()
   await expect(card(app, "Fix totals")).toBeVisible()
+  await expect(card(app, "Add export")).toBeHidden()
 })

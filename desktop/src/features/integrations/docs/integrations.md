@@ -6,17 +6,22 @@ read through Orca's connection and GitHub through the `gh` command, so none need
 ## Adding items
 
 Connecting an application adds nothing. It opens the page of that application, where
-"Sync now" shows what would be added, what would join a task that exists, what is left out
-and what changes on the other side. It follows the settings and statuses below it. Each item
-can be unchecked, and `⌘Enter` adds the rest. `OR03`, `LI03` and `GH03` add everything new
-from search.
+"Sync now" lists its projects, teams or repositories. None is chosen at first, and nothing
+from the others is ever added or suggested. A chosen one shows its new items, and each can be
+unchecked. The summary says what would be added, which projects would be created, what is
+left out and what changes on the other side. `⌘Enter` adds it.
 
-Later items wait there too, and the integration shows how many. "Add new ones
-automatically" starts off. When it is on, only items that arrive later are added: connecting
-again, or changing a setting or a status, leaves what exists waiting for review.
+Later items of what was chosen wait there too, and the integration shows how many. "Add new
+ones automatically" starts off. When it is on, only items that arrive later are added:
+connecting again, choosing a project, or changing a setting or a status, leaves what exists
+waiting for review. "Create projects" starts off too, so added tasks have no project.
 
-"Remove" deletes the added tasks that nobody changed, after saving a backup. Tasks that were
-moved, planned, tagged or written in stay. The removed ones can be added again.
+"Added tasks" removes the tasks that nobody changed, from one project or from all, after
+saving a backup. Tasks that were moved, planned, tagged or written in stay. Imported projects
+left empty are deleted, unless a view or an automation uses them.
+
+From search, `OR10`, `LI10` and `GH10` add a project, `03` adds everything new from the chosen
+ones and `09` removes.
 
 ## What can become a task
 

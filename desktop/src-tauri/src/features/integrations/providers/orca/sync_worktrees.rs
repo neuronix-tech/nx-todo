@@ -14,12 +14,13 @@ use crate::{
         automations::models::trigger_kind::TriggerKind,
         integrations::{
             models::{
-                new_items::{NewItem, NewItems, count_skipped},
+                new_items::{NewItem, NewItems, SkippedItem},
                 provider::Provider,
                 sync_settings::SyncSettings,
             },
             repository::status_mappings::{add_default_mapping, list_mappings, save_examples},
             services::{
+                describe_groups::describe_groups,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
                 list_known::list_known,
@@ -66,7 +67,7 @@ pub async fn sync_worktrees(context: &AppContext, settings: &SyncSettings) -> Ap
             }
             None => {
                 if let Some(status_id) = status_id
-                    && intake.accepts(&worktree.worktree_id)
+                    && intake.accepts(&worktree.repo, &worktree.worktree_id)
                 {
                     let task_id = import_worktree(context, settings, worktree, status_id).await?;
                     publish(context, TriggerKind::OrcaWorktreeCreated, &task_id);
@@ -83,13 +84,14 @@ pub async fn sync_worktrees(context: &AppContext, settings: &SyncSettings) -> Ap
     Ok(())
 }
 
-pub async fn list_new_worktrees(
-    context: &AppContext,
-    settings: &SyncSettings,
-) -> AppResult<NewItems> {
+pub async fn list_new_worktrees(context: &AppContext) -> AppResult<NewItems> {
     let worktrees = Worktree::list(context).await?;
     let mappings = read_mappings(context, &worktrees).await?;
     let known = list_known(context, PROVIDER).await?;
+    let repositories = worktrees
+        .iter()
+        .map(|worktree| (worktree.repo.as_str(), worktree.repo.as_str()));
+    let groups = describe_groups(context, repositories).await?;
     let mut items = Vec::new();
     let mut skipped = Vec::new();
     for worktree in &worktrees {
@@ -97,7 +99,10 @@ pub async fn list_new_worktrees(
             continue;
         }
         let Some(Some(status_id)) = mappings.get(&worktree.workspace_status) else {
-            skipped.push(worktree.workspace_status.as_str());
+            skipped.push(SkippedItem {
+                group: worktree.repo.clone(),
+                status: worktree.workspace_status.clone(),
+            });
             continue;
         };
         let issue = match &worktree.linked_linear_issue {
@@ -109,13 +114,14 @@ pub async fn list_new_worktrees(
             title: worktree.title().to_owned(),
             detail: worktree.repo.clone(),
             status_id: status_id.clone(),
-            project: settings.assign_project.then(|| worktree.repo.clone()),
+            group: worktree.repo.clone(),
             joins: issue.map(|issue| issue.title),
         });
     }
     Ok(NewItems {
+        groups,
         items,
-        skipped: count_skipped(skipped),
+        skipped,
     })
 }
 

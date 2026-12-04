@@ -7,15 +7,18 @@ use crate::{
         integrations::{
             models::{new_items::NewItems, provider::Provider},
             repository::{
-                integrations::{read_integration, save_integration},
+                chosen_items::forget_waiting, integrations::save_integration,
                 status_mappings::save_mapping,
-                waiting_items::forget_waiting,
             },
             services::{
-                import_items::import_items, list_unchanged::list_unchanged,
-                registry::find_integration, remove_imported::remove_imported,
+                choose_group::choose_group,
+                import_items::import_items,
+                list_unchanged::list_unchanged,
+                registry::find_integration,
+                remove_imported::{preview_removal, remove_imported},
             },
         },
+        projects::repository::list_projects::list_projects,
         tasks::{models::task_change::TaskChange, services::change_task::change_task},
     },
 };
@@ -32,13 +35,16 @@ async fn connect(workspace: &Workspace, provider: Provider, is_automatic: bool) 
         .expect("it is connected");
 }
 
+async fn choose(workspace: &Workspace, provider: Provider, group: &str) {
+    choose_group(&workspace.context, provider, group, true)
+        .await
+        .expect("it is chosen");
+}
+
 async fn list_new(workspace: &Workspace, provider: Provider) -> NewItems {
     let integration = find_integration(provider.key()).expect("the integration");
-    let row = read_integration(&workspace.context.db, integration)
-        .await
-        .expect("the settings");
     integration
-        .list_new(&workspace.context, &row.settings)
+        .list_new(&workspace.context)
         .await
         .expect("the new items")
 }
@@ -80,10 +86,7 @@ async fn connecting_adds_nothing_until_it_is_accepted() {
         assert_eq!(list_new(&workspace, provider).await.items.len(), expected);
     }
     let skipped = list_new(&workspace, Provider::Linear).await.skipped;
-    assert_eq!(
-        (skipped[0].status.as_str(), skipped[0].count),
-        ("Backlog", 1)
-    );
+    assert_eq!(skipped[0].status, "Backlog");
 
     import(&workspace, Provider::Orca, &["repo::login"]).await;
     import(&workspace, Provider::Linear, &["ENG-1", "ENG-2"]).await;
@@ -100,6 +103,7 @@ async fn adding_automatically_only_takes_what_arrives_later() {
     let workspace = Workspace::new().await;
     reply_worktrees(&workspace, &["login"]);
     connect(&workspace, Provider::Orca, true).await;
+    choose(&workspace, Provider::Orca, "Platform").await;
     workspace.sync(Provider::Orca).await;
     assert!(workspace.tasks().await.is_empty());
 
@@ -116,6 +120,7 @@ async fn importing_another_status_adds_nothing_by_itself() {
         &json!({ "issues": [issue("ENG-2", "Backlog", "backlog", "none")] }),
     );
     connect(&workspace, Provider::Linear, true).await;
+    choose(&workspace, Provider::Linear, "ENG").await;
     workspace.sync(Provider::Linear).await;
 
     let db = &workspace.context.db;
@@ -153,7 +158,7 @@ async fn removes_only_the_imported_tasks_nobody_changed() {
         .expect("the tasks");
     assert_eq!(unchanged.len(), 1);
 
-    remove_imported(&workspace.context, Provider::Orca)
+    remove_imported(&workspace.context, Provider::Orca, None)
         .await
         .expect("they are removed");
     workspace.sync(Provider::Orca).await;
@@ -162,4 +167,47 @@ async fn removes_only_the_imported_tasks_nobody_changed() {
     assert!(tasks.iter().all(|task| task.title != "same"));
     let left = list_new(&workspace, Provider::Orca).await.items;
     assert_eq!(left[0].external_id, "repo::same");
+}
+
+#[tokio::test]
+async fn projects_nobody_chose_are_never_added() {
+    let workspace = Workspace::new().await;
+    connect(&workspace, Provider::Orca, true).await;
+    reply_worktrees(&workspace, &["login"]);
+    workspace.sync(Provider::Orca).await;
+    reply_worktrees(&workspace, &["login", "search"]);
+    workspace.sync(Provider::Orca).await;
+    assert!(workspace.tasks().await.is_empty());
+
+    import(&workspace, Provider::Orca, &["repo::login"]).await;
+    assert_eq!(workspace.only_task().await.project_id, None);
+    let projects = list_projects(&workspace.context.db).await;
+    assert!(projects.expect("the projects").is_empty());
+}
+
+#[tokio::test]
+async fn removing_a_project_deletes_what_it_leaves_empty() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Orca, false).await;
+    reply_worktrees(&workspace, &["login"]);
+    workspace.sync(Provider::Orca).await;
+    let context = &workspace.context;
+    let other = preview_removal(context, Provider::Orca, Some("Other")).await;
+    assert_eq!(other.expect("a preview").tasks, 0);
+    let removal = preview_removal(context, Provider::Orca, Some("Platform"))
+        .await
+        .expect("a preview");
+    assert_eq!(
+        (removal.tasks, removal.projects),
+        (1, vec!["Platform".to_owned()])
+    );
+
+    remove_imported(context, Provider::Orca, Some("Platform"))
+        .await
+        .expect("it is removed");
+    workspace.sync(Provider::Orca).await;
+    workspace.sync(Provider::Orca).await;
+    assert!(workspace.tasks().await.is_empty());
+    let projects = list_projects(&context.db).await;
+    assert!(projects.expect("the projects").is_empty());
 }

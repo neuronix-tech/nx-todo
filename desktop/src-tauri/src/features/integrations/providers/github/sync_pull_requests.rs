@@ -14,12 +14,13 @@ use crate::{
         automations::models::trigger_kind::TriggerKind,
         integrations::{
             models::{
-                new_items::{NewItem, NewItems, count_skipped},
+                new_items::{NewItem, NewItems, SkippedItem},
                 provider::Provider,
                 sync_settings::SyncSettings,
             },
             repository::status_mappings::{add_default_mapping, list_mappings},
             services::{
+                describe_groups::describe_groups,
                 follow_description::follow_description,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
@@ -65,7 +66,7 @@ pub async fn sync_pull_requests(context: &AppContext, settings: &SyncSettings) -
         if let Some(resource) = known.remove(&id) {
             refresh(context, settings, &mappings, &resource, pull_request).await?;
         } else if let Some(Some(status_id)) = mappings.get(pull_request.status())
-            && intake.accepts(&id)
+            && intake.accepts(&pull_request.repository.name, &id)
         {
             let task_id = import(context, settings, pull_request, status_id).await?;
             if pull_request.is_review_requested {
@@ -91,13 +92,15 @@ pub async fn sync_pull_requests(context: &AppContext, settings: &SyncSettings) -
     Ok(())
 }
 
-pub async fn list_new_pull_requests(
-    context: &AppContext,
-    settings: &SyncSettings,
-) -> AppResult<NewItems> {
+pub async fn list_new_pull_requests(context: &AppContext) -> AppResult<NewItems> {
     let open = PullRequest::list_mine(context).await?;
     let mappings = read_mappings(context).await?;
     let known = list_known(context, PROVIDER).await?;
+    let repositories = open.iter().map(|pull_request| {
+        let name = pull_request.repository.name.as_str();
+        (name, name)
+    });
+    let groups = describe_groups(context, repositories).await?;
     let mut items: Vec<NewItem> = Vec::new();
     let mut skipped = Vec::new();
     for pull_request in &open {
@@ -106,7 +109,10 @@ pub async fn list_new_pull_requests(
             continue;
         }
         let Some(Some(status_id)) = mappings.get(pull_request.status()) else {
-            skipped.push(pull_request.status());
+            skipped.push(SkippedItem {
+                group: pull_request.repository.name.clone(),
+                status: pull_request.status().to_owned(),
+            });
             continue;
         };
         let joins = match find_related_task(context, pull_request).await? {
@@ -118,15 +124,14 @@ pub async fn list_new_pull_requests(
             title: pull_request.title.clone(),
             detail: pull_request.link().title,
             status_id: status_id.clone(),
-            project: settings
-                .assign_project
-                .then(|| pull_request.repository.name.clone()),
+            group: pull_request.repository.name.clone(),
             joins,
         });
     }
     Ok(NewItems {
+        groups,
         items,
-        skipped: count_skipped(skipped),
+        skipped,
     })
 }
 

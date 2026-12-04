@@ -12,7 +12,10 @@ use crate::{
     features::{
         integrations::{
             models::provider::Provider,
-            repository::{integrations::save_integration, waiting_items::save_waiting},
+            repository::{
+                chosen_items::{save_groups, save_waiting},
+                integrations::save_integration,
+            },
             services::{
                 push_pending_statuses::push_pending_statuses, registry::find_integration,
                 sync_integration::sync_integration,
@@ -100,10 +103,15 @@ impl Workspace {
         let integration = find_integration(provider.key()).expect("the integration");
         let mut settings = integration.default_settings();
         settings.create_tasks = true;
+        settings.assign_project = true;
         settings.push_status = push_status;
         save_integration(&self.context.db, provider, true, &settings)
             .await
             .expect("it is enabled");
+        let groups = ["Platform", "ENG", "app"].map(str::to_owned);
+        save_groups(&self.context.db, provider, &groups.into())
+            .await
+            .expect("its projects are chosen");
         save_waiting(&self.context.db, provider, &BTreeSet::new())
             .await
             .expect("nothing waits");

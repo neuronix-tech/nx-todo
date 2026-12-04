@@ -4,7 +4,7 @@ import { countOf } from "@/lib/format/count-of"
 import type {
   IntegrationOverview,
   NewItem,
-  SkippedStatus,
+  NewItems,
 } from "@/types/bindings/integrations"
 import type { Status } from "@/types/bindings/workflow"
 
@@ -14,11 +14,15 @@ interface SyncFact {
 }
 
 function describeAdded(
-  integration: IntegrationOverview,
-  items: NewItem[],
+  { provider, chosenGroups }: IntegrationOverview,
+  created: NewItem[],
   statuses: Status[]
 ): string {
-  const created = items.filter((item) => item.joins === null)
+  const { itemsLabel, groupsLabel } = INTEGRATION_DETAILS[provider]
+  if (chosenGroups.length === 0) {
+    return `Nothing. Choose the ${groupsLabel} you want below.`
+  }
+  if (created.length === 0) return "Nothing new"
   const byStatus = statuses
     .map(({ id, name }) => ({
       name,
@@ -26,17 +30,35 @@ function describeAdded(
     }))
     .filter(({ count }) => count > 0)
     .map(({ name, count }) => `${count} in ${name}`)
-  const { itemsLabel } = INTEGRATION_DETAILS[integration.provider]
-  if (created.length === 0) return "Nothing new"
   return `${countOf(created.length, itemsLabel)}: ${byStatus.join(", ")}`
 }
 
-function describeSkipped(
-  { mappings }: IntegrationOverview,
-  skipped: SkippedStatus[]
+function describeProjects(
+  { settings }: IntegrationOverview,
+  created: NewItem[],
+  { groups }: NewItems
 ): string {
-  return skipped
-    .map(({ status, count }) => {
+  if (!settings.assignProject) return ""
+  return groups
+    .filter(
+      ({ id, createsProject }) =>
+        createsProject && created.some(({ group }) => group === id)
+    )
+    .map(({ name }) => name)
+    .join(", ")
+}
+
+function describeSkipped(
+  { mappings, chosenGroups }: IntegrationOverview,
+  { skipped }: NewItems
+): string {
+  const counts = new Map<string, number>()
+  for (const { group, status } of skipped) {
+    if (!chosenGroups.includes(group)) continue
+    counts.set(status, (counts.get(status) ?? 0) + 1)
+  }
+  return [...counts]
+    .map(([status, count]) => {
       const mapping = mappings.find(
         ({ externalStatus }) => externalStatus === status
       )
@@ -47,21 +69,25 @@ function describeSkipped(
 
 export function describeSync(
   integration: IntegrationOverview,
+  news: NewItems,
   items: NewItem[],
-  skipped: SkippedStatus[],
   statuses: Status[]
 ): SyncFact[] {
   const { label, settings } = INTEGRATION_DETAILS[integration.provider]
   const push = settings.find(({ key }) => key === "pushStatus")
-  const joined = items.filter((item) => item.joins !== null)
+  const created = items.filter((item) => item.joins === null)
+  const joined = items.length - created.length
   const facts = [
-    { label: "Adds", value: describeAdded(integration, items, statuses) },
+    { label: "Adds", value: describeAdded(integration, created, statuses) },
+    {
+      label: "New projects",
+      value: describeProjects(integration, created, news),
+    },
     {
       label: "Attaches",
-      value:
-        joined.length > 0 ? `${joined.length} to tasks you already have` : "",
+      value: joined > 0 ? `${joined} to tasks you already have` : "",
     },
-    { label: "Leaves out", value: describeSkipped(integration, skipped) },
+    { label: "Leaves out", value: describeSkipped(integration, news) },
     {
       label: `Changes in ${label}`,
       value:

@@ -1,7 +1,10 @@
 pub mod attach_item;
+pub mod choose_group;
 pub mod claim_resource;
 pub mod create_issue;
 pub mod create_worktree;
+pub mod describe_groups;
+pub mod find_emptied_projects;
 pub mod follow_description;
 pub mod import_items;
 pub mod import_task;

@@ -11,6 +11,7 @@ pub struct IntegrationOverview {
     pub is_enabled: bool,
     pub is_built_in: bool,
     pub new_items: usize,
+    pub chosen_groups: Vec<String>,
     pub settings: SyncSettings,
     pub mappings: Vec<StatusMapping>,
     pub last_synced_at: Option<String>,

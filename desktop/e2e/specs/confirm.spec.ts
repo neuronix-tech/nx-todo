@@ -73,7 +73,12 @@ test("asks before removing the tasks of an app from search", async ({
   await app.keyboard.press("Meta+k")
   await app.keyboard.type("OR09")
   await app.keyboard.press("Enter")
+  await app.getByRole("option", { name: "Everything from Orca" }).waitFor()
+  await app.keyboard.press("Enter")
   await expect(app.getByRole("alertdialog")).toContainText(
     "Remove 2 tasks from Orca?"
+  )
+  await expect(app.getByRole("alertdialog")).toContainText(
+    "1 project left empty"
   )
 })

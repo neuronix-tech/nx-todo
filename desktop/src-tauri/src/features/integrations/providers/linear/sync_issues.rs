@@ -17,12 +17,13 @@ use crate::{
         automations::models::trigger_kind::TriggerKind,
         integrations::{
             models::{
-                new_items::{NewItem, NewItems, count_skipped},
+                new_items::{NewItem, NewItems, SkippedItem},
                 provider::Provider,
                 sync_settings::SyncSettings,
             },
             repository::status_mappings::{add_default_mapping, list_mappings},
             services::{
+                describe_groups::describe_groups,
                 follow_description::follow_description,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
@@ -54,7 +55,7 @@ pub async fn sync_issues(context: &AppContext, settings: &SyncSettings) -> AppRe
             refresh_issue(context, settings, &resource, issue, status_id).await?;
         } else if let Some(status_id) = status_id
             && !is_closed(&issue.state.kind)
-            && intake.accepts(&issue.identifier)
+            && intake.accepts(&issue.team.key, &issue.identifier)
         {
             let task_id = import_issue(context, settings, issue, status_id).await?;
             context.publish(DomainEvent::new(
@@ -78,10 +79,14 @@ pub async fn sync_issues(context: &AppContext, settings: &SyncSettings) -> AppRe
     Ok(())
 }
 
-pub async fn list_new_issues(context: &AppContext, settings: &SyncSettings) -> AppResult<NewItems> {
+pub async fn list_new_issues(context: &AppContext) -> AppResult<NewItems> {
     let issues = Issue::list_assigned(context).await?;
     let mappings = read_mappings(context, &issues).await?;
     let known = list_known(context, PROVIDER).await?;
+    let teams = issues
+        .iter()
+        .map(|issue| (issue.team.key.as_str(), issue.team.name.as_str()));
+    let groups = describe_groups(context, teams).await?;
     let mut items = Vec::new();
     let mut skipped = Vec::new();
     for issue in issues
@@ -89,7 +94,10 @@ pub async fn list_new_issues(context: &AppContext, settings: &SyncSettings) -> A
         .filter(|issue| !known.contains(&issue.identifier) && !is_closed(&issue.state.kind))
     {
         let Some(Some(status_id)) = mappings.get(&issue.state.name) else {
-            skipped.push(issue.state.name.as_str());
+            skipped.push(SkippedItem {
+                group: issue.team.key.clone(),
+                status: issue.state.name.clone(),
+            });
             continue;
         };
         items.push(NewItem {
@@ -97,13 +105,14 @@ pub async fn list_new_issues(context: &AppContext, settings: &SyncSettings) -> A
             title: issue.title.clone(),
             detail: issue.identifier.clone(),
             status_id: status_id.clone(),
-            project: settings.assign_project.then(|| issue.team.name.clone()),
+            group: issue.team.key.clone(),
             joins: None,
         });
     }
     Ok(NewItems {
+        groups,
         items,
-        skipped: count_skipped(skipped),
+        skipped,
     })
 }
 

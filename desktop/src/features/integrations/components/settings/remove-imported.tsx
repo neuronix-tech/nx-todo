@@ -1,6 +1,6 @@
 import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integration-details"
 import { useRemoveImported } from "@/features/integrations/hooks/use-remove-imported"
-import { useUnchangedCount } from "@/features/integrations/queries/use-unchanged-count"
+import { useAddedGroups } from "@/features/integrations/queries/use-added-groups"
 import { countOf } from "@/lib/format/count-of"
 import type { Provider } from "@/types/bindings/integrations"
 
@@ -11,29 +11,45 @@ import { Button } from "@/components/ui/button"
 
 export function RemoveImported({ provider }: { provider: Provider }) {
   const { label, itemsLabel } = INTEGRATION_DETAILS[provider]
-  const { data: count = 0 } = useUnchangedCount(provider)
+  const { data: groups = [] } = useAddedGroups(provider)
   const { askToRemove, isPending } = useRemoveImported()
-  const tasks = countOf(count, "tasks")
 
-  if (count === 0) return null
+  if (groups.length === 0) return null
 
   return (
-    <PageSection title="Added tasks">
+    <PageSection
+      title="Added tasks"
+      description={`Remove what you don't want here. Your ${itemsLabel} stay in ${label}.`}
+      actions={
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={isPending}
+          onClick={() => askToRemove({ provider, group: null })}
+        >
+          Remove all
+        </Button>
+      }
+    >
       <SettingsCard>
-        <SettingRow
-          label={`${tasks} you haven't changed`}
-          hint={`Remove them to start over. Your ${itemsLabel} stay in ${label}.`}
-          control={
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isPending}
-              onClick={() => askToRemove(provider)}
-            >
-              Remove {tasks}
-            </Button>
-          }
-        />
+        {groups.map(({ id, tasks }) => (
+          <SettingRow
+            key={id}
+            label={id || "Other"}
+            hint={`${countOf(tasks, "tasks")} you haven't changed`}
+            control={
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label={`Remove ${id}`}
+                disabled={isPending}
+                onClick={() => askToRemove({ provider, group: id })}
+              >
+                Remove
+              </Button>
+            }
+          />
+        ))}
       </SettingsCard>
     </PageSection>
   )

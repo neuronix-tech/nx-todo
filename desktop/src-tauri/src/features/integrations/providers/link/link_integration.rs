@@ -52,11 +52,7 @@ impl Integration for LinkIntegration {
         Ok(())
     }
 
-    async fn list_new(
-        &self,
-        _context: &AppContext,
-        _settings: &SyncSettings,
-    ) -> AppResult<NewItems> {
+    async fn list_new(&self, _context: &AppContext) -> AppResult<NewItems> {
         Ok(NewItems::default())
     }
 
