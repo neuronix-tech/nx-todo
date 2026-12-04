@@ -92,6 +92,7 @@ export function installBackend(tasks: Task[]) {
     category,
     position,
   }))
+  let deleted: Task[] = []
   const views: SavedView[] = []
   function newProject(id: string, name: string): Project {
     return { id, name, icon: null, hasOwnIcon: false }
@@ -399,7 +400,19 @@ export function installBackend(tasks: Task[]) {
       task.statusId = statusId
       board.tasks = others
     },
+    list_deleted_tasks: () =>
+      deleted.map(({ id, number, title }) => ({
+        id,
+        number,
+        title,
+        deletedAt: "2026-01-01T00:00:00.000Z",
+      })),
+    restore_task: ({ id }) => {
+      board.tasks.push(...deleted.filter((task) => task.id === id))
+      deleted = deleted.filter((task) => task.id !== id)
+    },
     delete_task: ({ id }) => {
+      deleted.push(find(id))
       board.tasks = board.tasks.filter((task) => task.id !== id)
     },
     open_resource: ({ id }) => {

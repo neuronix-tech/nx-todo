@@ -21,6 +21,7 @@ export function useAnswerEntries(
     group: scope.title,
     icon: option.icon,
     title: option.label,
+    context: "detail" in option ? option.detail : undefined,
     select: () => onRun(() => scope.answer(option.value)),
   }))
 }

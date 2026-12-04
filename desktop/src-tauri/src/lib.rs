@@ -115,6 +115,7 @@ pub fn run() {
             tasks::commands::delete_task,
             tasks::commands::get_task_text,
             tasks::commands::list_activity,
+            tasks::commands::list_deleted_tasks,
             tasks::commands::list_tasks,
             tasks::commands::move_task,
             tasks::commands::restore_task,

@@ -82,3 +82,22 @@ test("asks before removing the tasks of an app from search", async ({
     "1 project left empty"
   )
 })
+
+test("restores a deleted task from search", async ({ app }) => {
+  await card(app, "Review design").hover()
+  await app.keyboard.press("Backspace")
+  await expect(app.getByRole("alertdialog")).toContainText(
+    "⌘Z brings it back. Later, use “Restore a deleted task” in ⌘K."
+  )
+  await app.keyboard.press("Meta+Enter")
+  await expect(card(app, "Review design")).toHaveCount(0)
+  await app.keyboard.press("Meta+k")
+  await app.keyboard.type("restore deleted")
+  await app.keyboard.press("Enter")
+  await app.getByRole("option", { name: /Review design/ }).waitFor()
+  await app.keyboard.press("Enter")
+  await expect(app.getByText("Task restored.")).toBeVisible()
+  await expect(app.getByLabel("Title", { exact: true })).toHaveValue(
+    "Review design"
+  )
+})

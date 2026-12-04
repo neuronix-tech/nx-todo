@@ -64,4 +64,5 @@ Detaching an item, deleting a view and disconnecting an application also ask fir
 ## Undo
 
 `⌘Z` reverts the latest changes, moves and deletions, up to 30, until the application
-closes. Deleted tasks stay in the database.
+closes. Deleted tasks stay in the database: `TA16` restores
+any of the last 100, at any time.

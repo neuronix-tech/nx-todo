@@ -1,4 +1,5 @@
 import { whatStays } from "@/features/resources/utils/what-stays"
+import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
 import { useDeleteTask } from "@/features/tasks/queries/use-delete-task"
 import { countOf } from "@/lib/format/count-of"
 import {
@@ -30,14 +31,13 @@ function listConsequences({ subtasks, resources }: Task): Consequence[] {
 export function useConfirmDeleteTask() {
   const confirm = useConfirmStore((state) => state.confirm)
   const { mutate: remove } = useDeleteTask()
+  const undo = useShortcutLabel("undo")
+  const search = useShortcutLabel("search")
 
   return (task: Task, beforeDelete?: () => void) => {
-    const isFollowing = task.resources.some(({ externalId }) => externalId)
     confirm({
       title: `Delete “${task.title}”?`,
-      description: isFollowing
-        ? "You can undo it until nx-todo closes. Your apps do not add it again by themselves."
-        : "You can undo it until nx-todo closes.",
+      description: `${undo} brings it back. Later, use “Restore a deleted task” in ${search}.`,
       consequences: listConsequences(task),
       confirmLabel: "Delete",
       onConfirm: () => {

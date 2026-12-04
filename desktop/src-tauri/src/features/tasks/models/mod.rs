@@ -1,4 +1,5 @@
 pub mod activity_entry;
+pub mod deleted_task;
 pub mod new_task;
 pub mod priority;
 pub mod subtask;

@@ -3,6 +3,8 @@ import type { Resource } from "./resources";
 
 export type ActivityEntry = { id: string, actor: string, message: string, createdAt: string, };
 
+export type DeletedTask = { id: string, number: number, title: string, deletedAt: string, };
+
 export type LinkedDescription = { linkTitle: string, description: string, };
 
 export type NewTask = { title: string, description: string, statusId: string, priority: Priority, projectId: string | null, dueDate: string | null, tagIds: Array<string>, links: Array<string>, };

@@ -1,5 +1,6 @@
 import { mergeTasks } from "@/features/duplicates/services/merge-tasks"
 import { undoMerge } from "@/features/duplicates/services/undo-merge"
+import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
 import { useUndoStore } from "@/features/tasks/store/undo-store"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { useConfirmStore } from "@/store/confirm/confirm-store"
@@ -16,6 +17,7 @@ interface Merge {
 
 export function useMergeTasks() {
   const confirm = useConfirmStore((state) => state.confirm)
+  const undo = useShortcutLabel("undo")
   const remember = useUndoStore((state) => state.remember)
   const { mutate: merge } = useDesktopMutation(
     ({ kept, joined }: Merge) => mergeTasks(kept.id, joined.id),
@@ -34,8 +36,7 @@ export function useMergeTasks() {
   return (kept: Task, joined: Task) =>
     confirm({
       title: `Merge “${joined.title}” into “${kept.title}”?`,
-      description:
-        "They become one task. Nothing changes in your apps, and you can undo it until nx-todo closes.",
+      description: `They become one task, and nothing changes in your apps. ${undo} undoes it.`,
       consequences: [
         {
           id: "text",
