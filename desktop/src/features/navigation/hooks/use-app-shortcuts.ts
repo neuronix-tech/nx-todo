@@ -77,6 +77,7 @@ export function useAppShortcuts() {
   }
 
   function handleKeyDown(event: KeyboardEvent) {
+    if (event.defaultPrevented) return
     const isTyping = isTypingTarget(event.target)
     const keys = eventKeys(event)
     const action = SHORTCUT_ACTION_IDS.find(

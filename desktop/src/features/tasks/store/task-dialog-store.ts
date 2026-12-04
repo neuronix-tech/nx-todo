@@ -7,6 +7,7 @@ export type QuickPickerField =
 
 interface TaskDialogState {
   draft: Partial<NewTask> | null
+  opening: number
   quickPicker: { taskId: string; field: QuickPickerField } | null
   openCreate: (draft?: Partial<NewTask>) => void
   closeCreate: () => void
@@ -16,8 +17,10 @@ interface TaskDialogState {
 
 export const useTaskDialogStore = create<TaskDialogState>((set) => ({
   draft: null,
+  opening: 0,
   quickPicker: null,
-  openCreate: (draft = {}) => set({ draft }),
+  openCreate: (draft = {}) =>
+    set(({ opening }) => ({ draft, opening: opening + 1 })),
   closeCreate: () => set({ draft: null }),
   openQuickPicker: (taskId, field) => set({ quickPicker: { taskId, field } }),
   closeQuickPicker: () => set({ quickPicker: null }),

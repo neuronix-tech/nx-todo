@@ -60,3 +60,21 @@ test("shows how many tasks are late and filters them", async ({ app }) => {
     summary.getByRole("button", { name: "Late: 0" })
   ).toHaveAttribute("aria-pressed", "true")
 })
+
+test("keeps every key of someone who never waits for a menu to close", async ({
+  app,
+}) => {
+  for (const filter of ["high", "to do"]) {
+    await app.keyboard.press("f")
+    await app.keyboard.type(filter)
+    await app.keyboard.press("Enter")
+  }
+  await app.keyboard.press("v")
+  await expect(app.getByRole("button", { name: /Clear status/ })).toBeVisible()
+  await expect(
+    app.getByRole("button", { name: /Clear priority/ })
+  ).toBeVisible()
+  await expect(
+    app.getByRole("button", { name: "List", exact: true })
+  ).toHaveAttribute("aria-pressed", "true")
+})

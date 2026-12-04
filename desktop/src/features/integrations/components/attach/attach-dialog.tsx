@@ -7,6 +7,7 @@ import { AttachSteps } from "@/features/integrations/components/attach/attach-st
 
 export function AttachDialog() {
   const taskId = useAttachStore((state) => state.taskId)
+  const opening = useAttachStore((state) => state.opening)
   const closeAttach = useAttachStore((state) => state.closeAttach)
   const task = useLastPresent(useTask(taskId))
 
@@ -18,7 +19,7 @@ export function AttachDialog() {
       description={task?.title}
       className="top-[12%] sm:max-w-xl"
     >
-      {task && <AttachSteps task={task} onDone={closeAttach} />}
+      {task && <AttachSteps key={opening} task={task} onDone={closeAttach} />}
     </CommandDialog>
   )
 }

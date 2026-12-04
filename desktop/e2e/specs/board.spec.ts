@@ -45,3 +45,17 @@ test("keeps shortcuts working right after closing and while a message shows", as
   await app.keyboard.press("c")
   await expect(app.getByPlaceholder("What needs to be done?")).toBeFocused()
 })
+
+test("creates several tasks in a row without waiting", async ({ app }) => {
+  for (const title of ["First idea", "Second idea", "Third idea"]) {
+    await app.keyboard.press("c")
+    await app.keyboard.type(title, { delay: 15 })
+    await app.keyboard.press("Enter")
+    await app.waitForTimeout(30)
+  }
+  for (const title of ["First idea", "Second idea", "Third idea"]) {
+    await expect(
+      app.getByRole("button", { name: title, exact: true })
+    ).toBeVisible()
+  }
+})

@@ -13,7 +13,7 @@ import {
 import { IconFilter } from "@tabler/icons-react"
 
 export function FilterMenu() {
-  const { isOpen, setOpen } = useFilterMenuStore()
+  const { isOpen, opening, setOpen } = useFilterMenuStore()
   const options = useFilterOptions()
   const shortcut = useShortcutLabel("filter")
 
@@ -35,6 +35,7 @@ export function FilterMenu() {
       </PopoverTrigger>
       <PopoverContent align="end" finalFocus={false} className="w-72 p-0">
         <OptionList
+          key={opening}
           options={options}
           selected={options
             .filter((option) => option.isActive)

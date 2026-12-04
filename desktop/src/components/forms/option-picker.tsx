@@ -39,11 +39,13 @@ export function OptionPicker({
 }: OptionPickerProps) {
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [isOpen, setOpen] = useState(false)
+  const [opening, setOpening] = useState(0)
   const [initialSearch, setInitialSearch] = useState("")
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
-    if (!next) setInitialSearch("")
+    if (next) setOpening(opening + 1)
+    else setInitialSearch("")
   }
 
   function handleSelect(value: string) {
@@ -68,11 +70,11 @@ export function OptionPicker({
       form.requestSubmit()
     } else if (event.key === "ArrowDown") {
       event.preventDefault()
-      setOpen(true)
+      handleOpenChange(true)
     } else if (event.key.length === 1 && event.key !== " ") {
       event.preventDefault()
       setInitialSearch(event.key)
-      setOpen(true)
+      handleOpenChange(true)
     }
   }
 
@@ -95,6 +97,7 @@ export function OptionPicker({
       </PopoverTrigger>
       <PopoverContent align="start" className="w-60 p-0">
         <OptionList
+          key={opening}
           options={options}
           selected={selected}
           placeholder={placeholder}

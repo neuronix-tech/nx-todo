@@ -12,6 +12,7 @@ import {
 
 export function CreateTaskDialog() {
   const draft = useTaskDialogStore((state) => state.draft)
+  const opening = useTaskDialogStore((state) => state.opening)
   const closeCreate = useTaskDialogStore((state) => state.closeCreate)
   const focusTask = useTaskFocusStore((state) => state.focusTask)
   const shownDraft = useLastPresent(draft)
@@ -31,7 +32,11 @@ export function CreateTaskDialog() {
           <DialogTitle>New task</DialogTitle>
         </DialogHeader>
         {shownDraft && (
-          <CreateTaskForm draft={shownDraft} onCreated={handleCreated} />
+          <CreateTaskForm
+            key={opening}
+            draft={shownDraft}
+            onCreated={handleCreated}
+          />
         )}
       </DialogContent>
     </Dialog>
