@@ -12,6 +12,7 @@ use crate::{
             providers::orca::{attach_worktree::attach_worktree, worktree::Worktree},
             repository::status_mappings::list_mappings,
         },
+        projects::services::place_tasks::place_tasks,
         tasks::{
             models::{task::Task, task_change::TaskChange},
             repository::{activity::record_activity, read_tasks::get_task},
@@ -76,6 +77,7 @@ pub async fn create_worktree(
         &format!("created the worktree {}", worktree.title()),
     )
     .await?;
+    place_tasks(context).await?;
     context.notify_data_changed();
     Ok(())
 }

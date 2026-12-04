@@ -33,21 +33,6 @@ function describeAdded(
   return `${countOf(created.length, itemsLabel)}: ${byStatus.join(", ")}`
 }
 
-function describeProjects(
-  { settings }: IntegrationOverview,
-  created: NewItem[],
-  { groups }: NewItems
-): string {
-  if (!settings.assignProject) return ""
-  return groups
-    .filter(
-      ({ id, createsProject }) =>
-        createsProject && created.some(({ group }) => group === id)
-    )
-    .map(({ name }) => name)
-    .join(", ")
-}
-
 function describeSkipped(
   { mappings, chosenGroups }: IntegrationOverview,
   { skipped }: NewItems
@@ -82,10 +67,6 @@ export function describeSync(
     {
       label: "To import",
       value: describeAdded(integration, created, statuses),
-    },
-    {
-      label: "Projects to create",
-      value: describeProjects(integration, created, news),
     },
     {
       label: "To link",

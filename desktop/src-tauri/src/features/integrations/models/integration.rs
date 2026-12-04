@@ -3,9 +3,9 @@ use std::time::Duration;
 use async_trait::async_trait;
 
 use super::{
-    available_item::AvailableItem, item_action::ItemAction, item_details::ItemDetails,
-    item_snapshot::ItemSnapshot, new_items::NewItems, provider::Provider,
-    sync_settings::SyncSettings,
+    available_item::AvailableItem, available_source::AvailableSource, item_action::ItemAction,
+    item_details::ItemDetails, item_snapshot::ItemSnapshot, new_items::NewItems,
+    provider::Provider, sync_settings::SyncSettings,
 };
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
@@ -36,6 +36,10 @@ pub trait Integration: Send + Sync {
         settings: &SyncSettings,
         ids: &[String],
     ) -> AppResult<()>;
+
+    async fn list_sources(&self, _context: &AppContext) -> AppResult<Vec<AvailableSource>> {
+        Ok(Vec::new())
+    }
 
     async fn search_items(
         &self,

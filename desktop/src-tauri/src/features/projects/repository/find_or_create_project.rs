@@ -6,7 +6,7 @@ use crate::{
         errors::app_error::{AppError, AppResult},
         identity::new_id::new_id,
     },
-    features::projects::models::project::Project,
+    features::projects::{models::project::Project, repository::list_projects::get_project},
 };
 
 pub async fn find_or_create_project(db: &SqlitePool, name: &str) -> AppResult<Project> {
@@ -22,10 +22,9 @@ pub async fn find_or_create_project(db: &SqlitePool, name: &str) -> AppResult<Pr
     .bind(now())
     .execute(db)
     .await?;
-    Ok(
-        sqlx::query_as("SELECT id, name, icon, has_own_icon FROM projects WHERE name = ?")
-            .bind(name)
-            .fetch_one(db)
-            .await?,
-    )
+    let id: String = sqlx::query_scalar("SELECT id FROM projects WHERE name = ?")
+        .bind(name)
+        .fetch_one(db)
+        .await?;
+    get_project(db, &id).await
 }

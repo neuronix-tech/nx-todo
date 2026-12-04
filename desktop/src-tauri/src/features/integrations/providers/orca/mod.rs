@@ -1,5 +1,5 @@
 pub mod attach_worktree;
-pub mod follow_icons;
+pub mod list_repositories;
 pub mod orca_integration;
 pub mod repository_icon;
 pub mod sync_worktrees;

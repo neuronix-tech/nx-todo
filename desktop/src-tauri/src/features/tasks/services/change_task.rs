@@ -51,11 +51,15 @@ pub async fn change_task(
         }
         TaskChange::Priority(priority) => set_priority(context, &task, *priority, actor).await?,
         TaskChange::ProjectId(project_id) => {
-            sqlx::query("UPDATE tasks SET project_id = ? WHERE id = ?")
-                .bind(project_id)
-                .bind(task_id)
-                .execute(&context.db)
-                .await?;
+            sqlx::query(
+                "UPDATE tasks SET project_id = ?1, has_own_project = ?1 IS NOT
+                   (SELECT project_id FROM source_projects WHERE task_id = ?2)
+                 WHERE id = ?2",
+            )
+            .bind(project_id)
+            .bind(task_id)
+            .execute(&context.db)
+            .await?;
         }
         TaskChange::DueDate(due_date) => {
             sqlx::query("UPDATE tasks SET due_date = ? WHERE id = ?")

@@ -12,5 +12,6 @@ pub struct Removal {
 #[ts(export, export_to = "integrations.ts")]
 pub struct AddedGroup {
     pub id: String,
+    pub name: String,
     pub tasks: usize,
 }

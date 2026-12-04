@@ -23,6 +23,9 @@ pub struct Task {
     pub status_id: String,
     pub priority: Priority,
     pub project_id: Option<String>,
+    #[serde(skip)]
+    #[ts(skip)]
+    pub has_own_project: bool,
     pub due_date: Option<String>,
     pub position: f64,
     #[serde(skip)]

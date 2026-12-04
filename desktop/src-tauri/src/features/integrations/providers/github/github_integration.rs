@@ -3,6 +3,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 
 use super::{
+    list_repositories::list_repositories,
     pull_request::PullRequest,
     pull_request_actions::{
         pull_request_actions, read_pull_request_details, run_pull_request_action,
@@ -13,9 +14,10 @@ use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
     features::{
         integrations::models::{
-            available_item::AvailableItem, integration::Integration, item_action::ItemAction,
-            item_details::ItemDetails, item_snapshot::ItemSnapshot, new_items::NewItems,
-            provider::Provider, sync_settings::SyncSettings,
+            available_item::AvailableItem, available_source::AvailableSource,
+            integration::Integration, item_action::ItemAction, item_details::ItemDetails,
+            item_snapshot::ItemSnapshot, new_items::NewItems, provider::Provider,
+            sync_settings::SyncSettings,
         },
         resources::{models::resource::Resource, services::open_uri::open_uri},
     },
@@ -37,7 +39,6 @@ impl Integration for GithubIntegration {
         SyncSettings {
             create_tasks: false,
             remove_tasks: false,
-            assign_project: false,
             import_labels: false,
             pull_status: true,
             push_status: false,
@@ -59,10 +60,14 @@ impl Integration for GithubIntegration {
     async fn import(
         &self,
         context: &AppContext,
-        settings: &SyncSettings,
+        _settings: &SyncSettings,
         ids: &[String],
     ) -> AppResult<()> {
-        import_pull_requests(context, settings, ids).await
+        import_pull_requests(context, ids).await
+    }
+
+    async fn list_sources(&self, context: &AppContext) -> AppResult<Vec<AvailableSource>> {
+        list_repositories(context).await
     }
 
     async fn search_items(

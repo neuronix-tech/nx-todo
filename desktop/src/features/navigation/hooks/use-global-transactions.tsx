@@ -5,11 +5,10 @@ import { useExportBackup } from "@/features/backups/hooks/use-export-backup"
 import { openBackupsFolder } from "@/features/backups/services/open-backups-folder"
 import { useIntegrationTransactions } from "@/features/navigation/hooks/use-integration-transactions"
 import { useListTransactions } from "@/features/navigation/hooks/use-list-transactions"
+import { useProjectTransactions } from "@/features/navigation/hooks/use-project-transactions"
 import { useSidebarTransactions } from "@/features/navigation/hooks/use-sidebar-transactions"
 import { useCommandPaletteStore } from "@/features/navigation/store/command-palette-store"
 import type { GlobalTransaction } from "@/features/navigation/types/transaction"
-import { useProjectOptions } from "@/features/projects/hooks/use-project-options"
-import { useProjectIconStore } from "@/features/projects/store/project-icon-store"
 import { createProject } from "@/features/projects/services/create-project"
 import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
 import { useDeletedTasks } from "@/features/tasks/queries/use-deleted-tasks"
@@ -28,7 +27,6 @@ import {
   IconFolderOpen,
   IconFolderPlus,
   IconKeyboard,
-  IconPalette,
   IconPlus,
   IconRestore,
   IconTrash,
@@ -48,8 +46,6 @@ export function useGlobalTransactions(): GlobalTransaction[] {
   const { mutate: addProject } = useDesktopMutation(createProject, {
     onSuccess: (project) => void navigate(`/projects/${project.id}`),
   })
-  const projectOptions = useProjectOptions()
-  const openIcon = useProjectIconStore((state) => state.openIcon)
   const { data: deletedTasks = [] } = useDeletedTasks()
   const { openTask } = useOpenTask()
   const { mutate: restore } = useDesktopMutation(restoreTask, {
@@ -59,6 +55,7 @@ export function useGlobalTransactions(): GlobalTransaction[] {
       openTask(id)
     },
   })
+  const projectTransactions = useProjectTransactions()
   const listTransactions = useListTransactions()
   const sidebarTransactions = useSidebarTransactions()
   const integrationTransactions = useIntegrationTransactions()
@@ -105,14 +102,7 @@ export function useGlobalTransactions(): GlobalTransaction[] {
       ask: { placeholder: "Name of the project..." },
       run: (name) => addProject(name),
     },
-    {
-      code: "PR02",
-      title: "Change the icon of a project",
-      area: "Projects",
-      icon: <IconPalette />,
-      ask: { placeholder: "Choose a project...", options: projectOptions },
-      run: openIcon,
-    },
+    ...projectTransactions,
     ...listTransactions,
     ...sidebarTransactions,
     {

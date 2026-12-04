@@ -34,7 +34,8 @@ pub async fn undo_merge(context: &AppContext, record: &MergeRecord) -> AppResult
         }
     }
     sqlx::query(
-        "UPDATE tasks SET description = ?, notes = ?, priority = ?, due_date = ?, project_id = ?
+        "UPDATE tasks SET description = ?, notes = ?, priority = ?, due_date = ?, project_id = ?,
+                          has_own_project = ?
          WHERE id = ?",
     )
     .bind(&record.description)
@@ -42,6 +43,7 @@ pub async fn undo_merge(context: &AppContext, record: &MergeRecord) -> AppResult
     .bind(record.priority)
     .bind(&record.due_date)
     .bind(&record.project_id)
+    .bind(record.has_own_project)
     .bind(&record.kept_id)
     .execute(db)
     .await?;

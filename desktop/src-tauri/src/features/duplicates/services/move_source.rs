@@ -3,6 +3,7 @@ use crate::{
     features::{
         duplicates::{models::move_record::MoveRecord, services::join_same_work::is_replaceable},
         integrations::services::registry::find_integration,
+        projects::services::place_tasks::place_tasks,
         resources::{
             models::resource::Resource,
             repository::{
@@ -46,6 +47,7 @@ pub async fn move_source(
     if previous.resources.len() == 1 && is_replaceable(&previous) {
         delete_task(context, &previous.id).await?;
     }
+    place_tasks(context).await?;
     context.notify_data_changed();
     Ok(MoveRecord {
         resource_id: resource.id,
@@ -75,7 +77,10 @@ async fn create_own_task(
         title: read_title(context, resource).await,
         description: resource.description.clone(),
         status_id: previous.status_id.clone(),
-        project_id: previous.project_id.clone(),
+        project_id: previous
+            .project_id
+            .clone()
+            .filter(|_| previous.has_own_project),
         ..NewTask::default()
     };
     create_task(context, &input, TaskSource::Manual, &Actor::User).await

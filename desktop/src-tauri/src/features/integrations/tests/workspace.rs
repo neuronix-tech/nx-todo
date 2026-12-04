@@ -105,12 +105,11 @@ impl Workspace {
         let integration = find_integration(provider.key()).expect("the integration");
         let mut settings = integration.default_settings();
         settings.create_tasks = true;
-        settings.assign_project = true;
         settings.push_status = push_status;
         save_integration(&self.context.db, provider, true, &settings)
             .await
             .expect("it is enabled");
-        let groups = ["Platform", "ENG", "app"].map(str::to_owned);
+        let groups = ["repo", "ENG", "acme/app"].map(str::to_owned);
         save_groups(&self.context.db, provider, &groups.into())
             .await
             .expect("its projects are chosen");
@@ -166,6 +165,7 @@ impl Workspace {
 pub fn worktree(name: &str, column: &str, issue: Option<&str>) -> Value {
     json!({
         "worktreeId": format!("repo::{name}"),
+        "repoId": "repo",
         "repo": "Platform",
         "path": format!("/worktrees/{name}"),
         "branch": format!("refs/heads/{name}"),

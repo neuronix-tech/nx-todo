@@ -12,13 +12,13 @@ use crate::{
         duplicates::services::same_work::SameWork,
         integrations::{
             models::{
+                item_group::ItemGroup,
                 new_items::{NewItem, NewItems, SkippedItem},
                 provider::Provider,
                 sync_settings::SyncSettings,
             },
             repository::status_mappings::{add_default_mapping, list_mappings},
             services::{
-                describe_groups::describe_groups,
                 follow_description::follow_description,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
@@ -27,6 +27,7 @@ use crate::{
                 pull_status::pull_status,
             },
         },
+        projects::models::project_source::SourceKind,
         resources::{
             models::resource::Resource,
             repository::{
@@ -65,9 +66,9 @@ pub async fn sync_pull_requests(context: &AppContext, settings: &SyncSettings) -
         if let Some(resource) = known.remove(&id) {
             refresh(context, settings, &mappings, &resource, pull_request).await?;
         } else if let Some(Some(status_id)) = mappings.get(pull_request.status())
-            && intake.accepts(&pull_request.repository.name, &id)
+            && intake.accepts(&pull_request.repository.name_with_owner, &id)
         {
-            let task_id = import(context, settings, pull_request, status_id).await?;
+            let task_id = import(context, pull_request, status_id).await?;
             if pull_request.is_review_requested {
                 publish(context, TriggerKind::GithubReviewRequested, &task_id);
             }
@@ -96,10 +97,13 @@ pub async fn list_new_pull_requests(context: &AppContext) -> AppResult<NewItems>
     let mappings = read_mappings(context).await?;
     let known = list_known(context, PROVIDER).await?;
     let repositories = open.iter().map(|pull_request| {
-        let name = pull_request.repository.name.as_str();
-        (name, name)
+        let repository = &pull_request.repository;
+        (
+            repository.name_with_owner.as_str(),
+            repository.name.as_str(),
+        )
     });
-    let groups = describe_groups(context, repositories).await?;
+    let groups = ItemGroup::list(PROVIDER, SourceKind::Repository, repositories);
     let mut items: Vec<NewItem> = Vec::new();
     let mut skipped = Vec::new();
     let mut here = Vec::new();
@@ -108,14 +112,14 @@ pub async fn list_new_pull_requests(context: &AppContext) -> AppResult<NewItems>
     for pull_request in &open {
         let id = pull_request.id();
         if on_board.contains(&id) {
-            here.push(pull_request.repository.name.clone());
+            here.push(pull_request.repository.name_with_owner.clone());
         }
         if known.contains(&id) || items.iter().any(|item| item.external_id == id) {
             continue;
         }
         let Some(Some(status_id)) = mappings.get(pull_request.status()) else {
             skipped.push(SkippedItem {
-                group: pull_request.repository.name.clone(),
+                group: pull_request.repository.name_with_owner.clone(),
                 status: pull_request.status().to_owned(),
             });
             continue;
@@ -128,7 +132,7 @@ pub async fn list_new_pull_requests(context: &AppContext) -> AppResult<NewItems>
             title: pull_request.title.clone(),
             detail: pull_request.link().title,
             status_id: status_id.clone(),
-            group: pull_request.repository.name.clone(),
+            group: pull_request.repository.name_with_owner.clone(),
             joins,
         });
     }
@@ -140,11 +144,7 @@ pub async fn list_new_pull_requests(context: &AppContext) -> AppResult<NewItems>
     })
 }
 
-pub async fn import_pull_requests(
-    context: &AppContext,
-    settings: &SyncSettings,
-    ids: &[String],
-) -> AppResult<()> {
+pub async fn import_pull_requests(context: &AppContext, ids: &[String]) -> AppResult<()> {
     let open = PullRequest::list_mine(context).await?;
     let mappings = read_mappings(context).await?;
     let mut known = list_known(context, PROVIDER).await?;
@@ -154,7 +154,7 @@ pub async fn import_pull_requests(
             && ids.contains(&id)
             && known.insert(id)
         {
-            import(context, settings, pull_request, status_id).await?;
+            import(context, pull_request, status_id).await?;
         }
     }
     Ok(())
@@ -173,7 +173,6 @@ async fn read_mappings(context: &AppContext) -> AppResult<Mappings> {
 
 async fn import(
     context: &AppContext,
-    settings: &SyncSettings,
     pull_request: &PullRequest,
     status_id: &str,
 ) -> AppResult<String> {
@@ -185,9 +184,7 @@ async fn import(
             let imported = ImportedTask {
                 title: pull_request.title.clone(),
                 status_id: status_id.to_owned(),
-                project: settings
-                    .assign_project
-                    .then(|| pull_request.repository.name.clone()),
+                containers: pull_request.metadata().containers,
                 priority: Priority::None,
                 due_date: None,
                 labels: Vec::new(),

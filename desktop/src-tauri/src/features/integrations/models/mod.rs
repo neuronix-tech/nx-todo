@@ -1,4 +1,5 @@
 pub mod available_item;
+pub mod available_source;
 pub mod external_status;
 pub mod integration;
 pub mod integration_overview;

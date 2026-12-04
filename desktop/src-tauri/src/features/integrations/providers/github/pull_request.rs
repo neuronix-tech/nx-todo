@@ -147,6 +147,7 @@ impl PullRequest {
 
     pub fn metadata(&self) -> ResourceMetadata {
         ResourceMetadata {
+            containers: vec![self.repository.name_with_owner.clone()],
             repository: Some(self.repository.name.clone()),
             branch: Some(self.head_ref_name.clone()),
             status_label: Some(self.status().into()),

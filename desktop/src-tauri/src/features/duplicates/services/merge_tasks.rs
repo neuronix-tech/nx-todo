@@ -11,6 +11,7 @@ use crate::{
         duplicates::{
             models::merge_record::MergeRecord, services::join_same_work::has_own_description,
         },
+        projects::services::place_tasks::place_tasks,
         resources::repository::update_resource::move_resource,
         tasks::{
             models::{priority::Priority, task::Task},
@@ -65,6 +66,7 @@ pub async fn merge_tasks(
     )
     .await?;
     delete_task(context, joined_id).await?;
+    place_tasks(context).await?;
 
     Ok(MergeRecord {
         kept_id: kept.id,
@@ -77,6 +79,7 @@ pub async fn merge_tasks(
         priority: kept.priority,
         due_date: kept.due_date,
         project_id: kept.project_id,
+        has_own_project: kept.has_own_project,
         tag_ids: kept.tag_ids,
         blocker_ids: kept.blocker_ids,
     })
@@ -93,15 +96,21 @@ async fn save_properties(db: &SqlitePool, kept: &Task, joined: &Task) -> AppResu
     } else {
         kept.priority
     };
+    let placed = if kept.project_id.is_some() || kept.has_own_project {
+        kept
+    } else {
+        joined
+    };
     sqlx::query(
         "UPDATE tasks SET description = ?, notes = ?, priority = ?, due_date = ?,
-                          project_id = ?, updated_at = ? WHERE id = ?",
+                          project_id = ?, has_own_project = ?, updated_at = ? WHERE id = ?",
     )
     .bind(description)
     .bind(join_text(&kept.notes, &joined.notes))
     .bind(priority)
     .bind(kept.due_date.as_ref().or(joined.due_date.as_ref()))
-    .bind(kept.project_id.as_ref().or(joined.project_id.as_ref()))
+    .bind(&placed.project_id)
+    .bind(placed.has_own_project)
     .bind(now())
     .bind(&kept.id)
     .execute(db)

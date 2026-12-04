@@ -17,6 +17,7 @@ pub struct MergeRecord {
     pub priority: Priority,
     pub due_date: Option<String>,
     pub project_id: Option<String>,
+    pub has_own_project: bool,
     pub tag_ids: Vec<String>,
     pub blocker_ids: Vec<String>,
 }

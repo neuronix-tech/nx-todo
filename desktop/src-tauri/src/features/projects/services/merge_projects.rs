@@ -9,7 +9,7 @@ pub async fn merge_projects(db: &SqlitePool, id: &str, target_id: &str) -> AppRe
     let mut transaction = db.begin().await?;
     for query in [
         "UPDATE tasks SET project_id = ?2 WHERE project_id = ?1",
-        "UPDATE project_sources SET project_id = ?2 WHERE project_id = ?1",
+        "UPDATE project_links SET project_id = ?2, is_primary = 0 WHERE project_id = ?1",
         "UPDATE automations SET definition = replace(definition, ?1, ?2)",
         "UPDATE saved_views SET config = replace(config, ?1, ?2)",
     ] {

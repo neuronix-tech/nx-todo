@@ -2,6 +2,7 @@ import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import type { ItemGroup, NewItem } from "@/types/bindings/integrations"
 
 import { ChoiceRow } from "@/features/integrations/components/review/choice-row"
+import { GroupProject } from "@/features/integrations/components/review/group-project"
 import { NewItemRow } from "@/features/integrations/components/review/new-item-row"
 
 interface GroupChoiceProps {
@@ -25,12 +26,20 @@ export function GroupChoice({
 
   return (
     <li>
-      <ChoiceRow label={group.name} isChosen={isChosen} onChange={onChoose}>
-        <span className="min-w-0 truncate font-medium">{group.name}</span>
-        <span className="ml-auto shrink-0 text-muted-foreground">
-          {items.length > 0 ? `${items.length} new` : "Nothing new"}
-        </span>
-      </ChoiceRow>
+      <div className="flex items-center pr-3 hover:bg-muted/50">
+        <ChoiceRow
+          label={group.name}
+          className="min-w-0 flex-1 hover:bg-transparent"
+          isChosen={isChosen}
+          onChange={onChoose}
+        >
+          <span className="min-w-0 truncate font-medium">{group.name}</span>
+          <span className="shrink-0 text-muted-foreground">
+            {items.length > 0 ? `${items.length} new` : "Nothing new"}
+          </span>
+        </ChoiceRow>
+        {isChosen && <GroupProject group={group} />}
+      </div>
       {isChosen &&
         items.map((item) => (
           <NewItemRow

@@ -6,6 +6,7 @@ use serde_json::Value;
 use super::{
     issue::Issue,
     issue_actions::{list_issue_actions, read_issue_details, run_issue_action},
+    list_teams::list_teams,
     sync_issues::{import_issues, list_new_issues, sync_issues},
     team_states::{default_status, read_team_states},
 };
@@ -14,10 +15,10 @@ use crate::{
     features::{
         integrations::{
             models::{
-                available_item::AvailableItem, external_status::ExternalStatus,
-                integration::Integration, item_action::ItemAction, item_details::ItemDetails,
-                item_snapshot::ItemSnapshot, new_items::NewItems, provider::Provider,
-                sync_settings::SyncSettings,
+                available_item::AvailableItem, available_source::AvailableSource,
+                external_status::ExternalStatus, integration::Integration, item_action::ItemAction,
+                item_details::ItemDetails, item_snapshot::ItemSnapshot, new_items::NewItems,
+                provider::Provider, sync_settings::SyncSettings,
             },
             repository::status_mappings::list_mappings,
         },
@@ -41,7 +42,6 @@ impl Integration for LinearIntegration {
         SyncSettings {
             create_tasks: false,
             remove_tasks: false,
-            assign_project: false,
             import_labels: true,
             pull_status: true,
             push_status: false,
@@ -68,6 +68,10 @@ impl Integration for LinearIntegration {
         ids: &[String],
     ) -> AppResult<()> {
         import_issues(context, settings, ids).await
+    }
+
+    async fn list_sources(&self, context: &AppContext) -> AppResult<Vec<AvailableSource>> {
+        list_teams(context).await
     }
 
     async fn search_items(

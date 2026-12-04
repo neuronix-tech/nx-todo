@@ -21,6 +21,7 @@ const DEFAULT_TASKS = [
         uri: "whatsapp://send",
         externalStatus: null,
         metadata: {
+          containers: [],
           repository: null,
           branch: null,
           linkedIssue: null,

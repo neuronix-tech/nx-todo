@@ -32,6 +32,7 @@ use crate::{
             registry::{find_integration, integration_for, integrations},
         },
     },
+    features::projects::models::project_source::ProjectSource,
     features::resources::repository::find_resource::get_resource,
 };
 
@@ -90,6 +91,17 @@ pub async fn list_new_items(
     provider: Provider,
 ) -> AppResult<NewItems> {
     require_integration(provider)?.list_new(&context).await
+}
+
+#[tauri::command]
+pub async fn list_sources(
+    context: State<'_, SharedContext>,
+    provider: Provider,
+) -> AppResult<Vec<ProjectSource>> {
+    let sources = require_integration(provider)?
+        .list_sources(&context)
+        .await?;
+    Ok(sources.into_iter().map(|one| one.source).collect())
 }
 
 #[tauri::command]

@@ -27,6 +27,7 @@ pub struct Agent {
 #[serde(rename_all = "camelCase")]
 pub struct Worktree {
     pub worktree_id: String,
+    pub repo_id: String,
     pub repo: String,
     pub path: String,
     #[serde(default)]
@@ -93,6 +94,7 @@ impl Worktree {
     pub fn metadata(&self) -> ResourceMetadata {
         let agent = self.current_agent();
         ResourceMetadata {
+            containers: vec![self.repo_id.clone()],
             repository: Some(self.repo.clone()),
             branch: Some(self.branch_name().to_owned()),
             linked_issue: self.linked_linear_issue.clone(),

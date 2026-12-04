@@ -12,6 +12,7 @@ use crate::{
                 registry::find_integration,
             },
         },
+        projects::services::place_tasks::place_tasks,
         resources::repository::{
             find_resource::find_by_external_id, insert_resource::insert_resource,
             update_resource::set_placed,
@@ -32,7 +33,7 @@ pub async fn attach_item(
     if let Some(resource) = find_by_external_id(&context.db, provider.key(), external_id).await? {
         set_placed(&context.db, &resource.id, true).await?;
     }
-    Ok(())
+    place_tasks(context).await
 }
 
 async fn attach(

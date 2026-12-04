@@ -31,8 +31,6 @@ pub enum OrcaIcon {
     },
     Image {
         src: String,
-        #[serde(default)]
-        label: String,
     },
     #[serde(other)]
     Unknown,
@@ -40,22 +38,27 @@ pub enum OrcaIcon {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+struct RemoteIdentity {
+    #[serde(default)]
+    canonical_key: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct OrcaRepository {
+    pub id: String,
     pub display_name: String,
     #[serde(default)]
     pub badge_color: String,
     pub repo_icon: Option<OrcaIcon>,
+    git_remote_identity: Option<RemoteIdentity>,
 }
 
 impl OrcaRepository {
-    pub fn names(&self) -> Vec<&str> {
-        let mut names = vec![self.display_name.as_str()];
-        if let Some(OrcaIcon::Image { label, .. }) = &self.repo_icon
-            && let Some((_, name)) = label.split_once('/')
-        {
-            names.push(name);
-        }
-        names
+    pub fn github_name(&self) -> Option<String> {
+        let identity = self.git_remote_identity.as_ref()?;
+        let name = identity.canonical_key.strip_prefix("github.com/")?;
+        Some(name.to_owned())
     }
 
     pub fn plain_icon(&self) -> ProjectIcon {

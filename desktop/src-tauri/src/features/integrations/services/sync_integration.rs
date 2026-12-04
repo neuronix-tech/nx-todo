@@ -1,9 +1,13 @@
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
-    features::duplicates::services::join_same_work::join_same_work,
-    features::integrations::{
-        models::integration::Integration,
-        repository::integrations::{read_integration, record_sync},
+    features::{
+        duplicates::services::join_same_work::join_same_work,
+        integrations::{
+            models::integration::Integration,
+            repository::integrations::{read_integration, record_sync},
+            services::follow_sources::follow_sources,
+        },
+        projects::services::place_tasks::place_tasks,
     },
 };
 
@@ -17,7 +21,7 @@ pub async fn sync_integration(
         return Ok(());
     }
     let error = match integration.sync(context, &row.settings).await {
-        Ok(()) => join_same_work(context, integration.provider()).await,
+        Ok(()) => finish_sync(context, integration).await,
         failed => failed,
     };
     let error = error.err().map(|error| error.to_string());
@@ -26,4 +30,10 @@ pub async fn sync_integration(
         context.notify_data_changed();
     }
     Ok(())
+}
+
+async fn finish_sync(context: &AppContext, integration: &dyn Integration) -> AppResult<()> {
+    join_same_work(context, integration.provider()).await?;
+    place_tasks(context).await?;
+    follow_sources(context, integration).await
 }

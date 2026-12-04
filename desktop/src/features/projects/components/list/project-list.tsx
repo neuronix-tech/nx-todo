@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button"
 import { ProjectIcon } from "@/features/projects/components/badges/project-icon"
 import { MergeProjectForm } from "@/features/projects/components/forms/merge-project-form"
 import { ProjectCounts } from "@/features/projects/components/list/project-counts"
+import { ProjectSourcesButton } from "@/features/projects/components/list/project-sources-button"
 import { IconFolder } from "@tabler/icons-react"
 
 interface ProjectListProps {
@@ -75,7 +76,12 @@ export function ProjectList({ matches }: ProjectListProps) {
             }
             name={project.name}
             href={`/projects/${project.id}`}
-            detail={<ProjectCounts projectId={project.id} />}
+            detail={
+              <>
+                <ProjectSourcesButton project={project} />
+                <ProjectCounts projectId={project.id} />
+              </>
+            }
             itemLabel="project"
             onMerge={
               projects.length > 1 ? () => setMerging(project) : undefined

@@ -18,7 +18,9 @@ use crate::{
                 remove_imported::{preview_removal, remove_imported},
             },
         },
-        projects::repository::list_projects::list_projects,
+        projects::{
+            repository::list_projects::list_projects, services::link_source::create_from_source,
+        },
         tasks::{models::task_change::TaskChange, services::change_task::change_task},
     },
 };
@@ -103,7 +105,7 @@ async fn adding_automatically_only_takes_what_arrives_later() {
     let workspace = Workspace::new().await;
     reply_worktrees(&workspace, &["login"]);
     connect(&workspace, Provider::Orca, true).await;
-    choose(&workspace, Provider::Orca, "Platform").await;
+    choose(&workspace, Provider::Orca, "repo").await;
     workspace.sync(Provider::Orca).await;
     assert!(workspace.tasks().await.is_empty());
 
@@ -192,9 +194,13 @@ async fn removing_a_project_deletes_what_it_leaves_empty() {
     reply_worktrees(&workspace, &["login"]);
     workspace.sync(Provider::Orca).await;
     let context = &workspace.context;
+    let mut news = list_new(&workspace, Provider::Orca).await;
+    create_from_source(context, &news.groups.remove(0).source)
+        .await
+        .expect("a project");
     let other = preview_removal(context, Provider::Orca, Some("Other")).await;
     assert_eq!(other.expect("a preview").tasks, 0);
-    let removal = preview_removal(context, Provider::Orca, Some("Platform"))
+    let removal = preview_removal(context, Provider::Orca, Some("repo"))
         .await
         .expect("a preview");
     assert_eq!(
@@ -202,7 +208,7 @@ async fn removing_a_project_deletes_what_it_leaves_empty() {
         (1, vec!["Platform".to_owned()])
     );
 
-    remove_imported(context, Provider::Orca, Some("Platform"))
+    remove_imported(context, Provider::Orca, Some("repo"))
         .await
         .expect("it is removed");
     workspace.sync(Provider::Orca).await;

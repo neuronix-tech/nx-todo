@@ -14,6 +14,7 @@ interface IntegrationDetail {
   itemsLabel: string
   groupLabel: string
   groupsLabel: string
+  hasProjectIcons: boolean
   settings: SettingDetail[]
 }
 
@@ -26,6 +27,7 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     itemsLabel: "worktrees",
     groupLabel: "project",
     groupsLabel: "projects",
+    hasProjectIcons: true,
     settings: [
       {
         key: "createTasks",
@@ -36,11 +38,6 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
         key: "removeTasks",
         label: "Delete tasks automatically",
         hint: "When a worktree is deleted in Orca, its task is deleted too, unless you added something to it.",
-      },
-      {
-        key: "assignProject",
-        label: "Create projects automatically",
-        hint: "Each imported task goes in a project named after its repository.",
       },
       {
         key: "pullStatus",
@@ -62,16 +59,12 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     itemsLabel: "issues",
     groupLabel: "team",
     groupsLabel: "teams",
+    hasProjectIcons: false,
     settings: [
       {
         key: "createTasks",
         label: "Import new issues automatically",
         hint: "New issues assigned to you in the teams you chose become tasks.",
-      },
-      {
-        key: "assignProject",
-        label: "Create projects automatically",
-        hint: "Each imported task goes in a project named after its team.",
       },
       {
         key: "importLabels",
@@ -98,16 +91,12 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     itemsLabel: "pull requests",
     groupLabel: "repository",
     groupsLabel: "repositories",
+    hasProjectIcons: true,
     settings: [
       {
         key: "createTasks",
         label: "Import new pull requests automatically",
         hint: "New pull requests in the repositories you chose become tasks.",
-      },
-      {
-        key: "assignProject",
-        label: "Create projects automatically",
-        hint: "Each imported task goes in a project named after its repository.",
       },
       {
         key: "pullStatus",
@@ -124,6 +113,7 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     itemsLabel: "links",
     groupLabel: "",
     groupsLabel: "",
+    hasProjectIcons: false,
     settings: [],
   },
 }

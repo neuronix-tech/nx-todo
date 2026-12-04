@@ -16,13 +16,13 @@ use crate::{
         duplicates::services::same_work::SameWork,
         integrations::{
             models::{
+                item_group::ItemGroup,
                 new_items::{NewItem, NewItems, SkippedItem},
                 provider::Provider,
                 sync_settings::SyncSettings,
             },
             repository::status_mappings::{add_default_mapping, list_mappings, save_examples},
             services::{
-                describe_groups::describe_groups,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
                 list_here::list_here,
@@ -32,6 +32,7 @@ use crate::{
             },
         },
         preferences::repository::joining_rules::is_rule_enabled,
+        projects::models::project_source::SourceKind,
         resources::{
             models::resource::Resource,
             repository::{
@@ -72,9 +73,9 @@ pub async fn sync_worktrees(context: &AppContext, settings: &SyncSettings) -> Ap
             }
             None => {
                 if let Some(status_id) = status_id
-                    && intake.accepts(&worktree.repo, &worktree.worktree_id)
+                    && intake.accepts(&worktree.repo_id, &worktree.worktree_id)
                 {
-                    let task_id = import_worktree(context, settings, worktree, status_id).await?;
+                    let task_id = import_worktree(context, worktree, status_id).await?;
                     publish(context, TriggerKind::OrcaWorktreeCreated, &task_id);
                 }
             }
@@ -95,8 +96,8 @@ pub async fn list_new_worktrees(context: &AppContext) -> AppResult<NewItems> {
     let known = list_known(context, PROVIDER).await?;
     let repositories = worktrees
         .iter()
-        .map(|worktree| (worktree.repo.as_str(), worktree.repo.as_str()));
-    let groups = describe_groups(context, repositories).await?;
+        .map(|worktree| (worktree.repo_id.as_str(), worktree.repo.as_str()));
+    let groups = ItemGroup::list(PROVIDER, SourceKind::Repository, repositories);
     let mut items = Vec::new();
     let mut skipped = Vec::new();
     let mut here = Vec::new();
@@ -104,14 +105,14 @@ pub async fn list_new_worktrees(context: &AppContext) -> AppResult<NewItems> {
     let work = SameWork::read(context).await?;
     for worktree in &worktrees {
         if on_board.contains(&worktree.worktree_id) {
-            here.push(worktree.repo.clone());
+            here.push(worktree.repo_id.clone());
         }
         if known.contains(&worktree.worktree_id) {
             continue;
         }
         let Some(Some(status_id)) = mappings.get(&worktree.workspace_status) else {
             skipped.push(SkippedItem {
-                group: worktree.repo.clone(),
+                group: worktree.repo_id.clone(),
                 status: worktree.workspace_status.clone(),
             });
             continue;
@@ -123,9 +124,9 @@ pub async fn list_new_worktrees(context: &AppContext) -> AppResult<NewItems> {
         items.push(NewItem {
             external_id: worktree.worktree_id.clone(),
             title: worktree.title().to_owned(),
-            detail: worktree.repo.clone(),
+            detail: String::new(),
             status_id: status_id.clone(),
-            group: worktree.repo.clone(),
+            group: worktree.repo_id.clone(),
             joins: issue.map(|issue| issue.title).or_else(|| {
                 let same = work.of_branch(worktree.branch_name(), Provider::Github);
                 same.map(|task| task.title.clone())
@@ -140,11 +141,7 @@ pub async fn list_new_worktrees(context: &AppContext) -> AppResult<NewItems> {
     })
 }
 
-pub async fn import_worktrees(
-    context: &AppContext,
-    settings: &SyncSettings,
-    ids: &[String],
-) -> AppResult<()> {
+pub async fn import_worktrees(context: &AppContext, ids: &[String]) -> AppResult<()> {
     let worktrees = Worktree::list(context).await?;
     let mappings = read_mappings(context, &worktrees).await?;
     let known = list_known(context, PROVIDER).await?;
@@ -152,7 +149,7 @@ pub async fn import_worktrees(
         ids.contains(&worktree.worktree_id) && !known.contains(&worktree.worktree_id)
     }) {
         if let Some(Some(status_id)) = mappings.get(&worktree.workspace_status) {
-            import_worktree(context, settings, worktree, status_id).await?;
+            import_worktree(context, worktree, status_id).await?;
         }
     }
     Ok(())
@@ -211,7 +208,6 @@ pub fn default_status(workspace_status: &str) -> Option<&'static str> {
 
 async fn import_worktree(
     context: &AppContext,
-    settings: &SyncSettings,
     worktree: &Worktree,
     status_id: &str,
 ) -> AppResult<String> {
@@ -235,7 +231,7 @@ async fn import_worktree(
         let imported = ImportedTask {
             title: worktree.title().to_owned(),
             status_id: status_id.to_owned(),
-            project: settings.assign_project.then(|| worktree.repo.clone()),
+            containers: worktree.metadata().containers,
             priority: Priority::None,
             due_date: None,
             labels: Vec::new(),

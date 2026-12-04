@@ -4,7 +4,7 @@ use async_trait::async_trait;
 use serde_json::Value;
 
 use super::{
-    follow_icons::follow_icons,
+    list_repositories::list_repositories,
     sync_worktrees::{default_status, import_worktrees, list_new_worktrees, sync_worktrees},
     worktree::Worktree,
     worktree_actions::{list_worktree_actions, read_worktree_details, run_worktree_action},
@@ -14,9 +14,10 @@ use crate::{
     features::{
         integrations::{
             models::{
-                available_item::AvailableItem, integration::Integration, item_action::ItemAction,
-                item_details::ItemDetails, item_snapshot::ItemSnapshot, new_items::NewItems,
-                provider::Provider, status_mapping::StatusMapping, sync_settings::SyncSettings,
+                available_item::AvailableItem, available_source::AvailableSource,
+                integration::Integration, item_action::ItemAction, item_details::ItemDetails,
+                item_snapshot::ItemSnapshot, new_items::NewItems, provider::Provider,
+                status_mapping::StatusMapping, sync_settings::SyncSettings,
             },
             repository::status_mappings::list_mappings,
         },
@@ -40,7 +41,6 @@ impl Integration for OrcaIntegration {
         SyncSettings {
             create_tasks: false,
             remove_tasks: true,
-            assign_project: false,
             import_labels: false,
             pull_status: true,
             push_status: true,
@@ -52,8 +52,7 @@ impl Integration for OrcaIntegration {
     }
 
     async fn sync(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<()> {
-        sync_worktrees(context, settings).await?;
-        follow_icons(context).await
+        sync_worktrees(context, settings).await
     }
 
     async fn list_new(&self, context: &AppContext) -> AppResult<NewItems> {
@@ -63,10 +62,14 @@ impl Integration for OrcaIntegration {
     async fn import(
         &self,
         context: &AppContext,
-        settings: &SyncSettings,
+        _settings: &SyncSettings,
         ids: &[String],
     ) -> AppResult<()> {
-        import_worktrees(context, settings, ids).await
+        import_worktrees(context, ids).await
+    }
+
+    async fn list_sources(&self, context: &AppContext) -> AppResult<Vec<AvailableSource>> {
+        list_repositories(context).await
     }
 
     async fn search_items(

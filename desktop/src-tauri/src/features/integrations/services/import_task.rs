@@ -2,7 +2,7 @@ use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult, events::actor::Actor},
     features::{
         integrations::models::provider::Provider,
-        projects::services::resolve_imported_project::resolve_imported_project,
+        projects::repository::project_links::find_linked_project,
         tags::repository::find_or_create_tag::find_or_create_tag,
         tasks::{
             models::{new_task::NewTask, priority::Priority},
@@ -14,7 +14,7 @@ use crate::{
 pub struct ImportedTask {
     pub title: String,
     pub status_id: String,
-    pub project: Option<String>,
+    pub containers: Vec<String>,
     pub priority: Priority,
     pub due_date: Option<String>,
     pub labels: Vec<String>,
@@ -25,10 +25,7 @@ pub async fn import_task(
     provider: Provider,
     imported: ImportedTask,
 ) -> AppResult<String> {
-    let project_id = match &imported.project {
-        Some(name) => resolve_imported_project(&context.db, name).await?,
-        None => None,
-    };
+    let project_id = find_linked_project(&context.db, provider, &imported.containers).await?;
     let mut tag_ids = Vec::new();
     for label in &imported.labels {
         tag_ids.push(find_or_create_tag(&context.db, label).await?.id);

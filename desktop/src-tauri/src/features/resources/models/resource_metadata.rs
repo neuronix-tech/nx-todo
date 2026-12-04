@@ -5,6 +5,7 @@ use ts_rs::TS;
 #[serde(default, rename_all = "camelCase")]
 #[ts(export, export_to = "resources.ts")]
 pub struct ResourceMetadata {
+    pub containers: Vec<String>,
     pub repository: Option<String>,
     pub branch: Option<String>,
     pub linked_issue: Option<String>,
@@ -23,6 +24,13 @@ pub struct ResourceMetadata {
 
 impl ResourceMetadata {
     pub fn group(&self) -> &str {
+        self.containers
+            .last()
+            .map(String::as_str)
+            .unwrap_or_default()
+    }
+
+    pub fn group_name(&self) -> &str {
         self.scope
             .as_deref()
             .or(self.repository.as_deref())

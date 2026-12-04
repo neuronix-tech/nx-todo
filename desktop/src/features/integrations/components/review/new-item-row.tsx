@@ -25,7 +25,7 @@ export function NewItemRow({
       className="pl-12"
     >
       <span className="min-w-0 truncate">{item.title}</span>
-      {item.detail !== item.group && (
+      {item.detail !== "" && (
         <span className="min-w-0 shrink-[2] truncate text-muted-foreground">
           {item.detail}
         </span>

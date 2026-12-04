@@ -19,13 +19,13 @@ use crate::{
         duplicates::services::same_work::SameWork,
         integrations::{
             models::{
+                item_group::ItemGroup,
                 new_items::{NewItem, NewItems, SkippedItem},
                 provider::Provider,
                 sync_settings::SyncSettings,
             },
             repository::status_mappings::{add_default_mapping, list_mappings},
             services::{
-                describe_groups::describe_groups,
                 follow_description::follow_description,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
@@ -33,6 +33,7 @@ use crate::{
                 list_known::list_known,
             },
         },
+        projects::models::project_source::SourceKind,
         resources::{
             models::resource::Resource,
             repository::{
@@ -92,7 +93,7 @@ pub async fn list_new_issues(context: &AppContext) -> AppResult<NewItems> {
     let teams = issues
         .iter()
         .map(|issue| (issue.team.key.as_str(), issue.team.name.as_str()));
-    let groups = describe_groups(context, teams).await?;
+    let groups = ItemGroup::list(PROVIDER, SourceKind::Team, teams);
     let mut items = Vec::new();
     let mut skipped = Vec::new();
     let mut here = Vec::new();
@@ -210,7 +211,7 @@ async fn import_issue(
     let imported = ImportedTask {
         title: issue.title.clone(),
         status_id: status_id.to_owned(),
-        project: settings.assign_project.then(|| issue.team.name.clone()),
+        containers: issue.metadata().containers,
         priority: issue.priority(),
         due_date: issue.due_date.clone(),
         labels: if settings.import_labels {

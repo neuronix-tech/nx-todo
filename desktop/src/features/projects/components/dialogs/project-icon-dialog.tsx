@@ -1,4 +1,5 @@
 import { addImage } from "@/features/editor/services/add-image"
+import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integration-details"
 import { useProjects } from "@/features/projects/queries/use-projects"
 import { followProjectIcon } from "@/features/projects/services/follow-project-icon"
 import { setProjectIcon } from "@/features/projects/services/set-project-icon"
@@ -15,6 +16,10 @@ export function ProjectIconDialog() {
   const { data: projects = [] } = useProjects()
   const project = useLastPresent(projects.find(({ id }) => id === projectId))
   const id = project?.id ?? ""
+  const followsIcon = project?.sources.some(
+    ({ isPrimary, provider }) =>
+      isPrimary && INTEGRATION_DETAILS[provider].hasProjectIcons
+  )
   const { mutate: save } = useDesktopMutation((icon: ProjectIcon) =>
     setProjectIcon(id, icon)
   )
@@ -40,7 +45,7 @@ export function ProjectIconDialog() {
         <IconPicker
           key={opening}
           initialTone={project.icon?.tone ?? "blue"}
-          hasOwnIcon={project.hasOwnIcon}
+          hasOwnIcon={project.hasOwnIcon && followsIcon === true}
           onChoose={(icon) => closeAfter(() => save(icon))}
           onUpload={(file, tone) => closeAfter(() => upload({ file, tone }))}
           onFollow={() => closeAfter(() => follow(id))}

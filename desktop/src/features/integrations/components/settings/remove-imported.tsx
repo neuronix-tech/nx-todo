@@ -32,16 +32,16 @@ export function RemoveImported({ provider }: { provider: Provider }) {
       }
     >
       <SettingsCard>
-        {groups.map(({ id, tasks }) => (
+        {groups.map(({ id, name, tasks }) => (
           <SettingRow
             key={id}
-            label={id || "Other"}
+            label={name || "Other"}
             hint={`${countOf(tasks, "tasks")} you haven't edited`}
             control={
               <Button
                 variant="outline"
                 size="sm"
-                aria-label={`Delete the tasks of ${id}`}
+                aria-label={`Delete the tasks of ${name}`}
                 disabled={isPending}
                 onClick={() => askToRemove({ provider, group: id })}
               >

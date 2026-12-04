@@ -55,6 +55,11 @@ pub struct Team {
 }
 
 #[derive(Clone, Debug, Deserialize)]
+pub struct IssueProject {
+    pub id: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
 pub struct Label {
     pub name: String,
 }
@@ -68,6 +73,7 @@ pub struct Issue {
     pub url: String,
     pub state: IssueState,
     pub team: Team,
+    pub project: Option<IssueProject>,
     pub priority_label: String,
     pub due_date: Option<String>,
     #[serde(default)]
@@ -172,7 +178,9 @@ impl Issue {
     }
 
     pub fn metadata(&self) -> ResourceMetadata {
+        let project = self.project.as_ref().map(|project| project.id.clone());
         ResourceMetadata {
+            containers: project.into_iter().chain([self.team.key.clone()]).collect(),
             status_label: Some(self.state.name.clone()),
             status_kind: Some(self.state.kind.clone()),
             scope: Some(self.team.key.clone()),

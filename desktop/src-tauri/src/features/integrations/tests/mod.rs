@@ -4,7 +4,7 @@ mod github_sync;
 mod item_actions;
 mod linear_sync;
 mod orca_sync;
-mod project_icons;
+mod project_sources;
 mod review;
 mod same_work;
 mod workspace;

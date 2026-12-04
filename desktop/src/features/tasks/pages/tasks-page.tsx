@@ -1,6 +1,7 @@
 import { Navigate } from "react-router"
 
 import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
+import { useProjects } from "@/features/projects/queries/use-projects"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useNewTaskDefaults } from "@/features/views/hooks/use-new-task-defaults"
 import { useTaskSearch } from "@/features/views/hooks/use-task-search"
@@ -12,6 +13,7 @@ import { DataLoading } from "@/components/feedback/data-loading"
 import { Page } from "@/components/layout/page"
 import { Button } from "@/components/ui/button"
 import { DueSummary } from "@/features/navigation/components/summary/due-summary"
+import { ProjectSourcesButton } from "@/features/projects/components/list/project-sources-button"
 import { TaskBoard } from "@/features/tasks/components/board/task-board"
 import { TaskCalendar } from "@/features/tasks/components/calendar/task-calendar"
 import { EmptyBoard } from "@/features/tasks/components/empty/empty-board"
@@ -31,6 +33,8 @@ export function TasksPage() {
   const openCreate = useTaskDialogStore((state) => state.openCreate)
   const defaults = useNewTaskDefaults()
   const search = useTaskSearch()
+  const { data: projects = [] } = useProjects()
+  const project = projects.find(({ id }) => scope?.projectIds?.includes(id))
 
   function handleClear() {
     clearFilters()
@@ -47,6 +51,7 @@ export function TasksPage() {
       detail={!scope?.due && <DueSummary />}
       actions={
         <>
+          {project && <ProjectSourcesButton project={project} />}
           <FilterMenu />
           {(layout === "board" || layout === "list") && <SortPicker />}
           <LayoutToggle />

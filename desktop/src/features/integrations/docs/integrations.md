@@ -8,17 +8,18 @@ read through Orca's connection and GitHub through the `gh` command, so none need
 Connecting an application adds nothing. It opens the page of that application, where
 "Sync now" lists its projects, teams or repositories. None is chosen at first, and nothing
 from the others is ever added or suggested. A chosen one shows its new items, and each can be
-unchecked. The summary says what would be added, which projects would be created, what is
-left out and what changes on the other side. `⌘Enter` adds it.
+unchecked. The summary says what would be added, what is left out and what changes on the other
+side. `⌘Enter` adds it. Each chosen one says in which project its tasks go: an existing one, a
+new one or none. No project is created by itself.
 
 Later items of what was chosen wait there too, and the integration shows how many. "Add new
 ones automatically" starts off. When it is on, only items that arrive later are added:
 connecting again, choosing a project, or changing a setting or a status, leaves what exists
-waiting for review. "Create projects" starts off too, so added tasks have no project.
+waiting for review.
 
 "Added tasks" removes the tasks that nobody changed, from one project or from all, after
 saving a backup. Tasks that were moved, planned, tagged or written in stay. Imported projects
-left empty are deleted, unless a view or an automation uses them.
+left empty are deleted, unless a view, an automation or a source of another application uses them.
 
 From search, `OR10`, `LI10` and `GH10` add a project, `03` adds everything new from the chosen
 ones and `09` removes.
@@ -74,5 +75,5 @@ shows the details and comments of the item, updated every 30 seconds.
 
 ## Detaching and projects
 
-A detached item does not come back until it is attached again. A project can be renamed or
-merged into another, and what is imported for it keeps following it.
+A detached item does not come back until it is attached again. How projects
+get their tasks is in `projects/docs/projects.md`.

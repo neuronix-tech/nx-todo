@@ -9,12 +9,6 @@ use crate::{
             repository::ignored_items::ignore_item,
             services::{attach_item::attach_item, create_issue::create_issue},
         },
-        projects::{
-            repository::{
-                find_or_create_project::find_or_create_project, list_projects::list_projects,
-            },
-            services::merge_projects::merge_projects,
-        },
         resources::repository::delete_resource::delete_resource,
         tags::repository::list_tags::list_tags,
         tasks::{
@@ -90,39 +84,6 @@ async fn attaching_an_imported_item_absorbs_its_own_card() {
     let task = workspace.only_task().await;
     assert_eq!(task.id, task_id);
     assert_eq!(task.resources.len(), 1);
-}
-
-#[tokio::test]
-async fn imports_follow_a_merged_project() {
-    let workspace = Workspace::new().await;
-    workspace.enable(Provider::Orca, false).await;
-    workspace.reply(
-        "worktrees.json",
-        &json!({ "worktrees": [worktree("one", "todo", None)] }),
-    );
-    workspace.sync(Provider::Orca).await;
-    let db = &workspace.context.db;
-    let imported = workspace.only_task().await.project_id.expect("a project");
-    let client = find_or_create_project(db, "Client")
-        .await
-        .expect("a project");
-    merge_projects(db, &imported, &client.id)
-        .await
-        .expect("they are merged");
-
-    workspace.reply(
-        "worktrees.json",
-        &json!({ "worktrees": [worktree("one", "todo", None), worktree("two", "todo", None)] }),
-    );
-    workspace.sync(Provider::Orca).await;
-    let tasks = workspace.tasks().await;
-    assert_eq!(tasks.len(), 2);
-    assert!(
-        tasks
-            .iter()
-            .all(|task| task.project_id.as_ref() == Some(&client.id))
-    );
-    assert_eq!(list_projects(db).await.expect("the projects").len(), 1);
 }
 
 #[tokio::test]

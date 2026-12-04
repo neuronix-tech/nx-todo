@@ -3,7 +3,7 @@ import type { Priority } from "./tasks";
 
 export type JoiningRule = "issue" | "branch";
 
-export type MergeRecord = { keptId: string, joinedId: string, resourceIds: Array<string>, subtaskIds: Array<string>, waitingIds: Array<string>, description: string, notes: string, priority: Priority, dueDate: string | null, projectId: string | null, tagIds: Array<string>, blockerIds: Array<string>, };
+export type MergeRecord = { keptId: string, joinedId: string, resourceIds: Array<string>, subtaskIds: Array<string>, waitingIds: Array<string>, description: string, notes: string, priority: Priority, dueDate: string | null, projectId: string | null, hasOwnProject: boolean, tagIds: Array<string>, blockerIds: Array<string>, };
 
 export type MoveRecord = { resourceId: string, previousTaskId: string, createdTaskId: string | null, wasPlaced: boolean, };
 

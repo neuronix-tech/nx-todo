@@ -1,8 +1,10 @@
 use serde::{Deserialize, Serialize};
+use sqlx::Type;
 use ts_rs::TS;
 
-#[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, PartialEq, Serialize, TS)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, PartialEq, Serialize, TS, Type)]
 #[serde(rename_all = "lowercase")]
+#[sqlx(rename_all = "lowercase")]
 #[ts(export, export_to = "integrations.ts")]
 pub enum Provider {
     Orca,

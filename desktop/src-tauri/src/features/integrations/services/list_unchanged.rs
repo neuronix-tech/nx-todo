@@ -12,7 +12,7 @@ use crate::{
 pub async fn list_unchanged(
     context: &AppContext,
     provider: Provider,
-) -> AppResult<Vec<(String, Task)>> {
+) -> AppResult<Vec<(Resource, Task)>> {
     let touched: Vec<String> =
         sqlx::query_scalar("SELECT DISTINCT task_id FROM activity WHERE actor = ?")
             .bind(Actor::User.label())
@@ -27,8 +27,9 @@ pub async fn list_unchanged(
             let resource = task
                 .resources
                 .iter()
-                .find(|resource| is_unchanged(&task, resource, provider))?;
-            Some((resource.metadata.group().to_owned(), task))
+                .find(|resource| is_unchanged(&task, resource, provider))?
+                .clone();
+            Some((resource, task))
         })
         .collect())
 }

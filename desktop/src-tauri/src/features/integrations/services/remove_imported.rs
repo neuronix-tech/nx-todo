@@ -14,7 +14,7 @@ use crate::{
                 find_emptied_projects::find_emptied_projects, list_unchanged::list_unchanged,
             },
         },
-        projects::services::forget_project::forget_project,
+        projects::repository::delete_project::delete_project,
         resources::repository::delete_resource::delete_resource,
         tasks::{models::task::Task, services::delete_task::delete_task},
     },
@@ -25,12 +25,14 @@ pub async fn list_added_groups(
     provider: Provider,
 ) -> AppResult<Vec<AddedGroup>> {
     let mut groups = BTreeMap::new();
-    for (group, _) in list_unchanged(context, provider).await? {
-        *groups.entry(group).or_insert(0) += 1;
+    for (resource, _) in list_unchanged(context, provider).await? {
+        let name = resource.metadata.group_name().to_owned();
+        let group = resource.metadata.group().to_owned();
+        groups.entry(group).or_insert((name, 0)).1 += 1;
     }
     Ok(groups
         .into_iter()
-        .map(|(id, tasks)| AddedGroup { id, tasks })
+        .map(|(id, (name, tasks))| AddedGroup { id, name, tasks })
         .collect())
 }
 
@@ -40,7 +42,7 @@ pub async fn preview_removal(
     group: Option<&str>,
 ) -> AppResult<Removal> {
     let tasks = list_removable(context, provider, group).await?;
-    let projects = find_emptied_projects(context, &tasks).await?;
+    let projects = find_emptied_projects(context, provider, &tasks).await?;
     Ok(Removal {
         tasks: tasks.len(),
         projects: projects.into_iter().map(|project| project.name).collect(),
@@ -60,7 +62,7 @@ pub async fn remove_imported(
         save_groups(&context.db, provider, &chosen).await?;
 
         let tasks = list_removable(context, provider, group).await?;
-        let projects = find_emptied_projects(context, &tasks).await?;
+        let projects = find_emptied_projects(context, provider, &tasks).await?;
         for task in &tasks {
             for resource in &task.resources {
                 delete_resource(&context.db, &resource.id).await?;
@@ -68,7 +70,7 @@ pub async fn remove_imported(
             delete_task(context, &task.id).await?;
         }
         for project in projects {
-            forget_project(&context.db, &project.id).await?;
+            delete_project(&context.db, &project.id).await?;
         }
     }
     context.request_sync(provider);
@@ -84,7 +86,7 @@ async fn list_removable(
     Ok(list_unchanged(context, provider)
         .await?
         .into_iter()
-        .filter(|(current, _)| group.is_none_or(|group| group == current))
+        .filter(|(resource, _)| group.is_none_or(|group| group == resource.metadata.group()))
         .map(|(_, task)| task)
         .collect())
 }

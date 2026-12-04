@@ -7,6 +7,7 @@ use crate::{
             providers::linear::issue::Issue,
             services::{claim_resource::claim_resource, follow_description::follow_description},
         },
+        projects::services::place_tasks::place_tasks,
         resources::repository::insert_resource::insert_resource,
         tasks::{
             models::task_change::TaskChange,
@@ -48,6 +49,7 @@ pub async fn create_issue(
         &format!("created {}", issue.identifier),
     )
     .await?;
+    place_tasks(context).await?;
     context.notify_data_changed();
     Ok(())
 }

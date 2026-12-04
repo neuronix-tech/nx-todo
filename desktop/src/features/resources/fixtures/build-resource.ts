@@ -10,6 +10,7 @@ export function buildResource(provider: string): Resource {
     uri: "https://acme.com",
     externalStatus: null,
     metadata: {
+      containers: [],
       repository: null,
       branch: null,
       linkedIssue: null,

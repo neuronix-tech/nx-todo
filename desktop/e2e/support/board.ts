@@ -4,7 +4,11 @@ import type {
   NewItem,
   Provider,
 } from "@/types/bindings/integrations"
-import type { Project, ProjectIcon } from "@/types/bindings/projects"
+import type {
+  Project,
+  ProjectIcon,
+  ProjectSource,
+} from "@/types/bindings/projects"
 import type { NewTask, Task, TaskText } from "@/types/bindings/tasks"
 
 interface Board {
@@ -31,6 +35,8 @@ interface CommandArgs {
   query: string
   key: string
   value: string
+  source: ProjectSource | null
+  projects: Project[]
   id: string
   statusId: string
   nextTaskId: string | null
@@ -95,7 +101,36 @@ export function installBackend(tasks: Task[]) {
   let deleted: Task[] = []
   const views: SavedView[] = []
   function newProject(id: string, name: string): Project {
-    return { id, name, icon: null, hasOwnIcon: false }
+    return {
+      id,
+      name,
+      icon: null,
+      hasOwnName: false,
+      hasOwnIcon: false,
+      sources: [],
+    }
+  }
+  function newSource(
+    provider: Provider,
+    externalId: string,
+    name: string
+  ): ProjectSource {
+    return {
+      provider,
+      externalId,
+      kind: provider === "linear" ? "team" : "repository",
+      name,
+      repository: null,
+      isPrimary: false,
+    }
+  }
+  function unlinkSource(provider: string, externalId: string) {
+    for (const project of projects) {
+      project.sources = project.sources.filter(
+        (source) =>
+          source.provider !== provider || source.externalId !== externalId
+      )
+    }
   }
   const projects = [
     newProject("client", "Client"),
@@ -110,7 +145,6 @@ export function installBackend(tasks: Task[]) {
     settings: {
       createTasks: false,
       removeTasks: true,
-      assignProject: false,
       importLabels: true,
       pullStatus: true,
       pushStatus: provider === "orca",
@@ -165,6 +199,7 @@ export function installBackend(tasks: Task[]) {
     })
   )
   const emptyMetadata = {
+    containers: [],
     repository: null,
     branch: null,
     linkedIssue: null,
@@ -207,6 +242,42 @@ export function installBackend(tasks: Task[]) {
       projects.push(project)
       return project
     },
+    list_sources: ({ provider }) =>
+      ["Client", "Website"].map((name) =>
+        newSource(provider, `${provider}-${name}`, name)
+      ),
+    link_project_source: ({ id, source }) => {
+      if (!source) return
+      unlinkSource(source.provider, source.externalId)
+      projects.find((project) => project.id === id)?.sources.push(source)
+    },
+    unlink_project_source: ({ provider, externalId }) =>
+      unlinkSource(provider, externalId),
+    create_project_from_source: ({ source }) => {
+      if (!source) return null
+      const project = newProject(source.name, source.name)
+      project.sources = [{ ...source, isPrimary: true }]
+      projects.push(project)
+      return project
+    },
+    set_primary_source: ({ id, source }) => {
+      for (const project of projects) {
+        if (project.id !== id) continue
+        project.name = source?.name ?? project.name
+        project.sources = project.sources.map((one) => ({
+          ...one,
+          isPrimary: one.externalId === source?.externalId,
+        }))
+      }
+    },
+    restore_projects: ({ projects: previous }) => {
+      for (const project of projects) {
+        Object.assign(
+          project,
+          previous.find(({ id }) => id === project.id)
+        )
+      }
+    },
     set_project_icon: ({ id, icon }) => {
       for (const project of projects) {
         if (project.id === id)
@@ -225,7 +296,7 @@ export function installBackend(tasks: Task[]) {
       groups: ["app", "site"].map((name) => ({
         id: name,
         name,
-        createsProject: true,
+        source: newSource("github", name, name),
       })),
       here: ["app"],
       skipped: [

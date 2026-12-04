@@ -26,6 +26,7 @@ interface OptionListProps {
   placeholder: string
   initialSearch?: string
   createLabel?: string
+  emptyLabel?: string
   onSelect: (value: string) => void
   onCreate?: (name: string) => void
 }
@@ -36,6 +37,7 @@ export function OptionList({
   placeholder,
   initialSearch = "",
   createLabel,
+  emptyLabel = "No results.",
   onSelect,
   onCreate,
 }: OptionListProps) {
@@ -60,7 +62,7 @@ export function OptionList({
         onValueChange={setSearch}
       />
       <CommandList>
-        {!canCreate && <CommandEmpty>No results.</CommandEmpty>}
+        {!canCreate && <CommandEmpty>{emptyLabel}</CommandEmpty>}
         {[...new Set(options.map((option) => option.group))].map((group) => (
           <CommandGroup key={group ?? "options"} heading={group}>
             {options
