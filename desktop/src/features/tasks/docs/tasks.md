@@ -14,12 +14,12 @@ is never reused.
 | Calendar | Tasks on their due date. Drag one to another day, or to "No due date". |
 
 `V` changes between them. Statuses with the meaning "Hidden" only show when they are
-selected in the sidebar.
+selected in the filter.
 
 ## Task page
 
 Clicking a task, or `Enter`, opens its page over the board: title, description, subtasks,
-links, notes and activity, with its properties on the right. Every task shortcut works there.
+links, notes and activity, with its properties under the title. Every task shortcut works there.
 `⌘↑` and `⌘↓` go to the previous and next task. `Esc` leaves the text, then the page.
 
 The description of an imported task follows its issue or pull request until it is edited
@@ -43,7 +43,7 @@ capture shortcut opens the same form above any application.
 
 Finished and hidden tasks only show the date and never count as late. The bar above
 the tasks says how many are late, due today and due soon, and clicking a number shows only
-those. The sidebar and each board column have the same counts. `⌘K` finds them by name.
+those. Each board column has the same counts. `⌘K` finds them by name.
 
 ## Blocked tasks
 

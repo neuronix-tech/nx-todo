@@ -1,0 +1,19 @@
+# Pages
+
+Everything has its own page. There is no sidebar: the bar on top has the main pages, and the
+breadcrumbs say where you are and lead back.
+
+| Page | What it has |
+| --- | --- |
+| Tasks | Every task |
+| Projects | The projects, and a page for each one with its tasks |
+| Views | The saved filters, and a page for each one |
+| Automations | The automations, and a page to edit each one |
+| Integrations | The connected applications and their settings |
+| Settings | Everything else |
+
+A task opens on its own page over the list it was chosen from. Each list remembers its own
+filters, layout and order.
+
+`⌘1` to `⌘6` go to a page, `Esc` goes up one level, and `⌘[` and `⌘]` go back and forward. In
+a list, the arrows choose and `Enter` opens. `⌘K` finds any page, project or view.

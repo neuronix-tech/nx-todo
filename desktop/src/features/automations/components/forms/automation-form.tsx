@@ -1,14 +1,13 @@
 import { useState, type FormEvent } from "react"
+import { Link, useNavigate } from "react-router"
 
 import { ACTIONS, CONDITIONS } from "@/features/automations/constants/steps"
 import { automationSchema } from "@/features/automations/schemas/automation-schema"
 import { saveAutomation } from "@/features/automations/services/save-automation"
-import { useAutomationDialogStore } from "@/features/automations/store/automation-dialog-store"
 import { buildDraft } from "@/features/automations/utils/build-draft"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import type { Automation, AutomationInput } from "@/types/bindings/automations"
 
-import { AppDialogFooter } from "@/components/dialogs/app-dialog"
 import { successToast } from "@/components/feedback/form-toast"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
@@ -23,13 +22,13 @@ export function AutomationForm({
 }) {
   const [draft, setDraft] = useState(() => buildDraft(automation))
   const [error, setError] = useState<string>()
-  const closeForm = useAutomationDialogStore((state) => state.closeForm)
+  const navigate = useNavigate()
   const { mutate, isPending } = useDesktopMutation(
     (input: AutomationInput) => saveAutomation(automation?.id ?? null, input),
     {
       onSuccess: () => {
         successToast("Automation saved.")
-        closeForm()
+        void navigate("/automations")
       },
     }
   )
@@ -47,8 +46,8 @@ export function AutomationForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 py-2">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6">
         <Field className="gap-1">
           <FieldLabel htmlFor="automation-name">Name</FieldLabel>
           <Input
@@ -85,14 +84,18 @@ export function AutomationForm({
         />
         {error && <FieldError>{error}</FieldError>}
       </div>
-      <AppDialogFooter>
-        <Button type="button" variant="ghost" onClick={closeForm}>
+      <div className="flex justify-end gap-2">
+        <Button
+          variant="ghost"
+          nativeButton={false}
+          render={<Link to="/automations" />}
+        >
           Cancel
         </Button>
         <Button type="submit" isLoading={isPending}>
           Save
         </Button>
-      </AppDialogFooter>
+      </div>
     </form>
   )
 }

@@ -1,6 +1,6 @@
 import { useProjects } from "@/features/projects/queries/use-projects"
 import { useTags } from "@/features/tags/queries/use-tags"
-import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
+import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
 import { taskCode } from "@/features/tasks/utils/task-code"
 import { cn } from "@/lib/utils"
@@ -28,7 +28,7 @@ export function TaskRow({ task, isDone }: TaskRowProps) {
     (state) => state.focusedTaskId === task.id
   )
   const focusTask = useTaskFocusStore((state) => state.focusTask)
-  const openTask = useTaskDialogStore((state) => state.openTask)
+  const { openTask } = useOpenTask()
   const project = projects.find((current) => current.id === task.projectId)
 
   return (

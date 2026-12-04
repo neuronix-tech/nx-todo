@@ -1,6 +1,6 @@
 import { DUE_LEVELS } from "@/features/tasks/constants/due-levels"
 import type { DueFilterOption } from "@/features/views/constants/due-filters"
-import { useViewStore } from "@/features/views/store/view-store"
+import { usePageView } from "@/features/views/hooks/use-page-view"
 import { toneClasses } from "@/lib/colors/tones"
 import { keepFocus } from "@/lib/pointer/keep-focus"
 import { cn } from "@/lib/utils"
@@ -11,10 +11,8 @@ interface DueTileProps {
 }
 
 export function DueTile({ due, count }: DueTileProps) {
-  const isActive = useViewStore((state) =>
-    state.filters.due.includes(due.value)
-  )
-  const toggleFilter = useViewStore((state) => state.toggleFilter)
+  const { filters, toggleFilter } = usePageView()
+  const isActive = filters.due.includes(due.value)
   const { tone, icon: LevelIcon } = DUE_LEVELS[due.level]
 
   return (

@@ -1,4 +1,4 @@
-import { useViewStore } from "@/features/views/store/view-store"
+import { usePageView } from "@/features/views/hooks/use-page-view"
 import type { ViewSort } from "@/types/bindings/views"
 
 import { Button } from "@/components/ui/button"
@@ -19,8 +19,7 @@ const SORTS: { value: ViewSort; label: string }[] = [
 ]
 
 export function SortPicker() {
-  const sort = useViewStore((state) => state.sort)
-  const setSort = useViewStore((state) => state.setSort)
+  const { sort, change } = usePageView()
   const selected = SORTS.find((option) => option.value === sort)
 
   return (
@@ -34,7 +33,10 @@ export function SortPicker() {
         {selected?.label}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-36">
-        <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+        <DropdownMenuRadioGroup
+          value={sort}
+          onValueChange={(value) => change({ sort: value })}
+        >
           {SORTS.map((option) => (
             <DropdownMenuRadioItem key={option.value} value={option.value}>
               {option.label}

@@ -4,6 +4,7 @@ import { useAttachLinkStore } from "@/features/resources/store/attach-link-store
 import type { ShortcutAction } from "@/features/shortcuts/constants/shortcut-actions"
 import { useTask } from "@/features/tasks/hooks/use-task"
 import { useDeleteTask } from "@/features/tasks/queries/use-delete-task"
+import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
 import { findNeighbor } from "@/features/tasks/utils/find-neighbor"
@@ -11,7 +12,8 @@ import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 
 export function useTaskShortcuts() {
   const { focusedTaskId, columns, focusTask } = useTaskFocusStore()
-  const { openTask, closeTask, openQuickPicker } = useTaskDialogStore()
+  const { openTask, closeTask } = useOpenTask()
+  const openQuickPicker = useTaskDialogStore((state) => state.openQuickPicker)
   const openAttach = useAttachLinkStore((state) => state.openAttach)
   const task = useTask(focusedTaskId)
   const { mutate: remove } = useDeleteTask()

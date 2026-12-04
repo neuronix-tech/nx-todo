@@ -32,13 +32,14 @@ test("schedules a task by dragging it to a day", async ({ app }) => {
   expect(dueDate).toBe(format(new Date(), "yyyy-MM-dd"))
 })
 
-test("combines filters and offers to clear them", async ({ app }) => {
-  await app.getByRole("button", { name: /^High/ }).click()
+test("filters from the keyboard and offers to clear them", async ({ app }) => {
+  await app.keyboard.press("f")
+  await app.keyboard.type("high")
+  await app.keyboard.press("Enter")
   await expect(card(app, "Send proposal")).toHaveCount(0)
-  await app
-    .getByRole("button", { name: /^In progress/ })
-    .first()
-    .click()
+  await app.keyboard.press("f")
+  await app.keyboard.type("in progress")
+  await app.keyboard.press("Enter")
   await app.getByRole("button", { name: "Clear filters" }).last().click()
   await expect(card(app, "Send proposal")).toBeVisible()
 })

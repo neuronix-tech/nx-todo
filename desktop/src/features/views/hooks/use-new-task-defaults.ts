@@ -1,8 +1,10 @@
-import { useViewStore } from "@/features/views/store/view-store"
+import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
+import { usePageView } from "@/features/views/hooks/use-page-view"
 import type { NewTask } from "@/types/bindings/tasks"
 
 export function useNewTaskDefaults(): Partial<NewTask> {
-  const filters = useViewStore((state) => state.filters)
+  const { filters } = usePageView()
+  const { project } = useTaskListPage()
   const [statusId, ...otherStatuses] = filters.statusIds
   const [priority, ...otherPriorities] = filters.priorities
   const [projectId, ...otherProjects] = filters.projectIds
@@ -12,5 +14,6 @@ export function useNewTaskDefaults(): Partial<NewTask> {
     ...(statusId && otherStatuses.length === 0 && { statusId }),
     ...(priority && otherPriorities.length === 0 && { priority }),
     ...(projectId && otherProjects.length === 0 && { projectId }),
+    ...(project && { projectId: project.id }),
   }
 }

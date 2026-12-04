@@ -1,3 +1,4 @@
+import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
 import type { TaskColumn } from "@/features/tasks/types/task-column"
@@ -18,7 +19,8 @@ export function TaskTableRow({ task, columns }: TaskTableRowProps) {
     (state) => state.focusedTaskId === task.id
   )
   const focusTask = useTaskFocusStore((state) => state.focusTask)
-  const { openTask, openQuickPicker } = useTaskDialogStore()
+  const { openTask } = useOpenTask()
+  const openQuickPicker = useTaskDialogStore((state) => state.openQuickPicker)
 
   function handleCellClick({ field }: TaskColumn) {
     if (field) openQuickPicker(task.id, field)

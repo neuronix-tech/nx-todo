@@ -14,7 +14,9 @@ a few letters, press `Enter` and go back to work.
 | --- | --- |
 | `⌘⇧Space` | Create a task from any application |
 | `⌘K` | Find any task, link or command |
+| `⌘1` to `⌘6` | Go to a page. `Esc` goes up one level. |
 | `C` | Create a task |
+| `F` | Filter the tasks |
 | `S` `P` `D` | Change the status, priority or due date of the selected task |
 | `⌘Enter` | Open the real thing behind the task |
 | `?` | See every shortcut. Change them in Settings. |

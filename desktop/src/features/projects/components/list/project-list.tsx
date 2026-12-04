@@ -16,9 +16,10 @@ import { AppDialog } from "@/components/dialogs/app-dialog"
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog"
 import { NameDialog } from "@/components/dialogs/name-dialog"
 import { MergeProjectForm } from "@/features/projects/components/forms/merge-project-form"
+import { ProjectCounts } from "@/features/projects/components/list/project-counts"
 import { IconFolder } from "@tabler/icons-react"
 
-export function ProjectsCard() {
+export function ProjectList() {
   const { data: projects = [] } = useProjects()
   const [editing, setEditing] = useState<Project | null>(null)
   const [deleting, setDeleting] = useState<Project | null>(null)
@@ -39,7 +40,7 @@ export function ProjectsCard() {
       <NoDataEmptyState
         icon={<IconFolder />}
         title="No projects yet"
-        description="Create one from the project picker of any task."
+        description="Create one to group tasks and see them on their own page."
       />
     )
   }
@@ -51,6 +52,8 @@ export function ProjectsCard() {
           key={project.id}
           icon={<IconFolder />}
           name={project.name}
+          href={`/projects/${project.id}`}
+          detail={<ProjectCounts projectId={project.id} />}
           itemLabel="project"
           onMerge={projects.length > 1 ? () => setMerging(project) : undefined}
           onEdit={() => setEditing(project)}

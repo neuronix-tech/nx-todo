@@ -3,7 +3,7 @@ import { useTags } from "@/features/tags/queries/use-tags"
 import { PRIORITIES } from "@/features/tasks/constants/priorities"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
 import { SOURCES } from "@/features/views/constants/sources"
-import { useViewStore } from "@/features/views/store/view-store"
+import { usePageView } from "@/features/views/hooks/use-page-view"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import type { ViewFilters } from "@/types/bindings/views"
 
@@ -14,7 +14,7 @@ interface ActiveFilter {
 }
 
 export function useActiveFilters(): ActiveFilter[] {
-  const filters = useViewStore((state) => state.filters)
+  const { filters } = usePageView()
   const { data: statuses = [] } = useStatuses()
   const { data: tags = [] } = useTags()
   const { data: projects = [] } = useProjects()

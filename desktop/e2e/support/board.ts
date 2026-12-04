@@ -1,3 +1,4 @@
+import type { SavedView, ViewConfig } from "@/types/bindings/views"
 import type { NewTask, Task, TaskText } from "@/types/bindings/tasks"
 
 interface Board {
@@ -12,6 +13,8 @@ interface CommandArgs {
   statusId: string
   nextTaskId: string | null
   input: NewTask
+  name: string
+  config: ViewConfig
   change: { field: string; value: unknown }
   event: string
   handler: number
@@ -62,6 +65,7 @@ export function installBackend(tasks: Task[]) {
     category,
     position,
   }))
+  const views: SavedView[] = []
   const projects = [
     { id: "client", name: "Client" },
     { id: "internal", name: "Internal" },
@@ -111,6 +115,12 @@ export function installBackend(tasks: Task[]) {
     get_task_text: ({ id }) => readText(id),
     list_statuses: () => statuses,
     list_projects: () => projects,
+    list_views: () => views,
+    save_view: ({ id, name, config }) => {
+      const view = { id: id ?? "view", name, config }
+      views.splice(0, views.length, view)
+      return view.id
+    },
     list_tags: () => [{ id: "sales", name: "sales", color: "violet" }],
     list_integrations: () => integrations,
     list_available_items: () => [

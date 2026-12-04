@@ -5,7 +5,7 @@ import { dueLevel } from "@/features/tasks/utils/due-level"
 import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids"
 import { useToday } from "@/hooks/dates/use-today"
 import { toneClasses } from "@/lib/colors/tones"
-import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
+import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { cn } from "@/lib/utils"
@@ -22,7 +22,7 @@ export function CalendarTask({ task }: { task: Task }) {
     (state) => state.focusedTaskId === task.id
   )
   const focusTask = useTaskFocusStore((state) => state.focusTask)
-  const openTask = useTaskDialogStore((state) => state.openTask)
+  const { openTask } = useOpenTask()
   const { setNodeRef, listeners, isDragging } = useDraggable({ id: task.id })
   const status = statuses.find((current) => current.id === task.statusId)
 

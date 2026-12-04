@@ -4,6 +4,15 @@ export const SHORTCUT_ACTIONS = {
   undo: { label: "Undo", group: "anywhere", keys: "Mod+Z" },
   nextLayout: { label: "Change layout", group: "anywhere", keys: "V" },
   help: { label: "Keyboard shortcuts", group: "anywhere", keys: "?" },
+  filter: { label: "Filter", group: "anywhere", keys: "F" },
+  goBack: { label: "Back", group: "pages", keys: "Mod+[" },
+  goForward: { label: "Forward", group: "pages", keys: "Mod+]" },
+  goToTasks: { label: "Tasks", group: "pages", keys: "Mod+1" },
+  goToProjects: { label: "Projects", group: "pages", keys: "Mod+2" },
+  goToViews: { label: "Views", group: "pages", keys: "Mod+3" },
+  goToAutomations: { label: "Automations", group: "pages", keys: "Mod+4" },
+  goToIntegrations: { label: "Integrations", group: "pages", keys: "Mod+5" },
+  goToSettings: { label: "Settings", group: "pages", keys: "Mod+6" },
   openTask: { label: "Open", group: "task", keys: "Enter" },
   openFirstLink: {
     label: "Open its first link",
@@ -31,6 +40,7 @@ export const SHORTCUT_ACTION_IDS =
   Object.keys(SHORTCUT_ACTIONS).filter(isShortcutAction)
 
 export const FIXED_SHORTCUTS = [
-  { label: "Toggle sidebar", group: "anywhere", keys: "[" },
+  { label: "Up one level", group: "pages", keys: "Esc" },
   { label: "Move between tasks", group: "task", keys: "↑+↓+←+→" },
+  { label: "Next or previous", group: "task", keys: "Mod+↑+↓" },
 ] as const

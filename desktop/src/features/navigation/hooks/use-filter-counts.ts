@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 
-import { useTasks } from "@/features/tasks/queries/use-tasks"
-import { useViewStore } from "@/features/views/store/view-store"
+import { usePageTasks } from "@/features/views/hooks/use-page-tasks"
+import { usePageView } from "@/features/views/hooks/use-page-view"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
 import { filterTasks, matchesDue } from "@/features/views/utils/filter-tasks"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
@@ -18,9 +18,9 @@ function countBy(tasks: Task[], read: (task: Task) => (string | null)[]) {
 }
 
 export function useFilterCounts() {
-  const { data: tasks } = useTasks()
+  const tasks = usePageTasks()
   const { data: statuses } = useStatuses()
-  const filters = useViewStore((state) => state.filters)
+  const { filters } = usePageView()
 
   const today = useToday()
 

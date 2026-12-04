@@ -1,4 +1,7 @@
-import type { ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
+import { Link } from "react-router"
+
+import { useArrowFocus } from "@/hooks/dom/use-arrow-focus"
 
 import { TruncatedText } from "@/components/data-display/truncated-text"
 import { Hint } from "@/components/feedback/hint"
@@ -9,6 +12,8 @@ interface EditableListItemProps {
   icon: ReactNode
   name: string
   itemLabel: string
+  href?: string
+  detail?: ReactNode
   leading?: ReactNode
   onEdit: () => void
   onMerge?: () => void
@@ -16,23 +21,45 @@ interface EditableListItemProps {
 }
 
 function EditableList({ children }: { children: ReactNode }) {
-  return <ul className="divide-y rounded-lg border bg-card">{children}</ul>
+  const list = useRef<HTMLUListElement>(null)
+  useArrowFocus(list)
+
+  return (
+    <ul
+      ref={list}
+      className="divide-y overflow-hidden rounded-lg border bg-card"
+    >
+      {children}
+    </ul>
+  )
 }
 
 function EditableListItem({
   icon,
   name,
   itemLabel,
+  href,
+  detail,
   leading,
   onEdit,
   onMerge,
   onDelete,
 }: EditableListItemProps) {
   return (
-    <li className="flex h-10 items-center gap-2.5 px-4 text-xs [&>svg]:size-3.5 [&>svg]:shrink-0">
+    <li className="flex h-10 items-center gap-2.5 px-4 text-xs has-[a:focus-visible]:bg-accent [&>svg]:size-3.5 [&>svg]:shrink-0">
       {leading}
       {icon}
-      <TruncatedText text={name} className="flex-1" />
+      {href ? (
+        <Link
+          to={href}
+          className="flex h-full min-w-0 flex-1 items-center font-medium outline-none hover:underline"
+        >
+          <TruncatedText text={name} />
+        </Link>
+      ) : (
+        <TruncatedText text={name} className="flex-1" />
+      )}
+      {detail}
       <Hint label={`Edit ${itemLabel}`}>
         <Button
           variant="ghost"

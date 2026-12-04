@@ -33,45 +33,38 @@ export function TaskContent({ task }: { task: Task }) {
       tabIndex={-1}
       className="min-h-0 flex-1 overflow-y-auto outline-none"
     >
-      <div className="mx-auto flex w-full max-w-5xl items-start gap-10 px-8 py-8">
-        <article className="flex min-w-0 flex-1 flex-col gap-8">
-          <div ref={description} className="flex flex-col gap-4">
-            <TaskTitle task={task} onSubmit={focusDescription} />
-            {text?.otherDescription && (
-              <OtherDescription task={task} other={text.otherDescription} />
-            )}
-            {text && (
-              <TaskTextEditor
-                task={task}
-                text={text}
-                field="description"
-                label="Description"
-                placeholder="Add a description, or press / for options..."
-              />
-            )}
-          </div>
-          <TaskSubtasks task={task} />
-          <TaskLinks task={task} />
-          <TaskSection title="Notes">
-            {text && (
-              <TaskTextEditor
-                task={task}
-                text={text}
-                field="notes"
-                label="Notes"
-                placeholder="Write notes only you will see..."
-              />
-            )}
-          </TaskSection>
-          <TaskActivity taskId={task.id} />
-        </article>
-        <aside
-          aria-label="Properties"
-          className="sticky top-8 w-64 shrink-0 rounded-lg border bg-card p-3"
-        >
+      <article className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-8 py-8">
+        <div ref={description} className="flex flex-col gap-4">
+          <TaskTitle task={task} onSubmit={focusDescription} />
           <TaskProperties task={task} />
-        </aside>
-      </div>
+          {text?.otherDescription && (
+            <OtherDescription task={task} other={text.otherDescription} />
+          )}
+          {text && (
+            <TaskTextEditor
+              task={task}
+              text={text}
+              field="description"
+              label="Description"
+              placeholder="Add a description, or press / for options..."
+            />
+          )}
+        </div>
+        <TaskSubtasks task={task} />
+        <TaskLinks task={task} />
+        <TaskSection title="Notes">
+          {text && (
+            <TaskTextEditor
+              task={task}
+              text={text}
+              field="notes"
+              label="Notes"
+              placeholder="Write notes only you will see..."
+            />
+          )}
+        </TaskSection>
+        <TaskActivity taskId={task.id} />
+      </article>
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 
-import { useTasks } from "@/features/tasks/queries/use-tasks"
-import { useViewStore } from "@/features/views/store/view-store"
+import { usePageTasks } from "@/features/views/hooks/use-page-tasks"
+import { usePageView } from "@/features/views/hooks/use-page-view"
 import { filterTasks } from "@/features/views/utils/filter-tasks"
 import { sortTasks } from "@/features/views/utils/sort-tasks"
 import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids"
@@ -9,9 +9,8 @@ import { useToday } from "@/hooks/dates/use-today"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 
 export function useVisibleTasks() {
-  const filters = useViewStore((state) => state.filters)
-  const sort = useViewStore((state) => state.sort)
-  const { data: tasks } = useTasks()
+  const { filters, sort } = usePageView()
+  const tasks = usePageTasks()
   const { data: statuses } = useStatuses()
 
   const today = useToday()

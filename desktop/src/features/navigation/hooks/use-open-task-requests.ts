@@ -1,12 +1,12 @@
 import { useEffect } from "react"
 import { listen } from "@tauri-apps/api/event"
 
-import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
+import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
 
 const OPEN_TASK_EVENT = "open-task"
 
 export function useOpenTaskRequests() {
-  const openTask = useTaskDialogStore((state) => state.openTask)
+  const { openTask } = useOpenTask()
 
   useEffect(() => {
     const subscription = listen<string>(OPEN_TASK_EVENT, (event) =>

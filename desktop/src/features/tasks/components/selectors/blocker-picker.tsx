@@ -7,10 +7,11 @@ import { IconLock } from "@tabler/icons-react"
 
 interface BlockerPickerProps {
   task: Task
+  variant?: "outline" | "ghost"
   onChange: (blockerIds: string[]) => void
 }
 
-export function BlockerPicker({ task, onChange }: BlockerPickerProps) {
+export function BlockerPicker({ task, variant, onChange }: BlockerPickerProps) {
   const options = useBlockerOptions(task.id)
   const selected = options.filter((option) =>
     task.blockerIds.includes(option.value)
@@ -21,7 +22,7 @@ export function BlockerPicker({ task, onChange }: BlockerPickerProps) {
       isMultiple
       label="Blocked by"
       placeholder="Search tasks..."
-      variant="ghost"
+      variant={variant}
       className={cn(selected.length === 0 && "text-muted-foreground")}
       options={options}
       selected={task.blockerIds}
@@ -29,7 +30,7 @@ export function BlockerPicker({ task, onChange }: BlockerPickerProps) {
     >
       <IconLock />
       <span className="truncate">
-        {selected.map((option) => option.label).join(", ") || "Add tasks"}
+        {selected.map((option) => option.label).join(", ") || "Blocked by"}
       </span>
     </OptionPicker>
   )

@@ -15,6 +15,7 @@ import { IconPlus } from "@tabler/icons-react"
 export interface PickerOption {
   value: string
   label: string
+  detail?: string
   icon?: ReactNode
 }
 
@@ -63,12 +64,17 @@ export function OptionList({
           {options.map((option) => (
             <CommandItem
               key={option.value}
-              value={`${option.label} ${option.value}`}
+              value={`${option.label} ${option.detail ?? ""} ${option.value}`}
               data-checked={selected.includes(option.value)}
               onSelect={() => onSelect(option.value)}
             >
               {option.icon}
               <span className="min-w-0 flex-1 break-words">{option.label}</span>
+              {option.detail && (
+                <span className="shrink-0 text-[0.6875rem] text-muted-foreground tabular-nums">
+                  {option.detail}
+                </span>
+              )}
             </CommandItem>
           ))}
           {canCreate && (

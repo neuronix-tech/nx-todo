@@ -1,13 +1,11 @@
-import { useTask } from "@/features/tasks/hooks/use-task"
-import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
+import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
+import { useOpenedTask } from "@/features/tasks/hooks/use-opened-task"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
 
 export function useTaskPage() {
-  const openTaskId = useTaskDialogStore((state) => state.openTaskId)
-  const openTask = useTaskDialogStore((state) => state.openTask)
-  const closeTask = useTaskDialogStore((state) => state.closeTask)
+  const { openTask, closeTask } = useOpenTask()
   const order = useTaskFocusStore((state) => state.columns).flat()
-  const task = useTask(openTaskId)
+  const task = useOpenedTask()
   const index = task ? order.indexOf(task.id) : -1
 
   function findAt(position: number) {
