@@ -10,8 +10,10 @@ import { DataLoading } from "@/components/feedback/data-loading"
 import { Page } from "@/components/layout/page"
 import { PageContent, PageSection } from "@/components/layout/page-section"
 import { SettingsCard } from "@/components/layout/settings-card"
+import { SyncReview } from "@/features/integrations/components/review/sync-review"
 import { IntegrationActions } from "@/features/integrations/components/settings/integration-actions"
 import { IntegrationSwitch } from "@/features/integrations/components/settings/integration-switch"
+import { RemoveImported } from "@/features/integrations/components/settings/remove-imported"
 import { StatusMappingRow } from "@/features/integrations/components/settings/status-mapping-row"
 import { SyncSettingsCard } from "@/features/integrations/components/settings/sync-settings-card"
 
@@ -34,14 +36,16 @@ export function IntegrationPage() {
       <DataLoading isLoading={isLoading}>
         {integration && (
           <PageContent>
-            <PageSection title="Sync">
+            {integration.isEnabled && (
+              <SyncReview key={provider} integration={integration} />
+            )}
+            <PageSection title="Settings">
               <SyncSettingsCard integration={integration} />
             </PageSection>
-            <IntegrationActions provider={integration.provider} />
             {integration.mappings.length > 0 && (
               <PageSection
                 title="Statuses"
-                description={`Choose the status that matches each ${detail.itemLabel}. Ignored ones are not imported.`}
+                description={`Choose the status that matches each ${detail.itemLabel}. Ignored ones are left out.`}
               >
                 <SettingsCard>
                   {integration.mappings.map((mapping) => (
@@ -54,6 +58,8 @@ export function IntegrationPage() {
                 </SettingsCard>
               </PageSection>
             )}
+            <IntegrationActions provider={integration.provider} />
+            <RemoveImported provider={integration.provider} />
           </PageContent>
         )}
       </DataLoading>

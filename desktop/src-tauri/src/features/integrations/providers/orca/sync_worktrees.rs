@@ -13,13 +13,16 @@ use crate::{
     features::{
         automations::models::trigger_kind::TriggerKind,
         integrations::{
-            models::{provider::Provider, sync_settings::SyncSettings},
-            repository::{
-                ignored_items::list_ignored,
-                status_mappings::{add_default_mapping, list_mappings, save_examples},
+            models::{
+                new_items::{NewItem, NewItems, count_skipped},
+                provider::Provider,
+                sync_settings::SyncSettings,
             },
+            repository::status_mappings::{add_default_mapping, list_mappings, save_examples},
             services::{
                 import_task::{ImportedTask, import_task},
+                intake::Intake,
+                list_known::list_known,
                 pull_status::pull_status,
                 release_resource::release_resource,
             },
@@ -45,14 +48,13 @@ pub async fn sync_worktrees(context: &AppContext, settings: &SyncSettings) -> Ap
     if worktrees.is_empty() {
         return Ok(());
     }
+    let mut intake = Intake::open(context, PROVIDER).await?;
     let mappings = read_mappings(context, &worktrees).await?;
     let mut known: HashMap<String, Resource> = list_by_provider(&context.db, PROVIDER.key())
         .await?
         .into_iter()
         .filter_map(|resource| Some((resource.external_id.clone()?, resource)))
         .collect();
-    let ignored = list_ignored(&context.db, PROVIDER.key()).await?;
-    let is_first_import = known.is_empty();
 
     for worktree in &worktrees {
         let status_id = mappings
@@ -64,12 +66,10 @@ pub async fn sync_worktrees(context: &AppContext, settings: &SyncSettings) -> Ap
             }
             None => {
                 if let Some(status_id) = status_id
-                    .filter(|_| settings.create_tasks && !ignored.contains(&worktree.worktree_id))
+                    && intake.accepts(&worktree.worktree_id)
                 {
                     let task_id = import_worktree(context, settings, worktree, status_id).await?;
-                    if !is_first_import {
-                        publish(context, TriggerKind::OrcaWorktreeCreated, &task_id);
-                    }
+                    publish(context, TriggerKind::OrcaWorktreeCreated, &task_id);
                 }
             }
         }
@@ -77,6 +77,61 @@ pub async fn sync_worktrees(context: &AppContext, settings: &SyncSettings) -> Ap
     for resource in known.into_values() {
         if count_missed_poll(&context.db, &resource.id).await? >= POLLS_BEFORE_REMOVAL {
             release_resource(context, PROVIDER, &resource, settings.remove_tasks).await?;
+        }
+    }
+    intake.close(context).await?;
+    Ok(())
+}
+
+pub async fn list_new_worktrees(
+    context: &AppContext,
+    settings: &SyncSettings,
+) -> AppResult<NewItems> {
+    let worktrees = Worktree::list(context).await?;
+    let mappings = read_mappings(context, &worktrees).await?;
+    let known = list_known(context, PROVIDER).await?;
+    let mut items = Vec::new();
+    let mut skipped = Vec::new();
+    for worktree in &worktrees {
+        if known.contains(&worktree.worktree_id) {
+            continue;
+        }
+        let Some(Some(status_id)) = mappings.get(&worktree.workspace_status) else {
+            skipped.push(worktree.workspace_status.as_str());
+            continue;
+        };
+        let issue = match &worktree.linked_linear_issue {
+            Some(issue) => find_by_external_id(&context.db, Provider::Linear.key(), issue).await?,
+            None => None,
+        };
+        items.push(NewItem {
+            external_id: worktree.worktree_id.clone(),
+            title: worktree.title().to_owned(),
+            detail: worktree.repo.clone(),
+            status_id: status_id.clone(),
+            project: settings.assign_project.then(|| worktree.repo.clone()),
+            joins: issue.map(|issue| issue.title),
+        });
+    }
+    Ok(NewItems {
+        items,
+        skipped: count_skipped(skipped),
+    })
+}
+
+pub async fn import_worktrees(
+    context: &AppContext,
+    settings: &SyncSettings,
+    ids: &[String],
+) -> AppResult<()> {
+    let worktrees = Worktree::list(context).await?;
+    let mappings = read_mappings(context, &worktrees).await?;
+    let known = list_known(context, PROVIDER).await?;
+    for worktree in worktrees.iter().filter(|worktree| {
+        ids.contains(&worktree.worktree_id) && !known.contains(&worktree.worktree_id)
+    }) {
+        if let Some(Some(status_id)) = mappings.get(&worktree.workspace_status) {
+            import_worktree(context, settings, worktree, status_id).await?;
         }
     }
     Ok(())

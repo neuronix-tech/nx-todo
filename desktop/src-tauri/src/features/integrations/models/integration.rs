@@ -4,7 +4,8 @@ use async_trait::async_trait;
 
 use super::{
     available_item::AvailableItem, item_action::ItemAction, item_details::ItemDetails,
-    item_snapshot::ItemSnapshot, provider::Provider, sync_settings::SyncSettings,
+    item_snapshot::ItemSnapshot, new_items::NewItems, provider::Provider,
+    sync_settings::SyncSettings,
 };
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
@@ -26,6 +27,15 @@ pub trait Integration: Send + Sync {
     async fn check_connection(&self, context: &AppContext) -> AppResult<()>;
 
     async fn sync(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<()>;
+
+    async fn list_new(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<NewItems>;
+
+    async fn import(
+        &self,
+        context: &AppContext,
+        settings: &SyncSettings,
+        ids: &[String],
+    ) -> AppResult<()>;
 
     async fn search_items(
         &self,

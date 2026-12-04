@@ -1,5 +1,9 @@
 import type { SavedView, ViewConfig } from "@/types/bindings/views"
-import type { ItemDetails, Provider } from "@/types/bindings/integrations"
+import type {
+  ItemDetails,
+  NewItem,
+  Provider,
+} from "@/types/bindings/integrations"
 import type { NewTask, Task, TaskText } from "@/types/bindings/tasks"
 
 interface Board {
@@ -14,6 +18,8 @@ interface CommandArgs {
   taskId: string
   provider: Provider
   externalId: string
+  externalIds: string[]
+  isEnabled: boolean
   query: string
   key: string
   value: string
@@ -88,8 +94,9 @@ export function installBackend(tasks: Task[]) {
     provider,
     isEnabled: provider !== "github",
     isBuiltIn: provider === "link",
+    newItems: 0,
     settings: {
-      createTasks: true,
+      createTasks: false,
       removeTasks: true,
       assignProject: true,
       importLabels: true,
@@ -135,6 +142,16 @@ export function installBackend(tasks: Task[]) {
       },
     ],
   }
+  let newItems: NewItem[] = ["Add export", "Fix totals"].map(
+    (title, index) => ({
+      externalId: `acme/app#${index}`,
+      title,
+      detail: `acme/app#${index}`,
+      statusId: "todo",
+      project: "app",
+      joins: null,
+    })
+  )
   const emptyMetadata = {
     repository: null,
     branch: null,
@@ -178,7 +195,35 @@ export function installBackend(tasks: Task[]) {
       return project
     },
     create_task_worktree: () => null,
-    set_integration_enabled: () => null,
+    set_integration_enabled: ({ provider, isEnabled }) => {
+      for (const integration of integrations) {
+        if (integration.provider !== provider) continue
+        integration.isEnabled = isEnabled
+        integration.newItems = newItems.length
+      }
+    },
+    list_new_items: () => ({
+      items: newItems,
+      skipped: [{ status: "Draft", count: 2 }],
+    }),
+    import_items: ({ externalIds }) => {
+      const [example] = board.tasks
+      for (const item of newItems) {
+        if (!example || !externalIds.includes(item.externalId)) continue
+        board.tasks.push({
+          ...example,
+          id: item.externalId,
+          title: item.title,
+          statusId: item.statusId,
+          resources: [],
+        })
+      }
+      newItems = newItems.filter(
+        (item) => !externalIds.includes(item.externalId)
+      )
+      for (const integration of integrations) integration.newItems = 0
+    },
+    count_unchanged: () => 2,
     list_views: () => views,
     save_view: ({ id, name, config }) => {
       const view = { id: id ?? "view", name, config }

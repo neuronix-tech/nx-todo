@@ -13,14 +13,17 @@ use crate::{
     features::{
         automations::models::trigger_kind::TriggerKind,
         integrations::{
-            models::{provider::Provider, sync_settings::SyncSettings},
-            repository::{
-                ignored_items::list_ignored,
-                status_mappings::{add_default_mapping, list_mappings},
+            models::{
+                new_items::{NewItem, NewItems, count_skipped},
+                provider::Provider,
+                sync_settings::SyncSettings,
             },
+            repository::status_mappings::{add_default_mapping, list_mappings},
             services::{
                 follow_description::follow_description,
                 import_task::{ImportedTask, import_task},
+                intake::Intake,
+                list_known::list_known,
                 pull_status::pull_status,
             },
         },
@@ -31,7 +34,7 @@ use crate::{
                 update_resource::refresh_resource,
             },
         },
-        tasks::models::priority::Priority,
+        tasks::{models::priority::Priority, repository::read_tasks::get_task},
     },
 };
 
@@ -49,23 +52,29 @@ type Mappings = HashMap<String, Option<String>>;
 
 pub async fn sync_pull_requests(context: &AppContext, settings: &SyncSettings) -> AppResult<()> {
     let open = PullRequest::list_mine(context).await?;
+    let mut intake = Intake::open(context, PROVIDER).await?;
     let mappings = read_mappings(context).await?;
-    let ignored = list_ignored(&context.db, PROVIDER.key()).await?;
     let mut known: HashMap<String, Resource> = list_by_provider(&context.db, PROVIDER.key())
         .await?
         .into_iter()
         .filter_map(|resource| Some((resource.external_id.clone()?, resource)))
         .collect();
-    let is_first_import = known.is_empty();
 
     for pull_request in &open {
         let id = pull_request.id();
         if let Some(resource) = known.remove(&id) {
             refresh(context, settings, &mappings, &resource, pull_request).await?;
-        } else if settings.create_tasks && !ignored.contains(&id) {
-            import(context, settings, &mappings, pull_request, is_first_import).await?;
+        } else if let Some(Some(status_id)) = mappings.get(pull_request.status())
+            && intake.accepts(&id)
+        {
+            let task_id = import(context, settings, pull_request, status_id).await?;
+            if pull_request.is_review_requested {
+                publish(context, TriggerKind::GithubReviewRequested, &task_id);
+            }
         }
     }
+
+    intake.close(context).await?;
 
     let unlisted: Vec<String> = known
         .iter()
@@ -77,6 +86,65 @@ pub async fn sync_pull_requests(context: &AppContext, settings: &SyncSettings) -
     for pull_request in PullRequest::read_many(context, &unlisted).await? {
         if let Some(resource) = known.get(&pull_request.id()) {
             refresh(context, settings, &mappings, resource, &pull_request).await?;
+        }
+    }
+    Ok(())
+}
+
+pub async fn list_new_pull_requests(
+    context: &AppContext,
+    settings: &SyncSettings,
+) -> AppResult<NewItems> {
+    let open = PullRequest::list_mine(context).await?;
+    let mappings = read_mappings(context).await?;
+    let known = list_known(context, PROVIDER).await?;
+    let mut items: Vec<NewItem> = Vec::new();
+    let mut skipped = Vec::new();
+    for pull_request in &open {
+        let id = pull_request.id();
+        if known.contains(&id) || items.iter().any(|item| item.external_id == id) {
+            continue;
+        }
+        let Some(Some(status_id)) = mappings.get(pull_request.status()) else {
+            skipped.push(pull_request.status());
+            continue;
+        };
+        let joins = match find_related_task(context, pull_request).await? {
+            Some(task_id) => Some(get_task(&context.db, &task_id).await?.title),
+            None => None,
+        };
+        items.push(NewItem {
+            external_id: id,
+            title: pull_request.title.clone(),
+            detail: pull_request.link().title,
+            status_id: status_id.clone(),
+            project: settings
+                .assign_project
+                .then(|| pull_request.repository.name.clone()),
+            joins,
+        });
+    }
+    Ok(NewItems {
+        items,
+        skipped: count_skipped(skipped),
+    })
+}
+
+pub async fn import_pull_requests(
+    context: &AppContext,
+    settings: &SyncSettings,
+    ids: &[String],
+) -> AppResult<()> {
+    let open = PullRequest::list_mine(context).await?;
+    let mappings = read_mappings(context).await?;
+    let mut known = list_known(context, PROVIDER).await?;
+    for pull_request in &open {
+        let id = pull_request.id();
+        if let Some(Some(status_id)) = mappings.get(pull_request.status())
+            && ids.contains(&id)
+            && known.insert(id)
+        {
+            import(context, settings, pull_request, status_id).await?;
         }
     }
     Ok(())
@@ -96,20 +164,16 @@ async fn read_mappings(context: &AppContext) -> AppResult<Mappings> {
 async fn import(
     context: &AppContext,
     settings: &SyncSettings,
-    mappings: &Mappings,
     pull_request: &PullRequest,
-    is_first_import: bool,
-) -> AppResult<()> {
+    status_id: &str,
+) -> AppResult<String> {
     let related = find_related_task(context, pull_request).await?;
     let task_id = match related {
         Some(task_id) => task_id,
         None => {
-            let Some(Some(status_id)) = mappings.get(pull_request.status()) else {
-                return Ok(());
-            };
             let imported = ImportedTask {
                 title: pull_request.title.clone(),
-                status_id: status_id.clone(),
+                status_id: status_id.to_owned(),
                 project: settings
                     .assign_project
                     .then(|| pull_request.repository.name.clone()),
@@ -135,11 +199,8 @@ async fn import(
         &pull_request.body,
     )
     .await?;
-    if pull_request.is_review_requested && !is_first_import {
-        publish(context, TriggerKind::GithubReviewRequested, &task_id);
-    }
     context.notify_data_changed();
-    Ok(())
+    Ok(task_id)
 }
 
 async fn refresh(

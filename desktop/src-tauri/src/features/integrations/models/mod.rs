@@ -6,6 +6,7 @@ pub mod item_action;
 pub mod item_details;
 pub mod item_snapshot;
 pub mod linear_team;
+pub mod new_items;
 pub mod provider;
 pub mod status_mapping;
 pub mod sync_settings;

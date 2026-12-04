@@ -4,7 +4,7 @@ use async_trait::async_trait;
 use serde_json::Value;
 
 use super::{
-    sync_worktrees::{default_status, sync_worktrees},
+    sync_worktrees::{default_status, import_worktrees, list_new_worktrees, sync_worktrees},
     worktree::Worktree,
     worktree_actions::{list_worktree_actions, read_worktree_details, run_worktree_action},
 };
@@ -14,8 +14,8 @@ use crate::{
         integrations::{
             models::{
                 available_item::AvailableItem, integration::Integration, item_action::ItemAction,
-                item_details::ItemDetails, item_snapshot::ItemSnapshot, provider::Provider,
-                status_mapping::StatusMapping, sync_settings::SyncSettings,
+                item_details::ItemDetails, item_snapshot::ItemSnapshot, new_items::NewItems,
+                provider::Provider, status_mapping::StatusMapping, sync_settings::SyncSettings,
             },
             repository::status_mappings::list_mappings,
         },
@@ -37,7 +37,7 @@ impl Integration for OrcaIntegration {
 
     fn default_settings(&self) -> SyncSettings {
         SyncSettings {
-            create_tasks: true,
+            create_tasks: false,
             remove_tasks: true,
             assign_project: true,
             import_labels: false,
@@ -52,6 +52,19 @@ impl Integration for OrcaIntegration {
 
     async fn sync(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<()> {
         sync_worktrees(context, settings).await
+    }
+
+    async fn list_new(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<NewItems> {
+        list_new_worktrees(context, settings).await
+    }
+
+    async fn import(
+        &self,
+        context: &AppContext,
+        settings: &SyncSettings,
+        ids: &[String],
+    ) -> AppResult<()> {
+        import_worktrees(context, settings, ids).await
     }
 
     async fn search_items(

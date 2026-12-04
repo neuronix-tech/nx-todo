@@ -18,6 +18,14 @@ pub async fn export_backup(db: &SqlitePool, target: &Path) -> AppResult<()> {
     Ok(())
 }
 
+pub async fn save_backup_before(context: &AppContext, change: &str) -> AppResult<()> {
+    let directory = context.data_dir.join("backups");
+    fs::create_dir_all(&directory)?;
+    let time = Utc::now().format("%Y-%m-%d-%H%M%S");
+    let target = directory.join(format!("nx-todo-{time}-before-{change}.db"));
+    export_backup(&context.db, &target).await
+}
+
 pub async fn save_daily_backup(context: &AppContext) -> AppResult<()> {
     let directory = context.data_dir.join("backups");
     fs::create_dir_all(&directory)?;

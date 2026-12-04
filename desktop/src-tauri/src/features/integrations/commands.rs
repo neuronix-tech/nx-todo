@@ -11,12 +11,14 @@ use crate::{
         models::{
             available_item::AvailableItem, integration::Integration,
             integration_overview::IntegrationOverview, item_action::ItemAction,
-            item_details::ItemDetails, linear_team::LinearTeam, provider::Provider,
-            sync_settings::SyncSettings, worktree_repository::WorktreeRepository,
+            item_details::ItemDetails, linear_team::LinearTeam, new_items::NewItems,
+            provider::Provider, sync_settings::SyncSettings,
+            worktree_repository::WorktreeRepository,
         },
         repository::{
             integrations::{read_integration, save_integration},
             status_mappings::{self, list_mappings, save_mapping},
+            waiting_items::forget_waiting,
         },
         services::{
             self,
@@ -48,6 +50,7 @@ pub async fn list_integrations(
             provider: integration.provider(),
             is_enabled: row.is_enabled,
             is_built_in: integration.is_built_in(),
+            new_items: row.waiting_items.map_or(0, |items| items.0.len()),
             settings: row.settings.0,
             mappings: list_mappings(&context.db, integration.provider()).await?,
             last_synced_at: row.last_synced_at,
@@ -72,6 +75,44 @@ pub async fn set_integration_enabled(
     context.request_sync(provider);
     context.notify_data_changed();
     Ok(())
+}
+
+#[tauri::command]
+pub async fn list_new_items(
+    context: State<'_, SharedContext>,
+    provider: Provider,
+) -> AppResult<NewItems> {
+    let integration = require_integration(provider)?;
+    let row = read_integration(&context.db, integration).await?;
+    integration.list_new(&context, &row.settings).await
+}
+
+#[tauri::command]
+pub async fn import_items(
+    context: State<'_, SharedContext>,
+    provider: Provider,
+    external_ids: Vec<String>,
+) -> AppResult<()> {
+    services::import_items::import_items(&context, require_integration(provider)?, &external_ids)
+        .await
+}
+
+#[tauri::command]
+pub async fn remove_imported(
+    context: State<'_, SharedContext>,
+    provider: Provider,
+) -> AppResult<()> {
+    services::remove_imported::remove_imported(&context, provider).await
+}
+
+#[tauri::command]
+pub async fn count_unchanged(
+    context: State<'_, SharedContext>,
+    provider: Provider,
+) -> AppResult<usize> {
+    Ok(services::list_unchanged::list_unchanged(&context, provider)
+        .await?
+        .len())
 }
 
 #[tauri::command]
@@ -101,6 +142,7 @@ pub async fn save_status_mapping(
         status_id.as_deref(),
     )
     .await?;
+    forget_waiting(&context.db, provider).await?;
     context.request_sync(provider);
     context.notify_data_changed();
     Ok(())

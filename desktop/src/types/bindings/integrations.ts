@@ -6,7 +6,7 @@ export type ActionOption = { value: string, label: string, };
 
 export type AvailableItem = { provider: Provider, externalId: string, title: string, detail: string, };
 
-export type IntegrationOverview = { provider: Provider, isEnabled: boolean, isBuiltIn: boolean, settings: SyncSettings, mappings: Array<StatusMapping>, lastSyncedAt: string | null, lastError: string | null, };
+export type IntegrationOverview = { provider: Provider, isEnabled: boolean, isBuiltIn: boolean, newItems: number, settings: SyncSettings, mappings: Array<StatusMapping>, lastSyncedAt: string | null, lastError: string | null, };
 
 export type ItemAction = { key: string, code: string, label: string, input: ActionInput, options: Array<ActionOption>, value: string | null, };
 
@@ -18,7 +18,13 @@ export type ItemFact = { label: string, value: string, };
 
 export type LinearTeam = { key: string, name: string, };
 
+export type NewItem = { externalId: string, title: string, detail: string, statusId: string, project: string | null, joins: string | null, };
+
+export type NewItems = { items: Array<NewItem>, skipped: Array<SkippedStatus>, };
+
 export type Provider = "orca" | "linear" | "github" | "link";
+
+export type SkippedStatus = { status: string, count: number, };
 
 export type StatusMapping = { externalStatus: string, label: string, examples: string, statusId: string | null, };
 

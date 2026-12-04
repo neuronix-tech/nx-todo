@@ -25,8 +25,8 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     settings: [
       {
         key: "createTasks",
-        label: "Create tasks",
-        hint: "A new worktree on your Orca board becomes a task here.",
+        label: "Add new ones automatically",
+        hint: "Worktrees created from then on become tasks without asking.",
       },
       {
         key: "removeTasks",
@@ -59,8 +59,8 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     settings: [
       {
         key: "createTasks",
-        label: "Create tasks",
-        hint: "An issue assigned to you becomes a task here.",
+        label: "Add new ones automatically",
+        hint: "Issues assigned to you from then on become tasks without asking.",
       },
       {
         key: "assignProject",
@@ -93,8 +93,8 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
     settings: [
       {
         key: "createTasks",
-        label: "Create tasks",
-        hint: "A pull request that needs your review, or that you opened, becomes a task here.",
+        label: "Add new ones automatically",
+        hint: "Pull requests you open or must review from then on become tasks without asking.",
       },
       {
         key: "assignProject",

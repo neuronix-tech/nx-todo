@@ -16,14 +16,17 @@ use crate::{
     features::{
         automations::models::trigger_kind::TriggerKind,
         integrations::{
-            models::{provider::Provider, sync_settings::SyncSettings},
-            repository::{
-                ignored_items::list_ignored,
-                status_mappings::{add_default_mapping, list_mappings},
+            models::{
+                new_items::{NewItem, NewItems, count_skipped},
+                provider::Provider,
+                sync_settings::SyncSettings,
             },
+            repository::status_mappings::{add_default_mapping, list_mappings},
             services::{
                 follow_description::follow_description,
                 import_task::{ImportedTask, import_task},
+                intake::Intake,
+                list_known::list_known,
             },
         },
         resources::{
@@ -37,27 +40,32 @@ const PROVIDER: Provider = Provider::Linear;
 
 pub async fn sync_issues(context: &AppContext, settings: &SyncSettings) -> AppResult<()> {
     let issues = Issue::list_assigned(context).await?;
+    let mut intake = Intake::open(context, PROVIDER).await?;
     let mappings = read_mappings(context, &issues).await?;
     let mut known: HashMap<String, Resource> = list_by_provider(&context.db, PROVIDER.key())
         .await?
         .into_iter()
         .filter_map(|resource| Some((resource.external_id.clone()?, resource)))
         .collect();
-    let ignored = list_ignored(&context.db, PROVIDER.key()).await?;
-    let is_first_import = known.is_empty();
 
     for issue in &issues {
         let status_id = mappings.get(&issue.state.name).and_then(Option::as_deref);
         if let Some(resource) = known.remove(&issue.identifier) {
             refresh_issue(context, settings, &resource, issue, status_id).await?;
         } else if let Some(status_id) = status_id
-            && settings.create_tasks
             && !is_closed(&issue.state.kind)
-            && !ignored.contains(&issue.identifier)
+            && intake.accepts(&issue.identifier)
         {
-            import_issue(context, settings, issue, status_id, is_first_import).await?;
+            let task_id = import_issue(context, settings, issue, status_id).await?;
+            context.publish(DomainEvent::new(
+                TriggerKind::LinearIssueAssigned,
+                &task_id,
+                None,
+                &Actor::Integration(PROVIDER),
+            ));
         }
     }
+    intake.close(context).await?;
     refresh_unlisted(context, settings, known, &mappings).await?;
 
     let teams: BTreeSet<&str> = issues.iter().map(|issue| issue.team.key.as_str()).collect();
@@ -67,6 +75,54 @@ pub async fn sync_issues(context: &AppContext, settings: &SyncSettings) -> AppRe
             .map(|team| read_team_states(context, team)),
     )
     .await?;
+    Ok(())
+}
+
+pub async fn list_new_issues(context: &AppContext, settings: &SyncSettings) -> AppResult<NewItems> {
+    let issues = Issue::list_assigned(context).await?;
+    let mappings = read_mappings(context, &issues).await?;
+    let known = list_known(context, PROVIDER).await?;
+    let mut items = Vec::new();
+    let mut skipped = Vec::new();
+    for issue in issues
+        .iter()
+        .filter(|issue| !known.contains(&issue.identifier) && !is_closed(&issue.state.kind))
+    {
+        let Some(Some(status_id)) = mappings.get(&issue.state.name) else {
+            skipped.push(issue.state.name.as_str());
+            continue;
+        };
+        items.push(NewItem {
+            external_id: issue.identifier.clone(),
+            title: issue.title.clone(),
+            detail: issue.identifier.clone(),
+            status_id: status_id.clone(),
+            project: settings.assign_project.then(|| issue.team.name.clone()),
+            joins: None,
+        });
+    }
+    Ok(NewItems {
+        items,
+        skipped: count_skipped(skipped),
+    })
+}
+
+pub async fn import_issues(
+    context: &AppContext,
+    settings: &SyncSettings,
+    ids: &[String],
+) -> AppResult<()> {
+    let issues = Issue::list_assigned(context).await?;
+    let mappings = read_mappings(context, &issues).await?;
+    let known = list_known(context, PROVIDER).await?;
+    for issue in issues
+        .iter()
+        .filter(|issue| ids.contains(&issue.identifier) && !known.contains(&issue.identifier))
+    {
+        if let Some(Some(status_id)) = mappings.get(&issue.state.name) {
+            import_issue(context, settings, issue, status_id).await?;
+        }
+    }
     Ok(())
 }
 
@@ -117,8 +173,7 @@ async fn import_issue(
     settings: &SyncSettings,
     issue: &Issue,
     status_id: &str,
-    is_first_import: bool,
-) -> AppResult<()> {
+) -> AppResult<String> {
     let imported = ImportedTask {
         title: issue.title.clone(),
         status_id: status_id.to_owned(),
@@ -147,14 +202,6 @@ async fn import_issue(
         issue.description(),
     )
     .await?;
-    if !is_first_import {
-        context.publish(DomainEvent::new(
-            TriggerKind::LinearIssueAssigned,
-            &task_id,
-            None,
-            &Actor::Integration(PROVIDER),
-        ));
-    }
     context.notify_data_changed();
-    Ok(())
+    Ok(task_id)
 }

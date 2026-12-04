@@ -6,7 +6,7 @@ use serde_json::Value;
 use super::{
     issue::Issue,
     issue_actions::{list_issue_actions, read_issue_details, run_issue_action},
-    sync_issues::sync_issues,
+    sync_issues::{import_issues, list_new_issues, sync_issues},
     team_states::{default_status, read_team_states},
 };
 use crate::{
@@ -16,7 +16,8 @@ use crate::{
             models::{
                 available_item::AvailableItem, external_status::ExternalStatus,
                 integration::Integration, item_action::ItemAction, item_details::ItemDetails,
-                item_snapshot::ItemSnapshot, provider::Provider, sync_settings::SyncSettings,
+                item_snapshot::ItemSnapshot, new_items::NewItems, provider::Provider,
+                sync_settings::SyncSettings,
             },
             repository::status_mappings::list_mappings,
         },
@@ -38,7 +39,7 @@ impl Integration for LinearIntegration {
 
     fn default_settings(&self) -> SyncSettings {
         SyncSettings {
-            create_tasks: true,
+            create_tasks: false,
             remove_tasks: false,
             assign_project: true,
             import_labels: true,
@@ -54,6 +55,19 @@ impl Integration for LinearIntegration {
 
     async fn sync(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<()> {
         sync_issues(context, settings).await
+    }
+
+    async fn list_new(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<NewItems> {
+        list_new_issues(context, settings).await
+    }
+
+    async fn import(
+        &self,
+        context: &AppContext,
+        settings: &SyncSettings,
+        ids: &[String],
+    ) -> AppResult<()> {
+        import_issues(context, settings, ids).await
     }
 
     async fn search_items(

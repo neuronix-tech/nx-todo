@@ -1,4 +1,4 @@
-use std::{fs, os::unix::fs::PermissionsExt};
+use std::{collections::BTreeSet, fs, os::unix::fs::PermissionsExt};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
@@ -12,7 +12,7 @@ use crate::{
     features::{
         integrations::{
             models::provider::Provider,
-            repository::integrations::save_integration,
+            repository::{integrations::save_integration, waiting_items::save_waiting},
             services::{
                 push_pending_statuses::push_pending_statuses, registry::find_integration,
                 sync_integration::sync_integration,
@@ -99,10 +99,14 @@ impl Workspace {
     pub async fn enable(&self, provider: Provider, push_status: bool) {
         let integration = find_integration(provider.key()).expect("the integration");
         let mut settings = integration.default_settings();
+        settings.create_tasks = true;
         settings.push_status = push_status;
         save_integration(&self.context.db, provider, true, &settings)
             .await
             .expect("it is enabled");
+        save_waiting(&self.context.db, provider, &BTreeSet::new())
+            .await
+            .expect("nothing waits");
     }
 
     pub async fn sync(&self, provider: Provider) {

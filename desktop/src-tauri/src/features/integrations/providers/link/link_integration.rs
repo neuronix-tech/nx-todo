@@ -14,6 +14,7 @@ use crate::{
             item_action::ItemAction,
             item_details::{ItemDetails, ItemFact},
             item_snapshot::ItemSnapshot,
+            new_items::NewItems,
             provider::Provider,
             sync_settings::SyncSettings,
         },
@@ -48,6 +49,23 @@ impl Integration for LinkIntegration {
     }
 
     async fn sync(&self, _context: &AppContext, _settings: &SyncSettings) -> AppResult<()> {
+        Ok(())
+    }
+
+    async fn list_new(
+        &self,
+        _context: &AppContext,
+        _settings: &SyncSettings,
+    ) -> AppResult<NewItems> {
+        Ok(NewItems::default())
+    }
+
+    async fn import(
+        &self,
+        _context: &AppContext,
+        _settings: &SyncSettings,
+        _ids: &[String],
+    ) -> AppResult<()> {
         Ok(())
     }
 

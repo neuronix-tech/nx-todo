@@ -15,6 +15,7 @@ function syncLabel(integration: IntegrationOverview): string {
   if (integration.isBuiltIn) return "Ready"
   if (integration.lastError) return integration.lastError
   if (!integration.lastSyncedAt) return "Syncing..."
+  if (integration.newItems > 0) return `${integration.newItems} new to review`
   return `Synced ${formatRelativeTime(integration.lastSyncedAt)}`
 }
 
@@ -56,7 +57,7 @@ export function IntegrationCard({
             render={<Link to={`/integrations/${integration.provider}`} />}
             nativeButton={false}
           >
-            Configure
+            {integration.newItems > 0 ? "Review" : "Configure"}
           </Button>
         )}
       </div>

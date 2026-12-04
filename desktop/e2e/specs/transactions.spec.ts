@@ -113,5 +113,5 @@ test("filters, sorts and clears by writing it", async ({ app }) => {
 
 test("connects an app by writing it", async ({ app }) => {
   await run(app, "connect github")
-  await expect(app.getByText("GitHub connected.")).toBeVisible()
+  await expect(app.getByRole("region", { name: "GitHub" })).toBeVisible()
 })

@@ -1,15 +1,30 @@
 # Integrations
 
-Orca, Linear and GitHub turn their items into tasks and keep both sides equal. Linear is
+Orca, Linear and GitHub turn the items you choose into tasks and keep both sides equal. Linear is
 read through Orca's connection and GitHub through the `gh` command, so none needs a key.
 
-## What becomes a task
+## Adding items
 
-| Application | Items | Checked every |
-| --- | --- | --- |
-| Orca | Worktrees on the board, except those of bots | 5 seconds |
-| Linear | Open issues assigned to you | Minute |
-| GitHub | Open pull requests that you opened or must review | 2 minutes |
+Connecting an application adds nothing. It opens the page of that application, where
+"Sync now" shows what would be added, what would join a task that exists, what is left out
+and what changes on the other side. It follows the settings and statuses below it. Each item
+can be unchecked, and `⌘Enter` adds the rest. `OR03`, `LI03` and `GH03` add everything new
+from search.
+
+Later items wait there too, and the integration shows how many. "Add new ones
+automatically" starts off. When it is on, only items that arrive later are added: connecting
+again, or changing a setting or a status, leaves what exists waiting for review.
+
+"Remove" deletes the added tasks that nobody changed, after saving a backup. Tasks that were
+moved, planned, tagged or written in stay. The removed ones can be added again.
+
+## What can become a task
+
+| Application | Items                                             | Checked every |
+| ----------- | ------------------------------------------------- | ------------- |
+| Orca        | Worktrees on the board, except those of bots      | 5 seconds     |
+| Linear      | Open issues assigned to you                       | Minute        |
+| GitHub      | Open pull requests that you opened or must review | 2 minutes     |
 
 Each external status matches a status here, or is not imported. Orca does not share the
 names of custom columns, so they can be named in its settings.
@@ -19,16 +34,16 @@ the task with its branch, or with the Linear issue named in its branch.
 
 ## Changes
 
-| Change | Result |
-| --- | --- |
-| The item moves in its application | The task moves |
-| The task moves | The worktree or issue moves, when that direction is on |
-| The priority, due date or labels change in Linear | The task takes them |
-| The description changes in Linear or GitHub | The task takes it, unless it was edited here |
-| A pull request is merged or closed | The task moves |
-| A worktree is deleted | Its task is deleted, unless it has its own text, subtasks or other links |
+| Change                                            | Result                                                                   |
+| ------------------------------------------------- | ------------------------------------------------------------------------ |
+| The item moves in its application                 | The task moves                                                           |
+| The task moves                                    | The worktree or issue moves, when that direction is on                   |
+| The priority, due date or labels change in Linear | The task takes them                                                      |
+| The description changes in Linear or GitHub       | The task takes it, unless it was edited here                             |
+| A pull request is merged or closed                | The task moves                                                           |
+| A worktree is deleted                             | Its task is deleted, unless it has its own text, subtasks or other links |
 
-Connecting an application only reads. "nx-todo → Linear" starts off, because a team sees
+"nx-todo → Linear" starts off, because a team sees
 those changes. Changes to send are saved first and retried up to ten times.
 
 ## Attaching
@@ -39,11 +54,11 @@ integration that is always ready, for pages, files, folders and chats.
 
 ## What can be done with an item
 
-| Item | Actions |
-| --- | --- |
-| Linear issue | `LI04` Status, `LI05` Priority, `LI06` Due date, `LI07` Comment |
-| Orca worktree | `OR04` Column, `OR05` Comment |
-| GitHub pull request | `GH07` Comment, `GH08` Approve |
+| Item                | Actions                                                         |
+| ------------------- | --------------------------------------------------------------- |
+| Linear issue        | `LI04` Status, `LI05` Priority, `LI06` Due date, `LI07` Comment |
+| Orca worktree       | `OR04` Column, `OR05` Comment                                   |
+| GitHub pull request | `GH07` Comment, `GH08` Approve                                  |
 
 They are on the task page, in `⌘K` with their code, and as steps of an automation. Each
 integration declares its own, and those of a disconnected one disappear. The task page also

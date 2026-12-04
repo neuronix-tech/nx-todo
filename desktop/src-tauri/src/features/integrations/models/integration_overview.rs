@@ -10,6 +10,7 @@ pub struct IntegrationOverview {
     pub provider: Provider,
     pub is_enabled: bool,
     pub is_built_in: bool,
+    pub new_items: usize,
     pub settings: SyncSettings,
     pub mappings: Vec<StatusMapping>,
     pub last_synced_at: Option<String>,
