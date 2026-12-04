@@ -33,7 +33,7 @@ export function TaskContent({ task }: { task: Task }) {
       tabIndex={-1}
       className="min-h-0 flex-1 overflow-y-auto outline-none"
     >
-      <div className="mx-auto flex w-full max-w-5xl items-start gap-10 px-8 py-8">
+      <div className="flex w-full items-start gap-10 px-8 py-8">
         <article className="flex min-w-0 flex-1 flex-col gap-8">
           <div ref={description} className="flex flex-col gap-4">
             <TaskTitle task={task} onSubmit={focusDescription} />
