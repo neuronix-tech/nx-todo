@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react"
 import { useTaskText } from "@/features/tasks/queries/use-task-text"
 import type { Task } from "@/types/bindings/tasks"
 
+import { TaskProjectIcon } from "@/features/tasks/components/badges/task-project-icon"
 import { OtherDescription } from "@/features/tasks/components/detail/other-description"
 import { TaskActivity } from "@/features/tasks/components/detail/task-activity"
 import { TaskLinks } from "@/features/tasks/components/detail/task-links"
@@ -36,7 +37,10 @@ export function TaskContent({ task }: { task: Task }) {
       <div className="flex w-full items-start gap-10 px-8 py-8">
         <article className="flex min-w-0 flex-1 flex-col gap-8">
           <div ref={description} className="flex flex-col gap-4">
-            <TaskTitle task={task} onSubmit={focusDescription} />
+            <div className="flex items-start gap-2.5">
+              <TaskProjectIcon task={task} className="mt-1 size-5" />
+              <TaskTitle task={task} onSubmit={focusDescription} />
+            </div>
             {text?.otherDescription && (
               <OtherDescription task={task} other={text.otherDescription} />
             )}

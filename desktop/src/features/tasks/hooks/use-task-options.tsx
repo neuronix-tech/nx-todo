@@ -3,6 +3,7 @@ import { taskCode } from "@/features/tasks/utils/task-code"
 
 import type { PickerOption } from "@/components/forms/option-list"
 import { PriorityIcon } from "@/features/tasks/components/badges/priority-icon"
+import { TaskProjectIcon } from "@/features/tasks/components/badges/task-project-icon"
 
 export function useTaskOptions(taskId: string | null): PickerOption[] {
   const { data: tasks = [] } = useTasks()
@@ -11,6 +12,11 @@ export function useTaskOptions(taskId: string | null): PickerOption[] {
     .map((task) => ({
       value: task.id,
       label: `${taskCode(task)} ${task.title}`,
-      icon: <PriorityIcon priority={task.priority} />,
+      icon: (
+        <TaskProjectIcon
+          task={task}
+          fallback={<PriorityIcon priority={task.priority} />}
+        />
+      ),
     }))
 }

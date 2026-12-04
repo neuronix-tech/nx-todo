@@ -11,6 +11,7 @@ import { TruncatedText } from "@/components/data-display/truncated-text"
 import { TagBadge } from "@/features/tags/components/badges/tag-badge"
 import { DueDateBadge } from "@/features/tasks/components/badges/due-date-badge"
 import { PriorityIcon } from "@/features/tasks/components/badges/priority-icon"
+import { TaskProjectIcon } from "@/features/tasks/components/badges/task-project-icon"
 
 interface TaskCellProps {
   task: Task
@@ -50,7 +51,12 @@ export function TaskCell({ task, columnId }: TaskCellProps) {
         </>
       )
     case "project":
-      return <TruncatedText text={project?.name ?? ""} />
+      return (
+        <>
+          <TaskProjectIcon task={task} />
+          <TruncatedText text={project?.name ?? ""} />
+        </>
+      )
     case "tags":
       return tags
         .filter((tag) => task.tagIds.includes(tag.id))

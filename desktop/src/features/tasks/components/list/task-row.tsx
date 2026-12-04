@@ -10,6 +10,7 @@ import { TagBadge } from "@/features/tags/components/badges/tag-badge"
 import { BlockedBadge } from "@/features/tasks/components/badges/blocked-badge"
 import { DueDateBadge } from "@/features/tasks/components/badges/due-date-badge"
 import { PriorityIcon } from "@/features/tasks/components/badges/priority-icon"
+import { TaskProjectIcon } from "@/features/tasks/components/badges/task-project-icon"
 
 const VISIBLE_RESOURCES = 2
 
@@ -51,7 +52,8 @@ export function TaskRow({ task, isDone, isFocused }: TaskRowProps) {
             <ResourceChip resource={resource} taskTitle={task.title} />
           </div>
         ))}
-        <div className="flex w-28 text-muted-foreground">
+        <div className="flex w-28 items-center gap-1.5 text-muted-foreground">
+          <TaskProjectIcon task={task} />
           {project && <TruncatedText text={project.name} />}
         </div>
         <div className="w-24">

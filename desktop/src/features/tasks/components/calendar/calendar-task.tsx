@@ -13,6 +13,7 @@ import type { Task } from "@/types/bindings/tasks"
 
 import { ToneDot } from "@/components/data-display/tone-dot"
 import { TruncatedText } from "@/components/data-display/truncated-text"
+import { TaskProjectIcon } from "@/features/tasks/components/badges/task-project-icon"
 import { TaskContextMenu } from "@/features/tasks/components/menus/task-context-menu"
 
 export function CalendarTask({ task }: { task: Task }) {
@@ -49,6 +50,7 @@ export function CalendarTask({ task }: { task: Task }) {
         {...listeners}
       >
         <ToneDot color={status?.color ?? "zinc"} className="size-1.5" />
+        <TaskProjectIcon task={task} className="size-3" />
         <TruncatedText text={task.title} />
         {level !== "later" && (
           <LevelIcon
