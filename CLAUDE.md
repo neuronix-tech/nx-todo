@@ -1,8 +1,17 @@
 # nx-todo
 
 A personal command center: one board with everything you work on, where each
-task opens the real thing (a worktree, an issue, a chat, a file). It runs on
-your Mac, keeps its data there, and is built to be fast.
+task opens the real thing (a worktree, an issue, a chat, a file).
+
+**This is a local-first project, like Orca.** The application and its data live on
+the user's Mac. Every change respects this:
+
+- The database on the Mac is the source of truth. There is no nx-todo server, cloud
+  or account.
+- Everything works without internet, except what talks to a connected application.
+- The interface reads and writes local data first. Syncing happens in the background.
+- Data leaves the Mac only for an application the user connected.
+- A future server or mobile app is optional. The desktop application never needs it.
 
 This root holds independent projects, each in its own folder with its own
 `package.json` and `CLAUDE.md`. Read the one for the project you are changing.
