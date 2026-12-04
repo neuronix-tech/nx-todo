@@ -9,6 +9,6 @@ export type ViewConfig = { filters: ViewFilters, layout: ViewLayout, sort: ViewS
 
 export type ViewFilters = { statusIds: Array<string>, priorities: Array<Priority>, tagIds: Array<string>, projectIds: Array<string>, sources: Array<TaskSource>, due: Array<DueFilter>, };
 
-export type ViewLayout = "board" | "list";
+export type ViewLayout = "board" | "list" | "table" | "calendar";
 
 export type ViewSort = "manual" | "priority" | "dueDate" | "newest";

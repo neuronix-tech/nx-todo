@@ -21,7 +21,7 @@ export function IntegrationsPage() {
           description="Their items become tasks and stay up to date in both places."
         >
           <DataLoading isLoading={isLoading}>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-3">
               {integrations.map((integration) => (
                 <IntegrationCard
                   key={integration.provider}

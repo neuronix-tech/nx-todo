@@ -24,6 +24,8 @@ pub struct Task {
     #[sqlx(skip)]
     pub tag_ids: Vec<String>,
     #[sqlx(skip)]
+    pub blocker_ids: Vec<String>,
+    #[sqlx(skip)]
     pub subtasks: Vec<Subtask>,
     #[sqlx(skip)]
     pub resources: Vec<Resource>,

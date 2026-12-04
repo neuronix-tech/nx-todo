@@ -2,7 +2,10 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 
-use super::{provider::Provider, sync_settings::SyncSettings};
+use super::{
+    available_item::AvailableItem, item_snapshot::ItemSnapshot, provider::Provider,
+    sync_settings::SyncSettings,
+};
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
     features::resources::models::resource::Resource,
@@ -19,6 +22,10 @@ pub trait Integration: Send + Sync {
     async fn check_connection(&self, context: &AppContext) -> AppResult<()>;
 
     async fn sync(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<()>;
+
+    async fn list_items(&self, context: &AppContext) -> AppResult<Vec<AvailableItem>>;
+
+    async fn read_item(&self, context: &AppContext, external_id: &str) -> AppResult<ItemSnapshot>;
 
     async fn push_status(
         &self,

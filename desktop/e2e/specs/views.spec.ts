@@ -1,0 +1,44 @@
+import { format } from "date-fns"
+
+import { card, dragTo, expect, test } from "../support/app"
+
+test("changes between the four layouts", async ({ app }) => {
+  for (const layout of ["List", "Table", "Calendar", "Board"]) {
+    await app.keyboard.press("v")
+    await expect(
+      app.getByRole("button", { name: layout, exact: true })
+    ).toHaveAttribute("aria-pressed", "true")
+  }
+})
+
+test("sorts the table and edits a cell", async ({ app }) => {
+  await app.getByRole("button", { name: "Table", exact: true }).click()
+  await app.getByRole("columnheader").first().getByRole("button").click()
+  const first = app.getByRole("row").nth(1)
+  await expect(first).toContainText("Fix login")
+  await app.getByRole("button", { name: "Priority: Fix login" }).click()
+  await app.getByRole("option", { name: "Urgent" }).click()
+  await expect(first).toContainText("Urgent")
+})
+
+test("schedules a task by dragging it to a day", async ({ app }) => {
+  await app.getByRole("button", { name: "Calendar", exact: true }).click()
+  const today = app.getByLabel(new Date().toDateString())
+  await dragTo(app, card(app, "Review design"), today)
+  await expect(today).toContainText("Review design")
+  const dueDate = await app.evaluate(
+    "window.board.tasks.find((task) => task.id === 'b').dueDate"
+  )
+  expect(dueDate).toBe(format(new Date(), "yyyy-MM-dd"))
+})
+
+test("combines filters and offers to clear them", async ({ app }) => {
+  await app.getByRole("button", { name: /^High/ }).click()
+  await expect(card(app, "Send proposal")).toHaveCount(0)
+  await app
+    .getByRole("button", { name: /^In progress/ })
+    .first()
+    .click()
+  await app.getByRole("button", { name: "Clear filters" }).last().click()
+  await expect(card(app, "Send proposal")).toBeVisible()
+})

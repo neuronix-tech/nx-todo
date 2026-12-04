@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type ReactNode } from "react"
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -37,6 +37,7 @@ export function OptionPicker({
   onChange,
   onCreate,
 }: OptionPickerProps) {
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const [isOpen, setOpen] = useState(false)
   const [initialSearch, setInitialSearch] = useState("")
 
@@ -49,6 +50,7 @@ export function OptionPicker({
     if (!isMultiple) {
       onChange([value])
       handleOpenChange(false)
+      triggerRef.current?.focus()
       return
     }
     onChange(
@@ -79,6 +81,7 @@ export function OptionPicker({
       <PopoverTrigger
         render={
           <Button
+            ref={triggerRef}
             type="button"
             variant={variant}
             size="sm"

@@ -7,7 +7,11 @@ export type ValueKind =
   | "tag"
   | "source"
   | "repository"
+  | "team"
+  | "script"
   | "linearStatus"
+
+export type ListValueKind = Exclude<ValueKind, "script">
 
 interface StepDetail<Kind extends string> {
   kind: Kind
@@ -33,6 +37,8 @@ export const ACTIONS: StepDetail<Action["kind"]>[] = [
     label: "Create worktree in",
     valueKind: "repository",
   },
+  { kind: "createIssue", label: "Create issue in", valueKind: "team" },
+  { kind: "runScript", label: "Run command", valueKind: "script" },
   { kind: "openLinks", label: "Open its links", valueKind: null },
   { kind: "notify", label: "Notify me", valueKind: null },
 ]

@@ -22,6 +22,8 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
       - run: npm ci
       - run: npm run check:interface
+      - run: npx playwright install --with-deps webkit
+      - run: npm run test:e2e
 
   changes:
     runs-on: ubuntu-latest

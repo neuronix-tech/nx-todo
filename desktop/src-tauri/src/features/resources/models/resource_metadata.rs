@@ -14,4 +14,5 @@ pub struct ResourceMetadata {
     pub scope: Option<String>,
     pub priority: Option<String>,
     pub due_date: Option<String>,
+    pub labels: Vec<String>,
 }

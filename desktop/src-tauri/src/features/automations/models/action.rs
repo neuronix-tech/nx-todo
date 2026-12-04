@@ -12,6 +12,8 @@ pub enum Action {
     SetProject(String),
     AddTag(String),
     CreateWorktree(String),
+    CreateIssue(String),
+    RunScript(String),
     OpenLinks,
     Notify,
 }

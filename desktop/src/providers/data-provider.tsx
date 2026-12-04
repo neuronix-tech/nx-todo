@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { listen } from "@tauri-apps/api/event"
 
+const EXTERNAL_KEY = "external"
 const DATA_CHANGED_EVENT = "data-changed"
 
 const queryClient = new QueryClient({
@@ -18,7 +19,9 @@ const queryClient = new QueryClient({
 export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const subscription = listen(DATA_CHANGED_EVENT, () => {
-      void queryClient.invalidateQueries()
+      void queryClient.invalidateQueries({
+        predicate: (query) => query.queryKey[0] !== EXTERNAL_KEY,
+      })
     })
     return () => {
       void subscription.then((unsubscribe) => unsubscribe())

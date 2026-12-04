@@ -4,6 +4,7 @@ use crate::{
         context::app_context::AppContext, errors::app_error::AppResult, events::actor::Actor,
         events::domain_event::DomainEvent,
     },
+    features::tasks::repository::read_tasks::get_task,
     features::{
         automations::models::trigger_kind::TriggerKind,
         integrations::{
@@ -11,6 +12,7 @@ use crate::{
             services::pull_status::pull_status,
         },
         resources::{models::resource::Resource, repository::update_resource::refresh_resource},
+        tags::repository::find_or_create_tag::find_or_create_tag,
         tasks::{
             models::{priority::Priority, task_change::TaskChange},
             services::change_task::change_task,
@@ -55,6 +57,9 @@ pub async fn refresh_issue(
             let change = TaskChange::DueDate(issue.due_date.clone());
             change_task(context, &resource.task_id, &change, &ACTOR).await?;
         }
+        if settings.import_labels && resource.metadata.labels != metadata.labels {
+            update_labels(context, resource, &metadata.labels).await?;
+        }
         if has_new_status {
             context.publish(DomainEvent::new(
                 TriggerKind::LinearStatusChanged,
@@ -84,4 +89,22 @@ async fn is_live(context: &AppContext, task_id: &str) -> AppResult<bool> {
     .bind(task_id)
     .fetch_one(&context.db)
     .await?)
+}
+
+async fn update_labels(
+    context: &AppContext,
+    resource: &Resource,
+    labels: &[String],
+) -> AppResult<()> {
+    let task = get_task(&context.db, &resource.task_id).await?;
+    let mut tag_ids = task.tag_ids;
+    for label in resource.metadata.labels.iter().chain(labels) {
+        let tag = find_or_create_tag(&context.db, label).await?;
+        tag_ids.retain(|id| *id != tag.id);
+        if labels.contains(label) {
+            tag_ids.push(tag.id);
+        }
+    }
+    let change = TaskChange::TagIds(tag_ids);
+    change_task(context, &resource.task_id, &change, &ACTOR).await
 }

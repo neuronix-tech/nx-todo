@@ -16,5 +16,7 @@ export function invertTaskChange(task: Task, change: TaskChange): TaskChange {
       return { field: "dueDate", value: task.dueDate }
     case "tagIds":
       return { field: "tagIds", value: task.tagIds }
+    case "blockerIds":
+      return { field: "blockerIds", value: task.blockerIds }
   }
 }

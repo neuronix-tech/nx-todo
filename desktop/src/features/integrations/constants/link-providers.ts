@@ -1,5 +1,4 @@
 export const LINK_PROVIDERS = [
-  "github",
   "whatsapp",
   "gmail",
   "slack",
@@ -10,5 +9,6 @@ export const LINK_PROVIDERS = [
   "chatgpt",
   "folder",
   "app",
+  "email",
   "web",
 ]

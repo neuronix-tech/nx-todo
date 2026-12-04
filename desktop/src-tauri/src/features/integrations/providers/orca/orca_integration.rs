@@ -8,11 +8,15 @@ use super::{
     worktree::Worktree,
 };
 use crate::{
-    core::{context::app_context::AppContext, errors::app_error::AppResult},
+    core::{
+        context::app_context::AppContext,
+        errors::app_error::{AppError, AppResult},
+    },
     features::{
         integrations::{
             models::{
-                integration::Integration, provider::Provider, status_mapping::StatusMapping,
+                available_item::AvailableItem, integration::Integration,
+                item_snapshot::ItemSnapshot, provider::Provider, status_mapping::StatusMapping,
                 sync_settings::SyncSettings,
             },
             repository::status_mappings::list_mappings,
@@ -38,6 +42,7 @@ impl Integration for OrcaIntegration {
             create_tasks: true,
             remove_tasks: true,
             assign_project: true,
+            import_labels: false,
             pull_status: true,
             push_status: true,
         }
@@ -49,6 +54,32 @@ impl Integration for OrcaIntegration {
 
     async fn sync(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<()> {
         sync_worktrees(context, settings).await
+    }
+
+    async fn list_items(&self, context: &AppContext) -> AppResult<Vec<AvailableItem>> {
+        Ok(Worktree::list(context)
+            .await?
+            .into_iter()
+            .map(|worktree| AvailableItem {
+                provider: Provider::Orca,
+                title: worktree.title().to_owned(),
+                external_id: worktree.worktree_id,
+                detail: worktree.repo,
+            })
+            .collect())
+    }
+
+    async fn read_item(&self, context: &AppContext, external_id: &str) -> AppResult<ItemSnapshot> {
+        let worktree = Worktree::list(context)
+            .await?
+            .into_iter()
+            .find(|worktree| worktree.worktree_id == external_id)
+            .ok_or(AppError::NotFound("The worktree"))?;
+        Ok(ItemSnapshot {
+            link: worktree.link(),
+            metadata: worktree.metadata(),
+            status: worktree.workspace_status,
+        })
     }
 
     async fn push_status(
@@ -129,6 +160,7 @@ mod tests {
     fn mapping(external_status: &str, status_id: &str) -> StatusMapping {
         StatusMapping {
             external_status: external_status.into(),
+            label: String::new(),
             examples: String::new(),
             status_id: Some(status_id.into()),
         }

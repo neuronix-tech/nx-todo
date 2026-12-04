@@ -4,6 +4,7 @@ import { APP_PAGES } from "@/config/navigation/app-pages"
 import { syncNow } from "@/features/integrations/services/sync-now"
 import { useCommandPaletteStore } from "@/features/navigation/store/command-palette-store"
 import { useOpenResource } from "@/features/resources/queries/use-open-resource"
+import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
 import { useTasks } from "@/features/tasks/queries/use-tasks"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { taskCode } from "@/features/tasks/utils/task-code"
@@ -37,6 +38,8 @@ export function CommandPalette() {
   const { mutate: openResource } = useOpenResource()
   const { mutate: sync } = useDesktopMutation(syncNow)
   const { theme, setTheme } = useThemeStore()
+  const newTaskKeys = useShortcutLabel("newTask")
+  const helpKeys = useShortcutLabel("help")
   const navigate = useNavigate()
 
   function run(action: () => void) {
@@ -57,7 +60,7 @@ export function CommandPalette() {
             <CommandItem onSelect={() => run(() => openCreate())}>
               <IconPlus />
               New task
-              <CommandShortcut>C</CommandShortcut>
+              <CommandShortcut>{newTaskKeys}</CommandShortcut>
             </CommandItem>
             <CommandItem onSelect={() => run(() => sync())}>
               <IconRefresh />
@@ -74,7 +77,7 @@ export function CommandPalette() {
             <CommandItem onSelect={() => run(() => setShortcutsOpen(true))}>
               <IconKeyboard />
               Keyboard shortcuts
-              <CommandShortcut>?</CommandShortcut>
+              <CommandShortcut>{helpKeys}</CommandShortcut>
             </CommandItem>
             {APP_PAGES.map((page) => (
               <CommandItem

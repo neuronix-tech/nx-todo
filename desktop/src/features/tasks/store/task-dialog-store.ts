@@ -3,7 +3,8 @@ import { create } from "zustand"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
 import type { NewTask } from "@/types/bindings/tasks"
 
-export type QuickPickerField = "status" | "priority" | "tags" | "project"
+export type QuickPickerField =
+  "status" | "priority" | "tags" | "project" | "dueDate" | "blockers"
 
 interface TaskDialogState {
   openTaskId: string | null

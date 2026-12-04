@@ -1,0 +1,14 @@
+use crate::features::{
+    resources::models::resource::Resource,
+    tasks::models::{task::Task, task_source::TaskSource},
+};
+
+pub fn is_mirror(task: &Task, resource: &Resource) -> bool {
+    let is_imported = task.source != TaskSource::Manual && task.source.key() == resource.provider;
+    let has_own_content = !task.description.is_empty() || !task.subtasks.is_empty();
+    let has_other_links = task.resources.iter().any(|other| {
+        let is_automatic = other.external_id.is_some() && other.external_status.is_none();
+        other.id != resource.id && !is_automatic
+    });
+    is_imported && !has_own_content && !has_other_links
+}

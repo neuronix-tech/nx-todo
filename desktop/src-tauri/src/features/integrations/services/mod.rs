@@ -1,5 +1,9 @@
+pub mod attach_item;
+pub mod claim_resource;
+pub mod create_issue;
 pub mod create_worktree;
 pub mod import_task;
+pub mod is_mirror;
 pub mod pull_status;
 pub mod push_pending_statuses;
 pub mod queue_status_push;

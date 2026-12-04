@@ -16,7 +16,7 @@ interface IntegrationDetail {
 export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
   orca: {
     label: "Orca",
-    description: "Worktrees, agents and board columns.",
+    description: "Worktrees and agents.",
     itemLabel: "Orca column",
     settings: [
       {
@@ -48,7 +48,7 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
   },
   linear: {
     label: "Linear",
-    description: "Issues assigned to you.",
+    description: "Your issues.",
     itemLabel: "Linear status",
     settings: [
       {
@@ -62,6 +62,11 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
         hint: "New tasks take the name of their Linear team as project.",
       },
       {
+        key: "importLabels",
+        label: "Import labels",
+        hint: "The labels of an issue become tags and follow it. Your own tags stay.",
+      },
+      {
         key: "pullStatus",
         label: "Linear → nx-todo",
         hint: "Changing an issue's status in Linear moves its task.",
@@ -73,9 +78,29 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
       },
     ],
   },
+  github: {
+    label: "GitHub",
+    description: "Pull requests.",
+    itemLabel: "pull request status",
+    settings: [
+      {
+        key: "createTasks",
+        label: "Create tasks",
+        hint: "A pull request that needs your review, or that you opened, becomes a task here.",
+      },
+      {
+        key: "assignProject",
+        label: "Set the project",
+        hint: "New tasks take the name of their repository as project.",
+      },
+      {
+        key: "pullStatus",
+        label: "GitHub → nx-todo",
+        hint: "Merging or closing a pull request moves its task.",
+      },
+    ],
+  },
 }
-
-export const INTEGRATION_PROVIDERS: Provider[] = ["orca", "linear"]
 
 export function isProvider(value: string | undefined): value is Provider {
   return value !== undefined && value in INTEGRATION_DETAILS

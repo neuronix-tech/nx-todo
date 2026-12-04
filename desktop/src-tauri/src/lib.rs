@@ -12,8 +12,8 @@ use crate::{
         windows::{CAPTURE_WINDOW, MAIN_WINDOW, show_main_window},
     },
     features::{
-        automations, backups, capture, integrations, preferences, projects, resources, tags, tasks,
-        views, workflow,
+        automations, backups, capture, integrations, notifications, preferences, projects,
+        resources, tags, tasks, views, workflow,
     },
 };
 
@@ -31,7 +31,6 @@ pub fn run() {
         )
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_nspanel::init())
-        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(
             tauri_plugin_window_state::Builder::new()
@@ -47,18 +46,27 @@ pub fn run() {
             backups::commands::open_backups_folder,
             backups::commands::restore_backup,
             capture::commands::close_capture,
+            integrations::commands::attach_item,
+            integrations::commands::create_task_issue,
             integrations::commands::create_task_worktree,
+            integrations::commands::list_available_items,
             integrations::commands::list_integrations,
+            integrations::commands::list_linear_teams,
             integrations::commands::list_worktree_repositories,
+            integrations::commands::rename_external_status,
             integrations::commands::save_status_mapping,
             integrations::commands::save_sync_settings,
             integrations::commands::set_integration_enabled,
             integrations::commands::sync_now,
+            notifications::commands::get_notification_access,
+            notifications::commands::open_notification_settings,
+            notifications::commands::request_notification_access,
             preferences::commands::get_preferences,
             preferences::commands::save_capture_shortcut,
             projects::commands::create_project,
             projects::commands::delete_project,
             projects::commands::list_projects,
+            projects::commands::merge_projects,
             projects::commands::rename_project,
             resources::commands::attach_link,
             resources::commands::delete_resource,

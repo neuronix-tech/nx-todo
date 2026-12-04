@@ -4,6 +4,7 @@ use async_trait::async_trait;
 use serde_json::Value;
 
 use super::{
+    issue::Issue,
     sync_issues::sync_issues,
     team_states::{default_status, read_team_states},
 };
@@ -12,7 +13,8 @@ use crate::{
     features::{
         integrations::{
             models::{
-                external_status::ExternalStatus, integration::Integration, provider::Provider,
+                available_item::AvailableItem, external_status::ExternalStatus,
+                integration::Integration, item_snapshot::ItemSnapshot, provider::Provider,
                 sync_settings::SyncSettings,
             },
             repository::status_mappings::list_mappings,
@@ -38,6 +40,7 @@ impl Integration for LinearIntegration {
             create_tasks: true,
             remove_tasks: false,
             assign_project: true,
+            import_labels: true,
             pull_status: true,
             push_status: false,
         }
@@ -50,6 +53,28 @@ impl Integration for LinearIntegration {
 
     async fn sync(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<()> {
         sync_issues(context, settings).await
+    }
+
+    async fn list_items(&self, context: &AppContext) -> AppResult<Vec<AvailableItem>> {
+        Ok(Issue::list_assigned(context)
+            .await?
+            .into_iter()
+            .map(|issue| AvailableItem {
+                provider: Provider::Linear,
+                external_id: issue.identifier.clone(),
+                title: issue.title,
+                detail: issue.identifier,
+            })
+            .collect())
+    }
+
+    async fn read_item(&self, context: &AppContext, external_id: &str) -> AppResult<ItemSnapshot> {
+        let issue = Issue::get(context, external_id).await?;
+        Ok(ItemSnapshot {
+            link: issue.link(),
+            metadata: issue.metadata(),
+            status: issue.state.name,
+        })
     }
 
     async fn push_status(

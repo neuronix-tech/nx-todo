@@ -1,6 +1,9 @@
+pub mod available_item;
 pub mod external_status;
 pub mod integration;
 pub mod integration_overview;
+pub mod item_snapshot;
+pub mod linear_team;
 pub mod provider;
 pub mod status_mapping;
 pub mod sync_settings;

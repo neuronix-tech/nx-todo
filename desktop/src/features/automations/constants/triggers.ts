@@ -3,7 +3,7 @@ import type { TriggerKind } from "@/types/bindings/automations"
 interface TriggerDetail {
   value: TriggerKind
   label: string
-  provider: "nx-todo" | "orca" | "linear"
+  provider: "nx-todo" | "orca" | "linear" | "github"
   valueKind?: "status" | "priority" | "linearStatus"
 }
 
@@ -37,6 +37,16 @@ export const TRIGGERS: TriggerDetail[] = [
     label: "Issue moves to",
     provider: "linear",
     valueKind: "linearStatus",
+  },
+  {
+    value: "githubReviewRequested",
+    label: "Review is requested",
+    provider: "github",
+  },
+  {
+    value: "githubPullRequestMerged",
+    label: "Pull request is merged",
+    provider: "github",
   },
 ]
 

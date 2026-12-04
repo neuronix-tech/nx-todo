@@ -1,11 +1,13 @@
 use crate::features::integrations::{
     models::integration::Integration,
     providers::{
+        github::github_integration::GithubIntegration,
         linear::linear_integration::LinearIntegration, orca::orca_integration::OrcaIntegration,
     },
 };
 
-static INTEGRATIONS: [&dyn Integration; 2] = [&OrcaIntegration, &LinearIntegration];
+static INTEGRATIONS: [&dyn Integration; 3] =
+    [&OrcaIntegration, &LinearIntegration, &GithubIntegration];
 
 pub fn integrations() -> &'static [&'static dyn Integration] {
     &INTEGRATIONS

@@ -1,33 +1,40 @@
 # Integrations
 
-Orca and Linear turn their items into tasks and keep both sides equal. Linear is read
-through Orca's own connection, so neither needs a key.
+Orca, Linear and GitHub turn their items into tasks and keep both sides equal. Linear is
+read through Orca's connection and GitHub through the `gh` command, so none needs a key.
 
 ## What becomes a task
 
-- **Orca:** each worktree on the board, except those of bots. Checked every 5 seconds.
-- **Linear:** each open issue assigned to you. Checked every minute.
+| Application | Items | Checked every |
+| --- | --- | --- |
+| Orca | Worktrees on the board, except those of bots | 5 seconds |
+| Linear | Open issues assigned to you | Minute |
+| GitHub | Open pull requests that you opened or must review | 2 minutes |
 
-Each Orca column and Linear status matches a status here. Backlog, triage and custom
-Orca columns are not imported until they are given one.
+Each external status matches a status here, or is not imported. Orca does not share the
+names of custom columns, so they can be named in its settings.
 
-A worktree linked to an issue shares one task with it.
+The same work is one task. A worktree joins the issue it is linked to. A pull request joins
+the task with its branch, or with the Linear issue named in its branch.
 
 ## Changes
 
 | Change | Result |
 | --- | --- |
 | The item moves in its application | The task moves |
-| The task moves | The item moves, when that direction is on |
-| The priority or due date changes in Linear | The task takes it |
+| The task moves | The worktree or issue moves, when that direction is on |
+| The priority, due date or labels change in Linear | The task takes them |
+| A pull request is merged or closed | The task moves |
 | A worktree is deleted | Its task is deleted, unless it has notes, subtasks or other links |
 
-"nx-todo → Linear" starts off, because a team sees those changes.
+Connecting an application only reads. "nx-todo → Linear" starts off, because a team sees
+those changes. Changes to send are saved first and retried up to ten times.
 
-Changes to send are saved first and retried up to ten times. While one is waiting, the
-status read from that application is ignored.
+## Creating
 
-## Detaching
+"New worktree" and "New issue" in a task create them in Orca and Linear, already linked.
 
-Detaching a link from a task does not change the original. If the item still belongs on
-the board, the next check creates a task for it. Deleting the task does not.
+## Detaching and projects
+
+A detached item does not come back until it is attached again. A project can be renamed or
+merged into another, and what is imported for it keeps following it.

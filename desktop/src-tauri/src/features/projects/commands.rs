@@ -2,7 +2,7 @@ use tauri::State;
 
 use crate::{
     core::{context::app_context::SharedContext, errors::app_error::AppResult},
-    features::projects::{models::project::Project, repository},
+    features::projects::{models::project::Project, repository, services},
 };
 
 #[tauri::command]
@@ -32,6 +32,17 @@ pub async fn rename_project(
 #[tauri::command]
 pub async fn delete_project(context: State<'_, SharedContext>, id: String) -> AppResult<()> {
     repository::delete_project::delete_project(&context.db, &id).await?;
+    context.notify_data_changed();
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn merge_projects(
+    context: State<'_, SharedContext>,
+    id: String,
+    target_id: String,
+) -> AppResult<()> {
+    services::merge_projects::merge_projects(&context.db, &id, &target_id).await?;
     context.notify_data_changed();
     Ok(())
 }

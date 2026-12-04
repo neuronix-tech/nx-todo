@@ -1,23 +1,33 @@
 # Tasks
 
-A task has a title and, optionally, notes, a status, a priority, a project, tags, a
-due date, subtasks and links. Its code is `NX-` and a number that is never reused.
+A task has a title and, optionally, notes, a status, a priority, a project, tags, a due
+date, subtasks, links and other tasks that block it. Its code is `NX-` and a number that
+is never reused.
 
-## Board and list
+## Layouts
 
-Each status is a column, in the order set in Settings. Statuses with the meaning
-"Hidden" only show when they are selected in the sidebar. `V` switches to a list.
+| Layout | What it is for |
+| --- | --- |
+| Board | One column per status. Drag a task to move or order it. |
+| List | The same tasks in rows, grouped by status |
+| Table | One column per property. Click a header to sort and a cell to change it. |
+| Calendar | Tasks on their due date. Drag one to another day, or to "No due date". |
 
-Tasks keep the order in which they are dragged. Other sort orders only change how
-they are shown.
+`V` changes between them. Statuses with the meaning "Hidden" only show when they are
+selected in the sidebar.
 
 ## Creating
 
 `C` opens the form with the filters already applied as values. `Tab` moves between
-properties, any letter opens the one in focus, and `Enter` creates the task. The
-quick capture shortcut opens the same form above any application.
+properties, any letter opens the one in focus, and `Enter` creates the task. The quick
+capture shortcut opens the same form above any application.
+
+## Blocked tasks
+
+A task shows "Blocked" while any of the tasks it waits for is unfinished. Two tasks cannot
+wait for each other, directly or through others.
 
 ## Undo
 
-`⌘Z` reverts the latest changes, moves and deletions, up to 30, until the
-application closes. Deleted tasks stay in the database.
+`⌘Z` reverts the latest changes, moves and deletions, up to 30, until the application
+closes. Deleted tasks stay in the database.

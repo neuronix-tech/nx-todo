@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import { TruncatedText } from "@/components/data-display/truncated-text"
 import { Hint } from "@/components/feedback/hint"
 import { Button } from "@/components/ui/button"
-import { IconPencil, IconTrash } from "@tabler/icons-react"
+import { IconArrowMerge, IconPencil, IconTrash } from "@tabler/icons-react"
 
 interface EditableListItemProps {
   icon: ReactNode
@@ -11,6 +11,7 @@ interface EditableListItemProps {
   itemLabel: string
   leading?: ReactNode
   onEdit: () => void
+  onMerge?: () => void
   onDelete?: () => void
 }
 
@@ -24,6 +25,7 @@ function EditableListItem({
   itemLabel,
   leading,
   onEdit,
+  onMerge,
   onDelete,
 }: EditableListItemProps) {
   return (
@@ -41,6 +43,18 @@ function EditableListItem({
           <IconPencil />
         </Button>
       </Hint>
+      {onMerge && (
+        <Hint label={`Merge ${itemLabel}`}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Merge ${name}`}
+            onClick={onMerge}
+          >
+            <IconArrowMerge />
+          </Button>
+        </Hint>
+      )}
       {onDelete && (
         <Hint label={`Delete ${itemLabel}`}>
           <Button

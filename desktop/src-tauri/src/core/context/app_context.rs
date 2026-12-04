@@ -4,29 +4,30 @@ use sqlx::SqlitePool;
 use tokio::sync::{Mutex, Notify, mpsc};
 
 use crate::{
-    core::events::domain_event::DomainEvent, features::integrations::transport::orca_cli::OrcaCli,
+    core::events::domain_event::DomainEvent,
+    features::integrations::{
+        models::provider::Provider,
+        transport::{github_cli::GithubCli, orca_cli::OrcaCli},
+    },
 };
+
+pub struct ContextReceivers {
+    pub events: mpsc::UnboundedReceiver<DomainEvent>,
+    pub opened_tasks: mpsc::UnboundedReceiver<String>,
+    pub sync_requests: mpsc::UnboundedReceiver<Provider>,
+}
 
 pub struct AppContext {
     pub db: SqlitePool,
     pub data_dir: PathBuf,
     pub orca: OrcaCli,
+    pub github: GithubCli,
     pub data_changed: Notify,
-    pub sync_requested: Notify,
     pub outbox_changed: Notify,
     pub sync_lock: Mutex<()>,
+    pub opened_tasks: mpsc::UnboundedSender<String>,
     events: mpsc::UnboundedSender<DomainEvent>,
-    notifications: mpsc::UnboundedSender<Notification>,
-}
-
-pub struct Notification {
-    pub title: String,
-    pub body: String,
-}
-
-pub struct ContextReceivers {
-    pub events: mpsc::UnboundedReceiver<DomainEvent>,
-    pub notifications: mpsc::UnboundedReceiver<Notification>,
+    sync_requests: mpsc::UnboundedSender<Provider>,
 }
 
 pub type SharedContext = Arc<AppContext>;
@@ -36,23 +37,27 @@ impl AppContext {
         db: SqlitePool,
         data_dir: PathBuf,
         orca: OrcaCli,
+        github: GithubCli,
     ) -> (SharedContext, ContextReceivers) {
         let (events, event_receiver) = mpsc::unbounded_channel();
-        let (notifications, notification_receiver) = mpsc::unbounded_channel();
+        let (opened_tasks, opened_task_receiver) = mpsc::unbounded_channel();
+        let (sync_requests, sync_request_receiver) = mpsc::unbounded_channel();
         let context = Arc::new(Self {
             db,
             data_dir,
             orca,
+            github,
             data_changed: Notify::new(),
-            sync_requested: Notify::new(),
             outbox_changed: Notify::new(),
             sync_lock: Mutex::new(()),
+            opened_tasks,
             events,
-            notifications,
+            sync_requests,
         });
         let receivers = ContextReceivers {
             events: event_receiver,
-            notifications: notification_receiver,
+            opened_tasks: opened_task_receiver,
+            sync_requests: sync_request_receiver,
         };
         (context, receivers)
     }
@@ -63,13 +68,9 @@ impl AppContext {
         }
     }
 
-    pub fn show_notification(&self, title: String, body: String) {
-        if self
-            .notifications
-            .send(Notification { title, body })
-            .is_err()
-        {
-            log::warn!("Notifications are not available.");
+    pub fn request_sync(&self, provider: Provider) {
+        if self.sync_requests.send(provider).is_err() {
+            log::warn!("The sync worker is not running.");
         }
     }
 

@@ -9,6 +9,8 @@ use crate::features::tasks::models::{priority::Priority, task_source::TaskSource
 pub enum ViewLayout {
     Board,
     List,
+    Table,
+    Calendar,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, TS)]

@@ -8,6 +8,8 @@ pub struct SyncSettings {
     pub create_tasks: bool,
     pub remove_tasks: bool,
     pub assign_project: bool,
+    #[serde(default)]
+    pub import_labels: bool,
     pub pull_status: bool,
     pub push_status: bool,
 }

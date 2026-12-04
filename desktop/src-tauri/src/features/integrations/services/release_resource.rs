@@ -1,10 +1,9 @@
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult, events::actor::Actor},
     features::{
-        integrations::models::provider::Provider,
+        integrations::{models::provider::Provider, services::is_mirror::is_mirror},
         resources::{models::resource::Resource, repository::delete_resource::delete_resource},
         tasks::{
-            models::{task::Task, task_source::TaskSource},
             repository::{activity::record_activity, read_tasks::get_task},
             services::delete_task::delete_task,
         },
@@ -27,20 +26,10 @@ pub async fn release_resource(
             &format!("removed {}", resource.title),
         )
         .await?;
-        if can_remove_task && is_mirror(&task, provider, resource) {
+        if can_remove_task && is_mirror(&task, resource) {
             delete_task(context, &task.id).await?;
         }
     }
     context.notify_data_changed();
     Ok(())
-}
-
-fn is_mirror(task: &Task, provider: Provider, resource: &Resource) -> bool {
-    task.source == TaskSource::from(provider)
-        && task.description.is_empty()
-        && task.subtasks.is_empty()
-        && task.resources.iter().all(|other| {
-            other.id == resource.id
-                || other.external_status.is_none() && other.external_id.is_some()
-        })
 }

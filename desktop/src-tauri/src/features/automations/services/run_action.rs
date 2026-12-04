@@ -1,8 +1,9 @@
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult, events::actor::Actor},
     features::{
-        automations::models::action::Action,
-        integrations::services::create_worktree::create_worktree,
+        automations::{models::action::Action, services::run_script::run_script},
+        integrations::services::{create_issue::create_issue, create_worktree::create_worktree},
+        notifications::services::deliver_notification::deliver_notification,
         resources::services::open_resource::open_resource,
         tasks::{
             models::{task::Task, task_change::TaskChange},
@@ -31,6 +32,10 @@ pub async fn run_action(
         Action::CreateWorktree(repository_id) => {
             return create_worktree(context, &task.id, repository_id, actor).await;
         }
+        Action::CreateIssue(team_key) => {
+            return create_issue(context, &task.id, team_key, actor).await;
+        }
+        Action::RunScript(script) => return run_script(script, task).await,
         Action::OpenLinks => {
             for resource in &task.resources {
                 open_resource(context, resource).await?;
@@ -38,8 +43,7 @@ pub async fn run_action(
             return Ok(());
         }
         Action::Notify => {
-            context.show_notification(actor.label(), task.title.clone());
-            return Ok(());
+            return deliver_notification(context, &actor.label(), &task.title, &task.id).await;
         }
     };
     change_task(context, &task.id, &change, actor).await

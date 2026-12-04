@@ -12,14 +12,18 @@ import {
   EditableListItem,
 } from "@/components/data-display/editable-list"
 import { NoDataEmptyState } from "@/components/data-display/no-data-empty-state"
+import { AppDialog } from "@/components/dialogs/app-dialog"
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog"
 import { NameDialog } from "@/components/dialogs/name-dialog"
+import { MergeProjectForm } from "@/features/projects/components/forms/merge-project-form"
 import { IconFolder } from "@tabler/icons-react"
 
 export function ProjectsCard() {
   const { data: projects = [] } = useProjects()
   const [editing, setEditing] = useState<Project | null>(null)
   const [deleting, setDeleting] = useState<Project | null>(null)
+  const [merging, setMerging] = useState<Project | null>(null)
+  const merged = useLastPresent(merging)
   const edited = useLastPresent(editing)
   const deleted = useLastPresent(deleting)
   const { mutate: rename, isPending } = useDesktopMutation(
@@ -48,6 +52,7 @@ export function ProjectsCard() {
           icon={<IconFolder />}
           name={project.name}
           itemLabel="project"
+          onMerge={projects.length > 1 ? () => setMerging(project) : undefined}
           onEdit={() => setEditing(project)}
           onDelete={() => setDeleting(project)}
         />
@@ -60,6 +65,21 @@ export function ProjectsCard() {
         isPending={isPending}
         onSave={rename}
       />
+      <AppDialog
+        isOpen={merging !== null}
+        onOpenChange={() => setMerging(null)}
+        title={`Merge “${merged?.name}”`}
+        description="Its tasks and everything imported for it move to the other project."
+        size="sm"
+      >
+        {merged && (
+          <MergeProjectForm
+            key={merged.id}
+            project={merged}
+            onClose={() => setMerging(null)}
+          />
+        )}
+      </AppDialog>
       <ConfirmDialog
         isOpen={deleting !== null}
         onOpenChange={() => setDeleting(null)}

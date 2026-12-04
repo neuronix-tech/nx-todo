@@ -9,8 +9,10 @@ import { DataLoading } from "@/components/feedback/data-loading"
 import { PageContainer } from "@/components/layout/page-container"
 import { Button } from "@/components/ui/button"
 import { TaskBoard } from "@/features/tasks/components/board/task-board"
+import { TaskCalendar } from "@/features/tasks/components/calendar/task-calendar"
 import { EmptyBoard } from "@/features/tasks/components/empty/empty-board"
 import { TaskList } from "@/features/tasks/components/list/task-list"
+import { TaskTable } from "@/features/tasks/components/table/task-table"
 import { SaveViewDialog } from "@/features/views/components/dialogs/save-view-dialog"
 import { FilterBar } from "@/features/views/components/filters/filter-bar"
 import { LayoutToggle } from "@/features/views/components/selectors/layout-toggle"
@@ -35,7 +37,7 @@ export function TasksPage() {
       }
       actions={
         <>
-          <SortPicker />
+          {(layout === "board" || layout === "list") && <SortPicker />}
           <LayoutToggle />
           <Button size="sm" onClick={() => openCreate(defaults)}>
             <IconPlus />
@@ -58,6 +60,10 @@ export function TasksPage() {
         )}
         {tasks.length > 0 && layout === "list" && (
           <TaskList tasks={tasks} statuses={statuses} />
+        )}
+        {tasks.length > 0 && layout === "table" && <TaskTable tasks={tasks} />}
+        {tasks.length > 0 && layout === "calendar" && (
+          <TaskCalendar tasks={tasks} />
         )}
       </DataLoading>
       <SaveViewDialog />

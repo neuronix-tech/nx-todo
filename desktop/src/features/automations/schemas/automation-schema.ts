@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 const priority = z.enum(["urgent", "high", "medium", "low", "none"])
-const requiredValue = z.string().min(1, "Choose a value.")
+const requiredValue = z.string().trim().min(1, "Choose a value for each step.")
 
 const conditionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("statusIs"), value: requiredValue }),
@@ -10,7 +10,7 @@ const conditionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("hasTag"), value: requiredValue }),
   z.object({
     kind: z.literal("sourceIs"),
-    value: z.enum(["manual", "orca", "linear"]),
+    value: z.enum(["manual", "orca", "linear", "github"]),
   }),
 ])
 
@@ -20,6 +20,8 @@ const actionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("setProject"), value: requiredValue }),
   z.object({ kind: z.literal("addTag"), value: requiredValue }),
   z.object({ kind: z.literal("createWorktree"), value: requiredValue }),
+  z.object({ kind: z.literal("createIssue"), value: requiredValue }),
+  z.object({ kind: z.literal("runScript"), value: requiredValue }),
   z.object({ kind: z.literal("openLinks") }),
   z.object({ kind: z.literal("notify") }),
 ])
@@ -36,6 +38,8 @@ export const automationSchema = z.object({
       "orcaAgentFinished",
       "linearIssueAssigned",
       "linearStatusChanged",
+      "githubReviewRequested",
+      "githubPullRequestMerged",
     ]),
     triggerValue: z.string().nullable(),
     conditions: z.array(conditionSchema),

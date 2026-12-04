@@ -14,4 +14,5 @@ pub enum TaskChange {
     ProjectId(Option<String>),
     DueDate(Option<String>),
     TagIds(Vec<String>),
+    BlockerIds(Vec<String>),
 }

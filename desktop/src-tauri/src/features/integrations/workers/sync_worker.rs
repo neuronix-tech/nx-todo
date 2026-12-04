@@ -1,17 +1,21 @@
 use std::time::Duration;
 
-use tokio::time::{Instant, timeout};
+use tokio::{
+    sync::mpsc::UnboundedReceiver,
+    time::{Instant, timeout},
+};
 
 use crate::{
     core::context::app_context::SharedContext,
-    features::integrations::services::{
-        registry::integrations, sync_integration::sync_integration,
+    features::integrations::{
+        models::provider::Provider,
+        services::{registry::integrations, sync_integration::sync_integration},
     },
 };
 
 const TICK: Duration = Duration::from_secs(5);
 
-pub async fn run_sync_worker(context: SharedContext) {
+pub async fn run_sync_worker(context: SharedContext, mut requests: UnboundedReceiver<Provider>) {
     let mut due: Vec<Instant> = integrations().iter().map(|_| Instant::now()).collect();
     loop {
         for (next, integration) in due.iter_mut().zip(integrations()) {
@@ -23,11 +27,14 @@ pub async fn run_sync_worker(context: SharedContext) {
             }
             *next = Instant::now() + integration.sync_interval();
         }
-        if timeout(TICK, context.sync_requested.notified())
-            .await
-            .is_ok()
-        {
-            due.fill_with(Instant::now);
+        let mut request = timeout(TICK, requests.recv()).await.ok().flatten();
+        while let Some(provider) = request {
+            for (next, integration) in due.iter_mut().zip(integrations()) {
+                if integration.provider() == provider {
+                    *next = Instant::now();
+                }
+            }
+            request = requests.try_recv().ok();
         }
     }
 }

@@ -14,7 +14,10 @@ use crate::{
         automations::models::trigger_kind::TriggerKind,
         integrations::{
             models::{provider::Provider, sync_settings::SyncSettings},
-            repository::status_mappings::{add_default_mapping, list_mappings, save_examples},
+            repository::{
+                ignored_items::list_ignored,
+                status_mappings::{add_default_mapping, list_mappings, save_examples},
+            },
             services::{
                 import_task::{ImportedTask, import_task},
                 pull_status::pull_status,
@@ -48,6 +51,7 @@ pub async fn sync_worktrees(context: &AppContext, settings: &SyncSettings) -> Ap
         .into_iter()
         .filter_map(|resource| Some((resource.external_id.clone()?, resource)))
         .collect();
+    let ignored = list_ignored(&context.db, PROVIDER.key()).await?;
     let is_first_import = known.is_empty();
 
     for worktree in &worktrees {
@@ -59,7 +63,9 @@ pub async fn sync_worktrees(context: &AppContext, settings: &SyncSettings) -> Ap
                 update_known(context, settings, &resource, worktree, status_id).await?;
             }
             None => {
-                if let Some(status_id) = status_id.filter(|_| settings.create_tasks) {
+                if let Some(status_id) = status_id
+                    .filter(|_| settings.create_tasks && !ignored.contains(&worktree.worktree_id))
+                {
                     let task_id = import_worktree(context, settings, worktree, status_id).await?;
                     if !is_first_import {
                         publish(context, TriggerKind::OrcaWorktreeCreated, &task_id);
@@ -149,6 +155,7 @@ async fn import_worktree(
                 project: settings.assign_project.then(|| worktree.repo.clone()),
                 priority: Priority::None,
                 due_date: None,
+                labels: Vec::new(),
             };
             import_task(context, PROVIDER, imported).await?
         }

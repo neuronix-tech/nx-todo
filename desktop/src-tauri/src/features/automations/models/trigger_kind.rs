@@ -12,4 +12,6 @@ pub enum TriggerKind {
     OrcaAgentFinished,
     LinearIssueAssigned,
     LinearStatusChanged,
+    GithubReviewRequested,
+    GithubPullRequestMerged,
 }

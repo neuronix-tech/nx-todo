@@ -7,6 +7,7 @@ use ts_rs::TS;
 pub enum Provider {
     Orca,
     Linear,
+    Github,
 }
 
 impl Provider {
@@ -14,6 +15,7 @@ impl Provider {
         match self {
             Self::Orca => "orca",
             Self::Linear => "linear",
+            Self::Github => "github",
         }
     }
 
@@ -21,6 +23,7 @@ impl Provider {
         match self {
             Self::Orca => "Orca",
             Self::Linear => "Linear",
+            Self::Github => "GitHub",
         }
     }
 }

@@ -9,6 +9,7 @@ import type { Task } from "@/types/bindings/tasks"
 import { TruncatedText } from "@/components/data-display/truncated-text"
 import { ResourceChip } from "@/features/resources/components/badges/resource-chip"
 import { TagBadge } from "@/features/tags/components/badges/tag-badge"
+import { BlockedBadge } from "@/features/tasks/components/badges/blocked-badge"
 import { DueDateBadge } from "@/features/tasks/components/badges/due-date-badge"
 import { PriorityIcon } from "@/features/tasks/components/badges/priority-icon"
 import { SubtaskProgress } from "@/features/tasks/components/badges/subtask-progress"
@@ -84,8 +85,11 @@ export const TaskCard = memo(function TaskCard({
           )}
         </div>
       )}
-      {(task.dueDate || task.subtasks.length > 0) && (
+      {(task.dueDate ||
+        task.subtasks.length > 0 ||
+        task.blockerIds.length > 0) && (
         <div className="flex items-center gap-3">
+          {task.blockerIds.length > 0 && <BlockedBadge task={task} />}
           {task.dueDate && (
             <DueDateBadge dueDate={task.dueDate} isDone={isDone} />
           )}

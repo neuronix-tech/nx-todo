@@ -9,20 +9,26 @@ use crate::{
     },
     features::integrations::{
         models::{
-            integration::Integration, integration_overview::IntegrationOverview,
-            provider::Provider, sync_settings::SyncSettings,
-            worktree_repository::WorktreeRepository,
+            available_item::AvailableItem, integration::Integration,
+            integration_overview::IntegrationOverview, linear_team::LinearTeam, provider::Provider,
+            sync_settings::SyncSettings, worktree_repository::WorktreeRepository,
         },
         repository::{
             integrations::{read_integration, save_integration},
-            status_mappings::{list_mappings, save_mapping},
+            status_mappings::{self, list_mappings, save_mapping},
         },
         services::{
+            self,
             create_worktree::create_worktree,
             registry::{find_integration, integrations},
         },
     },
 };
+
+#[derive(Deserialize)]
+struct TeamList {
+    teams: Vec<LinearTeam>,
+}
 
 #[derive(Deserialize)]
 struct RepositoryList {
@@ -60,7 +66,7 @@ pub async fn set_integration_enabled(
     }
     let row = read_integration(&context.db, integration).await?;
     save_integration(&context.db, provider, is_enabled, &row.settings).await?;
-    context.sync_requested.notify_one();
+    context.request_sync(provider);
     context.notify_data_changed();
     Ok(())
 }
@@ -73,7 +79,7 @@ pub async fn save_sync_settings(
 ) -> AppResult<()> {
     let row = read_integration(&context.db, require_integration(provider)?).await?;
     save_integration(&context.db, provider, row.is_enabled, &settings).await?;
-    context.sync_requested.notify_one();
+    context.request_sync(provider);
     context.notify_data_changed();
     Ok(())
 }
@@ -92,14 +98,16 @@ pub async fn save_status_mapping(
         status_id.as_deref(),
     )
     .await?;
-    context.sync_requested.notify_one();
+    context.request_sync(provider);
     context.notify_data_changed();
     Ok(())
 }
 
 #[tauri::command]
 pub async fn sync_now(context: State<'_, SharedContext>) -> AppResult<()> {
-    context.sync_requested.notify_one();
+    for integration in integrations() {
+        context.request_sync(integration.provider());
+    }
     context.outbox_changed.notify_one();
     Ok(())
 }
@@ -119,6 +127,53 @@ pub async fn create_task_worktree(
     repository_id: String,
 ) -> AppResult<()> {
     create_worktree(&context, &task_id, &repository_id, &Actor::User).await
+}
+
+#[tauri::command]
+pub async fn list_linear_teams(context: State<'_, SharedContext>) -> AppResult<Vec<LinearTeam>> {
+    let list: TeamList = context.orca.call(&["linear", "team", "list"]).await?;
+    Ok(list.teams)
+}
+
+#[tauri::command]
+pub async fn create_task_issue(
+    context: State<'_, SharedContext>,
+    task_id: String,
+    team_key: String,
+) -> AppResult<()> {
+    services::create_issue::create_issue(&context, &task_id, &team_key, &Actor::User).await
+}
+
+#[tauri::command]
+pub async fn list_available_items(
+    context: State<'_, SharedContext>,
+    provider: Provider,
+) -> AppResult<Vec<AvailableItem>> {
+    require_integration(provider)?.list_items(&context).await
+}
+
+#[tauri::command]
+pub async fn attach_item(
+    context: State<'_, SharedContext>,
+    task_id: String,
+    provider: Provider,
+    external_id: String,
+) -> AppResult<()> {
+    services::attach_item::attach_item(&context, &task_id, provider, &external_id, &Actor::User)
+        .await
+}
+
+#[tauri::command]
+pub async fn rename_external_status(
+    context: State<'_, SharedContext>,
+    provider: Provider,
+    external_status: String,
+    label: String,
+) -> AppResult<()> {
+    status_mappings::rename_external_status(&context.db, provider, &external_status, &label)
+        .await?;
+    context.notify_data_changed();
+    Ok(())
 }
 
 fn require_integration(provider: Provider) -> AppResult<&'static dyn Integration> {

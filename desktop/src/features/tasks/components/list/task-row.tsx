@@ -9,6 +9,7 @@ import type { Task } from "@/types/bindings/tasks"
 import { TruncatedText } from "@/components/data-display/truncated-text"
 import { ResourceChip } from "@/features/resources/components/badges/resource-chip"
 import { TagBadge } from "@/features/tags/components/badges/tag-badge"
+import { BlockedBadge } from "@/features/tasks/components/badges/blocked-badge"
 import { DueDateBadge } from "@/features/tasks/components/badges/due-date-badge"
 import { PriorityIcon } from "@/features/tasks/components/badges/priority-icon"
 import { TaskContextMenu } from "@/features/tasks/components/menus/task-context-menu"
@@ -52,6 +53,7 @@ export function TaskRow({ task, isDone }: TaskRowProps) {
           className={cn("font-medium", isDone && "text-muted-foreground")}
         />
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          {task.blockerIds.length > 0 && <BlockedBadge task={task} />}
           {tags
             .filter((tag) => task.tagIds.includes(tag.id))
             .map((tag) => (

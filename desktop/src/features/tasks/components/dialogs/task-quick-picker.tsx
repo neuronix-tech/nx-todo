@@ -4,6 +4,7 @@ import { useProjectOptions } from "@/features/projects/hooks/use-project-options
 import { createTag } from "@/features/tags/services/create-tag"
 import { createProject } from "@/features/projects/services/create-project"
 import { useTagOptions } from "@/features/tags/hooks/use-tag-options"
+import { useBlockerOptions } from "@/features/tasks/hooks/use-blocker-options"
 import { useTask } from "@/features/tasks/hooks/use-task"
 import { useChangeTask } from "@/features/tasks/queries/use-change-task"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
@@ -13,6 +14,7 @@ import type { TaskChange } from "@/types/bindings/tasks"
 
 import { OptionList } from "@/components/forms/option-list"
 import { CommandDialog } from "@/components/ui/command"
+import { DueDateList } from "@/features/tasks/components/selectors/due-date-list"
 
 export function TaskQuickPicker() {
   const picker = useTaskDialogStore((state) => state.quickPicker)
@@ -21,6 +23,7 @@ export function TaskQuickPicker() {
   const statusOptions = useStatusOptions()
   const projectOptions = useProjectOptions()
   const tagOptions = useTagOptions()
+  const blockerOptions = useBlockerOptions(task?.id ?? null)
   const { mutate: change } = useChangeTask()
   const { mutate: addTag } = useDesktopMutation(createTag, {
     onSuccess: (tag) => toggleTag(tag.id),
@@ -46,6 +49,16 @@ export function TaskQuickPicker() {
       value: task.tagIds.includes(tagId)
         ? task.tagIds.filter((current) => current !== tagId)
         : [...task.tagIds, tagId],
+    })
+  }
+
+  function toggleBlocker(blockerId: string) {
+    if (!task) return
+    apply({
+      field: "blockerIds",
+      value: task.blockerIds.includes(blockerId)
+        ? task.blockerIds.filter((current) => current !== blockerId)
+        : [...task.blockerIds, blockerId],
     })
   }
 
@@ -94,6 +107,20 @@ export function TaskQuickPicker() {
           selected={task.tagIds}
           onSelect={toggleTag}
           onCreate={addTag}
+        />
+      )}
+      {task && picker?.field === "blockers" && (
+        <OptionList
+          placeholder="Blocked by..."
+          options={blockerOptions}
+          selected={task.blockerIds}
+          onSelect={toggleBlocker}
+        />
+      )}
+      {task && picker?.field === "dueDate" && (
+        <DueDateList
+          value={task.dueDate}
+          onSelect={(value) => applyAndClose({ field: "dueDate", value })}
         />
       )}
     </CommandDialog>

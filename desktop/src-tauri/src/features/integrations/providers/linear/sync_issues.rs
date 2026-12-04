@@ -1,5 +1,7 @@
 use std::collections::{BTreeSet, HashMap};
 
+use futures_util::future::try_join_all;
+
 use super::{
     issue::Issue,
     refresh_issue::refresh_issue,
@@ -15,7 +17,10 @@ use crate::{
         automations::models::trigger_kind::TriggerKind,
         integrations::{
             models::{provider::Provider, sync_settings::SyncSettings},
-            repository::status_mappings::{add_default_mapping, list_mappings},
+            repository::{
+                ignored_items::list_ignored,
+                status_mappings::{add_default_mapping, list_mappings},
+            },
             services::import_task::{ImportedTask, import_task},
         },
         resources::{
@@ -35,6 +40,7 @@ pub async fn sync_issues(context: &AppContext, settings: &SyncSettings) -> AppRe
         .into_iter()
         .filter_map(|resource| Some((resource.external_id.clone()?, resource)))
         .collect();
+    let ignored = list_ignored(&context.db, PROVIDER.key()).await?;
     let is_first_import = known.is_empty();
 
     for issue in &issues {
@@ -44,6 +50,7 @@ pub async fn sync_issues(context: &AppContext, settings: &SyncSettings) -> AppRe
         } else if let Some(status_id) = status_id
             && settings.create_tasks
             && !is_closed(&issue.state.kind)
+            && !ignored.contains(&issue.identifier)
         {
             import_issue(context, settings, issue, status_id, is_first_import).await?;
         }
@@ -51,9 +58,12 @@ pub async fn sync_issues(context: &AppContext, settings: &SyncSettings) -> AppRe
     refresh_unlisted(context, settings, known, &mappings).await?;
 
     let teams: BTreeSet<&str> = issues.iter().map(|issue| issue.team.key.as_str()).collect();
-    for team in teams {
-        read_team_states(context, team).await?;
-    }
+    try_join_all(
+        teams
+            .into_iter()
+            .map(|team| read_team_states(context, team)),
+    )
+    .await?;
     Ok(())
 }
 
@@ -112,6 +122,11 @@ async fn import_issue(
         project: settings.assign_project.then(|| issue.team.name.clone()),
         priority: issue.priority(),
         due_date: issue.due_date.clone(),
+        labels: if settings.import_labels {
+            issue.label_names()
+        } else {
+            Vec::new()
+        },
     };
     let task_id = import_task(context, PROVIDER, imported).await?;
     insert_resource(

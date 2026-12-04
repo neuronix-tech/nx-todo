@@ -12,15 +12,17 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
-  ContextMenuShortcut,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu"
+import { TaskMenuShortcut } from "@/features/tasks/components/menus/task-menu-shortcut"
 import {
   IconAntennaBars5,
+  IconCalendar,
   IconCircleHalf2,
   IconExternalLink,
   IconFolder,
   IconLink,
+  IconLock,
   IconTag,
   IconTrash,
 } from "@tabler/icons-react"
@@ -43,41 +45,51 @@ export function TaskContextMenu({ task, children }: TaskContextMenuProps) {
         <ContextMenuItem onClick={() => openQuickPicker(task.id, "status")}>
           <IconCircleHalf2 />
           Status
-          <ContextMenuShortcut>S</ContextMenuShortcut>
+          <TaskMenuShortcut action="setStatus" />
         </ContextMenuItem>
         <ContextMenuItem onClick={() => openQuickPicker(task.id, "priority")}>
           <IconAntennaBars5 />
           Priority
-          <ContextMenuShortcut>P</ContextMenuShortcut>
+          <TaskMenuShortcut action="setPriority" />
         </ContextMenuItem>
         <ContextMenuItem onClick={() => openQuickPicker(task.id, "tags")}>
           <IconTag />
           Tags
-          <ContextMenuShortcut>T</ContextMenuShortcut>
+          <TaskMenuShortcut action="setTags" />
         </ContextMenuItem>
         <ContextMenuItem onClick={() => openQuickPicker(task.id, "project")}>
           <IconFolder />
           Project
-          <ContextMenuShortcut>R</ContextMenuShortcut>
+          <TaskMenuShortcut action="setProject" />
+        </ContextMenuItem>
+        <ContextMenuItem onClick={() => openQuickPicker(task.id, "dueDate")}>
+          <IconCalendar />
+          Due date
+          <TaskMenuShortcut action="setDueDate" />
+        </ContextMenuItem>
+        <ContextMenuItem onClick={() => openQuickPicker(task.id, "blockers")}>
+          <IconLock />
+          Blocked by
+          <TaskMenuShortcut action="setBlockers" />
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem onClick={() => openAttach(task.id)}>
           <IconLink />
           Attach link
-          <ContextMenuShortcut>A</ContextMenuShortcut>
+          <TaskMenuShortcut action="attachLink" />
         </ContextMenuItem>
         {task.resources.length > 0 && (
           <ContextMenuItem onClick={() => openAll(task.id)}>
             <IconExternalLink />
             Open links
-            <ContextMenuShortcut>O</ContextMenuShortcut>
+            <TaskMenuShortcut action="openLinks" />
           </ContextMenuItem>
         )}
         <ContextMenuSeparator />
         <ContextMenuItem variant="destructive" onClick={() => remove(task)}>
           <IconTrash />
           Delete
-          <ContextMenuShortcut>⌫</ContextMenuShortcut>
+          <TaskMenuShortcut action="deleteTask" />
         </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>

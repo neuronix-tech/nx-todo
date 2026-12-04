@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type ReactNode } from "react"
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import { addDays, nextMonday, parseISO } from "date-fns"
 
 import { toDateKey } from "@/lib/format/dates"
@@ -38,11 +38,13 @@ export function DatePicker({
   children,
   onChange,
 }: DatePickerProps) {
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const [isOpen, setOpen] = useState(false)
 
   function choose(date: Date | undefined) {
     onChange(date ? toDateKey(date) : null)
     setOpen(false)
+    triggerRef.current?.focus()
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -61,6 +63,7 @@ export function DatePicker({
       <PopoverTrigger
         render={
           <Button
+            ref={triggerRef}
             type="button"
             variant={variant}
             size="sm"

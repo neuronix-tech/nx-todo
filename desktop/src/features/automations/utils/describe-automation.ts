@@ -1,11 +1,14 @@
 import { ACTIONS } from "@/features/automations/constants/steps"
-import type { ValueKind } from "@/features/automations/constants/steps"
+import type {
+  ListValueKind,
+  ValueKind,
+} from "@/features/automations/constants/steps"
 import { triggerDetail } from "@/features/automations/constants/triggers"
 import type { Automation } from "@/types/bindings/automations"
 
 import type { PickerOption } from "@/components/forms/option-list"
 
-type ValueOptions = Record<ValueKind, PickerOption[]>
+type ValueOptions = Record<ListValueKind, PickerOption[]>
 
 function valueLabel(
   options: ValueOptions,
@@ -14,6 +17,7 @@ function valueLabel(
 ): string {
   if (!kind) return ""
   if (value === null) return kind === "priority" ? " anything" : " any status"
+  if (kind === "script") return ` ${value}`
   const option = options[kind].find((current) => current.value === value)
   return ` ${option?.label ?? "unknown"}`
 }

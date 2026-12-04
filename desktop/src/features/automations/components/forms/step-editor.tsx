@@ -4,6 +4,7 @@ import type { AutomationStep } from "@/features/automations/types/automation-ste
 
 import { Hint } from "@/components/feedback/hint"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { ValuePicker } from "@/features/automations/components/forms/value-picker"
 import { IconX } from "@tabler/icons-react"
 
@@ -31,7 +32,16 @@ export function StepEditor({
         options={details.map(({ kind, label }) => ({ value: kind, label }))}
         onChange={(kind) => onChange({ ...step, kind, value: "" })}
       />
-      {detail?.valueKind && (
+      {detail?.valueKind === "script" && (
+        <Input
+          aria-label="Command"
+          placeholder="say $NX_TASK_TITLE"
+          value={step.value}
+          className="font-mono"
+          onChange={(event) => onChange({ ...step, value: event.target.value })}
+        />
+      )}
+      {detail?.valueKind && detail.valueKind !== "script" && (
         <ValuePicker
           label="Value"
           value={step.value}

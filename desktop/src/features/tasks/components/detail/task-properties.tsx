@@ -4,6 +4,7 @@ import type { Task, TaskChange } from "@/types/bindings/tasks"
 import { ProjectPicker } from "@/features/projects/components/selectors/project-picker"
 import { TagPicker } from "@/features/tags/components/selectors/tag-picker"
 import { TaskProperty } from "@/features/tasks/components/detail/task-property"
+import { BlockerPicker } from "@/features/tasks/components/selectors/blocker-picker"
 import { DueDatePicker } from "@/features/tasks/components/selectors/due-date-picker"
 import { PriorityPicker } from "@/features/tasks/components/selectors/priority-picker"
 import { StatusPicker } from "@/features/workflow/components/selectors/status-picker"
@@ -43,6 +44,12 @@ export function TaskProperties({ task }: { task: Task }) {
           variant="ghost"
           value={task.tagIds}
           onChange={(value) => apply({ field: "tagIds", value })}
+        />
+      </TaskProperty>
+      <TaskProperty label="Blocked by">
+        <BlockerPicker
+          task={task}
+          onChange={(value) => apply({ field: "blockerIds", value })}
         />
       </TaskProperty>
       <TaskProperty label="Due date">

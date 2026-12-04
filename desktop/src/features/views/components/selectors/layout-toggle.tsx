@@ -1,26 +1,28 @@
+import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
+import { LAYOUTS } from "@/features/views/constants/layouts"
 import { useViewStore } from "@/features/views/store/view-store"
 
 import { Hint } from "@/components/feedback/hint"
-import { Button } from "@/components/ui/button"
-import { IconLayoutKanban, IconList } from "@tabler/icons-react"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
 export function LayoutToggle() {
   const layout = useViewStore((state) => state.layout)
   const setLayout = useViewStore((state) => state.setLayout)
-  const isBoard = layout === "board"
-  const label = isBoard ? "Show as list" : "Show as board"
+  const shortcut = useShortcutLabel("nextLayout")
 
   return (
-    <Hint label={label} shortcut="V">
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={label}
-        className="text-muted-foreground"
-        onClick={() => setLayout(isBoard ? "list" : "board")}
-      >
-        {isBoard ? <IconList /> : <IconLayoutKanban />}
-      </Button>
-    </Hint>
+    <ToggleGroup size="sm" variant="outline" spacing={0} value={[layout]}>
+      {LAYOUTS.map((option) => (
+        <Hint key={option.value} label={option.label} shortcut={shortcut}>
+          <ToggleGroupItem
+            value={option.value}
+            aria-label={option.label}
+            onClick={() => setLayout(option.value)}
+          >
+            <option.icon />
+          </ToggleGroupItem>
+        </Hint>
+      ))}
+    </ToggleGroup>
   )
 }

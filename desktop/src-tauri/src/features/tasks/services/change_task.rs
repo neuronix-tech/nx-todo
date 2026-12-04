@@ -12,8 +12,8 @@ use crate::{
         tasks::{
             models::{priority::Priority, task::Task, task_change::TaskChange},
             repository::{
-                activity::record_activity, read_tasks::get_task, task_positions::top_position,
-                task_tags::replace_tags,
+                activity::record_activity, dependencies::replace_blockers, read_tasks::get_task,
+                task_positions::top_position, task_tags::replace_tags,
             },
             services::set_status::set_status,
         },
@@ -58,6 +58,9 @@ pub async fn change_task(
                 .await?;
         }
         TaskChange::TagIds(tag_ids) => replace_tags(&context.db, task_id, tag_ids).await?,
+        TaskChange::BlockerIds(blocker_ids) => {
+            replace_blockers(&context.db, task_id, blocker_ids).await?;
+        }
     }
     sqlx::query("UPDATE tasks SET updated_at = ? WHERE id = ?")
         .bind(now())

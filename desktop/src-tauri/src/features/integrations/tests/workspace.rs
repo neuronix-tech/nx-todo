@@ -17,7 +17,7 @@ use crate::{
                 push_pending_statuses::push_pending_statuses, registry::find_integration,
                 sync_integration::sync_integration,
             },
-            transport::orca_cli::OrcaCli,
+            transport::{github_cli::GithubCli, orca_cli::OrcaCli},
         },
         tasks::{
             models::{task::Task, task_change::TaskChange},
@@ -32,8 +32,12 @@ cd "$(dirname "$0")"
 echo "$*" >> calls.txt
 case "$1 $2" in
   "worktree ps") cat worktrees.json ;;
-  "linear list") cat issues.json ;;
+  "linear list-issues") cat issues.json ;;
   "linear team") cat states.json ;;
+  "linear issue") cat issue.json ;;
+  "linear create") cat created.json ;;
+  "api graphql")
+    case "$*" in *requested*) cat open-prs.json ;; *) cat prs.json ;; esac ;;
   *) echo '{"ok":true,"result":{}}' ;;
 esac
 "#;
@@ -52,7 +56,12 @@ impl Workspace {
         let db = connect(&directory.path().join("test.db"))
             .await
             .expect("a database");
-        let (context, _) = AppContext::new(db, directory.path().to_owned(), OrcaCli::new(script));
+        let (context, _) = AppContext::new(
+            db,
+            directory.path().to_owned(),
+            OrcaCli::new(script.clone()),
+            GithubCli::new(script),
+        );
         let workspace = Self { context, directory };
         workspace.reply("worktrees.json", &json!({ "worktrees": [] }));
         workspace.reply("issues.json", &json!({ "issues": [] }));
@@ -70,6 +79,21 @@ impl Workspace {
     pub fn reply(&self, file: &str, result: &Value) {
         let reply = json!({ "ok": true, "result": result }).to_string();
         fs::write(self.directory.path().join(file), reply).expect("the reply is written");
+    }
+
+    pub fn reply_github(&self, requested: &[Value], authored: &[Value], read: &Value) {
+        let open = json!({ "data": {
+            "requested": { "nodes": requested },
+            "authored": { "nodes": authored },
+        }});
+        let files = [
+            ("open-prs.json", open),
+            ("prs.json", json!({ "data": read })),
+        ];
+        for (file, reply) in files {
+            fs::write(self.directory.path().join(file), reply.to_string())
+                .expect("the reply is written");
+        }
     }
 
     pub async fn enable(&self, provider: Provider, push_status: bool) {
@@ -147,5 +171,18 @@ pub fn issue(identifier: &str, state: &str, kind: &str, priority: &str) -> Value
         "team": { "key": "ENG", "name": "Engineering" },
         "priorityLabel": priority,
         "dueDate": null,
+        "labels": [],
+    })
+}
+
+pub fn pull_request(number: i32, branch: &str, state: &str) -> Value {
+    json!({
+        "number": number,
+        "title": format!("Change {number}"),
+        "url": format!("https://github.com/acme/app/pull/{number}"),
+        "isDraft": false,
+        "state": state,
+        "headRefName": branch,
+        "repository": { "name": "app", "nameWithOwner": "acme/app" },
     })
 }

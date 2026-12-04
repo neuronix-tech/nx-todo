@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
+import { LAYOUTS } from "@/features/views/constants/layouts"
 import { EMPTY_FILTERS } from "@/features/views/constants/empty-filters"
 import type {
   SavedView,
@@ -21,6 +22,7 @@ interface ViewState extends ViewConfig {
   clearFilter: (key: FilterKey) => void
   clearFilters: () => void
   setLayout: (layout: ViewLayout) => void
+  showNextLayout: () => void
   setSort: (sort: ViewSort) => void
   openView: (view: SavedView) => void
   setViewId: (viewId: string | null) => void
@@ -48,6 +50,11 @@ export const useViewStore = create<ViewState>()(
         })),
       clearFilters: () => set({ filters: EMPTY_FILTERS, viewId: null }),
       setLayout: (layout) => set({ layout }),
+      showNextLayout: () =>
+        set(({ layout }) => {
+          const index = LAYOUTS.findIndex((option) => option.value === layout)
+          return { layout: LAYOUTS[(index + 1) % LAYOUTS.length]?.value }
+        }),
       setSort: (sort) => set({ sort }),
       openView: ({ id, config }) => set({ viewId: id, ...config }),
       setViewId: (viewId) => set({ viewId }),

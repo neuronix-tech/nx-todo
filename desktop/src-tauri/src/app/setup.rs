@@ -10,7 +10,7 @@ use crate::{
     core::{context::app_context::AppContext, db::connect::connect, errors::app_error::AppResult},
     features::{
         backups::services::restore_backup::prepare_database_file,
-        integrations::transport::orca_cli::OrcaCli,
+        integrations::transport::{github_cli::GithubCli, orca_cli::OrcaCli},
         preferences::repository::preferences::read_preferences,
     },
 };
@@ -21,7 +21,8 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     let handle = app.handle();
     let data_dir = resolve_data_dir(handle)?;
     let db = block_on(connect(&prepare_database_file(&data_dir)?))?;
-    let (context, receivers) = AppContext::new(db, data_dir, OrcaCli::locate());
+    let (context, receivers) =
+        AppContext::new(db, data_dir, OrcaCli::locate(), GithubCli::locate());
     let preferences = block_on(read_preferences(&context.db))?;
 
     app.manage(context.clone());
