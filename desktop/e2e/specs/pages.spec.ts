@@ -11,10 +11,6 @@ test("goes to every page from the keyboard", async ({ app }) => {
   for (const [index, title] of pages.entries()) {
     await app.keyboard.press(`Meta+${index + 1}`)
     await expect(crumbs(app)).toHaveText(title)
-    const link = app
-      .getByRole("navigation", { name: "Pages" })
-      .getByRole("link", { name: title })
-    await expect(link).toHaveAttribute("aria-current", "page")
   }
 })
 
@@ -90,4 +86,15 @@ test("edits an automation on its own page", async ({ app }) => {
   await app.getByRole("button", { name: "New automation" }).click()
   await expect(crumbs(app)).toHaveText("AutomationsNew automation")
   await expect(app.getByRole("textbox", { name: "Name" })).toBeFocused()
+})
+
+test("the sidebar filters the open page and leads to projects", async ({
+  app,
+}) => {
+  await app.getByRole("button", { name: /^High/ }).click()
+  await expect(card(app, "Review design")).toBeVisible()
+  await expect(card(app, "Send proposal")).toHaveCount(0)
+  await card(app, "Review design").click()
+  await app.getByRole("button", { name: /^All tasks/ }).click()
+  await expect(card(app, "Send proposal")).toBeVisible()
 })

@@ -2,6 +2,7 @@ import { Fragment, useRef, type ReactNode } from "react"
 import { Link } from "react-router"
 
 import { useEscapeTo } from "@/hooks/dom/use-escape-to"
+import { cn } from "@/lib/utils"
 
 import {
   Breadcrumb,
@@ -11,6 +12,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
+import { useSidebar } from "@/components/ui/sidebar"
 
 interface PageBreadcrumb {
   label: string
@@ -32,12 +34,19 @@ export function PageContainer({
   breadcrumbs = [],
   children,
 }: PageContainerProps) {
+  const { state } = useSidebar()
   const page = useRef<HTMLDivElement>(null)
   useEscapeTo(page, breadcrumbs.at(-1)?.href)
 
   return (
     <div ref={page} className="flex min-h-0 flex-1 flex-col">
-      <header className="flex h-10 shrink-0 items-center justify-between gap-4 border-b pr-2 pl-4">
+      <header
+        data-tauri-drag-region
+        className={cn(
+          "flex h-10 shrink-0 items-center justify-between gap-4 border-b pr-2 transition-[padding] duration-200 ease-linear",
+          state === "collapsed" ? "pl-29" : "pl-3"
+        )}
+      >
         <div className="flex min-w-0 items-center gap-2">
           <Breadcrumb className="min-w-0">
             <BreadcrumbList className="flex-nowrap text-sm">

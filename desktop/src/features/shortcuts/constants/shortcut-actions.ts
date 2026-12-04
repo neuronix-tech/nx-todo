@@ -40,6 +40,7 @@ export const SHORTCUT_ACTION_IDS =
   Object.keys(SHORTCUT_ACTIONS).filter(isShortcutAction)
 
 export const FIXED_SHORTCUTS = [
+  { label: "Toggle sidebar", group: "anywhere", keys: "[" },
   { label: "Up one level", group: "pages", keys: "Esc" },
   { label: "Move between tasks", group: "task", keys: "↑+↓+←+→" },
   { label: "Next or previous", group: "task", keys: "Mod+↑+↓" },

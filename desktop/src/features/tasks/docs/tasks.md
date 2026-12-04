@@ -19,7 +19,7 @@ selected in the filter.
 ## Task page
 
 Clicking a task, or `Enter`, opens its page over the board: title, description, subtasks,
-links, notes and activity, with its properties under the title. Every task shortcut works there.
+links, notes and activity, with its properties on the right. Every task shortcut works there.
 `⌘↑` and `⌘↓` go to the previous and next task. `Esc` leaves the text, then the page.
 
 The description of an imported task follows its issue or pull request until it is edited

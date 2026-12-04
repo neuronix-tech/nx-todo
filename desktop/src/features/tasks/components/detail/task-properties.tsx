@@ -6,6 +6,7 @@ import type { Task } from "@/types/bindings/tasks"
 
 import { ProjectPicker } from "@/features/projects/components/selectors/project-picker"
 import { TagPicker } from "@/features/tags/components/selectors/tag-picker"
+import { TaskProperty } from "@/features/tasks/components/detail/task-property"
 import { BlockerPicker } from "@/features/tasks/components/selectors/blocker-picker"
 import { DueDatePicker } from "@/features/tasks/components/selectors/due-date-picker"
 import { PriorityPicker } from "@/features/tasks/components/selectors/priority-picker"
@@ -21,36 +22,50 @@ export function TaskProperties({ task }: { task: Task }) {
   }
 
   return (
-    <div
-      role="group"
-      aria-label="Properties"
-      className="flex flex-wrap items-center gap-1.5"
-    >
-      <StatusPicker
-        value={task.statusId}
-        onChange={(value) => apply({ field: "statusId", value })}
-      />
-      <PriorityPicker
-        value={task.priority}
-        onChange={(value) => apply({ field: "priority", value })}
-      />
-      <ProjectPicker
-        value={task.projectId}
-        onChange={(value) => apply({ field: "projectId", value })}
-      />
-      <TagPicker
-        value={task.tagIds}
-        onChange={(value) => apply({ field: "tagIds", value })}
-      />
-      <BlockerPicker
-        task={task}
-        onChange={(value) => apply({ field: "blockerIds", value })}
-      />
-      <DueDatePicker
-        isDone={isDone}
-        value={task.dueDate}
-        onChange={(value) => apply({ field: "dueDate", value })}
-      />
+    <div className="flex flex-col gap-0.5">
+      <TaskProperty label="Status">
+        <StatusPicker
+          variant="ghost"
+          value={task.statusId}
+          onChange={(value) => apply({ field: "statusId", value })}
+        />
+      </TaskProperty>
+      <TaskProperty label="Priority">
+        <PriorityPicker
+          variant="ghost"
+          value={task.priority}
+          onChange={(value) => apply({ field: "priority", value })}
+        />
+      </TaskProperty>
+      <TaskProperty label="Project">
+        <ProjectPicker
+          variant="ghost"
+          value={task.projectId}
+          onChange={(value) => apply({ field: "projectId", value })}
+        />
+      </TaskProperty>
+      <TaskProperty label="Tags">
+        <TagPicker
+          variant="ghost"
+          value={task.tagIds}
+          onChange={(value) => apply({ field: "tagIds", value })}
+        />
+      </TaskProperty>
+      <TaskProperty label="Blocked by">
+        <BlockerPicker
+          variant="ghost"
+          task={task}
+          onChange={(value) => apply({ field: "blockerIds", value })}
+        />
+      </TaskProperty>
+      <TaskProperty label="Due date">
+        <DueDatePicker
+          variant="ghost"
+          isDone={isDone}
+          value={task.dueDate}
+          onChange={(value) => apply({ field: "dueDate", value })}
+        />
+      </TaskProperty>
     </div>
   )
 }

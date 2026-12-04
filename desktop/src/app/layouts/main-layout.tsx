@@ -1,11 +1,17 @@
+import type { CSSProperties } from "react"
 import { Outlet } from "react-router"
 
 import { useAppShortcuts } from "@/features/navigation/hooks/use-app-shortcuts"
 import { useOpenTaskRequests } from "@/features/navigation/hooks/use-open-task-requests"
+import { useSidebarKeyGuard } from "@/features/navigation/hooks/use-sidebar-key-guard"
+import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
 import { useOpenedTask } from "@/features/tasks/hooks/use-opened-task"
+import { cn } from "@/lib/utils"
 
+import { SidebarProvider } from "@/components/ui/sidebar"
 import { CommandPalette } from "@/features/navigation/components/palette/command-palette"
-import { TopBar } from "@/features/navigation/components/top-bar/top-bar"
+import { AppSidebar } from "@/features/navigation/components/sidebar/app-sidebar"
+import { SidebarToggle } from "@/features/navigation/components/sidebar/sidebar-toggle"
 import { AttachLinkDialog } from "@/features/resources/components/dialogs/attach-link-dialog"
 import { ShortcutsDialog } from "@/features/shortcuts/components/shortcuts-dialog"
 import { CreateTaskDialog } from "@/features/tasks/components/dialogs/create-task-dialog"
@@ -13,14 +19,25 @@ import { TaskQuickPicker } from "@/features/tasks/components/dialogs/task-quick-
 import { TaskPage } from "@/features/tasks/pages/task-page"
 
 export function MainLayout() {
+  const { width, isOpen, isResizing, setOpen } = useSidebarStore()
   const isTaskOpen = useOpenedTask() !== null
   useAppShortcuts()
   useOpenTaskRequests()
+  useSidebarKeyGuard()
 
   return (
-    <div className="flex h-full flex-col">
-      <TopBar />
-      <main className="relative flex min-h-0 flex-1 flex-col bg-background">
+    <SidebarProvider
+      open={isOpen}
+      onOpenChange={setOpen}
+      style={{ "--sidebar-width": `${width}px` } as CSSProperties}
+      className={cn(
+        "h-full min-h-0",
+        isResizing && "**:data-[slot=sidebar-gap]:transition-none"
+      )}
+    >
+      <AppSidebar />
+      <SidebarToggle />
+      <main className="relative flex h-full min-w-0 flex-1 flex-col bg-background">
         <div inert={isTaskOpen} className="flex min-h-0 flex-1 flex-col">
           <Outlet />
         </div>
@@ -31,6 +48,6 @@ export function MainLayout() {
       <AttachLinkDialog />
       <CommandPalette />
       <ShortcutsDialog />
-    </div>
+    </SidebarProvider>
   )
 }

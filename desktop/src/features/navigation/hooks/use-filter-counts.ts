@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 
+import { useTasks } from "@/features/tasks/queries/use-tasks"
 import { usePageTasks } from "@/features/views/hooks/use-page-tasks"
 import { usePageView } from "@/features/views/hooks/use-page-view"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
@@ -18,6 +19,7 @@ function countBy(tasks: Task[], read: (task: Task) => (string | null)[]) {
 }
 
 export function useFilterCounts() {
+  const { data: allTasks } = useTasks()
   const tasks = usePageTasks()
   const { data: statuses } = useStatuses()
   const { filters } = usePageView()
@@ -32,11 +34,14 @@ export function useFilterCounts() {
         .map((status) => status.id)
     )
     const active = all.filter((task) => !archived.has(task.statusId))
+    const everywhere = (allTasks ?? []).filter(
+      (task) => !archived.has(task.statusId)
+    )
     const context = { today, finishedIds: finishedStatusIds(statuses ?? []) }
     const pool = filters.statusIds.length > 0 ? all : active
 
     return {
-      total: active.length,
+      total: everywhere.length,
       statuses: countBy(
         filterTasks(all, filters, context, "statusIds"),
         (task) => [task.statusId]
@@ -54,7 +59,7 @@ export function useFilterCounts() {
         (task) => [task.source]
       ),
       projects: countBy(
-        filterTasks(pool, filters, context, "projectIds"),
+        filterTasks(everywhere, filters, context, "projectIds"),
         (task) => [task.projectId]
       ),
       due: countBy(
@@ -67,5 +72,5 @@ export function useFilterCounts() {
           )
       ),
     }
-  }, [tasks, statuses, filters, today])
+  }, [allTasks, tasks, statuses, filters, today])
 }

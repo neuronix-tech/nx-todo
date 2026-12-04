@@ -1,7 +1,7 @@
 # Pages
 
-Everything has its own page. There is no sidebar: the bar on top has the main pages, and the
-breadcrumbs say where you are and lead back.
+Everything has its own page. The sidebar leads to them and filters the open list, and the
+breadcrumbs say where you are and lead back. Nothing opens in a sheet from the side.
 
 | Page | What it has |
 | --- | --- |
