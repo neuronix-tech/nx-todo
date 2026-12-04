@@ -61,6 +61,10 @@ deletes anything in another application: the worktree, issue, pull request or fi
 
 Detaching an item, deleting a view and disconnecting an application also ask first.
 
+## Unfinished tasks
+
+What was typed in a new task stays there until the task is created, also after closing the form.
+
 ## Undo
 
 `⌘Z` reverts the latest changes, moves and deletions, up to 30, until the application

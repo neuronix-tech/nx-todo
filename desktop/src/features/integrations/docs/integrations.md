@@ -18,7 +18,7 @@ connecting again, choosing a project, or changing a setting or a status, leaves 
 waiting for review.
 
 "Added tasks" removes the tasks that nobody changed, from one project or from all, after
-saving a backup. Tasks that were moved, planned, tagged or written in stay. Imported projects
+saving a backup. Tasks that were renamed, moved, planned, tagged or written in stay. Imported projects
 left empty are deleted, unless a view, an automation or a source of another application uses them.
 
 From search, `OR10`, `LI10` and `GH10` add a project, `03` adds everything new from the chosen

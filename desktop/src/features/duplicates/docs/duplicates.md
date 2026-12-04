@@ -8,7 +8,7 @@ Two rules join tasks after a sync. Both are in Integrations and can be turned of
 
 - **Same issue:** an issue, and the worktrees and pull requests linked to it or that name it in
   their branch.
-- **Same branch:** a worktree and a pull request of one branch, except branches that everyone
+- **Same branch:** a worktree and a pull request of one branch of a repository, except branches that everyone
   shares, like `main`.
 
 A task with its own notes, subtasks or text is never joined into another by itself. Two like that
