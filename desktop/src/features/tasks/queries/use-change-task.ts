@@ -4,13 +4,14 @@ import { changeTask } from "@/features/tasks/services/change-task"
 import { useUndoStore } from "@/features/tasks/store/undo-store"
 import { applyTaskChange } from "@/features/tasks/utils/apply-task-change"
 import { invertTaskChange } from "@/features/tasks/utils/invert-task-change"
-import type { Task, TaskChange } from "@/types/bindings/tasks"
+import type { PropertyChange } from "@/features/tasks/types/property-change"
+import type { Task } from "@/types/bindings/tasks"
 
 import { errorToast } from "@/components/feedback/form-toast"
 
 interface ChangeTaskVariables {
   task: Task
-  change: TaskChange
+  change: PropertyChange
 }
 
 export function useChangeTask() {

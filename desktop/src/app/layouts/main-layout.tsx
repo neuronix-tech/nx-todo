@@ -1,9 +1,11 @@
-import type { CSSProperties } from "react"
-import { Outlet } from "react-router"
+import { useEffect, type CSSProperties } from "react"
+import { Outlet, useLocation } from "react-router"
 
 import { useAppShortcuts } from "@/features/navigation/hooks/use-app-shortcuts"
 import { useOpenTaskRequests } from "@/features/navigation/hooks/use-open-task-requests"
 import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
+import { useTask } from "@/features/tasks/hooks/use-task"
+import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { CommandPalette } from "@/features/navigation/components/palette/command-palette"
@@ -12,14 +14,20 @@ import { AppSidebar } from "@/features/navigation/components/sidebar/app-sidebar
 import { AttachLinkDialog } from "@/features/resources/components/dialogs/attach-link-dialog"
 import { CreateTaskDialog } from "@/features/tasks/components/dialogs/create-task-dialog"
 import { TaskQuickPicker } from "@/features/tasks/components/dialogs/task-quick-picker"
-import { TaskSheet } from "@/features/tasks/components/detail/task-sheet"
+import { TaskPage } from "@/features/tasks/pages/task-page"
 
 export function MainLayout() {
   const width = useSidebarStore((state) => state.width)
   const isOpen = useSidebarStore((state) => state.isOpen)
   const setOpen = useSidebarStore((state) => state.setOpen)
+  const { key: locationKey } = useLocation()
+  const closeTask = useTaskDialogStore((state) => state.closeTask)
+  const openTaskId = useTaskDialogStore((state) => state.openTaskId)
+  const isTaskOpen = useTask(openTaskId) !== null
   useAppShortcuts()
   useOpenTaskRequests()
+
+  useEffect(() => closeTask(), [locationKey, closeTask])
 
   return (
     <SidebarProvider
@@ -29,10 +37,12 @@ export function MainLayout() {
       className="h-full min-h-0"
     >
       <AppSidebar />
-      <main className="flex h-full min-w-0 flex-1 flex-col bg-background">
-        <Outlet />
+      <main className="relative flex h-full min-w-0 flex-1 flex-col bg-background">
+        <div inert={isTaskOpen} className="flex min-h-0 flex-1 flex-col">
+          <Outlet />
+        </div>
+        <TaskPage />
       </main>
-      <TaskSheet />
       <CreateTaskDialog />
       <TaskQuickPicker />
       <AttachLinkDialog />

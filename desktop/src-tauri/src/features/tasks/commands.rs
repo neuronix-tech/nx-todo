@@ -7,7 +7,7 @@ use crate::{
     features::tasks::{
         models::{
             activity_entry::ActivityEntry, new_task::NewTask, task::Task, task_change::TaskChange,
-            task_source::TaskSource,
+            task_source::TaskSource, task_text::TaskText,
         },
         repository, services,
     },
@@ -16,6 +16,11 @@ use crate::{
 #[tauri::command]
 pub async fn list_tasks(context: State<'_, SharedContext>) -> AppResult<Vec<Task>> {
     repository::read_tasks::list_tasks(&context.db).await
+}
+
+#[tauri::command]
+pub async fn get_task_text(context: State<'_, SharedContext>, id: String) -> AppResult<TaskText> {
+    services::read_text::read_text(&context.db, &id).await
 }
 
 #[tauri::command]

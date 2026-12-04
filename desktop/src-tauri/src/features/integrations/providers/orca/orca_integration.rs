@@ -79,6 +79,7 @@ impl Integration for OrcaIntegration {
             link: worktree.link(),
             metadata: worktree.metadata(),
             status: worktree.workspace_status,
+            description: String::new(),
         })
     }
 

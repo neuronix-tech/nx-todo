@@ -19,6 +19,7 @@ interface ViewState extends ViewConfig {
     key: K,
     value: ViewFilters[K][number]
   ) => void
+  showOnly: <K extends FilterKey>(key: K, value: ViewFilters[K][number]) => void
   clearFilter: (key: FilterKey) => void
   clearFilters: () => void
   setLayout: (layout: ViewLayout) => void
@@ -43,6 +44,8 @@ export const useViewStore = create<ViewState>()(
             : [...current, value]
           return { viewId: null, filters: { ...filters, [key]: next } }
         }),
+      showOnly: (key, value) =>
+        set({ viewId: null, filters: { ...EMPTY_FILTERS, [key]: [value] } }),
       clearFilter: (key) =>
         set(({ filters }) => ({
           viewId: null,

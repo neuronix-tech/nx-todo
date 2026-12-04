@@ -12,7 +12,7 @@ use crate::{
     },
 };
 
-const FIELDS: &str = "... on PullRequest { number title url isDraft state headRefName repository { name nameWithOwner } }";
+const FIELDS: &str = "... on PullRequest { number title body url isDraft state headRefName repository { name nameWithOwner } }";
 const READ_LIMIT: usize = 40;
 
 #[derive(Clone, Debug, Deserialize)]
@@ -27,6 +27,7 @@ pub struct Repository {
 pub struct PullRequest {
     pub number: i32,
     pub title: String,
+    pub body: String,
     pub url: String,
     pub is_draft: bool,
     pub state: String,

@@ -5,5 +5,6 @@ use crate::features::resources::models::{
 pub struct ItemSnapshot {
     pub link: DetectedLink,
     pub status: String,
+    pub description: String,
     pub metadata: ResourceMetadata,
 }

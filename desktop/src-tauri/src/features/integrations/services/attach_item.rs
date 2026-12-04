@@ -7,7 +7,10 @@ use crate::{
     features::{
         integrations::{
             models::provider::Provider,
-            services::{claim_resource::claim_resource, registry::find_integration},
+            services::{
+                claim_resource::claim_resource, follow_description::follow_description,
+                registry::find_integration,
+            },
         },
         resources::repository::insert_resource::insert_resource,
         tasks::repository::activity::record_activity,
@@ -37,6 +40,7 @@ pub async fn attach_item(
         &item.metadata,
     )
     .await?;
+    follow_description(context, provider.key(), external_id, &item.description).await?;
     record_activity(
         &context.db,
         task_id,

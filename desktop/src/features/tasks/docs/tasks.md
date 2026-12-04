@@ -1,6 +1,6 @@
 # Tasks
 
-A task has a title and, optionally, notes, a status, a priority, a project, tags, a due
+A task has a title and, optionally, a description, notes, a status, a priority, a project, tags, a due
 date, subtasks, links and other tasks that block it. Its code is `NX-` and a number that
 is never reused.
 
@@ -15,6 +15,16 @@ is never reused.
 
 `V` changes between them. Statuses with the meaning "Hidden" only show when they are
 selected in the sidebar.
+
+## Task page
+
+Clicking a task, or `Enter`, opens its page over the board: title, description, subtasks,
+links, notes and activity, with its properties on the right. Every task shortcut works there.
+`⌘↑` and `⌘↓` go to the previous and next task. `Esc` leaves the text, then the page.
+
+The description of an imported task follows its issue or pull request until it is edited
+here. After that, the page offers the other version when they differ. Notes are never sent
+anywhere. A linked worktree shows its comment, branch and the last message of its agent.
 
 ## Creating
 
@@ -31,8 +41,9 @@ capture shortcut opens the same form above any application.
 | Soon | In the next three days | Yellow, "Tomorrow" or "In 3 days" |
 | Later | After that | The date |
 
-Finished and hidden tasks only show the date and never count as late. Each board column
-says how many of its tasks are late.
+Finished and hidden tasks only show the date and never count as late. The bar above
+the tasks says how many are late, due today and due soon, and clicking a number shows only
+those. The sidebar and each board column have the same counts. `⌘K` finds them by name.
 
 ## Blocked tasks
 

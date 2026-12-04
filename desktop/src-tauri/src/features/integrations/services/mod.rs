@@ -2,6 +2,7 @@ pub mod attach_item;
 pub mod claim_resource;
 pub mod create_issue;
 pub mod create_worktree;
+pub mod follow_description;
 pub mod import_task;
 pub mod is_mirror;
 pub mod pull_status;

@@ -9,6 +9,7 @@ use super::priority::Priority;
 pub enum TaskChange {
     Title(String),
     Description(String),
+    Notes(String),
     StatusId(String),
     Priority(Priority),
     ProjectId(Option<String>),

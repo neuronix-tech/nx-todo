@@ -10,7 +10,7 @@ import { useChangeTask } from "@/features/tasks/queries/use-change-task"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useStatusOptions } from "@/features/workflow/hooks/use-status-options"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
-import type { TaskChange } from "@/types/bindings/tasks"
+import type { PropertyChange } from "@/features/tasks/types/property-change"
 
 import { OptionList } from "@/components/forms/option-list"
 import { CommandDialog } from "@/components/ui/command"
@@ -33,11 +33,11 @@ export function TaskQuickPicker() {
       applyAndClose({ field: "projectId", value: project.id }),
   })
 
-  function apply(value: TaskChange) {
+  function apply(value: PropertyChange) {
     if (task) change({ task, change: value })
   }
 
-  function applyAndClose(value: TaskChange) {
+  function applyAndClose(value: PropertyChange) {
     apply(value)
     close()
   }

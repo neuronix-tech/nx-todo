@@ -64,6 +64,7 @@ impl Integration for GithubIntegration {
             link: pull_request.link(),
             status: pull_request.status().into(),
             metadata: pull_request.metadata(),
+            description: pull_request.body,
         })
     }
 

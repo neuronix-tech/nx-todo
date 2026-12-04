@@ -1,6 +1,9 @@
 import type { ReactNode } from "react"
 import { useLocation, useNavigate } from "react-router"
 
+import { toneClasses, type Tone } from "@/lib/colors/tones"
+import { cn } from "@/lib/utils"
+
 import { TruncatedText } from "@/components/data-display/truncated-text"
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
 
@@ -8,6 +11,7 @@ interface SidebarFilterProps {
   icon: ReactNode
   label: string
   count: number
+  tone?: Tone
   isActive: boolean
   onSelect: () => void
 }
@@ -16,6 +20,7 @@ export function SidebarFilter({
   icon,
   label,
   count,
+  tone,
   isActive,
   onSelect,
 }: SidebarFilterProps) {
@@ -39,7 +44,14 @@ export function SidebarFilter({
           {icon}
         </span>
         <TruncatedText text={label} />
-        <span className="ml-auto shrink-0 text-[0.6875rem] text-muted-foreground tabular-nums">
+        <span
+          className={cn(
+            "ml-auto shrink-0 rounded px-1 text-[0.6875rem] tabular-nums",
+            tone && count > 0
+              ? cn("font-semibold", toneClasses(tone).badge)
+              : "text-muted-foreground"
+          )}
+        >
           {count}
         </span>
       </SidebarMenuButton>

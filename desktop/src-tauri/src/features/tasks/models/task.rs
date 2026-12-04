@@ -12,7 +12,12 @@ pub struct Task {
     pub id: String,
     pub number: i32,
     pub title: String,
+    #[serde(skip)]
+    #[ts(skip)]
     pub description: String,
+    #[serde(skip)]
+    #[ts(skip)]
+    pub notes: String,
     pub status_id: String,
     pub priority: Priority,
     pub project_id: Option<String>,

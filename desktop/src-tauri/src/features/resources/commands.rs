@@ -49,6 +49,11 @@ pub async fn open_resource(context: State<'_, SharedContext>, id: String) -> App
 }
 
 #[tauri::command]
+pub async fn open_link(link: String) -> AppResult<()> {
+    services::open_uri::open_link(&link).await
+}
+
+#[tauri::command]
 pub async fn open_task_resources(
     context: State<'_, SharedContext>,
     task_id: String,

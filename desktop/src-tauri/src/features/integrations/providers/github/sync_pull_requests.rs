@@ -19,6 +19,7 @@ use crate::{
                 status_mappings::{add_default_mapping, list_mappings},
             },
             services::{
+                follow_description::follow_description,
                 import_task::{ImportedTask, import_task},
                 pull_status::pull_status,
             },
@@ -127,6 +128,13 @@ async fn import(
         &pull_request.metadata(),
     )
     .await?;
+    follow_description(
+        context,
+        PROVIDER.key(),
+        &pull_request.id(),
+        &pull_request.body,
+    )
+    .await?;
     if pull_request.is_review_requested && !is_first_import {
         publish(context, TriggerKind::GithubReviewRequested, &task_id);
     }
@@ -141,6 +149,13 @@ async fn refresh(
     resource: &Resource,
     pull_request: &PullRequest,
 ) -> AppResult<()> {
+    follow_description(
+        context,
+        PROVIDER.key(),
+        &pull_request.id(),
+        &pull_request.body,
+    )
+    .await?;
     let status = pull_request.status();
     let metadata = pull_request.metadata();
     if resource.metadata.0 == metadata && resource.external_status.as_deref() == Some(status) {

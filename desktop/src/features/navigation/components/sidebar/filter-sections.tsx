@@ -1,6 +1,7 @@
 import { useFilterCounts } from "@/features/navigation/hooks/use-filter-counts"
 import { useProjects } from "@/features/projects/queries/use-projects"
 import { useTags } from "@/features/tags/queries/use-tags"
+import { DUE_LEVELS } from "@/features/tasks/constants/due-levels"
 import { PRIORITIES } from "@/features/tasks/constants/priorities"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
 import { SOURCES } from "@/features/views/constants/sources"
@@ -10,7 +11,7 @@ import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { toneClasses } from "@/lib/colors/tones"
 
 import { ToneDot } from "@/components/data-display/tone-dot"
-import { DueFilterIcon } from "@/features/views/components/filters/due-filter-icon"
+import { DueLevelIcon } from "@/features/tasks/components/badges/due-level-icon"
 import { SidebarFilter } from "@/features/navigation/components/sidebar/sidebar-filter"
 import { SidebarSection } from "@/features/navigation/components/sidebar/sidebar-section"
 import { ViewsSection } from "@/features/navigation/components/sidebar/views-section"
@@ -58,6 +59,19 @@ export function FilterSections() {
           />
         ))}
       </SidebarSection>
+      <SidebarSection title="Due">
+        {DUE_FILTERS.map((due) => (
+          <SidebarFilter
+            key={due.value}
+            icon={<DueLevelIcon level={due.level} />}
+            label={due.label}
+            count={counts.due.get(due.value) ?? 0}
+            tone={DUE_LEVELS[due.level].tone}
+            isActive={filters.due.includes(due.value)}
+            onSelect={() => toggleFilter("due", due.value)}
+          />
+        ))}
+      </SidebarSection>
       <ViewsSection />
       <SidebarSection title="Priority">
         {PRIORITIES.filter((priority) => priority.value !== "none").map(
@@ -72,18 +86,6 @@ export function FilterSections() {
             />
           )
         )}
-      </SidebarSection>
-      <SidebarSection title="Due">
-        {DUE_FILTERS.map((due) => (
-          <SidebarFilter
-            key={due.value}
-            icon={<DueFilterIcon due={due.value} />}
-            label={due.label}
-            count={counts.due.get(due.value) ?? 0}
-            isActive={filters.due.includes(due.value)}
-            onSelect={() => toggleFilter("due", due.value)}
-          />
-        ))}
       </SidebarSection>
       {shownTags.length > 0 && (
         <SidebarSection title="Tags">

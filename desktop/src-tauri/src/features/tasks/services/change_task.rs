@@ -36,6 +36,13 @@ pub async fn change_task(
                 .execute(&context.db)
                 .await?;
         }
+        TaskChange::Notes(notes) => {
+            sqlx::query("UPDATE tasks SET notes = ? WHERE id = ?")
+                .bind(notes)
+                .bind(task_id)
+                .execute(&context.db)
+                .await?;
+        }
         TaskChange::StatusId(status_id) => {
             if task.status_id != *status_id {
                 let position = top_position(&context.db, status_id).await?;

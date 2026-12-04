@@ -1,0 +1,176 @@
+.markdown {
+  @apply min-h-6 cursor-text text-sm/relaxed wrap-anywhere outline-none select-text;
+}
+
+.markdown > * + * {
+  @apply mt-3;
+}
+
+.markdown :is(h1, h2, h3, h4, h5, h6) {
+  @apply font-semibold;
+}
+
+.markdown h1 {
+  @apply text-xl;
+}
+
+.markdown h2 {
+  @apply text-lg;
+}
+
+.markdown h3 {
+  @apply text-base;
+}
+
+.markdown > * + :is(h1, h2, h3) {
+  @apply mt-6;
+}
+
+.markdown a {
+  @apply cursor-pointer text-blue-600 underline-offset-2 hover:underline dark:text-blue-400;
+}
+
+.markdown ul {
+  @apply list-disc pl-5;
+}
+
+.markdown ol {
+  @apply list-decimal pl-5;
+}
+
+.markdown :is(ul, ol) :is(ul, ol) {
+  @apply mt-1;
+}
+
+.markdown li + li {
+  @apply mt-1;
+}
+
+.markdown li::marker {
+  @apply text-muted-foreground;
+}
+
+.markdown ul[data-type="taskList"] {
+  @apply list-none pl-0;
+}
+
+.markdown ul[data-type="taskList"] li {
+  @apply flex items-start gap-2;
+}
+
+.markdown ul[data-type="taskList"] label {
+  @apply flex h-[1lh] items-center;
+}
+
+.markdown ul[data-type="taskList"] input {
+  @apply size-3.5 accent-primary;
+}
+
+.markdown ul[data-type="taskList"] li > div {
+  @apply min-w-0 flex-1;
+}
+
+.markdown li[data-checked="true"] > div > p {
+  @apply text-muted-foreground line-through;
+}
+
+.markdown blockquote {
+  @apply border-l-2 pl-3 text-muted-foreground;
+}
+
+.markdown :is(blockquote, td, th, li) > * + p {
+  @apply mt-2;
+}
+
+.markdown code {
+  @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.85em];
+}
+
+.markdown pre {
+  @apply overflow-x-auto rounded-md border bg-muted/50 p-3 text-xs/relaxed wrap-normal;
+}
+
+.markdown pre code {
+  @apply bg-transparent p-0 text-xs;
+}
+
+.markdown hr {
+  @apply my-6 border-t;
+}
+
+.markdown .tableWrapper {
+  @apply overflow-x-auto;
+}
+
+.markdown table {
+  @apply w-full border-collapse text-xs/relaxed;
+}
+
+.markdown :is(td, th) {
+  @apply relative min-w-24 border px-2 py-1.5 text-left align-top;
+}
+
+.markdown th {
+  @apply bg-muted/50 font-medium;
+}
+
+.markdown .selectedCell::after {
+  @apply pointer-events-none absolute inset-0 bg-ring/20 content-[""];
+}
+
+.markdown [data-type="details"] {
+  @apply flex gap-1 rounded-md border p-2;
+}
+
+.markdown [data-type="details"] > button {
+  @apply flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted;
+}
+
+.markdown [data-type="details"] > button::before {
+  @apply text-[0.625rem] transition-transform content-["▶"];
+}
+
+.markdown [data-type="details"].is-open > button::before {
+  @apply rotate-90;
+}
+
+.markdown [data-type="details"] > div {
+  @apply min-w-0 flex-1;
+}
+
+.markdown summary {
+  @apply list-none text-xs/5 font-medium;
+}
+
+.markdown [data-type="detailsContent"] {
+  @apply mt-2;
+}
+
+.markdown [data-type="detailsContent"] > * + * {
+  @apply mt-2;
+}
+
+.markdown .ProseMirror-selectednode:is(hr) {
+  @apply ring-2 ring-ring/40;
+}
+
+.markdown p.is-editor-empty:first-child::before {
+  @apply pointer-events-none float-left h-0 text-muted-foreground content-[attr(data-placeholder)];
+}
+
+.markdown [data-type="callout"] {
+  @apply rounded-md border-l-2 border-blue-500 bg-blue-500/10 px-3 py-2;
+}
+
+.markdown [data-type="callout"]::before {
+  @apply block text-[0.6875rem] font-medium text-blue-500 capitalize content-[attr(data-kind)];
+}
+
+.markdown
+  [data-type="callout"]:is([data-kind="warning"], [data-kind="caution"]) {
+  @apply border-amber-500 bg-amber-500/10 before:text-amber-500;
+}
+
+.markdown [data-type="callout"] > * + * {
+  @apply mt-2;
+}

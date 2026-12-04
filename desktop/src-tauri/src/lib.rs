@@ -3,7 +3,7 @@ mod core;
 mod features;
 
 use log::LevelFilter;
-use tauri::{Manager, RunEvent, WindowEvent};
+use tauri::{Manager, RunEvent, WindowEvent, async_runtime};
 
 use crate::{
     app::{
@@ -11,9 +11,11 @@ use crate::{
         setup::setup,
         windows::{CAPTURE_WINDOW, MAIN_WINDOW, show_main_window},
     },
+    core::context::app_context::SharedContext,
     features::{
-        automations, backups, capture, integrations, notifications, preferences, projects,
-        resources, tags, tasks, views, workflow,
+        automations, backups, capture, images, images::services::serve_image::serve_image,
+        integrations, notifications, preferences, projects, resources, tags, tasks, views,
+        workflow,
     },
 };
 
@@ -37,6 +39,12 @@ pub fn run() {
                 .with_denylist(&[CAPTURE_WINDOW])
                 .build(),
         )
+        .register_asynchronous_uri_scheme_protocol("nx-image", |app, request, responder| {
+            let context = app.app_handle().state::<SharedContext>().inner().clone();
+            async_runtime::spawn(async move {
+                responder.respond(serve_image(&context, &request).await);
+            });
+        })
         .invoke_handler(tauri::generate_handler![
             automations::commands::delete_automation,
             automations::commands::list_automation_runs,
@@ -46,6 +54,7 @@ pub fn run() {
             backups::commands::open_backups_folder,
             backups::commands::restore_backup,
             capture::commands::close_capture,
+            images::commands::add_image,
             integrations::commands::attach_item,
             integrations::commands::create_task_issue,
             integrations::commands::create_task_worktree,
@@ -70,6 +79,7 @@ pub fn run() {
             projects::commands::rename_project,
             resources::commands::attach_link,
             resources::commands::delete_resource,
+            resources::commands::open_link,
             resources::commands::open_resource,
             resources::commands::open_task_resources,
             resources::commands::rename_resource,
@@ -83,6 +93,7 @@ pub fn run() {
             tasks::commands::create_task,
             tasks::commands::delete_subtask,
             tasks::commands::delete_task,
+            tasks::commands::get_task_text,
             tasks::commands::list_activity,
             tasks::commands::list_tasks,
             tasks::commands::move_task,

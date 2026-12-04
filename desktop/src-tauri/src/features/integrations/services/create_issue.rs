@@ -1,12 +1,18 @@
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult, events::actor::Actor},
     features::{
+        images::services::remove_local_images::remove_local_images,
         integrations::{
-            models::provider::Provider, providers::linear::issue::Issue,
-            services::claim_resource::claim_resource,
+            models::provider::Provider,
+            providers::linear::issue::Issue,
+            services::{claim_resource::claim_resource, follow_description::follow_description},
         },
         resources::repository::insert_resource::insert_resource,
-        tasks::repository::{activity::record_activity, read_tasks::get_task},
+        tasks::{
+            models::task_change::TaskChange,
+            repository::{activity::record_activity, read_tasks::get_task},
+            services::change_task::change_task,
+        },
     },
 };
 
@@ -20,6 +26,10 @@ pub async fn create_issue(
     let _lock = context.sync_lock.lock().await;
     let issue = Issue::create(context, &task, team_key).await?;
     let provider = Provider::Linear.key();
+    if remove_local_images(&task.description) == task.description {
+        let change = TaskChange::Description(issue.description().to_owned());
+        change_task(context, task_id, &change, actor).await?;
+    }
     if !claim_resource(context, task_id, provider, &issue.identifier, actor).await? {
         insert_resource(
             &context.db,
@@ -30,6 +40,7 @@ pub async fn create_issue(
         )
         .await?;
     }
+    follow_description(context, provider, &issue.identifier, issue.description()).await?;
     record_activity(
         &context.db,
         task_id,

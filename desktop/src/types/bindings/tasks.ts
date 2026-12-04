@@ -3,14 +3,18 @@ import type { Resource } from "./resources";
 
 export type ActivityEntry = { id: string, actor: string, message: string, createdAt: string, };
 
+export type LinkedDescription = { linkTitle: string, description: string, };
+
 export type NewTask = { title: string, description: string, statusId: string, priority: Priority, projectId: string | null, dueDate: string | null, tagIds: Array<string>, links: Array<string>, };
 
 export type Priority = "urgent" | "high" | "medium" | "low" | "none";
 
 export type Subtask = { id: string, title: string, isDone: boolean, };
 
-export type Task = { id: string, number: number, title: string, description: string, statusId: string, priority: Priority, projectId: string | null, dueDate: string | null, position: number, source: TaskSource, createdAt: string, updatedAt: string, tagIds: Array<string>, blockerIds: Array<string>, subtasks: Array<Subtask>, resources: Array<Resource>, };
+export type Task = { id: string, number: number, title: string, statusId: string, priority: Priority, projectId: string | null, dueDate: string | null, position: number, source: TaskSource, createdAt: string, updatedAt: string, tagIds: Array<string>, blockerIds: Array<string>, subtasks: Array<Subtask>, resources: Array<Resource>, };
 
-export type TaskChange = { "field": "title", "value": string } | { "field": "description", "value": string } | { "field": "statusId", "value": string } | { "field": "priority", "value": Priority } | { "field": "projectId", "value": string | null } | { "field": "dueDate", "value": string | null } | { "field": "tagIds", "value": Array<string> } | { "field": "blockerIds", "value": Array<string> };
+export type TaskChange = { "field": "title", "value": string } | { "field": "description", "value": string } | { "field": "notes", "value": string } | { "field": "statusId", "value": string } | { "field": "priority", "value": Priority } | { "field": "projectId", "value": string | null } | { "field": "dueDate", "value": string | null } | { "field": "tagIds", "value": Array<string> } | { "field": "blockerIds", "value": Array<string> };
 
 export type TaskSource = "manual" | "orca" | "linear" | "github";
+
+export type TaskText = { description: string, notes: string, otherDescription: LinkedDescription | null, };

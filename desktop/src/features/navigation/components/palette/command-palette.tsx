@@ -2,14 +2,18 @@ import { useNavigate } from "react-router"
 
 import { APP_PAGES } from "@/config/navigation/app-pages"
 import { syncNow } from "@/features/integrations/services/sync-now"
+import { useFilterCounts } from "@/features/navigation/hooks/use-filter-counts"
 import { useCommandPaletteStore } from "@/features/navigation/store/command-palette-store"
 import { useOpenResource } from "@/features/resources/queries/use-open-resource"
 import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
 import { useTasks } from "@/features/tasks/queries/use-tasks"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { taskCode } from "@/features/tasks/utils/task-code"
+import { DUE_FILTERS } from "@/features/views/constants/due-filters"
+import { useViewStore } from "@/features/views/store/view-store"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { matchScore } from "@/lib/search/match-score"
+import type { DueFilter } from "@/types/bindings/views"
 import { isDarkTheme, useThemeStore } from "@/store/theme/theme-store"
 
 import {
@@ -23,6 +27,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
+import { DueLevelIcon } from "@/features/tasks/components/badges/due-level-icon"
 import { PriorityIcon } from "@/features/tasks/components/badges/priority-icon"
 import {
   IconKeyboard,
@@ -40,11 +45,18 @@ export function CommandPalette() {
   const { theme, setTheme } = useThemeStore()
   const newTaskKeys = useShortcutLabel("newTask")
   const helpKeys = useShortcutLabel("help")
+  const counts = useFilterCounts()
+  const showOnly = useViewStore((state) => state.showOnly)
   const navigate = useNavigate()
 
   function run(action: () => void) {
     setOpen(false)
     action()
+  }
+
+  function showDue(due: DueFilter) {
+    void navigate("/")
+    showOnly("due", due)
   }
 
   return (
@@ -86,6 +98,21 @@ export function CommandPalette() {
               >
                 <page.icon />
                 {page.title}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+          <CommandGroup heading="Due">
+            {DUE_FILTERS.map((due) => (
+              <CommandItem
+                key={due.value}
+                value={`due ${due.label} tasks`}
+                onSelect={() => run(() => showDue(due.value))}
+              >
+                <DueLevelIcon level={due.level} />
+                {due.label}
+                <CommandShortcut>
+                  {counts.due.get(due.value) ?? 0}
+                </CommandShortcut>
               </CommandItem>
             ))}
           </CommandGroup>

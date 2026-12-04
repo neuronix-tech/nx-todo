@@ -42,3 +42,20 @@ test("combines filters and offers to clear them", async ({ app }) => {
   await app.getByRole("button", { name: "Clear filters" }).last().click()
   await expect(card(app, "Send proposal")).toBeVisible()
 })
+
+test("shows how many tasks are late and filters them", async ({ app }) => {
+  await card(app, "Review design").hover()
+  await app.keyboard.press("d")
+  await app.keyboard.type("today")
+  await app.keyboard.press("Enter")
+  const summary = app.getByRole("group", { name: "Due dates" })
+  await summary.getByRole("button", { name: "Today: 1" }).click()
+  await expect(card(app, "Review design")).toBeVisible()
+  await expect(card(app, "Send proposal")).toHaveCount(0)
+  await app.keyboard.press("Meta+k")
+  await app.keyboard.type("late")
+  await app.keyboard.press("Enter")
+  await expect(
+    summary.getByRole("button", { name: "Late: 0" })
+  ).toHaveAttribute("aria-pressed", "true")
+})

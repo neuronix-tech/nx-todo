@@ -1,7 +1,8 @@
 import { useChangeTask } from "@/features/tasks/queries/use-change-task"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids"
-import type { Task, TaskChange } from "@/types/bindings/tasks"
+import type { PropertyChange } from "@/features/tasks/types/property-change"
+import type { Task } from "@/types/bindings/tasks"
 
 import { ProjectPicker } from "@/features/projects/components/selectors/project-picker"
 import { TagPicker } from "@/features/tags/components/selectors/tag-picker"
@@ -16,7 +17,7 @@ export function TaskProperties({ task }: { task: Task }) {
   const { data: statuses = [] } = useStatuses()
   const isDone = finishedStatusIds(statuses).has(task.statusId)
 
-  function apply(change: TaskChange) {
+  function apply(change: PropertyChange) {
     mutate({ task, change })
   }
 

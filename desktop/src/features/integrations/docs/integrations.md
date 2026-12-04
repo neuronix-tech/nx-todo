@@ -24,8 +24,9 @@ the task with its branch, or with the Linear issue named in its branch.
 | The item moves in its application | The task moves |
 | The task moves | The worktree or issue moves, when that direction is on |
 | The priority, due date or labels change in Linear | The task takes them |
+| The description changes in Linear or GitHub | The task takes it, unless it was edited here |
 | A pull request is merged or closed | The task moves |
-| A worktree is deleted | Its task is deleted, unless it has notes, subtasks or other links |
+| A worktree is deleted | Its task is deleted, unless it has its own text, subtasks or other links |
 
 Connecting an application only reads. "nx-todo → Linear" starts off, because a team sees
 those changes. Changes to send are saved first and retried up to ten times.

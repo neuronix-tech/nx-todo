@@ -73,6 +73,7 @@ impl Integration for LinearIntegration {
         Ok(ItemSnapshot {
             link: issue.link(),
             metadata: issue.metadata(),
+            description: issue.description().to_owned(),
             status: issue.state.name,
         })
     }

@@ -5,7 +5,6 @@ export function buildTask(values: Partial<Task>): Task {
     id: "task",
     number: 1,
     title: "Task",
-    description: "",
     statusId: "todo",
     priority: "none",
     projectId: null,

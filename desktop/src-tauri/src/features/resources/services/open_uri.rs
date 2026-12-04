@@ -21,6 +21,19 @@ pub async fn open_uri(uri: &str) -> AppResult<()> {
     }
 }
 
+pub async fn open_link(link: &str) -> AppResult<()> {
+    let is_safe = ["https://", "http://", "mailto:"]
+        .iter()
+        .any(|scheme| link.starts_with(scheme));
+    if is_safe {
+        open_uri(link).await
+    } else {
+        Err(AppError::Invalid(
+            "Only web and email links can be opened from text.".into(),
+        ))
+    }
+}
+
 pub async fn reveal_in_finder(path: &str) -> AppResult<()> {
     run_open(&["-R", path]).await
 }

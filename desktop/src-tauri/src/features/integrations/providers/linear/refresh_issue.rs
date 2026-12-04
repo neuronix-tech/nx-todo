@@ -9,7 +9,7 @@ use crate::{
         automations::models::trigger_kind::TriggerKind,
         integrations::{
             models::{provider::Provider, sync_settings::SyncSettings},
-            services::pull_status::pull_status,
+            services::{follow_description::follow_description, pull_status::pull_status},
         },
         resources::{models::resource::Resource, repository::update_resource::refresh_resource},
         tags::repository::find_or_create_tag::find_or_create_tag,
@@ -29,6 +29,13 @@ pub async fn refresh_issue(
     issue: &Issue,
     status_id: Option<&str>,
 ) -> AppResult<()> {
+    follow_description(
+        context,
+        Provider::Linear.key(),
+        &issue.identifier,
+        issue.description(),
+    )
+    .await?;
     let metadata = issue.metadata();
     if resource.metadata.0 == metadata && resource.uri == issue.url {
         return Ok(());

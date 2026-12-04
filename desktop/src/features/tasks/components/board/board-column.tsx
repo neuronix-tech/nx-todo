@@ -12,7 +12,7 @@ import { ToneDot } from "@/components/data-display/tone-dot"
 import { TruncatedText } from "@/components/data-display/truncated-text"
 import { Hint } from "@/components/feedback/hint"
 import { Button } from "@/components/ui/button"
-import { LateCount } from "@/features/tasks/components/badges/late-count"
+import { DueCounts } from "@/features/tasks/components/badges/due-counts"
 import { BoardCard } from "@/features/tasks/components/board/board-card"
 import { IconPlus } from "@tabler/icons-react"
 
@@ -38,7 +38,7 @@ export function BoardColumn({ status, tasks }: BoardColumnProps) {
         <span className="text-xs text-muted-foreground tabular-nums">
           {tasks.length}
         </span>
-        {!isDone && <LateCount tasks={tasks} />}
+        {!isDone && <DueCounts tasks={tasks} />}
         <Hint label={`New task in ${status.name}`}>
           <Button
             variant="ghost"

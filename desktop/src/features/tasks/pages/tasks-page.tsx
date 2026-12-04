@@ -8,6 +8,7 @@ import { EmptyFilterState } from "@/components/data-display/empty-filter-state"
 import { DataLoading } from "@/components/feedback/data-loading"
 import { PageContainer } from "@/components/layout/page-container"
 import { Button } from "@/components/ui/button"
+import { DueSummary } from "@/features/navigation/components/summary/due-summary"
 import { TaskBoard } from "@/features/tasks/components/board/task-board"
 import { TaskCalendar } from "@/features/tasks/components/calendar/task-calendar"
 import { EmptyBoard } from "@/features/tasks/components/empty/empty-board"
@@ -46,6 +47,7 @@ export function TasksPage() {
         </>
       }
     >
+      {total > 0 && <DueSummary />}
       <FilterBar />
       <DataLoading isLoading={isLoading}>
         {total === 0 && <EmptyBoard />}

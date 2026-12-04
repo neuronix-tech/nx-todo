@@ -1,7 +1,8 @@
-import type { NewTask, Task } from "@/types/bindings/tasks"
+import type { NewTask, Task, TaskText } from "@/types/bindings/tasks"
 
 interface Board {
   tasks: Task[]
+  texts: Record<string, TaskText>
   opened: string[]
   commands: string[]
 }
@@ -27,7 +28,6 @@ export function seedTask(values: Partial<Task>): Task {
     id: "task",
     number: 1,
     title: "Task",
-    description: "",
     statusId: "todo",
     priority: "none",
     projectId: null,
@@ -47,7 +47,7 @@ export function seedTask(values: Partial<Task>): Task {
 export function installBackend(tasks: Task[]) {
   const callbacks: EventCallback[] = []
   const listeners: number[] = []
-  const board: Board = { tasks, opened: [], commands: [] }
+  const board: Board = { tasks, texts: {}, opened: [], commands: [] }
   const statuses = [
     ["todo", "To do", "slate", "open"],
     ["in-progress", "In progress", "amber", "active"],
@@ -90,6 +90,16 @@ export function installBackend(tasks: Task[]) {
     lastError: null,
   }))
 
+  function readText(id: string) {
+    const text = board.texts[id] ?? {
+      description: "",
+      notes: "",
+      otherDescription: null,
+    }
+    board.texts[id] = text
+    return text
+  }
+
   function find(id: unknown) {
     const task = board.tasks.find((current) => current.id === id)
     if (!task) throw new Error("The task does not exist.")
@@ -98,6 +108,7 @@ export function installBackend(tasks: Task[]) {
 
   const handlers: Record<string, (args: CommandArgs) => unknown> = {
     list_tasks: () => board.tasks,
+    get_task_text: ({ id }) => readText(id),
     list_statuses: () => statuses,
     list_projects: () => projects,
     list_tags: () => [{ id: "sales", name: "sales", color: "violet" }],
@@ -135,6 +146,10 @@ export function installBackend(tasks: Task[]) {
       return id
     },
     change_task: ({ id, change: { field, value } }) => {
+      if (field === "description" || field === "notes") {
+        Object.assign(readText(id), { [field]: value })
+        return
+      }
       Object.assign(find(id), { [field]: value })
     },
     move_task: ({ id, statusId, nextTaskId }) => {

@@ -13,8 +13,11 @@ struct WorktreeList {
 }
 
 #[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Agent {
     pub state: String,
+    pub conversation_name: Option<String>,
+    pub last_assistant_message: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -34,6 +37,7 @@ pub struct Worktree {
     pub is_main_worktree: bool,
     #[serde(default)]
     pub bot_home: bool,
+    pub comment: Option<String>,
     pub linked_linear_issue: Option<String>,
     #[serde(default)]
     pub agents: Vec<Agent>,
@@ -57,12 +61,11 @@ impl Worktree {
         }
     }
 
-    pub fn agent_state(&self) -> Option<String> {
+    fn current_agent(&self) -> Option<&Agent> {
         let working = self.agents.iter().find(|agent| agent.state == "working");
         working
             .or_else(|| self.agents.iter().find(|agent| agent.state != "done"))
             .or(self.agents.first())
-            .map(|agent| agent.state.clone())
     }
 
     pub fn link(&self) -> DetectedLink {
@@ -73,11 +76,15 @@ impl Worktree {
     }
 
     pub fn metadata(&self) -> ResourceMetadata {
+        let agent = self.current_agent();
         ResourceMetadata {
             repository: Some(self.repo.clone()),
             branch: Some(self.branch.trim_start_matches("refs/heads/").to_owned()),
             path: Some(self.path.clone()),
-            agent_state: self.agent_state(),
+            agent_state: agent.map(|agent| agent.state.clone()),
+            agent_title: agent.and_then(|agent| agent.conversation_name.clone()),
+            agent_message: agent.and_then(|agent| agent.last_assistant_message.clone()),
+            comment: self.comment.clone().filter(|comment| !comment.is_empty()),
             status_label: Some(self.workspace_status.clone()),
             ..ResourceMetadata::default()
         }

@@ -21,7 +21,10 @@ use crate::{
                 ignored_items::list_ignored,
                 status_mappings::{add_default_mapping, list_mappings},
             },
-            services::import_task::{ImportedTask, import_task},
+            services::{
+                follow_description::follow_description,
+                import_task::{ImportedTask, import_task},
+            },
         },
         resources::{
             models::resource::Resource,
@@ -135,6 +138,13 @@ async fn import_issue(
         &issue.link(),
         Some(&issue.state.name),
         &issue.metadata(),
+    )
+    .await?;
+    follow_description(
+        context,
+        PROVIDER.key(),
+        &issue.identifier,
+        issue.description(),
     )
     .await?;
     if !is_first_import {

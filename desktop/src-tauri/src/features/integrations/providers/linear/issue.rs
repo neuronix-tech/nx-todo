@@ -3,6 +3,7 @@ use serde::Deserialize;
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
     features::{
+        images::services::remove_local_images::remove_local_images,
         resources::models::{detected_link::DetectedLink, resource_metadata::ResourceMetadata},
         tasks::models::{priority::Priority, task::Task},
     },
@@ -16,6 +17,18 @@ struct IssueList {
 #[derive(Deserialize)]
 struct IssueReply {
     issue: Issue,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct IssueMedia {
+    #[serde(default)]
+    inline_media: Vec<Media>,
+}
+
+#[derive(Deserialize)]
+struct Media {
+    url: String,
 }
 
 #[derive(Deserialize)]
@@ -51,6 +64,7 @@ pub struct Label {
 pub struct Issue {
     pub identifier: String,
     pub title: String,
+    pub description: Option<String>,
     pub url: String,
     pub state: IssueState,
     pub team: Team,
@@ -58,6 +72,10 @@ pub struct Issue {
     pub due_date: Option<String>,
     #[serde(default)]
     pub labels: Vec<Label>,
+}
+
+fn without_signature(address: &str) -> &str {
+    address.split('?').next().unwrap_or(address)
 }
 
 impl Issue {
@@ -81,7 +99,21 @@ impl Issue {
         Ok(reply.issue)
     }
 
+    pub async fn image_address(
+        context: &AppContext,
+        identifier: &str,
+        source: &str,
+    ) -> AppResult<Option<String>> {
+        let reply: IssueMedia = context.orca.call(&["linear", "issue", identifier]).await?;
+        Ok(reply
+            .inline_media
+            .into_iter()
+            .map(|media| media.url)
+            .find(|address| without_signature(address) == without_signature(source)))
+    }
+
     pub async fn create(context: &AppContext, task: &Task, team_key: &str) -> AppResult<Self> {
+        let body = remove_local_images(&task.description);
         let mut args = vec![
             "linear",
             "create",
@@ -94,14 +126,18 @@ impl Issue {
             "--priority",
             task.priority.key(),
         ];
-        if !task.description.is_empty() {
-            args.extend(["--body", &task.description]);
+        if !body.is_empty() {
+            args.extend(["--body", &body]);
         }
         if let Some(due_date) = &task.due_date {
             args.extend(["--due-date", due_date]);
         }
         let reply: CreatedIssue = context.orca.call(&args).await?;
         Self::get(context, &reply.issue.identifier).await
+    }
+
+    pub fn description(&self) -> &str {
+        self.description.as_deref().unwrap_or_default()
     }
 
     pub fn priority(&self) -> Priority {

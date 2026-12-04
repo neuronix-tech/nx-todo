@@ -1,0 +1,77 @@
+import { useEffect, useRef } from "react"
+
+import { useTaskText } from "@/features/tasks/queries/use-task-text"
+import type { Task } from "@/types/bindings/tasks"
+
+import { OtherDescription } from "@/features/tasks/components/detail/other-description"
+import { TaskActivity } from "@/features/tasks/components/detail/task-activity"
+import { TaskLinks } from "@/features/tasks/components/detail/task-links"
+import { TaskProperties } from "@/features/tasks/components/detail/task-properties"
+import { TaskSection } from "@/features/tasks/components/detail/task-section"
+import { TaskSubtasks } from "@/features/tasks/components/detail/task-subtasks"
+import { TaskTextEditor } from "@/features/tasks/components/detail/task-text-editor"
+import { TaskTitle } from "@/features/tasks/components/detail/task-title"
+
+export function TaskContent({ task }: { task: Task }) {
+  const { data: text } = useTaskText(task.id)
+  const page = useRef<HTMLDivElement>(null)
+  const description = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    page.current?.focus()
+  }, [])
+
+  function focusDescription() {
+    description.current
+      ?.querySelector<HTMLElement>("[contenteditable]")
+      ?.focus()
+  }
+
+  return (
+    <div
+      ref={page}
+      tabIndex={-1}
+      className="min-h-0 flex-1 overflow-y-auto outline-none"
+    >
+      <div className="mx-auto flex w-full max-w-5xl items-start gap-10 px-8 py-8">
+        <article className="flex min-w-0 flex-1 flex-col gap-8">
+          <div ref={description} className="flex flex-col gap-4">
+            <TaskTitle task={task} onSubmit={focusDescription} />
+            {text?.otherDescription && (
+              <OtherDescription task={task} other={text.otherDescription} />
+            )}
+            {text && (
+              <TaskTextEditor
+                task={task}
+                text={text}
+                field="description"
+                label="Description"
+                placeholder="Add a description, or press / for options..."
+              />
+            )}
+          </div>
+          <TaskSubtasks task={task} />
+          <TaskLinks task={task} />
+          <TaskSection title="Notes">
+            {text && (
+              <TaskTextEditor
+                task={task}
+                text={text}
+                field="notes"
+                label="Notes"
+                placeholder="Write notes only you will see..."
+              />
+            )}
+          </TaskSection>
+          <TaskActivity taskId={task.id} />
+        </article>
+        <aside
+          aria-label="Properties"
+          className="sticky top-8 w-64 shrink-0 rounded-lg border bg-card p-3"
+        >
+          <TaskProperties task={task} />
+        </aside>
+      </div>
+    </div>
+  )
+}
