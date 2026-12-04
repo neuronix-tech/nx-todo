@@ -1,0 +1,155 @@
+import { useQueries } from "@tanstack/react-query"
+
+import { JOINING_RULES } from "@/features/duplicates/constants/joining-rules"
+import { setJoiningRule } from "@/features/duplicates/services/set-joining-rule"
+import { usePreferences } from "@/features/preferences/queries/use-preferences"
+import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integration-details"
+import { useSetIntegrationEnabled } from "@/features/integrations/hooks/use-set-integration-enabled"
+import { useIntegrations } from "@/features/integrations/queries/use-integrations"
+import { addedGroupsQuery } from "@/features/integrations/queries/use-added-groups"
+import { chooseGroup } from "@/features/integrations/services/choose-group"
+import { getNewItems } from "@/features/integrations/services/get-new-items"
+import { addNewItems } from "@/features/integrations/services/add-new-items"
+import { useRemoveImported } from "@/features/integrations/hooks/use-remove-imported"
+import { syncNow } from "@/features/integrations/services/sync-now"
+import type { GlobalTransaction } from "@/features/navigation/types/transaction"
+import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
+import { countOf } from "@/lib/format/count-of"
+import type { JoiningRule } from "@/types/bindings/duplicates"
+import type { Provider } from "@/types/bindings/integrations"
+
+import { successToast } from "@/components/feedback/form-toast"
+import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
+import { IconArrowMerge, IconRefresh } from "@tabler/icons-react"
+
+const EVERYTHING = "everything"
+const FRESH_MS = 60_000
+
+export function useIntegrationTransactions(): GlobalTransaction[] {
+  const { data: integrations = [] } = useIntegrations()
+  const { mutate: sync } = useDesktopMutation(syncNow)
+  const { setEnabled } = useSetIntegrationEnabled()
+  const { mutate: add } = useDesktopMutation(
+    ({ provider, groups }: { provider: Provider; groups: string[] }) =>
+      addNewItems(provider, groups),
+    {
+      onSuccess: (count) =>
+        successToast(`${countOf(count, "items")} imported.`),
+    }
+  )
+  const { mutate: addGroup } = useDesktopMutation(
+    async ({ provider, group }: { provider: Provider; group: string }) => {
+      await chooseGroup(provider, group, true)
+      return addNewItems(provider, [group])
+    },
+    {
+      onSuccess: (count, { group }) =>
+        successToast(
+          `${group} was added.`,
+          `${countOf(count, "items")} imported.`
+        ),
+    }
+  )
+  const { data: preferences } = usePreferences()
+  const { mutate: setRule } = useDesktopMutation(
+    ({ rule, isEnabled }: { rule: JoiningRule; isEnabled: boolean }) =>
+      setJoiningRule(rule, isEnabled)
+  )
+  const { askToRemove } = useRemoveImported()
+  const apps = integrations.filter(({ isBuiltIn }) => !isBuiltIn)
+  const connected = apps.filter(({ isEnabled }) => isEnabled)
+  const added = useQueries({
+    queries: apps.map(({ provider }) => addedGroupsQuery(provider)),
+  })
+  const available = useQueries({
+    queries: connected.map(({ provider }) => ({
+      queryKey: ["external", "groups", provider],
+      queryFn: () => getNewItems(provider),
+      staleTime: FRESH_MS,
+    })),
+  })
+
+  return [
+    {
+      code: "IN02",
+      title: "Sync all apps now",
+      keywords: "check changes refresh",
+      area: "Integrations",
+      icon: <IconRefresh />,
+      run: () => sync(),
+    },
+    ...JOINING_RULES.map(({ rule, code, label }) => {
+      const isEnabled = preferences?.joiningRules.includes(rule) ?? true
+      return {
+        code,
+        title: `Turn ${isEnabled ? "off" : "on"} “${label}”`,
+        area: "Duplicates",
+        icon: <IconArrowMerge />,
+        run: () => setRule({ rule, isEnabled: !isEnabled }),
+      }
+    }),
+    ...integrations.map(({ provider, isEnabled }) => {
+      const { label, codePrefix } = INTEGRATION_DETAILS[provider]
+      return {
+        code: `${codePrefix}02`,
+        title: `${isEnabled ? "Disconnect" : "Connect"} ${label}`,
+        area: "Integrations",
+        icon: <ResourceIcon provider={provider} />,
+        run: () => setEnabled({ provider, isEnabled: !isEnabled }),
+      }
+    }),
+    ...connected
+      .filter(({ newItems }) => newItems > 0)
+      .map(({ provider, newItems, chosenGroups }) => {
+        const { label, codePrefix, itemsLabel } = INTEGRATION_DETAILS[provider]
+        return {
+          code: `${codePrefix}03`,
+          title: `Import ${countOf(newItems, `new ${itemsLabel}`)} from ${label}`,
+          area: "Integrations",
+          keywords: "sync now import",
+          icon: <ResourceIcon provider={provider} />,
+          run: () => add({ provider, groups: chosenGroups }),
+        }
+      }),
+    ...connected.map(({ provider, chosenGroups }, index) => {
+      const { label, codePrefix, groupLabel } = INTEGRATION_DETAILS[provider]
+      const groups = available[index]?.data?.groups ?? []
+      return {
+        code: `${codePrefix}10`,
+        title: `Import a ${groupLabel} from ${label}`,
+        area: "Integrations",
+        keywords: "choose sync import",
+        icon: <ResourceIcon provider={provider} />,
+        ask: {
+          placeholder: `Choose a ${groupLabel}...`,
+          options: groups
+            .filter(({ id }) => !chosenGroups.includes(id))
+            .map(({ id, name }) => ({ value: id, label: name })),
+        },
+        run: (group: string) => addGroup({ provider, group }),
+      }
+    }),
+    ...apps.map(({ provider }, index) => {
+      const { label, codePrefix } = INTEGRATION_DETAILS[provider]
+      const groups = added[index]?.data ?? []
+      return {
+        code: `${codePrefix}09`,
+        title: `Delete tasks imported from ${label}`,
+        area: "Integrations",
+        icon: <ResourceIcon provider={provider} />,
+        ask: {
+          placeholder: "Choose which tasks to delete...",
+          options: [
+            { value: EVERYTHING, label: `Everything from ${label}` },
+            ...groups.map(({ id, tasks }) => ({
+              value: id,
+              label: `${id} (${countOf(tasks, "tasks")})`,
+            })),
+          ],
+        },
+        run: (group: string) =>
+          askToRemove({ provider, group: group === EVERYTHING ? null : group }),
+      }
+    }),
+  ]
+}

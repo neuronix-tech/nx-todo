@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import type { SidebarGroupTitle } from "@/features/navigation/constants/sidebar-groups"
 import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
 import { cn } from "@/lib/utils"
 
@@ -11,7 +12,7 @@ import {
 import { IconChevronRight } from "@tabler/icons-react"
 
 interface SidebarSectionProps {
-  title: string
+  title: SidebarGroupTitle
   children: ReactNode
 }
 
@@ -31,7 +32,7 @@ export function SidebarSection({ title, children }: SidebarSectionProps) {
             onClick={() => toggleGroup(title)}
           />
         }
-        className="group/label h-7 gap-1 text-[0.6875rem] hover:text-sidebar-foreground"
+        className="group/label h-7 gap-1 text-[0.6875rem]"
       >
         {title}
         <IconChevronRight

@@ -1,7 +1,7 @@
 import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 
-import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
+import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
 import { cn } from "@/lib/utils"
 import type { Task } from "@/types/bindings/tasks"
@@ -19,7 +19,7 @@ export function BoardCard({ task, isDone }: BoardCardProps) {
     (state) => state.focusedTaskId === task.id
   )
   const focusTask = useTaskFocusStore((state) => state.focusTask)
-  const openTask = useTaskDialogStore((state) => state.openTask)
+  const { openTask } = useOpenTask()
   const { setNodeRef, listeners, transform, transition, isDragging } =
     useSortable({ id: task.id })
 

@@ -21,7 +21,6 @@ interface AppDialogProps {
   description?: string
   children?: ReactNode
   size?: AppDialogSize
-  preventEscapeClose?: boolean
   contentClassName?: string
 }
 
@@ -45,7 +44,6 @@ function AppDialog({
   description,
   children,
   size = "md",
-  preventEscapeClose = false,
   contentClassName,
 }: AppDialogProps) {
   const [shown, setShown] = useState({ title, description, children })
@@ -67,14 +65,7 @@ function AppDialog({
     view.children !== false
 
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(next, eventDetails) => {
-        if (!next && preventEscapeClose && eventDetails.reason === "escape-key")
-          return
-        onOpenChange(next)
-      }}
-    >
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
         className={cn(
           "flex max-h-[min(95vh,800px)] w-full flex-col gap-0 p-0",

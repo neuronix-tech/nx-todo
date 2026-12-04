@@ -1,14 +1,19 @@
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 
+import { useAttachChoice } from "@/features/integrations/hooks/use-attach-choice"
+import type { AppChoice } from "@/features/integrations/types/app-choice"
 import { newTaskSchema } from "@/features/tasks/schemas/new-task-schema"
 import { createTask } from "@/features/tasks/services/create-task"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
+import { handleFormKeys } from "@/lib/keyboard/handle-form-keys"
 import type { NewTask } from "@/types/bindings/tasks"
 
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
+import { AppPicker } from "@/features/integrations/components/selectors/app-picker"
 import { ProjectPicker } from "@/features/projects/components/selectors/project-picker"
 import { TagPicker } from "@/features/tags/components/selectors/tag-picker"
 import { DueDatePicker } from "@/features/tasks/components/selectors/due-date-picker"
@@ -19,11 +24,18 @@ import { IconLink } from "@tabler/icons-react"
 interface CreateTaskFormProps {
   draft: Partial<NewTask>
   onCreated: (taskId: string) => void
+  onDraftChange: (draft: Partial<NewTask>) => void
+  onConnect?: () => void
 }
 
-export function CreateTaskForm({ draft, onCreated }: CreateTaskFormProps) {
+export function CreateTaskForm({
+  draft,
+  onCreated,
+  onDraftChange,
+  onConnect,
+}: CreateTaskFormProps) {
   const { data: statuses = [] } = useStatuses()
-  const { control, register, handleSubmit, formState } = useForm<NewTask>({
+  const form = useForm<NewTask>({
     resolver: zodResolver(newTaskSchema),
     defaultValues: {
       title: "",
@@ -37,14 +49,27 @@ export function CreateTaskForm({ draft, onCreated }: CreateTaskFormProps) {
       ...draft,
     },
   })
+  const { control, register, handleSubmit, formState, getValues } = form
+  const [apps, setApps] = useState<AppChoice[]>([])
+  const { mutate: attach } = useAttachChoice()
   const { mutate, isPending } = useDesktopMutation(createTask, {
-    onSuccess: onCreated,
+    onSuccess: (taskId) => {
+      for (const choice of apps) attach({ taskId, choice })
+      onCreated(taskId)
+    },
   })
   const titleError = formState.errors.title?.message
 
   return (
     <form
-      onSubmit={handleSubmit((values) => mutate(values))}
+      onSubmit={handleSubmit((values) => {
+        if (!isPending) mutate(values)
+      })}
+      onChange={() => {
+        const values = getValues()
+        onDraftChange(values.title || values.links[0] ? values : {})
+      }}
+      onKeyDown={handleFormKeys}
       className="flex min-h-0 flex-1 flex-col"
     >
       <div className="flex flex-col gap-3 p-4">
@@ -98,6 +123,7 @@ export function CreateTaskForm({ draft, onCreated }: CreateTaskFormProps) {
               <DueDatePicker value={field.value} onChange={field.onChange} />
             )}
           />
+          <AppPicker value={apps} onChange={setApps} onConnect={onConnect} />
         </div>
         <Controller
           name="links"
@@ -125,13 +151,13 @@ export function CreateTaskForm({ draft, onCreated }: CreateTaskFormProps) {
             <Kbd>Tab</Kbd> Next
           </span>
           <span className="flex items-center gap-1">
-            <Kbd>↓</Kbd> Choose
+            <Kbd>↵</Kbd> Choose
           </span>
         </div>
         <Button type="submit" isLoading={isPending}>
           Create
           <Kbd className="bg-primary-foreground/15 text-primary-foreground">
-            ↵
+            ⌘↵
           </Kbd>
         </Button>
       </div>

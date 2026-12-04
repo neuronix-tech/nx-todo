@@ -18,7 +18,7 @@ const noComments = {
 }
 
 export default tseslint.config(
-  { ignores: ["dist", "src-tauri", "src/types/bindings", "src/components/ui"] },
+  { ignores: ["dist", "e2e/results", "src-tauri", "src/types/bindings", "src/components/ui"] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   reactHooks.configs.flat.recommended,

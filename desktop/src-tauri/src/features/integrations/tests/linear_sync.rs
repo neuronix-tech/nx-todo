@@ -1,8 +1,15 @@
 use serde_json::json;
 
 use super::workspace::{Workspace, issue, worktree};
-use crate::features::{
-    integrations::models::provider::Provider, tasks::models::priority::Priority,
+use crate::{
+    core::events::actor::Actor,
+    features::{
+        integrations::{models::provider::Provider, providers::linear::issue::Issue},
+        tasks::{
+            models::{priority::Priority, task_change::TaskChange},
+            services::{change_task::change_task, read_text::read_text},
+        },
+    },
 };
 
 #[tokio::test]
@@ -84,4 +91,48 @@ async fn leaves_linear_alone_when_pushing_is_off() {
     let task = workspace.only_task().await;
     workspace.move_to(&task, "done").await;
     assert!(workspace.calls("linear status").is_empty());
+}
+
+#[tokio::test]
+async fn follows_the_description_until_it_is_edited_here() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Linear, false).await;
+    let mut linear = issue("ENG-1", "Todo", "unstarted", "none");
+    for text in ["First", "Second"] {
+        linear["description"] = json!(text);
+        workspace.reply("issues.json", &json!({ "issues": [linear] }));
+        workspace.sync(Provider::Linear).await;
+        assert_eq!(workspace.only_task().await.description, text);
+    }
+
+    let task = workspace.only_task().await;
+    let change = TaskChange::Description("Mine".into());
+    change_task(&workspace.context, &task.id, &change, &Actor::User)
+        .await
+        .expect("the edit is saved");
+    linear["description"] = json!("Third");
+    workspace.reply("issues.json", &json!({ "issues": [linear] }));
+    workspace.sync(Provider::Linear).await;
+
+    let text = read_text(&workspace.context.db, &task.id)
+        .await
+        .expect("the text");
+    assert_eq!(text.description, "Mine");
+    let other = text.other_description.expect("the issue has its own");
+    assert_eq!(other.description, "Third");
+}
+
+#[tokio::test]
+async fn finds_the_temporary_address_of_an_image() {
+    let workspace = Workspace::new().await;
+    let source = "https://uploads.linear.app/a/b";
+    let signed = format!("{source}?signature=1");
+    workspace.reply(
+        "issue.json",
+        &json!({ "inlineMedia": [{ "source": "description", "url": signed }] }),
+    );
+    let address = Issue::image_address(&workspace.context, "ENG-1", source)
+        .await
+        .expect("the issue is read");
+    assert_eq!(address, Some(signed));
 }

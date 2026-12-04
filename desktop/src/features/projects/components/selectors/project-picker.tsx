@@ -41,7 +41,7 @@ export function ProjectPicker({
       onChange={handleChange}
       onCreate={create}
     >
-      <IconFolder />
+      {selected?.icon ?? <IconFolder />}
       <span className="truncate">{selected?.label ?? emptyLabel}</span>
     </OptionPicker>
   )

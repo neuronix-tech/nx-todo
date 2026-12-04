@@ -3,7 +3,7 @@ mod core;
 mod features;
 
 use log::LevelFilter;
-use tauri::{Manager, RunEvent, WindowEvent};
+use tauri::{Manager, RunEvent, WindowEvent, async_runtime};
 
 use crate::{
     app::{
@@ -11,9 +11,11 @@ use crate::{
         setup::setup,
         windows::{CAPTURE_WINDOW, MAIN_WINDOW, show_main_window},
     },
+    core::context::app_context::SharedContext,
     features::{
-        automations, backups, capture, integrations, preferences, projects, resources, tags, tasks,
-        views, workflow,
+        automations, backups, capture, duplicates, images,
+        images::services::serve_image::serve_image, integrations, notifications, preferences,
+        projects, resources, tags, tasks, views, workflow,
     },
 };
 
@@ -31,13 +33,18 @@ pub fn run() {
         )
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_nspanel::init())
-        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_denylist(&[CAPTURE_WINDOW])
                 .build(),
         )
+        .register_asynchronous_uri_scheme_protocol("nx-image", |app, request, responder| {
+            let context = app.app_handle().state::<SharedContext>().inner().clone();
+            async_runtime::spawn(async move {
+                responder.respond(serve_image(&context, &request).await);
+            });
+        })
         .invoke_handler(tauri::generate_handler![
             automations::commands::delete_automation,
             automations::commands::list_automation_runs,
@@ -47,21 +54,59 @@ pub fn run() {
             backups::commands::open_backups_folder,
             backups::commands::restore_backup,
             capture::commands::close_capture,
+            images::commands::add_image,
+            integrations::commands::attach_item,
+            integrations::commands::create_task_issue,
             integrations::commands::create_task_worktree,
+            duplicates::commands::keep_apart,
+            duplicates::commands::list_duplicates,
+            duplicates::commands::merge_tasks,
+            duplicates::commands::move_source,
+            duplicates::commands::set_joining_rule,
+            duplicates::commands::undo_merge,
+            duplicates::commands::undo_move,
+            integrations::commands::choose_group,
+            integrations::commands::list_added_groups,
+            integrations::commands::preview_removal,
+            integrations::commands::import_items,
+            integrations::commands::list_item_actions,
+            integrations::commands::list_new_items,
+            integrations::commands::remove_imported,
+            integrations::commands::read_item_details,
+            integrations::commands::run_item_action,
+            integrations::commands::search_items,
             integrations::commands::list_integrations,
+            integrations::commands::list_linear_teams,
             integrations::commands::list_worktree_repositories,
+            integrations::commands::rename_external_status,
             integrations::commands::save_status_mapping,
             integrations::commands::save_sync_settings,
             integrations::commands::set_integration_enabled,
             integrations::commands::sync_now,
+            notifications::commands::get_notification_access,
+            notifications::commands::open_notification_settings,
+            notifications::commands::request_notification_access,
             preferences::commands::get_preferences,
+            preferences::commands::read_page_settings,
             preferences::commands::save_capture_shortcut,
+            preferences::commands::save_page_settings,
+            integrations::commands::list_sources,
             projects::commands::create_project,
+            projects::commands::create_project_from_source,
+            projects::commands::follow_project_name,
+            projects::commands::link_project_source,
+            projects::commands::restore_projects,
+            projects::commands::set_primary_source,
+            projects::commands::unlink_project_source,
+            projects::commands::follow_project_icon,
+            projects::commands::set_project_icon,
             projects::commands::delete_project,
             projects::commands::list_projects,
+            projects::commands::merge_projects,
             projects::commands::rename_project,
             resources::commands::attach_link,
             resources::commands::delete_resource,
+            resources::commands::open_link,
             resources::commands::open_resource,
             resources::commands::open_task_resources,
             resources::commands::rename_resource,
@@ -75,7 +120,9 @@ pub fn run() {
             tasks::commands::create_task,
             tasks::commands::delete_subtask,
             tasks::commands::delete_task,
+            tasks::commands::get_task_text,
             tasks::commands::list_activity,
+            tasks::commands::list_deleted_tasks,
             tasks::commands::list_tasks,
             tasks::commands::move_task,
             tasks::commands::restore_task,

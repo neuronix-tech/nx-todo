@@ -2,6 +2,7 @@ import { Link } from "react-router"
 
 import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integration-details"
 import { formatRelativeTime } from "@/lib/format/dates"
+import { countOf } from "@/lib/format/count-of"
 import type { IntegrationOverview } from "@/types/bindings/integrations"
 
 import { ToneDot } from "@/components/data-display/tone-dot"
@@ -12,8 +13,11 @@ import { ResourceIcon } from "@/features/resources/components/badges/resource-ic
 
 function syncLabel(integration: IntegrationOverview): string {
   if (!integration.isEnabled) return "Not connected"
+  if (integration.isBuiltIn) return "Ready"
   if (integration.lastError) return integration.lastError
   if (!integration.lastSyncedAt) return "Syncing..."
+  if (integration.newItems > 0)
+    return `${countOf(integration.newItems, "new items")} to review`
   return `Synced ${formatRelativeTime(integration.lastSyncedAt)}`
 }
 
@@ -48,14 +52,14 @@ export function IntegrationCard({
           <ToneDot color={syncTone(integration)} />
           <TruncatedText text={syncLabel(integration)} />
         </span>
-        {integration.isEnabled && (
+        {integration.isEnabled && !integration.isBuiltIn && (
           <Button
             variant="outline"
             size="sm"
             render={<Link to={`/integrations/${integration.provider}`} />}
             nativeButton={false}
           >
-            Configure
+            {integration.newItems > 0 ? "Review" : "Configure"}
           </Button>
         )}
       </div>

@@ -1,17 +1,24 @@
 import { useChangeTask } from "@/features/tasks/queries/use-change-task"
-import type { Task, TaskChange } from "@/types/bindings/tasks"
+import { useStatuses } from "@/features/workflow/queries/use-statuses"
+import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids"
+import type { PropertyChange } from "@/features/tasks/types/property-change"
+import type { Task } from "@/types/bindings/tasks"
 
 import { ProjectPicker } from "@/features/projects/components/selectors/project-picker"
 import { TagPicker } from "@/features/tags/components/selectors/tag-picker"
+import { TaskApps } from "@/features/tasks/components/detail/task-apps"
 import { TaskProperty } from "@/features/tasks/components/detail/task-property"
+import { BlockerPicker } from "@/features/tasks/components/selectors/blocker-picker"
 import { DueDatePicker } from "@/features/tasks/components/selectors/due-date-picker"
 import { PriorityPicker } from "@/features/tasks/components/selectors/priority-picker"
 import { StatusPicker } from "@/features/workflow/components/selectors/status-picker"
 
 export function TaskProperties({ task }: { task: Task }) {
   const { mutate } = useChangeTask()
+  const { data: statuses = [] } = useStatuses()
+  const isDone = finishedStatusIds(statuses).has(task.statusId)
 
-  function apply(change: TaskChange) {
+  function apply(change: PropertyChange) {
     mutate({ task, change })
   }
 
@@ -45,12 +52,22 @@ export function TaskProperties({ task }: { task: Task }) {
           onChange={(value) => apply({ field: "tagIds", value })}
         />
       </TaskProperty>
+      <TaskProperty label="Blocked by">
+        <BlockerPicker
+          task={task}
+          onChange={(value) => apply({ field: "blockerIds", value })}
+        />
+      </TaskProperty>
       <TaskProperty label="Due date">
         <DueDatePicker
           variant="ghost"
+          isDone={isDone}
           value={task.dueDate}
           onChange={(value) => apply({ field: "dueDate", value })}
         />
+      </TaskProperty>
+      <TaskProperty label="Apps">
+        <TaskApps task={task} />
       </TaskProperty>
     </div>
   )

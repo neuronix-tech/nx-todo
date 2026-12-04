@@ -2,7 +2,11 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 
-use super::{provider::Provider, sync_settings::SyncSettings};
+use super::{
+    available_item::AvailableItem, available_source::AvailableSource, item_action::ItemAction,
+    item_details::ItemDetails, item_snapshot::ItemSnapshot, new_items::NewItems,
+    provider::Provider, sync_settings::SyncSettings,
+};
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
     features::resources::models::resource::Resource,
@@ -16,9 +20,50 @@ pub trait Integration: Send + Sync {
 
     fn default_settings(&self) -> SyncSettings;
 
+    fn is_built_in(&self) -> bool {
+        false
+    }
+
     async fn check_connection(&self, context: &AppContext) -> AppResult<()>;
 
     async fn sync(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<()>;
+
+    async fn list_new(&self, context: &AppContext) -> AppResult<NewItems>;
+
+    async fn import(
+        &self,
+        context: &AppContext,
+        settings: &SyncSettings,
+        ids: &[String],
+    ) -> AppResult<()>;
+
+    async fn list_sources(&self, _context: &AppContext) -> AppResult<Vec<AvailableSource>> {
+        Ok(Vec::new())
+    }
+
+    async fn search_items(
+        &self,
+        context: &AppContext,
+        query: &str,
+    ) -> AppResult<Vec<AvailableItem>>;
+
+    async fn read_item(&self, context: &AppContext, external_id: &str) -> AppResult<ItemSnapshot>;
+
+    async fn list_actions(&self, context: &AppContext) -> AppResult<Vec<ItemAction>>;
+
+    async fn read_details(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+    ) -> AppResult<ItemDetails>;
+
+    async fn run_action(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+        key: &str,
+        value: &str,
+    ) -> AppResult<String>;
 
     async fn push_status(
         &self,

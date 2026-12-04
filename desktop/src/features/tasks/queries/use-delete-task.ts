@@ -2,14 +2,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { deleteTask } from "@/features/tasks/services/delete-task"
 import { restoreTask } from "@/features/tasks/services/restore-task"
-import { useUndoStore } from "@/features/tasks/store/undo-store"
+import { offerUndo } from "@/features/tasks/utils/offer-undo"
 import type { Task } from "@/types/bindings/tasks"
 
-import { errorToast, successToast } from "@/components/feedback/form-toast"
+import { errorToast } from "@/components/feedback/form-toast"
 
 export function useDeleteTask() {
   const queryClient = useQueryClient()
-  const remember = useUndoStore((state) => state.remember)
 
   return useMutation({
     mutationFn: (task: Task) => deleteTask(task.id),
@@ -20,11 +19,9 @@ export function useDeleteTask() {
       )
     },
     onSuccess: (_, task) => {
-      const revert = () => restoreTask(task.id)
-      remember({ title: task.title, revert })
-      successToast("Task deleted.", task.title, {
-        label: "Undo",
-        onClick: () => void revert(),
+      offerUndo("Task deleted.", {
+        title: task.title,
+        revert: () => restoreTask(task.id),
       })
     },
     onError: (error) => errorToast(error.message),

@@ -1,33 +1,34 @@
 import { create } from "zustand"
 
-import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
 import type { NewTask } from "@/types/bindings/tasks"
 
-export type QuickPickerField = "status" | "priority" | "tags" | "project"
+export type QuickPickerField =
+  "status" | "priority" | "tags" | "project" | "dueDate" | "blockers" | "merge"
 
 interface TaskDialogState {
-  openTaskId: string | null
   draft: Partial<NewTask> | null
+  opening: number
+  unsaved: Partial<NewTask>
   quickPicker: { taskId: string; field: QuickPickerField } | null
-  openTask: (taskId: string) => void
-  closeTask: () => void
   openCreate: (draft?: Partial<NewTask>) => void
   closeCreate: () => void
+  keepUnsaved: (unsaved: Partial<NewTask>) => void
   openQuickPicker: (taskId: string, field: QuickPickerField) => void
   closeQuickPicker: () => void
 }
 
 export const useTaskDialogStore = create<TaskDialogState>((set) => ({
-  openTaskId: null,
   draft: null,
+  opening: 0,
+  unsaved: {},
   quickPicker: null,
-  openTask: (taskId) => {
-    useTaskFocusStore.getState().focusTask(taskId)
-    set({ openTaskId: taskId })
-  },
-  closeTask: () => set({ openTaskId: null }),
-  openCreate: (draft = {}) => set({ draft }),
+  openCreate: (draft = {}) =>
+    set(({ opening, unsaved }) => ({
+      draft: { ...draft, ...unsaved },
+      opening: opening + 1,
+    })),
   closeCreate: () => set({ draft: null }),
+  keepUnsaved: (unsaved) => set({ unsaved }),
   openQuickPicker: (taskId, field) => set({ quickPicker: { taskId, field } }),
   closeQuickPicker: () => set({ quickPicker: null }),
 }))

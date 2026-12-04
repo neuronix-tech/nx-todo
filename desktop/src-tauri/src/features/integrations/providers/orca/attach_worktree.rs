@@ -2,13 +2,15 @@ use super::worktree::Worktree;
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
     features::{
-        integrations::models::provider::Provider,
-        resources::{
-            models::{detected_link::DetectedLink, resource_metadata::ResourceMetadata},
-            repository::{
-                find_resource::find_by_external_id, insert_resource::insert_resource,
-                update_resource::refresh_resource,
-            },
+        duplicates::models::joining_rule::JoiningRule,
+        integrations::{
+            models::provider::Provider, providers::linear::link_issue::link_issue,
+            repository::ignored_items::list_ignored,
+        },
+        preferences::repository::joining_rules::is_rule_enabled,
+        resources::repository::{
+            find_resource::find_by_external_id, insert_resource::insert_resource,
+            update_resource::refresh_resource,
         },
     },
 };
@@ -26,27 +28,26 @@ pub async fn attach_worktree(
         &worktree.metadata(),
     )
     .await?;
+    link_worktree_issue(context, task_id, worktree).await
+}
+
+pub async fn link_worktree_issue(
+    context: &AppContext,
+    task_id: &str,
+    worktree: &Worktree,
+) -> AppResult<()> {
     let Some(issue) = &worktree.linked_linear_issue else {
         return Ok(());
     };
-    if find_by_external_id(&context.db, Provider::Linear.key(), issue)
+    let provider = Provider::Linear.key();
+    let is_known = find_by_external_id(&context.db, provider, issue)
         .await?
-        .is_none()
-    {
-        let link = DetectedLink {
-            external_id: Some(issue.clone()),
-            ..DetectedLink::new("linear", issue, format!("https://linear.app/issue/{issue}"))
-        };
-        insert_resource(
-            &context.db,
-            task_id,
-            &link,
-            None,
-            &ResourceMetadata::default(),
-        )
-        .await?;
+        .is_some()
+        || list_ignored(&context.db, provider).await?.contains(issue);
+    if is_known || !is_rule_enabled(&context.db, JoiningRule::Issue).await? {
+        return Ok(());
     }
-    Ok(())
+    link_issue(context, task_id, issue).await
 }
 
 pub async fn refresh_worktree(

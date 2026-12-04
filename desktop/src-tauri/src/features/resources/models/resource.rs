@@ -19,5 +19,11 @@ pub struct Resource {
     pub metadata: Json<ResourceMetadata>,
     #[serde(skip)]
     #[ts(skip)]
+    pub description: String,
+    #[serde(skip)]
+    #[ts(skip)]
     pub missed_polls: i32,
+    #[serde(skip)]
+    #[ts(skip)]
+    pub is_placed: bool,
 }

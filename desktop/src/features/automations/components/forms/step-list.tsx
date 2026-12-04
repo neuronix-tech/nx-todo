@@ -1,4 +1,4 @@
-import type { ValueKind } from "@/features/automations/constants/steps"
+import type { StepDetail } from "@/features/automations/types/step-detail"
 import type { AutomationStep } from "@/features/automations/types/automation-step"
 
 import { Button } from "@/components/ui/button"
@@ -8,7 +8,7 @@ import { IconPlus } from "@tabler/icons-react"
 interface StepListProps {
   title: string
   addLabel: string
-  details: { kind: string; label: string; valueKind: ValueKind | null }[]
+  details: StepDetail[]
   steps: AutomationStep[]
   onChange: (steps: AutomationStep[]) => void
 }

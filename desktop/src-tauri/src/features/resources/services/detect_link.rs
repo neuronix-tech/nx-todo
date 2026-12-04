@@ -56,7 +56,7 @@ pub fn detect_link(input: &str) -> AppResult<DetectedLink> {
         "whatsapp" => DetectedLink::new("whatsapp", "WhatsApp", url.as_str()),
         "javascript" | "data" | "file" => {
             return Err(AppError::Invalid(
-                "That kind of link cannot be opened.".into(),
+                "This kind of link can't be opened.".into(),
             ));
         }
         scheme => DetectedLink::new("app", capitalize(scheme), url.as_str()),
@@ -117,7 +117,11 @@ fn detect_web(url: &Url) -> DetectedLink {
             ..DetectedLink::new("linear", identifier.to_uppercase(), url.as_str())
         },
         ("linear.app", _) => DetectedLink::new("linear", "Linear", url.as_str()),
-        ("github.com", [owner, repository, "pull" | "issues", number, ..]) => DetectedLink::new(
+        ("github.com", [owner, repository, "pull", number, ..]) => DetectedLink {
+            external_id: Some(format!("{owner}/{repository}#{number}")),
+            ..DetectedLink::new("github", format!("{repository}#{number}"), url.as_str())
+        },
+        ("github.com", [owner, repository, "issues", number, ..]) => DetectedLink::new(
             "github",
             format!("{owner}/{repository}#{number}"),
             url.as_str(),
@@ -178,10 +182,7 @@ mod tests {
     #[test]
     fn names_a_pull_request_after_its_repository() {
         let (provider, title, _) = detected("github.com/acme/app/pull/284/files");
-        assert_eq!(
-            (provider.as_str(), title.as_str()),
-            ("github", "acme/app#284")
-        );
+        assert_eq!((provider.as_str(), title.as_str()), ("github", "app#284"));
     }
 
     #[test]

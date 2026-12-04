@@ -1,11 +1,13 @@
-import type { Task, TaskChange } from "@/types/bindings/tasks"
+import type { PropertyChange } from "@/features/tasks/types/property-change"
+import type { Task } from "@/types/bindings/tasks"
 
-export function invertTaskChange(task: Task, change: TaskChange): TaskChange {
+export function invertTaskChange(
+  task: Task,
+  change: PropertyChange
+): PropertyChange {
   switch (change.field) {
     case "title":
       return { field: "title", value: task.title }
-    case "description":
-      return { field: "description", value: task.description }
     case "statusId":
       return { field: "statusId", value: task.statusId }
     case "priority":
@@ -16,5 +18,7 @@ export function invertTaskChange(task: Task, change: TaskChange): TaskChange {
       return { field: "dueDate", value: task.dueDate }
     case "tagIds":
       return { field: "tagIds", value: task.tagIds }
+    case "blockerIds":
+      return { field: "blockerIds", value: task.blockerIds }
   }
 }

@@ -1,5 +1,5 @@
-import { useViewStore } from "@/features/views/store/view-store"
-import type { ViewSort } from "@/types/bindings/views"
+import { SORTS } from "@/features/views/constants/sorts"
+import { usePageView } from "@/features/views/hooks/use-page-view"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -11,16 +11,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { IconArrowsSort } from "@tabler/icons-react"
 
-const SORTS: { value: ViewSort; label: string }[] = [
-  { value: "manual", label: "Manual" },
-  { value: "priority", label: "Priority" },
-  { value: "dueDate", label: "Due date" },
-  { value: "newest", label: "Newest" },
-]
-
 export function SortPicker() {
-  const sort = useViewStore((state) => state.sort)
-  const setSort = useViewStore((state) => state.setSort)
+  const { sort, change } = usePageView()
   const selected = SORTS.find((option) => option.value === sort)
 
   return (
@@ -31,10 +23,13 @@ export function SortPicker() {
         }
       >
         <IconArrowsSort />
-        {selected?.label}
+        <span className="max-lg:sr-only">{selected?.label}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-36">
-        <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+        <DropdownMenuRadioGroup
+          value={sort}
+          onValueChange={(value) => change({ sort: value })}
+        >
           {SORTS.map((option) => (
             <DropdownMenuRadioItem key={option.value} value={option.value}>
               {option.label}

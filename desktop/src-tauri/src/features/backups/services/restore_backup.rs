@@ -8,16 +8,19 @@ use sqlx::{SqlitePool, sqlite::SqliteConnectOptions};
 use crate::core::errors::app_error::{AppError, AppResult};
 
 const DATABASE_FILE: &str = "nx-todo.db";
+const COPY_FILE: &str = "restore-copy.db";
 const PENDING_FILE: &str = "restore-pending.db";
 const REPLACED_FILE: &str = "nx-todo.before-restore.db";
 
 pub async fn stage_restore(data_dir: &Path, source: &Path) -> AppResult<()> {
     if !is_backup(source).await {
         return Err(AppError::Invalid(
-            "That file is not an nx-todo backup.".into(),
+            "This file is not an nx-todo backup.".into(),
         ));
     }
-    fs::copy(source, data_dir.join(PENDING_FILE))?;
+    let copy = data_dir.join(COPY_FILE);
+    fs::copy(source, &copy)?;
+    fs::rename(copy, data_dir.join(PENDING_FILE))?;
     Ok(())
 }
 

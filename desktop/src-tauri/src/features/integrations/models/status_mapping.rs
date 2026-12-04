@@ -7,6 +7,7 @@ use ts_rs::TS;
 #[ts(export, export_to = "integrations.ts")]
 pub struct StatusMapping {
     pub external_status: String,
+    pub label: String,
     pub examples: String,
     pub status_id: Option<String>,
 }

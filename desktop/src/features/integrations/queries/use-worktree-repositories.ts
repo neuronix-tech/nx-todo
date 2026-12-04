@@ -4,7 +4,7 @@ import { getWorktreeRepositories } from "@/features/integrations/services/get-wo
 
 export function useWorktreeRepositories(isEnabled: boolean) {
   return useQuery({
-    queryKey: ["worktree-repositories"],
+    queryKey: ["external", "worktree-repositories"],
     queryFn: getWorktreeRepositories,
     enabled: isEnabled,
   })

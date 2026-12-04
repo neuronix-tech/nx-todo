@@ -1,0 +1,8 @@
+ALTER TABLE tasks ADD COLUMN notes TEXT NOT NULL DEFAULT '';
+ALTER TABLE resources ADD COLUMN description TEXT NOT NULL DEFAULT '';
+
+CREATE TABLE images (
+  source TEXT PRIMARY KEY NOT NULL,
+  data BLOB NOT NULL,
+  created_at TEXT NOT NULL
+);

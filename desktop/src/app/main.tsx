@@ -2,6 +2,7 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
 import "@/styles/globals.css"
+import { useViewStore } from "@/features/views/store/view-store"
 import { startTheme } from "@/store/theme/theme-store"
 import { AppProviders } from "@/providers/app-providers"
 import { AppRouter } from "@/app/app-router"
@@ -11,10 +12,14 @@ if (!root) throw new Error("The root element is missing.")
 
 startTheme()
 
-createRoot(root).render(
-  <StrictMode>
-    <AppProviders>
-      <AppRouter />
-    </AppProviders>
-  </StrictMode>
-)
+function render(container: HTMLElement) {
+  createRoot(container).render(
+    <StrictMode>
+      <AppProviders>
+        <AppRouter />
+      </AppProviders>
+    </StrictMode>
+  )
+}
+
+void Promise.resolve(useViewStore.persist.rehydrate()).then(() => render(root))

@@ -24,7 +24,9 @@ pub async fn run_command(
         .spawn()?;
     let output = timeout(limit, child.wait_with_output())
         .await
-        .map_err(|_| AppError::External("The command took too long to answer.".into()))??;
+        .map_err(|_| {
+            AppError::External("The other app took too long to answer. Please try again.".into())
+        })??;
     Ok(CommandOutput {
         is_success: output.status.success(),
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),

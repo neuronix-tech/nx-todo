@@ -6,8 +6,8 @@ use crate::{
     },
     features::tasks::{
         models::{
-            activity_entry::ActivityEntry, new_task::NewTask, task::Task, task_change::TaskChange,
-            task_source::TaskSource,
+            activity_entry::ActivityEntry, deleted_task::DeletedTask, new_task::NewTask,
+            task::Task, task_change::TaskChange, task_source::TaskSource, task_text::TaskText,
         },
         repository, services,
     },
@@ -16,6 +16,11 @@ use crate::{
 #[tauri::command]
 pub async fn list_tasks(context: State<'_, SharedContext>) -> AppResult<Vec<Task>> {
     repository::read_tasks::list_tasks(&context.db).await
+}
+
+#[tauri::command]
+pub async fn get_task_text(context: State<'_, SharedContext>, id: String) -> AppResult<TaskText> {
+    services::read_text::read_text(&context.db, &id).await
 }
 
 #[tauri::command]
@@ -52,6 +57,11 @@ pub async fn move_task(
 #[tauri::command]
 pub async fn delete_task(context: State<'_, SharedContext>, id: String) -> AppResult<()> {
     services::delete_task::delete_task(&context, &id).await
+}
+
+#[tauri::command]
+pub async fn list_deleted_tasks(context: State<'_, SharedContext>) -> AppResult<Vec<DeletedTask>> {
+    repository::deleted_tasks::list_deleted(&context.db).await
 }
 
 #[tauri::command]

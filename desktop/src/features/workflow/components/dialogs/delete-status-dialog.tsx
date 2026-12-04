@@ -12,7 +12,7 @@ export function DeleteStatusDialog() {
     <AppDialog
       isOpen={deleting !== null}
       onOpenChange={closeDelete}
-      title={`Delete “${status?.name}”?`}
+      title={`Delete the status “${status?.name}”?`}
       size="sm"
     >
       {status && <DeleteStatusForm key={status.id} status={status} />}

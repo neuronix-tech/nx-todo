@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event"
 
 import { closeCapture } from "@/features/capture/services/close-capture"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
+import type { NewTask } from "@/types/bindings/tasks"
 
 import { CreateTaskForm } from "@/features/tasks/components/forms/create-task-form"
 
@@ -11,6 +12,7 @@ const CAPTURE_OPENED_EVENT = "capture-opened"
 export function CapturePage() {
   const { data: statuses } = useStatuses()
   const [session, setSession] = useState(0)
+  const [unsaved, setUnsaved] = useState<Partial<NewTask>>({})
 
   useEffect(() => {
     document.documentElement.dataset.window = "capture"
@@ -39,8 +41,12 @@ export function CapturePage() {
       <div className="rounded-xl border bg-popover text-popover-foreground shadow-lg">
         <CreateTaskForm
           key={session}
-          draft={{}}
-          onCreated={() => void closeCapture()}
+          draft={unsaved}
+          onDraftChange={setUnsaved}
+          onCreated={() => {
+            setUnsaved({})
+            void closeCapture()
+          }}
         />
       </div>
     </main>

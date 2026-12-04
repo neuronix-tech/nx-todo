@@ -4,7 +4,10 @@ use async_trait::async_trait;
 use serde_json::Value;
 
 use super::{
-    sync_issues::sync_issues,
+    issue::Issue,
+    issue_actions::{list_issue_actions, read_issue_details, run_issue_action},
+    list_teams::list_teams,
+    sync_issues::{import_issues, list_new_issues, sync_issues},
     team_states::{default_status, read_team_states},
 };
 use crate::{
@@ -12,8 +15,10 @@ use crate::{
     features::{
         integrations::{
             models::{
-                external_status::ExternalStatus, integration::Integration, provider::Provider,
-                sync_settings::SyncSettings,
+                available_item::AvailableItem, available_source::AvailableSource,
+                external_status::ExternalStatus, integration::Integration, item_action::ItemAction,
+                item_details::ItemDetails, item_snapshot::ItemSnapshot, new_items::NewItems,
+                provider::Provider, sync_settings::SyncSettings,
             },
             repository::status_mappings::list_mappings,
         },
@@ -35,9 +40,9 @@ impl Integration for LinearIntegration {
 
     fn default_settings(&self) -> SyncSettings {
         SyncSettings {
-            create_tasks: true,
+            create_tasks: false,
             remove_tasks: false,
-            assign_project: true,
+            import_labels: true,
             pull_status: true,
             push_status: false,
         }
@@ -50,6 +55,76 @@ impl Integration for LinearIntegration {
 
     async fn sync(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<()> {
         sync_issues(context, settings).await
+    }
+
+    async fn list_new(&self, context: &AppContext) -> AppResult<NewItems> {
+        list_new_issues(context).await
+    }
+
+    async fn import(
+        &self,
+        context: &AppContext,
+        settings: &SyncSettings,
+        ids: &[String],
+    ) -> AppResult<()> {
+        import_issues(context, settings, ids).await
+    }
+
+    async fn list_sources(&self, context: &AppContext) -> AppResult<Vec<AvailableSource>> {
+        list_teams(context).await
+    }
+
+    async fn search_items(
+        &self,
+        context: &AppContext,
+        query: &str,
+    ) -> AppResult<Vec<AvailableItem>> {
+        let issues = if query.is_empty() {
+            Issue::list_assigned(context).await?
+        } else {
+            Issue::search(context, query).await?
+        };
+        Ok(issues
+            .into_iter()
+            .map(|issue| AvailableItem {
+                provider: Provider::Linear,
+                external_id: issue.identifier.clone(),
+                title: issue.title,
+                detail: issue.identifier,
+            })
+            .collect())
+    }
+
+    async fn read_item(&self, context: &AppContext, external_id: &str) -> AppResult<ItemSnapshot> {
+        let issue = Issue::get(context, external_id).await?;
+        Ok(ItemSnapshot {
+            link: issue.link(),
+            metadata: issue.metadata(),
+            description: issue.description().to_owned(),
+            status: issue.state.name,
+        })
+    }
+
+    async fn list_actions(&self, context: &AppContext) -> AppResult<Vec<ItemAction>> {
+        list_issue_actions(context).await
+    }
+
+    async fn read_details(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+    ) -> AppResult<ItemDetails> {
+        read_issue_details(context, issue_id(resource)).await
+    }
+
+    async fn run_action(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+        key: &str,
+        value: &str,
+    ) -> AppResult<String> {
+        run_issue_action(context, issue_id(resource), key, value).await
     }
 
     async fn push_status(
@@ -83,6 +158,13 @@ impl Integration for LinearIntegration {
     async fn open(&self, _context: &AppContext, resource: &Resource) -> AppResult<()> {
         open_uri(&resource.uri).await
     }
+}
+
+fn issue_id(resource: &Resource) -> &str {
+    resource
+        .external_id
+        .as_deref()
+        .unwrap_or(resource.title.as_str())
 }
 
 fn choose_target<'a>(

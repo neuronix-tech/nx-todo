@@ -7,75 +7,116 @@ interface SettingDetail {
 }
 
 interface IntegrationDetail {
+  codePrefix: string
   label: string
   description: string
   itemLabel: string
+  itemsLabel: string
+  groupLabel: string
+  groupsLabel: string
+  hasProjectIcons: boolean
   settings: SettingDetail[]
 }
 
 export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
   orca: {
+    codePrefix: "OR",
     label: "Orca",
-    description: "Worktrees, agents and board columns.",
+    description: "Worktrees and their agents.",
     itemLabel: "Orca column",
+    itemsLabel: "worktrees",
+    groupLabel: "project",
+    groupsLabel: "projects",
+    hasProjectIcons: true,
     settings: [
       {
         key: "createTasks",
-        label: "Create tasks",
-        hint: "A new worktree on your Orca board becomes a task here.",
+        label: "Import new worktrees automatically",
+        hint: "New worktrees in the projects you chose become tasks.",
       },
       {
         key: "removeTasks",
-        label: "Remove tasks",
-        hint: "A deleted worktree removes its task. Tasks with notes, subtasks or other links stay.",
-      },
-      {
-        key: "assignProject",
-        label: "Set the project",
-        hint: "New tasks take the name of their repository as project.",
+        label: "Delete tasks automatically",
+        hint: "When a worktree is deleted in Orca, its task is deleted too, unless you added something to it.",
       },
       {
         key: "pullStatus",
-        label: "Orca → nx-todo",
-        hint: "Moving a worktree in Orca moves its task.",
+        label: "Update nx-todo from Orca",
+        hint: "When you move a worktree in Orca, its task moves in nx-todo.",
       },
       {
         key: "pushStatus",
-        label: "nx-todo → Orca",
-        hint: "Moving a task moves its worktree in Orca.",
+        label: "Update Orca from nx-todo",
+        hint: "When you move a task in nx-todo, its worktree moves in Orca.",
       },
     ],
   },
   linear: {
+    codePrefix: "LI",
     label: "Linear",
-    description: "Issues assigned to you.",
+    description: "Issues, their comments and properties.",
     itemLabel: "Linear status",
+    itemsLabel: "issues",
+    groupLabel: "team",
+    groupsLabel: "teams",
+    hasProjectIcons: false,
     settings: [
       {
         key: "createTasks",
-        label: "Create tasks",
-        hint: "An issue assigned to you becomes a task here.",
+        label: "Import new issues automatically",
+        hint: "New issues assigned to you in the teams you chose become tasks.",
       },
       {
-        key: "assignProject",
-        label: "Set the project",
-        hint: "New tasks take the name of their Linear team as project.",
+        key: "importLabels",
+        label: "Import labels",
+        hint: "The labels of an issue are added to its task as tags.",
       },
       {
         key: "pullStatus",
-        label: "Linear → nx-todo",
-        hint: "Changing an issue's status in Linear moves its task.",
+        label: "Update nx-todo from Linear",
+        hint: "When an issue's status changes in Linear, its task moves in nx-todo.",
       },
       {
         key: "pushStatus",
-        label: "nx-todo → Linear",
-        hint: "Moving a task changes its issue's status in Linear, where your team sees it.",
+        label: "Update Linear from nx-todo",
+        hint: "When you move a task in nx-todo, its issue's status changes in Linear. Your team will see it.",
       },
     ],
   },
+  github: {
+    codePrefix: "GH",
+    label: "GitHub",
+    description: "Pull requests and their reviews.",
+    itemLabel: "pull request status",
+    itemsLabel: "pull requests",
+    groupLabel: "repository",
+    groupsLabel: "repositories",
+    hasProjectIcons: true,
+    settings: [
+      {
+        key: "createTasks",
+        label: "Import new pull requests automatically",
+        hint: "New pull requests in the repositories you chose become tasks.",
+      },
+      {
+        key: "pullStatus",
+        label: "Update nx-todo from GitHub",
+        hint: "When a pull request is merged or closed, its task moves in nx-todo.",
+      },
+    ],
+  },
+  link: {
+    codePrefix: "LK",
+    label: "Link",
+    description: "Any web page, file, folder or chat.",
+    itemLabel: "",
+    itemsLabel: "links",
+    groupLabel: "",
+    groupsLabel: "",
+    hasProjectIcons: false,
+    settings: [],
+  },
 }
-
-export const INTEGRATION_PROVIDERS: Provider[] = ["orca", "linear"]
 
 export function isProvider(value: string | undefined): value is Provider {
   return value !== undefined && value in INTEGRATION_DETAILS

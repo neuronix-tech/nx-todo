@@ -1,0 +1,523 @@
+import type { SavedView, ViewConfig } from "@/types/bindings/views"
+import type {
+  ItemDetails,
+  NewItem,
+  Provider,
+} from "@/types/bindings/integrations"
+import type {
+  Project,
+  ProjectIcon,
+  ProjectSource,
+} from "@/types/bindings/projects"
+import type { NewTask, Task, TaskText } from "@/types/bindings/tasks"
+
+interface Board {
+  tasks: Task[]
+  texts: Record<string, TaskText>
+  automation: unknown
+  opened: string[]
+  commands: string[]
+}
+
+interface CommandArgs {
+  taskId: string
+  provider: Provider
+  externalId: string
+  externalIds: string[]
+  isEnabled: boolean
+  icon: ProjectIcon
+  keptId: string
+  joinedId: string
+  resourceId: string
+  settings: string
+  group: string
+  isChosen: boolean
+  query: string
+  key: string
+  value: string
+  source: ProjectSource | null
+  projects: Project[]
+  id: string
+  statusId: string
+  nextTaskId: string | null
+  input: NewTask
+  name: string
+  config: ViewConfig
+  change: { field: string; value: unknown }
+  event: string
+  handler: number
+}
+
+type EventCallback = (event: {
+  event: string
+  id: number
+  payload: null
+}) => void
+
+export function seedTask(values: Partial<Task>): Task {
+  return {
+    id: "task",
+    number: 1,
+    title: "Task",
+    statusId: "todo",
+    priority: "none",
+    projectId: null,
+    dueDate: null,
+    position: 1,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    tagIds: [],
+    blockerIds: [],
+    subtasks: [],
+    resources: [],
+    ...values,
+  }
+}
+
+export function installBackend(tasks: Task[]) {
+  const callbacks: EventCallback[] = []
+  const listeners: number[] = []
+  const board: Board = {
+    tasks,
+    texts: {},
+    automation: null,
+    opened: [],
+    commands: [],
+  }
+  const statuses = [
+    ["todo", "To do", "slate", "open"],
+    ["in-progress", "In progress", "amber", "active"],
+    ["needs-review", "Needs review", "violet", "active"],
+    ["waiting", "Waiting", "sky", "active"],
+    ["done", "Done", "emerald", "done"],
+    ["archived", "Archived", "zinc", "archived"],
+  ].map(([id, name, color, category], position) => ({
+    id,
+    name,
+    color,
+    category,
+    position,
+  }))
+  let deleted: Task[] = []
+  const views: SavedView[] = []
+  function newProject(id: string, name: string): Project {
+    return {
+      id,
+      name,
+      icon: null,
+      hasOwnName: false,
+      hasOwnIcon: false,
+      sources: [],
+    }
+  }
+  function newSource(
+    provider: Provider,
+    externalId: string,
+    name: string
+  ): ProjectSource {
+    return {
+      provider,
+      externalId,
+      kind: provider === "linear" ? "team" : "repository",
+      name,
+      repository: null,
+      isPrimary: false,
+    }
+  }
+  function unlinkSource(provider: string, externalId: string) {
+    for (const project of projects) {
+      project.sources = project.sources.filter(
+        (source) =>
+          source.provider !== provider || source.externalId !== externalId
+      )
+    }
+  }
+  const projects = [
+    newProject("client", "Client"),
+    newProject("internal", "Internal"),
+  ]
+  const integrations = ["orca", "linear", "github", "link"].map((provider) => ({
+    provider,
+    isEnabled: provider !== "github",
+    isBuiltIn: provider === "link",
+    newItems: 0,
+    chosenGroups: new Array<string>(),
+    settings: {
+      createTasks: false,
+      removeTasks: true,
+      importLabels: true,
+      pullStatus: true,
+      pushStatus: provider === "orca",
+    },
+    mappings: [
+      { externalStatus: "todo", label: "", examples: "", statusId: "todo" },
+      {
+        externalStatus: "status-5",
+        label: "",
+        examples: "Website and 2 more",
+        statusId: null,
+      },
+    ],
+    lastSyncedAt: "2026-01-01T00:00:00.000Z",
+    lastError: null,
+  }))
+
+  const item: ItemDetails = {
+    title: "Fix login",
+    facts: [{ label: "Team", value: "Engineering" }],
+    comments: [],
+    actions: [
+      {
+        key: "status",
+        code: "LI04",
+        label: "Status",
+        input: "choice",
+        value: "Todo",
+        options: [
+          { value: "Todo", label: "Todo" },
+          { value: "In Review", label: "In Review" },
+        ],
+      },
+      {
+        key: "comment",
+        code: "LI07",
+        label: "Comment",
+        input: "text",
+        value: null,
+        options: [],
+      },
+    ],
+  }
+  let newItems: NewItem[] = ["Add export", "Fix totals"].map(
+    (title, index) => ({
+      externalId: `acme/app#${index}`,
+      title,
+      detail: `acme/app#${index}`,
+      statusId: "todo",
+      group: index === 0 ? "app" : "site",
+      joins: null,
+    })
+  )
+  const emptyMetadata = {
+    containers: [],
+    repository: null,
+    branch: null,
+    linkedIssue: null,
+    path: null,
+    agentState: null,
+    agentTitle: null,
+    agentMessage: null,
+    comment: null,
+    statusLabel: null,
+    statusKind: null,
+    scope: null,
+    priority: null,
+    dueDate: null,
+    labels: [],
+  }
+
+  function readText(id: string) {
+    const text = board.texts[id] ?? {
+      description: "",
+      notes: "",
+      otherDescription: null,
+    }
+    board.texts[id] = text
+    return text
+  }
+
+  function find(id: unknown) {
+    const task = board.tasks.find((current) => current.id === id)
+    if (!task) throw new Error("The task does not exist.")
+    return task
+  }
+
+  const handlers: Record<string, (args: CommandArgs) => unknown> = {
+    list_tasks: () => board.tasks,
+    get_task_text: ({ id }) => readText(id),
+    list_statuses: () => statuses,
+    list_projects: () => projects,
+    create_project: ({ name }) => {
+      const project = newProject(name, name)
+      projects.push(project)
+      return project
+    },
+    list_sources: ({ provider }) =>
+      ["Client", "Website"].map((name) =>
+        newSource(provider, `${provider}-${name}`, name)
+      ),
+    link_project_source: ({ id, source }) => {
+      if (!source) return
+      unlinkSource(source.provider, source.externalId)
+      projects.find((project) => project.id === id)?.sources.push(source)
+    },
+    unlink_project_source: ({ provider, externalId }) =>
+      unlinkSource(provider, externalId),
+    create_project_from_source: ({ source }) => {
+      if (!source) return null
+      const project = newProject(source.name, source.name)
+      project.sources = [{ ...source, isPrimary: true }]
+      projects.push(project)
+      return project
+    },
+    set_primary_source: ({ id, source }) => {
+      for (const project of projects) {
+        if (project.id !== id) continue
+        project.name = source?.name ?? project.name
+        project.sources = project.sources.map((one) => ({
+          ...one,
+          isPrimary: one.externalId === source?.externalId,
+        }))
+      }
+    },
+    restore_projects: ({ projects: previous }) => {
+      for (const project of projects) {
+        Object.assign(
+          project,
+          previous.find(({ id }) => id === project.id)
+        )
+      }
+    },
+    set_project_icon: ({ id, icon }) => {
+      for (const project of projects) {
+        if (project.id === id)
+          Object.assign(project, { icon, hasOwnIcon: true })
+      }
+    },
+    create_task_worktree: () => null,
+    set_integration_enabled: ({ provider, isEnabled }) => {
+      for (const integration of integrations) {
+        if (integration.provider !== provider) continue
+        integration.isEnabled = isEnabled
+      }
+    },
+    list_new_items: () => ({
+      items: newItems,
+      groups: ["app", "site"].map((name) => ({
+        id: name,
+        name,
+        source: newSource("github", name, name),
+      })),
+      here: ["app"],
+      skipped: [
+        { group: "app", status: "Draft" },
+        { group: "site", status: "Draft" },
+      ],
+    }),
+    import_items: ({ externalIds }) => {
+      const [example] = board.tasks
+      for (const item of newItems) {
+        if (!example || !externalIds.includes(item.externalId)) continue
+        board.tasks.push({
+          ...example,
+          id: item.externalId,
+          title: item.title,
+          statusId: item.statusId,
+          resources: [],
+        })
+      }
+      newItems = newItems.filter(
+        (item) => !externalIds.includes(item.externalId)
+      )
+      for (const integration of integrations) integration.newItems = 0
+    },
+    choose_group: ({ provider, group, isChosen }) => {
+      for (const integration of integrations) {
+        if (integration.provider !== provider) continue
+        integration.chosenGroups = [
+          ...integration.chosenGroups.filter((current) => current !== group),
+          ...(isChosen ? [group] : []),
+        ]
+      }
+    },
+    list_added_groups: () => [{ id: "app", tasks: 2 }],
+    preview_removal: () => ({ tasks: 2, projects: ["app"] }),
+    read_page_settings: () => localStorage.getItem("settings"),
+    save_page_settings: ({ settings }) =>
+      localStorage.setItem("settings", settings),
+    list_views: () => views,
+    save_view: ({ id, name, config }) => {
+      const view = { id: id ?? "view", name, config }
+      views.splice(0, views.length, view)
+      return view.id
+    },
+    list_tags: () => [{ id: "sales", name: "sales", color: "violet" }],
+    list_integrations: () => integrations,
+    search_items: ({ provider, query }) =>
+      provider === "linear"
+        ? [
+            {
+              provider,
+              externalId: "ENG-1",
+              title: "Fix login",
+              detail: "ENG-1",
+            },
+            ...(query
+              ? [
+                  {
+                    provider,
+                    externalId: "ENG-9",
+                    title: query,
+                    detail: "ENG-9",
+                  },
+                ]
+              : []),
+          ]
+        : [],
+    list_item_actions: ({ provider }) =>
+      provider === "linear" ? item.actions : [],
+    read_item_details: () => item,
+    run_item_action: ({ key, value }) => {
+      const action = item.actions.find((current) => current.key === key)
+      if (action?.input === "choice") action.value = value
+      else {
+        item.comments.push({
+          id: `${item.comments.length}`,
+          author: "You",
+          body: value,
+          createdAt: "2026-01-01T00:00:00.000Z",
+        })
+      }
+    },
+    delete_resource: ({ id }) => {
+      for (const task of board.tasks) {
+        task.resources = task.resources.filter((other) => other.id !== id)
+      }
+    },
+    attach_item: ({ taskId, provider, externalId }) => {
+      find(taskId).resources.push({
+        id: externalId,
+        taskId,
+        provider,
+        externalId,
+        title: externalId,
+        uri: "https://linear.app",
+        externalStatus: "Todo",
+        metadata: { ...emptyMetadata, statusLabel: "Todo" },
+      })
+    },
+    save_automation: ({ input }) => {
+      board.automation = input
+      return "automation"
+    },
+    list_worktree_repositories: () => [{ id: "site", displayName: "Website" }],
+    list_activity: () => [],
+    get_preferences: () => ({
+      captureShortcut: "CmdOrCtrl+Shift+Space",
+      joiningRules: ["issue", "branch"],
+    }),
+    list_duplicates: () =>
+      board.tasks.some(({ id }) => id === "b") &&
+      board.tasks.some(({ id }) => id === "c") &&
+      !board.commands.includes("keep_apart")
+        ? [
+            {
+              firstId: "b",
+              secondId: "c",
+              resourceId: "r",
+              rule: "issue",
+              shared: "ENG-7",
+            },
+          ]
+        : [],
+    keep_apart: () => null,
+    merge_tasks: ({ keptId, joinedId }) => {
+      find(keptId).resources.push(...find(joinedId).resources)
+      board.tasks = board.tasks.filter(({ id }) => id !== joinedId)
+      return { keptId, joinedId }
+    },
+    move_source: ({ resourceId, taskId }) => {
+      const from = board.tasks.find(({ resources }) =>
+        resources.some(({ id }) => id === resourceId)
+      )
+      const source = from?.resources.find(({ id }) => id === resourceId)
+      if (!from || !source) return null
+      from.resources = from.resources.filter(({ id }) => id !== resourceId)
+      find(taskId).resources.push({ ...source, taskId })
+      return { resourceId }
+    },
+    get_notification_access: () => "notAsked",
+    create_task: ({ input }) => {
+      const id = `created-${board.tasks.length}`
+      const number = board.tasks.length + 1
+      board.tasks = [
+        {
+          position: 0,
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+          blockerIds: [],
+          subtasks: [],
+          resources: [],
+          ...input,
+          id,
+          number,
+        },
+        ...board.tasks,
+      ]
+      return id
+    },
+    change_task: ({ id, change: { field, value } }) => {
+      if (field === "description" || field === "notes") {
+        Object.assign(readText(id), { [field]: value })
+        return
+      }
+      Object.assign(find(id), { [field]: value })
+    },
+    move_task: ({ id, statusId, nextTaskId }) => {
+      const task = find(id)
+      const others = board.tasks.filter((current) => current !== task)
+      const next = others.findIndex((current) => current.id === nextTaskId)
+      others.splice(next === -1 ? others.length : next, 0, task)
+      task.statusId = statusId
+      board.tasks = others
+    },
+    list_deleted_tasks: () =>
+      deleted.map(({ id, number, title }) => ({
+        id,
+        number,
+        title,
+        deletedAt: "2026-01-01T00:00:00.000Z",
+      })),
+    restore_task: ({ id }) => {
+      board.tasks.push(...deleted.filter((task) => task.id === id))
+      deleted = deleted.filter((task) => task.id !== id)
+    },
+    delete_task: ({ id }) => {
+      deleted.push(find(id))
+      board.tasks = board.tasks.filter((task) => task.id !== id)
+    },
+    open_resource: ({ id }) => {
+      board.opened.push(id)
+    },
+  }
+
+  Object.assign(window, {
+    board,
+    __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: () => undefined },
+    __TAURI_INTERNALS__: {
+      transformCallback: (callback: EventCallback) =>
+        callbacks.push(callback) - 1,
+      invoke: async (command: string, args: CommandArgs) => {
+        board.commands.push(command)
+        if (command === "plugin:event|listen") {
+          if (args.event === "data-changed") listeners.push(args.handler)
+          return args.handler
+        }
+        const handler = handlers[command]
+        const reply = handler
+          ? handler(args)
+          : command.startsWith("list_")
+            ? []
+            : null
+        if (handler && !/^(list|get)_/.test(command)) {
+          setTimeout(() => {
+            for (const id of listeners) {
+              callbacks[id]?.({ event: "data-changed", id, payload: null })
+            }
+          })
+        }
+        return structuredClone(reply ?? null)
+      },
+    },
+  })
+}

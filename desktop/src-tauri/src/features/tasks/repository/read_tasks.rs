@@ -12,12 +12,16 @@ use crate::{
 
 pub async fn list_tasks(db: &SqlitePool) -> AppResult<Vec<Task>> {
     let mut tasks: Vec<Task> =
-        sqlx::query_as("SELECT * FROM tasks WHERE deleted_at IS NULL ORDER BY position")
+        sqlx::query_as("SELECT * FROM tasks WHERE deleted_at IS NULL ORDER BY position, id")
             .fetch_all(db)
             .await?;
     let tags: Vec<(String, String)> = sqlx::query_as("SELECT task_id, tag_id FROM task_tags")
         .fetch_all(db)
         .await?;
+    let blockers: Vec<(String, String)> =
+        sqlx::query_as("SELECT task_id, blocker_id FROM task_dependencies")
+            .fetch_all(db)
+            .await?;
     let subtasks: Vec<Subtask> = sqlx::query_as("SELECT * FROM subtasks ORDER BY position")
         .fetch_all(db)
         .await?;
@@ -34,6 +38,11 @@ pub async fn list_tasks(db: &SqlitePool) -> AppResult<Vec<Task>> {
     for (task_id, tag_id) in tags {
         if let Some(position) = index.get(&task_id) {
             tasks[*position].tag_ids.push(tag_id);
+        }
+    }
+    for (task_id, blocker_id) in blockers {
+        if let Some(position) = index.get(&task_id) {
+            tasks[*position].blocker_ids.push(blocker_id);
         }
     }
     for subtask in subtasks {
@@ -59,6 +68,11 @@ pub async fn get_task(db: &SqlitePool, id: &str) -> AppResult<Task> {
         .bind(id)
         .fetch_all(db)
         .await?;
+    task.blocker_ids =
+        sqlx::query_scalar("SELECT blocker_id FROM task_dependencies WHERE task_id = ?")
+            .bind(id)
+            .fetch_all(db)
+            .await?;
     task.subtasks = sqlx::query_as("SELECT * FROM subtasks WHERE task_id = ? ORDER BY position")
         .bind(id)
         .fetch_all(db)

@@ -21,6 +21,7 @@ pub async fn restore_backup(
     context: State<'_, SharedContext>,
     path: PathBuf,
 ) -> AppResult<()> {
+    save_backup::save_backup_before(&context, "restoring").await?;
     stage_restore(&context.data_dir, &path).await?;
     context.db.close().await;
     app.restart()

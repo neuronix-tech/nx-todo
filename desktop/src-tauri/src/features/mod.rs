@@ -1,7 +1,10 @@
 pub mod automations;
 pub mod backups;
 pub mod capture;
+pub mod duplicates;
+pub mod images;
 pub mod integrations;
+pub mod notifications;
 pub mod preferences;
 pub mod projects;
 pub mod resources;

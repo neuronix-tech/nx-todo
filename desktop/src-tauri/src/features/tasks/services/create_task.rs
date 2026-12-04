@@ -8,7 +8,7 @@ use crate::{
     },
     features::{
         automations::models::trigger_kind::TriggerKind,
-        resources::services::attach_link::attach_link,
+        resources::services::{attach_link::attach_link, detect_link::detect_link},
         tasks::{
             models::{new_task::NewTask, priority::Priority, task_source::TaskSource},
             repository::{
@@ -31,17 +31,21 @@ pub async fn create_task(
     if title.is_empty() {
         return Err(AppError::Invalid("Write a title for the task.".into()));
     }
+    for link in &input.links {
+        detect_link(link)?;
+    }
     let status = get_status(&context.db, &input.status_id).await?;
     let position = match actor {
         Actor::User => top_position(&context.db, &status.id).await?,
         _ => bottom_position(&context.db, &status.id).await?,
     };
+    let has_own_project = input.project_id.is_some() && !matches!(actor, Actor::Integration(_));
     let id = new_id();
     let created_at = now();
     sqlx::query(
         "INSERT INTO tasks (id, number, title, description, status_id, priority, project_id,
-                            due_date, position, source, created_at, updated_at)
-         SELECT ?, COALESCE(MAX(number), 0) + 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM tasks",
+                            has_own_project, due_date, position, source, created_at, updated_at)
+         SELECT ?, COALESCE(MAX(number), 0) + 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM tasks",
     )
     .bind(&id)
     .bind(title)
@@ -49,6 +53,7 @@ pub async fn create_task(
     .bind(&status.id)
     .bind(input.priority)
     .bind(&input.project_id)
+    .bind(has_own_project)
     .bind(&input.due_date)
     .bind(position)
     .bind(source)

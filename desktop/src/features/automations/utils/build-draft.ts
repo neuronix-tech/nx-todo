@@ -1,3 +1,4 @@
+import { itemStepKind } from "@/features/automations/utils/item-step"
 import type { AutomationDraft } from "@/features/automations/types/automation-draft"
 import type { AutomationStep } from "@/features/automations/types/automation-step"
 import type {
@@ -7,11 +8,12 @@ import type {
 } from "@/types/bindings/automations"
 
 function toStep(step: Action | Condition): AutomationStep {
-  return {
-    id: crypto.randomUUID(),
-    kind: step.kind,
-    value: "value" in step ? step.value : "",
+  const id = crypto.randomUUID()
+  if (step.kind === "changeItem") {
+    const { provider, key, value } = step.value
+    return { id, kind: itemStepKind(provider, key), value }
   }
+  return { id, kind: step.kind, value: "value" in step ? step.value : "" }
 }
 
 export function buildDraft(automation: Automation | null): AutomationDraft {

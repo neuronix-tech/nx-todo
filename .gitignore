@@ -7,3 +7,4 @@ desktop/src-tauri/gen/
 .env
 .env.*
 !.env.example
+desktop/e2e/results/

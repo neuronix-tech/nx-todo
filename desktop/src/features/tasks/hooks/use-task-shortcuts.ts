@@ -1,22 +1,22 @@
-import { useAttachLinkStore } from "@/features/resources/store/attach-link-store"
 import { useOpenResource } from "@/features/resources/queries/use-open-resource"
 import { openTaskResources } from "@/features/resources/services/open-task-resources"
-import { useTask } from "@/features/tasks/hooks/use-task"
-import { useDeleteTask } from "@/features/tasks/queries/use-delete-task"
+import { useAttachStore } from "@/features/integrations/store/attach-store"
+import type { ShortcutAction } from "@/features/shortcuts/constants/shortcut-actions"
+import { useCurrentTask } from "@/features/navigation/hooks/use-current-task"
+import { useConfirmDeleteTask } from "@/features/tasks/hooks/use-confirm-delete-task"
+import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
-import {
-  findNeighbor,
-  isNavigationKey,
-} from "@/features/tasks/utils/find-neighbor"
+import { findNeighbor } from "@/features/tasks/utils/find-neighbor"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 
 export function useTaskShortcuts() {
   const { focusedTaskId, columns, focusTask } = useTaskFocusStore()
-  const { openTask, openQuickPicker } = useTaskDialogStore()
-  const openAttach = useAttachLinkStore((state) => state.openAttach)
-  const task = useTask(focusedTaskId)
-  const { mutate: remove } = useDeleteTask()
+  const { openTask, closeTask } = useOpenTask()
+  const openQuickPicker = useTaskDialogStore((state) => state.openQuickPicker)
+  const openAttach = useAttachStore((state) => state.openAttach)
+  const task = useCurrentTask()
+  const askToDelete = useConfirmDeleteTask()
   const { mutate: openResource } = useOpenResource()
   const { mutate: openAll } = useDesktopMutation(openTaskResources)
 
@@ -28,44 +28,29 @@ export function useTaskShortcuts() {
       ?.scrollIntoView({ block: "nearest", inline: "nearest" })
   }
 
-  function handleTaskKey(event: KeyboardEvent): boolean {
-    if (isNavigationKey(event.key)) {
-      moveFocus(event.key)
-      return true
-    }
-    if (!task) return false
-    const [firstResource] = task.resources
-    switch (event.key.toLowerCase()) {
-      case "enter":
-        if (!event.metaKey) openTask(task.id)
-        else if (firstResource) openResource(firstResource.id)
-        return true
-      case "s":
-        openQuickPicker(task.id, "status")
-        return true
-      case "p":
-        openQuickPicker(task.id, "priority")
-        return true
-      case "t":
-        openQuickPicker(task.id, "tags")
-        return true
-      case "r":
-        openQuickPicker(task.id, "project")
-        return true
-      case "a":
-        openAttach(task.id)
-        return true
-      case "o":
-        openAll(task.id)
-        return true
-      case "backspace":
-        moveFocus("ArrowDown")
-        remove(task)
-        return true
-      default:
-        return false
-    }
-  }
+  const actions: Partial<Record<ShortcutAction, () => void>> = task
+    ? {
+        openTask: () => openTask(task.id),
+        openFirstLink: () => {
+          const [resource] = task.resources
+          if (resource) openResource(resource.id)
+        },
+        openLinks: () => openAll(task.id),
+        setStatus: () => openQuickPicker(task.id, "status"),
+        setPriority: () => openQuickPicker(task.id, "priority"),
+        setTags: () => openQuickPicker(task.id, "tags"),
+        setProject: () => openQuickPicker(task.id, "project"),
+        setDueDate: () => openQuickPicker(task.id, "dueDate"),
+        setBlockers: () => openQuickPicker(task.id, "blockers"),
+        mergeTask: () => openQuickPicker(task.id, "merge"),
+        attachLink: () => openAttach(task.id),
+        deleteTask: () =>
+          askToDelete(task, () => {
+            closeTask()
+            moveFocus("ArrowDown")
+          }),
+      }
+    : {}
 
-  return { handleTaskKey }
+  return { actions, moveFocus }
 }

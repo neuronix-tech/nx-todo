@@ -2,40 +2,66 @@ import type { CSSProperties } from "react"
 import { Outlet } from "react-router"
 
 import { useAppShortcuts } from "@/features/navigation/hooks/use-app-shortcuts"
+import { useOpenTaskRequests } from "@/features/navigation/hooks/use-open-task-requests"
+import { useSidebarKeyGuard } from "@/features/navigation/hooks/use-sidebar-key-guard"
 import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
+import { useOpenedTask } from "@/features/tasks/hooks/use-opened-task"
+import { cn } from "@/lib/utils"
 
+import { CurrentConfirmDialog } from "@/components/dialogs/current-confirm-dialog"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { CommandPalette } from "@/features/navigation/components/palette/command-palette"
-import { ShortcutsDialog } from "@/features/navigation/components/dialogs/shortcuts-dialog"
 import { AppSidebar } from "@/features/navigation/components/sidebar/app-sidebar"
-import { AttachLinkDialog } from "@/features/resources/components/dialogs/attach-link-dialog"
+import { WindowBar } from "@/features/navigation/components/window/window-bar"
+import { MoveSourceDialog } from "@/features/duplicates/components/dialogs/move-source-dialog"
+import { AttachDialog } from "@/features/integrations/components/attach/attach-dialog"
+import { ProjectSourcesDialog } from "@/features/projects/components/dialogs/project-sources-dialog"
+import { ProjectIconDialog } from "@/features/projects/components/dialogs/project-icon-dialog"
+import { ShortcutsDialog } from "@/features/shortcuts/components/shortcuts-dialog"
 import { CreateTaskDialog } from "@/features/tasks/components/dialogs/create-task-dialog"
 import { TaskQuickPicker } from "@/features/tasks/components/dialogs/task-quick-picker"
-import { TaskSheet } from "@/features/tasks/components/detail/task-sheet"
+import { TaskPage } from "@/features/tasks/pages/task-page"
 
 export function MainLayout() {
-  const width = useSidebarStore((state) => state.width)
-  const isOpen = useSidebarStore((state) => state.isOpen)
-  const setOpen = useSidebarStore((state) => state.setOpen)
+  const { width, isOpen, isResizing, setOpen } = useSidebarStore()
+  const isTaskOpen = useOpenedTask() !== null
   useAppShortcuts()
+  useOpenTaskRequests()
+  useSidebarKeyGuard()
 
   return (
     <SidebarProvider
       open={isOpen}
       onOpenChange={setOpen}
       style={{ "--sidebar-width": `${width}px` } as CSSProperties}
-      className="h-full min-h-0"
+      className={cn(
+        "h-full min-h-0",
+        isResizing && "**:data-[slot=sidebar-gap]:transition-none"
+      )}
     >
       <AppSidebar />
+      <WindowBar />
       <main className="flex h-full min-w-0 flex-1 flex-col bg-background">
-        <Outlet />
+        <div
+          data-tauri-drag-region
+          className="h-10 shrink-0 border-b bg-sidebar"
+        />
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div inert={isTaskOpen} className="flex min-h-0 flex-1 flex-col">
+            <Outlet />
+          </div>
+          <TaskPage />
+        </div>
       </main>
-      <TaskSheet />
       <CreateTaskDialog />
       <TaskQuickPicker />
-      <AttachLinkDialog />
+      <AttachDialog />
+      <MoveSourceDialog />
+      <ProjectIconDialog />
+      <ProjectSourcesDialog />
       <CommandPalette />
       <ShortcutsDialog />
+      <CurrentConfirmDialog />
     </SidebarProvider>
   )
 }

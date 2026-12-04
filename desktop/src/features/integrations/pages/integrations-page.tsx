@@ -1,53 +1,44 @@
-import { LINK_PROVIDERS } from "@/features/integrations/constants/link-providers"
+import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integration-details"
+import { useListSearch } from "@/hooks/data/use-list-search"
 import { useIntegrations } from "@/features/integrations/queries/use-integrations"
-import { resourceProvider } from "@/features/resources/constants/providers"
 
 import { DataLoading } from "@/components/feedback/data-loading"
-import { PageContainer } from "@/components/layout/page-container"
+import { Page } from "@/components/layout/page"
 import { PageContent, PageSection } from "@/components/layout/page-section"
+import { JoiningSection } from "@/features/duplicates/components/settings/joining-section"
 import { IntegrationCard } from "@/features/integrations/components/cards/integration-card"
-import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
 
 const REFRESH_MS = 5000
 
 export function IntegrationsPage() {
   const { data: integrations = [], isLoading } = useIntegrations(REFRESH_MS)
 
+  const { search, matches } = useListSearch("Search apps...")
+
   return (
-    <PageContainer title="Integrations">
+    <Page name="Integrations" search={search}>
       <PageContent>
         <PageSection
-          title="Synced"
-          description="Their items become tasks and stay up to date in both places."
+          title="Your apps"
+          description="Connect the apps you use to work with them from your tasks."
         >
           <DataLoading isLoading={isLoading}>
-            <div className="grid grid-cols-2 gap-3">
-              {integrations.map((integration) => (
-                <IntegrationCard
-                  key={integration.provider}
-                  integration={integration}
-                />
-              ))}
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-3">
+              {integrations
+                .filter(({ provider }) =>
+                  matches(INTEGRATION_DETAILS[provider].label)
+                )
+                .map((integration) => (
+                  <IntegrationCard
+                    key={integration.provider}
+                    integration={integration}
+                  />
+                ))}
             </div>
           </DataLoading>
         </PageSection>
-        <PageSection
-          title="Links"
-          description="Paste one into any task and open it with a click. No setup needed."
-        >
-          <ul className="grid grid-cols-4 gap-2">
-            {LINK_PROVIDERS.map((provider) => (
-              <li
-                key={provider}
-                className="flex h-9 items-center gap-2 rounded-md border bg-card px-3 text-xs"
-              >
-                <ResourceIcon provider={provider} />
-                {resourceProvider(provider).label}
-              </li>
-            ))}
-          </ul>
-        </PageSection>
+        <JoiningSection />
       </PageContent>
-    </PageContainer>
+    </Page>
   )
 }

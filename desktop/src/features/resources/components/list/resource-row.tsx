@@ -1,6 +1,7 @@
+import { useMoveSourceStore } from "@/features/duplicates/store/move-source-store"
 import { resourceProvider } from "@/features/resources/constants/providers"
 import { useOpenResource } from "@/features/resources/queries/use-open-resource"
-import { deleteResource } from "@/features/resources/services/delete-resource"
+import { useDetachResource } from "@/features/resources/hooks/use-detach-resource"
 import { revealResource } from "@/features/resources/services/reveal-resource"
 import { useRenameResourceStore } from "@/features/resources/store/rename-resource-store"
 import { resourceState } from "@/features/resources/utils/resource-state"
@@ -18,7 +19,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
+import { ItemPanel } from "@/features/integrations/components/items/item-panel"
 import {
+  IconArrowRight,
   IconDots,
   IconFolderOpen,
   IconPencil,
@@ -29,7 +32,8 @@ const LOCAL_PROVIDERS = ["orca", "folder", "file"]
 
 export function ResourceRow({ resource }: { resource: Resource }) {
   const { mutate: open } = useOpenResource()
-  const { mutate: remove } = useDesktopMutation(deleteResource)
+  const openMove = useMoveSourceStore((state) => state.openMove)
+  const askToDetach = useDetachResource()
   const { mutate: reveal } = useDesktopMutation(revealResource)
   const openRename = useRenameResourceStore((state) => state.openRename)
   const state = resourceState(resource)
@@ -37,63 +41,70 @@ export function ResourceRow({ resource }: { resource: Resource }) {
     resource.metadata.repository ?? resourceProvider(resource.provider).label
 
   return (
-    <li className="flex h-9 items-center gap-1 rounded-md border bg-card pr-1 transition-colors hover:bg-accent/50">
-      <button
-        type="button"
-        onClick={() => open(resource.id)}
-        className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-left text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
-      >
-        <ResourceIcon provider={resource.provider} />
-        <TruncatedText text={resource.title} className="font-medium" />
-        {detail !== resource.title && (
-          <span className="shrink-0 text-muted-foreground">{detail}</span>
-        )}
-        {state && (
-          <span className="ml-auto flex shrink-0 items-center gap-1.5 text-muted-foreground">
-            <ToneDot
-              color={state.tone}
-              className={state.isLive ? "animate-pulse" : undefined}
-            />
-            {state.label}
-          </span>
-        )}
-      </button>
-      <DropdownMenu>
-        <Hint label="Link options">
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Link options"
+    <li className="rounded-md border bg-card">
+      <div className="flex h-9 items-center gap-1 rounded-md pr-1 transition-colors hover:bg-accent/50">
+        <button
+          type="button"
+          onClick={() => open(resource.id)}
+          className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-left text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+        >
+          <ResourceIcon provider={resource.provider} />
+          <TruncatedText text={resource.title} className="font-medium" />
+          {detail !== resource.title && (
+            <span className="shrink-0 text-muted-foreground">{detail}</span>
+          )}
+          {state && (
+            <span className="ml-auto flex shrink-0 items-center gap-1.5 text-muted-foreground">
+              <ToneDot
+                color={state.tone}
+                className={state.isLive ? "animate-pulse" : undefined}
               />
-            }
-          >
-            <IconDots />
-          </DropdownMenuTrigger>
-        </Hint>
-        <DropdownMenuContent align="end" className="w-40">
-          {LOCAL_PROVIDERS.includes(resource.provider) && (
-            <DropdownMenuItem onClick={() => reveal(resource.id)}>
-              <IconFolderOpen />
-              Show in Finder
-            </DropdownMenuItem>
+              {state.label}
+            </span>
           )}
-          {!resource.externalId && (
-            <DropdownMenuItem onClick={() => openRename(resource)}>
-              <IconPencil />
-              Rename
+        </button>
+        <DropdownMenu>
+          <Hint label="Link options">
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Link options"
+                />
+              }
+            >
+              <IconDots />
+            </DropdownMenuTrigger>
+          </Hint>
+          <DropdownMenuContent align="end" className="w-48">
+            {LOCAL_PROVIDERS.includes(resource.provider) && (
+              <DropdownMenuItem onClick={() => reveal(resource.id)}>
+                <IconFolderOpen />
+                Show in Finder
+              </DropdownMenuItem>
+            )}
+            {!resource.externalId && (
+              <DropdownMenuItem onClick={() => openRename(resource)}>
+                <IconPencil />
+                Rename
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onClick={() => openMove(resource)}>
+              <IconArrowRight />
+              Move to another task
             </DropdownMenuItem>
-          )}
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => remove(resource.id)}
-          >
-            <IconTrash />
-            Detach
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => askToDetach(resource)}
+            >
+              <IconTrash />
+              Remove from task
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      {resource.externalId && <ItemPanel resource={resource} />}
     </li>
   )
 }

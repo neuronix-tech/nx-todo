@@ -7,7 +7,7 @@ use crate::{
 
 pub async fn list_mappings(db: &SqlitePool, provider: Provider) -> AppResult<Vec<StatusMapping>> {
     Ok(sqlx::query_as(
-        "SELECT external_status, examples, status_id FROM status_mappings
+        "SELECT external_status, label, examples, status_id FROM status_mappings
          LEFT JOIN statuses ON statuses.id = status_mappings.status_id
          WHERE provider = ? ORDER BY statuses.position IS NULL, statuses.position, external_status",
     )
@@ -67,5 +67,20 @@ pub async fn save_examples(
     .bind(external_status)
     .execute(db)
     .await?;
+    Ok(())
+}
+
+pub async fn rename_external_status(
+    db: &SqlitePool,
+    provider: Provider,
+    external_status: &str,
+    label: &str,
+) -> AppResult<()> {
+    sqlx::query("UPDATE status_mappings SET label = ? WHERE provider = ? AND external_status = ?")
+        .bind(label.trim())
+        .bind(provider.key())
+        .bind(external_status)
+        .execute(db)
+        .await?;
     Ok(())
 }

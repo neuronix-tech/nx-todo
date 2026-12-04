@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use sqlx::{FromRow, SqlitePool, types::Json};
 
 use crate::{
@@ -13,6 +15,8 @@ pub struct IntegrationRow {
     pub settings: Json<SyncSettings>,
     pub last_synced_at: Option<String>,
     pub last_error: Option<String>,
+    pub waiting_items: Option<Json<BTreeSet<String>>>,
+    pub chosen_groups: Json<BTreeSet<String>>,
 }
 
 pub async fn read_integration(
@@ -20,17 +24,19 @@ pub async fn read_integration(
     integration: &dyn Integration,
 ) -> AppResult<IntegrationRow> {
     let row = sqlx::query_as(
-        "SELECT is_enabled, settings, last_synced_at, last_error FROM integrations
-         WHERE provider = ?",
+        "SELECT is_enabled, settings, last_synced_at, last_error, waiting_items, chosen_groups
+         FROM integrations WHERE provider = ?",
     )
     .bind(integration.provider().key())
     .fetch_optional(db)
     .await?;
     Ok(row.unwrap_or_else(|| IntegrationRow {
-        is_enabled: false,
+        is_enabled: integration.is_built_in(),
         settings: Json(integration.default_settings()),
         last_synced_at: None,
         last_error: None,
+        waiting_items: None,
+        chosen_groups: Json::default(),
     }))
 }
 
@@ -43,7 +49,8 @@ pub async fn save_integration(
     sqlx::query(
         "INSERT INTO integrations (provider, is_enabled, settings) VALUES (?, ?, ?)
          ON CONFLICT (provider) DO UPDATE SET is_enabled = excluded.is_enabled,
-                                              settings = excluded.settings",
+                                              settings = excluded.settings,
+                                              waiting_items = NULL",
     )
     .bind(provider.key())
     .bind(is_enabled)

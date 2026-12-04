@@ -1,4 +1,4 @@
-use std::{fs, os::unix::fs::PermissionsExt};
+use std::{collections::BTreeSet, fs, os::unix::fs::PermissionsExt};
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
@@ -12,12 +12,15 @@ use crate::{
     features::{
         integrations::{
             models::provider::Provider,
-            repository::integrations::save_integration,
+            repository::{
+                chosen_items::{save_groups, save_waiting},
+                integrations::save_integration,
+            },
             services::{
                 push_pending_statuses::push_pending_statuses, registry::find_integration,
                 sync_integration::sync_integration,
             },
-            transport::orca_cli::OrcaCli,
+            transport::{github_cli::GithubCli, orca_cli::OrcaCli},
         },
         tasks::{
             models::{task::Task, task_change::TaskChange},
@@ -32,8 +35,13 @@ cd "$(dirname "$0")"
 echo "$*" >> calls.txt
 case "$1 $2" in
   "worktree ps") cat worktrees.json ;;
-  "linear list") cat issues.json ;;
+  "repo list") cat repos.json ;;
+  "linear list-issues") cat issues.json ;;
   "linear team") cat states.json ;;
+  "linear issue") cat issue.json ;;
+  "linear create") cat created.json ;;
+  "api graphql")
+    case "$*" in *requested*) cat open-prs.json ;; *) cat prs.json ;; esac ;;
   *) echo '{"ok":true,"result":{}}' ;;
 esac
 "#;
@@ -52,10 +60,16 @@ impl Workspace {
         let db = connect(&directory.path().join("test.db"))
             .await
             .expect("a database");
-        let (context, _) = AppContext::new(db, directory.path().to_owned(), OrcaCli::new(script));
+        let (context, _) = AppContext::new(
+            db,
+            directory.path().to_owned(),
+            OrcaCli::new(script.clone()),
+            GithubCli::new(script),
+        );
         let workspace = Self { context, directory };
         workspace.reply("worktrees.json", &json!({ "worktrees": [] }));
         workspace.reply("issues.json", &json!({ "issues": [] }));
+        workspace.reply("repos.json", &json!({ "repos": [] }));
         workspace.reply(
             "states.json",
             &json!({ "states": [
@@ -72,13 +86,36 @@ impl Workspace {
         fs::write(self.directory.path().join(file), reply).expect("the reply is written");
     }
 
+    pub fn reply_github(&self, requested: &[Value], authored: &[Value], read: &Value) {
+        let open = json!({ "data": {
+            "requested": { "nodes": requested },
+            "authored": { "nodes": authored },
+        }});
+        let files = [
+            ("open-prs.json", open),
+            ("prs.json", json!({ "data": read })),
+        ];
+        for (file, reply) in files {
+            fs::write(self.directory.path().join(file), reply.to_string())
+                .expect("the reply is written");
+        }
+    }
+
     pub async fn enable(&self, provider: Provider, push_status: bool) {
         let integration = find_integration(provider.key()).expect("the integration");
         let mut settings = integration.default_settings();
+        settings.create_tasks = true;
         settings.push_status = push_status;
         save_integration(&self.context.db, provider, true, &settings)
             .await
             .expect("it is enabled");
+        let groups = ["repo", "ENG", "acme/app"].map(str::to_owned);
+        save_groups(&self.context.db, provider, &groups.into())
+            .await
+            .expect("its projects are chosen");
+        save_waiting(&self.context.db, provider, &BTreeSet::new())
+            .await
+            .expect("nothing waits");
     }
 
     pub async fn sync(&self, provider: Provider) {
@@ -128,6 +165,7 @@ impl Workspace {
 pub fn worktree(name: &str, column: &str, issue: Option<&str>) -> Value {
     json!({
         "worktreeId": format!("repo::{name}"),
+        "repoId": "repo",
         "repo": "Platform",
         "path": format!("/worktrees/{name}"),
         "branch": format!("refs/heads/{name}"),
@@ -143,9 +181,24 @@ pub fn issue(identifier: &str, state: &str, kind: &str, priority: &str) -> Value
         "identifier": identifier,
         "title": format!("Issue {identifier}"),
         "url": format!("https://linear.app/acme/issue/{identifier}"),
+        "description": format!("About {identifier}"),
         "state": { "name": state, "type": kind },
         "team": { "key": "ENG", "name": "Engineering" },
         "priorityLabel": priority,
         "dueDate": null,
+        "labels": [],
+    })
+}
+
+pub fn pull_request(number: i32, branch: &str, state: &str) -> Value {
+    json!({
+        "number": number,
+        "title": format!("Change {number}"),
+        "url": format!("https://github.com/acme/app/pull/{number}"),
+        "body": format!("What {number} does"),
+        "isDraft": false,
+        "state": state,
+        "headRefName": branch,
+        "repository": { "name": "app", "nameWithOwner": "acme/app" },
     })
 }

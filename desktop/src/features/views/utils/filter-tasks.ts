@@ -1,31 +1,44 @@
+import { dueLevel } from "@/features/tasks/utils/due-level"
+import { taskApps } from "@/features/tasks/utils/task-apps"
 import { daysUntil } from "@/lib/format/dates"
 import type { Task } from "@/types/bindings/tasks"
 import type { DueFilter, ViewFilters } from "@/types/bindings/views"
 
 const DAYS_IN_WEEK = 7
 
-function matchesDue(dueDate: string | null, filter: DueFilter): boolean {
+interface DueContext {
+  today: string
+  finishedIds: Set<string>
+}
+
+export function matchesDue(
+  dueDate: string | null,
+  filter: DueFilter,
+  today: string
+): boolean {
   if (!dueDate) return false
-  const days = daysUntil(dueDate)
-  if (filter === "overdue") return days < 0
-  if (filter === "today") return days === 0
-  return days >= 0 && days < DAYS_IN_WEEK
+  if (filter === "week") {
+    const days = daysUntil(dueDate, today)
+    return days >= 0 && days < DAYS_IN_WEEK
+  }
+  return dueLevel(dueDate, today) === (filter === "overdue" ? "late" : filter)
 }
 
 const MATCHERS: {
-  [Key in keyof ViewFilters]: (task: Task, values: ViewFilters[Key]) => boolean
+  [Key in Exclude<keyof ViewFilters, "due">]: (
+    task: Task,
+    values: ViewFilters[Key]
+  ) => boolean
 } = {
   statusIds: (task, values) => values.includes(task.statusId),
   priorities: (task, values) => values.includes(task.priority),
   tagIds: (task, values) => task.tagIds.some((tagId) => values.includes(tagId)),
   projectIds: (task, values) =>
     task.projectId !== null && values.includes(task.projectId),
-  sources: (task, values) => values.includes(task.source),
-  due: (task, values) =>
-    values.some((filter) => matchesDue(task.dueDate, filter)),
+  apps: (task, values) => taskApps(task).some((app) => values.includes(app)),
 }
 
-function matches<Key extends keyof ViewFilters>(
+function matches<Key extends keyof typeof MATCHERS>(
   task: Task,
   filters: ViewFilters,
   key: Key
@@ -39,18 +52,29 @@ const FILTER_KEYS = [
   "priorities",
   "tagIds",
   "projectIds",
-  "sources",
-  "due",
+  "apps",
 ] as const
 
 export function filterTasks(
   tasks: Task[],
   filters: ViewFilters,
+  { today, finishedIds }: DueContext,
   ignoredKey?: keyof ViewFilters
 ): Task[] {
-  return tasks.filter((task) =>
-    FILTER_KEYS.every(
-      (key) => key === ignoredKey || matches(task, filters, key)
+  function isDue(task: Task) {
+    return (
+      ignoredKey === "due" ||
+      filters.due.length === 0 ||
+      (!finishedIds.has(task.statusId) &&
+        filters.due.some((due) => matchesDue(task.dueDate, due, today)))
     )
+  }
+
+  return tasks.filter(
+    (task) =>
+      isDue(task) &&
+      FILTER_KEYS.every(
+        (key) => key === ignoredKey || matches(task, filters, key)
+      )
   )
 }
