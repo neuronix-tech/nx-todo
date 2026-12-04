@@ -33,6 +33,10 @@ export function FilterSections() {
   const shownTags = tags.filter(
     (tag) => counts.tags.has(tag.id) || filters.tagIds.includes(tag.id)
   )
+  const shownSources = SOURCES.filter(
+    (source) =>
+      counts.sources.has(source.value) || filters.sources.includes(source.value)
+  )
   const shownProjects = projects.filter(
     (project) =>
       counts.projects.has(project.id) || filters.projectIds.includes(project.id)
@@ -101,24 +105,26 @@ export function FilterSections() {
           ))}
         </SidebarSection>
       )}
-      <SidebarSection title="Sources">
-        {SOURCES.map((source) => (
-          <SidebarFilter
-            key={source.value}
-            icon={
-              source.value === "manual" ? (
-                <IconPencil className="text-muted-foreground" />
-              ) : (
-                <ResourceIcon provider={source.value} />
-              )
-            }
-            label={source.label}
-            count={counts.sources.get(source.value) ?? 0}
-            isActive={filters.sources.includes(source.value)}
-            onSelect={() => toggleFilter("sources", source.value)}
-          />
-        ))}
-      </SidebarSection>
+      {shownSources.length > 0 && (
+        <SidebarSection title="Sources">
+          {shownSources.map((source) => (
+            <SidebarFilter
+              key={source.value}
+              icon={
+                source.value === "manual" ? (
+                  <IconPencil className="text-muted-foreground" />
+                ) : (
+                  <ResourceIcon provider={source.value} />
+                )
+              }
+              label={source.label}
+              count={counts.sources.get(source.value) ?? 0}
+              isActive={filters.sources.includes(source.value)}
+              onSelect={() => toggleFilter("sources", source.value)}
+            />
+          ))}
+        </SidebarSection>
+      )}
       {shownProjects.length > 0 && (
         <SidebarSection title="Projects">
           {shownProjects.map((project) => (

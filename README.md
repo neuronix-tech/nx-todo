@@ -1,10 +1,10 @@
 # nx-todo
 
-One board for everything you work on. Each task opens the real thing: an Orca worktree, a
-Linear issue, a WhatsApp chat, a document, a folder.
+One board for everything you work on. Each task opens the real thing: an email, a chat,
+an issue, a document, a folder.
 
 - Create a task in seconds from anywhere with `⌘⇧Space`.
-- Orca worktrees and Linear issues appear, move and disappear on their own.
+- Work from the apps you connect appears, moves and disappears on its own.
 - Automations take care of the repetitive part.
 - Everything stays on your Mac.
 

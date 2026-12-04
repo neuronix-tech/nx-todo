@@ -55,7 +55,7 @@ export function AutomationForm({
             id="automation-name"
             autoFocus
             autoComplete="off"
-            placeholder="Review finished agents"
+            placeholder="Notify me about urgent tasks"
             value={draft.name}
             onChange={(event) =>
               setDraft({ ...draft, name: event.target.value })

@@ -14,11 +14,11 @@ export function EmptyBoard() {
     <NoDataEmptyState
       icon={<IconChecklist />}
       title="Your board is empty"
-      description="Create a task, or connect Orca and Linear to bring in the work you already have."
+      description="Create a task, or connect your apps to bring in the work you already have."
       action={
         <div className="flex items-center gap-2">
           <Button variant="outline" render={<Link to="/integrations" />}>
-            Connect tools
+            Connect apps
           </Button>
           <Button onClick={() => openCreate()}>
             New task
