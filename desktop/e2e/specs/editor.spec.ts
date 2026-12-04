@@ -143,7 +143,7 @@ test("saves what was typed right before leaving", async ({ app }) => {
 test("replaces everything after selecting all", async ({ app }) => {
   await openWithText(app, TEXT)
   await description(app).click()
-  await app.keyboard.press("Meta+a")
+  await app.keyboard.press("ControlOrMeta+a")
   await app.keyboard.type("New")
   await expect.poll(() => savedText(app)).toBe("New")
 })

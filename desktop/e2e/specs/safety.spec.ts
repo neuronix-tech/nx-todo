@@ -67,6 +67,7 @@ test("keeps what was typed in a new task", async ({ app }) => {
 
 test("a new task of an empty project is in that project", async ({ app }) => {
   await app.getByRole("link", { name: /^Client/ }).click()
+  await expect(app.getByText("You have no tasks here")).toBeVisible()
   await app.getByRole("button", { name: /^New task/ }).click()
   await createTask(app, "For client")
   await expect(card(app, "For client")).toBeVisible()

@@ -135,8 +135,9 @@ test("selects exactly one page, whatever is clicked", async ({ app }) => {
   for (let index = 0; index < total; index++) {
     await links.nth(index).click()
     await expect(selected).toHaveCount(1)
-    expect(await selected.getAttribute("href")).toBe(
-      await links.nth(index).getAttribute("href")
+    await expect(selected).toHaveAttribute(
+      "href",
+      (await links.nth(index).getAttribute("href")) ?? ""
     )
   }
   await links.first().click()
