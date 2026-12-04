@@ -48,11 +48,7 @@ export function DatePicker({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    const form = event.currentTarget.form
-    if (event.key === "Enter" && form && !isOpen) {
-      event.preventDefault()
-      form.requestSubmit()
-    } else if (event.key === "ArrowDown") {
+    if (event.key === "ArrowDown") {
       event.preventDefault()
       setOpen(true)
     }

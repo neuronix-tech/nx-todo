@@ -31,7 +31,7 @@ anywhere. A linked worktree shows its comment, branch and the last message of it
 ## Creating
 
 `C` opens the form with the filters already applied as values. `Tab` moves between
-properties, any letter opens the one in focus, and `Enter` creates the task. The quick
+properties, `Enter` or any letter opens the one in focus, and `⌘Enter` creates the task. The quick
 capture shortcut opens the same form above any application.
 
 ## Due dates

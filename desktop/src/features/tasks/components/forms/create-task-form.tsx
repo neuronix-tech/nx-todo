@@ -5,6 +5,7 @@ import { newTaskSchema } from "@/features/tasks/schemas/new-task-schema"
 import { createTask } from "@/features/tasks/services/create-task"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
+import { handleFormKeys } from "@/lib/keyboard/handle-form-keys"
 import type { NewTask } from "@/types/bindings/tasks"
 
 import { Button } from "@/components/ui/button"
@@ -44,7 +45,10 @@ export function CreateTaskForm({ draft, onCreated }: CreateTaskFormProps) {
 
   return (
     <form
-      onSubmit={handleSubmit((values) => mutate(values))}
+      onSubmit={handleSubmit((values) => {
+        if (!isPending) mutate(values)
+      })}
+      onKeyDown={handleFormKeys}
       className="flex min-h-0 flex-1 flex-col"
     >
       <div className="flex flex-col gap-3 p-4">
@@ -125,13 +129,13 @@ export function CreateTaskForm({ draft, onCreated }: CreateTaskFormProps) {
             <Kbd>Tab</Kbd> Next
           </span>
           <span className="flex items-center gap-1">
-            <Kbd>↓</Kbd> Choose
+            <Kbd>↵</Kbd> Choose
           </span>
         </div>
         <Button type="submit" isLoading={isPending}>
           Create
           <Kbd className="bg-primary-foreground/15 text-primary-foreground">
-            ↵
+            ⌘↵
           </Kbd>
         </Button>
       </div>

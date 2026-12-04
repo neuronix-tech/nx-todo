@@ -8,12 +8,14 @@ import { useActionDetails } from "@/features/automations/hooks/use-action-detail
 import { toActionInput } from "@/features/automations/utils/to-action-input"
 import { buildDraft } from "@/features/automations/utils/build-draft"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
+import { handleFormKeys } from "@/lib/keyboard/handle-form-keys"
 import type { Automation, AutomationInput } from "@/types/bindings/automations"
 
 import { successToast } from "@/components/feedback/form-toast"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Kbd } from "@/components/ui/kbd"
 import { StepList } from "@/features/automations/components/forms/step-list"
 import { TriggerEditor } from "@/features/automations/components/forms/trigger-editor"
 
@@ -60,7 +62,11 @@ export function AutomationForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+    <form
+      onSubmit={handleSubmit}
+      onKeyDown={handleFormKeys}
+      className="flex flex-col gap-6"
+    >
       <div className="flex flex-col gap-6">
         <Field className="gap-1">
           <FieldLabel htmlFor="automation-name">Name</FieldLabel>
@@ -108,6 +114,9 @@ export function AutomationForm({
         </Button>
         <Button type="submit" isLoading={isPending}>
           Save
+          <Kbd className="bg-primary-foreground/15 text-primary-foreground">
+            ⌘↵
+          </Kbd>
         </Button>
       </div>
     </form>

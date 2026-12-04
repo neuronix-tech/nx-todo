@@ -64,11 +64,7 @@ export function OptionPicker({
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (isOpen || event.metaKey || event.ctrlKey || event.altKey) return
-    const form = event.currentTarget.form
-    if (event.key === "Enter" && form) {
-      event.preventDefault()
-      form.requestSubmit()
-    } else if (event.key === "ArrowDown") {
+    if (event.key === "ArrowDown") {
       event.preventDefault()
       handleOpenChange(true)
     } else if (event.key.length === 1 && event.key !== " ") {

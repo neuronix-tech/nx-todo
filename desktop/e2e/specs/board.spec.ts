@@ -1,13 +1,19 @@
 import { card, column, dragTo, expect, test } from "../support/app"
 
-test("creates a task from the keyboard", async ({ app }) => {
+test("chooses with Enter and creates with Command Enter", async ({ app }) => {
+  const title = app.getByPlaceholder("What needs to be done?")
   await app.keyboard.press("c")
   await app.keyboard.type("Call the bank")
-  await app.keyboard.press("Tab")
-  await app.keyboard.press("Tab")
-  await app.keyboard.press("h")
   await app.keyboard.press("Enter")
+  await app.keyboard.press("Tab")
   await app.keyboard.press("Enter")
+  await app.getByRole("option", { name: "High" }).waitFor()
+  await app.keyboard.type("high")
+  await app.keyboard.press("Enter")
+  await expect(app.getByRole("option")).toHaveCount(0)
+  await expect(title).toHaveValue("Call the bank")
+  await app.keyboard.press("Meta+Enter")
+  await expect(title).toHaveCount(0)
   await expect(column(app, "To do")).toContainText("Call the bank")
   await expect(card(app, "Call the bank").getByLabel("High")).toBeVisible()
 })
@@ -50,7 +56,7 @@ test("creates several tasks in a row without waiting", async ({ app }) => {
   for (const title of ["First idea", "Second idea", "Third idea"]) {
     await app.keyboard.press("c")
     await app.keyboard.type(title, { delay: 15 })
-    await app.keyboard.press("Enter")
+    await app.keyboard.press("Meta+Enter")
     await app.waitForTimeout(30)
   }
   for (const title of ["First idea", "Second idea", "Third idea"]) {
