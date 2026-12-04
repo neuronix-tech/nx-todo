@@ -2,7 +2,6 @@ import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
 import { DEFAULT_VIEW } from "@/features/views/constants/default-view"
 import { EMPTY_FILTERS } from "@/features/views/constants/empty-filters"
 import { LAYOUTS } from "@/features/views/constants/layouts"
-import { useLayoutStore } from "@/features/views/store/layout-store"
 import { useViewStore } from "@/features/views/store/view-store"
 import type { ViewConfig, ViewFilters } from "@/types/bindings/views"
 
@@ -12,8 +11,6 @@ export function usePageView() {
   const { path, view, filters } = useTaskListPage()
   const changed = useViewStore((state) => state.pages[path])
   const changePage = useViewStore((state) => state.changePage)
-  const resetPage = useViewStore((state) => state.resetPage)
-  const { layout, setLayout } = useLayoutStore()
   const saved = changed ?? view?.config ?? DEFAULT_VIEW
   const config = {
     ...saved,
@@ -21,11 +18,9 @@ export function usePageView() {
       ...EMPTY_FILTERS,
       ...(changed ? saved.filters : (filters ?? saved.filters)),
     },
-    layout,
   }
 
   function change(next: Partial<ViewConfig>) {
-    if (next.layout) setLayout(next.layout)
     changePage(path, { ...config, ...next })
   }
 
@@ -67,6 +62,8 @@ export function usePageView() {
     clearFilter: (key: FilterKey) =>
       change({ filters: { ...config.filters, [key]: [] } }),
     clearFilters: () => change({ filters: EMPTY_FILTERS }),
-    reset: () => resetPage(path),
+    reset: () => {
+      if (view) change({ filters: view.config.filters, sort: view.config.sort })
+    },
   }
 }

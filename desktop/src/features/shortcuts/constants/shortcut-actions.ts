@@ -9,7 +9,7 @@ export const SHORTCUT_ACTIONS = {
     group: "anywhere",
     keys: "{",
   },
-  searchPage: { label: "Search this page", group: "anywhere", keys: "/" },
+  searchPage: { label: "Search this page", group: "anywhere", keys: "Mod+F" },
   filter: { label: "Filter", group: "anywhere", keys: "F" },
   goBack: { label: "Back", group: "pages", keys: "Mod+[" },
   goForward: { label: "Forward", group: "pages", keys: "Mod+]" },

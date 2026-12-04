@@ -12,7 +12,7 @@ use crate::{
 
 pub async fn list_tasks(db: &SqlitePool) -> AppResult<Vec<Task>> {
     let mut tasks: Vec<Task> =
-        sqlx::query_as("SELECT * FROM tasks WHERE deleted_at IS NULL ORDER BY position")
+        sqlx::query_as("SELECT * FROM tasks WHERE deleted_at IS NULL ORDER BY position, id")
             .fetch_all(db)
             .await?;
     let tags: Vec<(String, String)> = sqlx::query_as("SELECT task_id, tag_id FROM task_tags")

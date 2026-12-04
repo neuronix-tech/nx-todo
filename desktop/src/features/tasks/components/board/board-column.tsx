@@ -6,6 +6,8 @@ import {
 } from "@dnd-kit/sortable"
 
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
+import { keepOrder } from "@/features/tasks/utils/keep-order"
+import { usePageView } from "@/features/views/hooks/use-page-view"
 import { useNewTaskDefaults } from "@/features/views/hooks/use-new-task-defaults"
 import { cn } from "@/lib/utils"
 import { isFinished } from "@/features/workflow/utils/finished-status-ids"
@@ -37,16 +39,15 @@ export function BoardColumn({
   const defaults = useNewTaskDefaults()
   const { setNodeRef } = useDroppable({ id: status.id })
   const isDone = isFinished(status)
+  const { sort } = usePageView()
+  const ordered = isAlone ? rectSortingStrategy : verticalListSortingStrategy
 
   return (
     <section
       ref={setNodeRef}
       aria-label={status.name}
       data-drop-target={isTarget || undefined}
-      className={cn(
-        "flex h-full min-w-56 flex-1 flex-col rounded-lg transition-colors",
-        isTarget && "bg-accent ring-2 ring-ring/60 ring-inset"
-      )}
+      className="flex h-full min-w-56 flex-1 flex-col"
     >
       <header className="flex h-9 shrink-0 items-center gap-2 px-1.5">
         <ToneDot color={status.color} />
@@ -69,14 +70,15 @@ export function BoardColumn({
       </header>
       <SortableContext
         items={tasks}
-        strategy={isAlone ? rectSortingStrategy : verticalListSortingStrategy}
+        strategy={sort === "manual" ? ordered : keepOrder}
       >
         <div
           className={cn(
-            "no-scrollbar min-h-0 flex-1 gap-1.5 overflow-y-auto p-0.5 pb-8",
+            "no-scrollbar min-h-0 flex-1 gap-1.5 overflow-y-auto rounded-lg p-0.5 pb-8 transition-colors",
             isAlone
               ? "grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] content-start items-start"
-              : "flex flex-col"
+              : "flex flex-col",
+            isTarget && "bg-muted/40"
           )}
         >
           {tasks.map((task) => (

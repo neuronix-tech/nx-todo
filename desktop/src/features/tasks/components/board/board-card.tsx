@@ -33,7 +33,7 @@ export function BoardCard({ task, isDone }: BoardCardProps) {
         style={{ transform: CSS.Translate.toString(transform), transition }}
         className={cn(
           "shrink-0 [contain-intrinsic-size:auto_96px] [content-visibility:auto]",
-          isDragging && "rounded-lg ring-2 ring-ring *:opacity-40"
+          isDragging && "opacity-40"
         )}
         onClick={() => openTask(task.id)}
         onPointerMove={() => focusTask(task.id)}

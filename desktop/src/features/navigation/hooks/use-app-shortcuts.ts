@@ -27,7 +27,10 @@ import { isTypingTarget } from "@/lib/keyboard/is-typing-target"
 
 import { errorToast, successToast } from "@/components/feedback/form-toast"
 
-const PAGE_ACTIONS: ShortcutAction[] = APP_PAGES.map((page) => page.shortcut)
+const ALLOWED_WHILE_TYPING: ShortcutAction[] = [
+  "searchPage",
+  ...APP_PAGES.map((page) => page.shortcut),
+]
 
 function focusPageSearch() {
   const fields = document.querySelectorAll<HTMLElement>("[data-page-search]")
@@ -96,7 +99,7 @@ export function useAppShortcuts() {
     const isAllowed =
       isFree ||
       action === "search" ||
-      (action && !hasOverlay && PAGE_ACTIONS.includes(action))
+      (action && !hasOverlay && ALLOWED_WHILE_TYPING.includes(action))
     const run = action && isAllowed && actions[action]
     if (run) {
       event.preventDefault()

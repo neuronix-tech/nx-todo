@@ -1,27 +1,33 @@
 import { create } from "zustand"
-import { persist } from "zustand/middleware"
+import { createJSONStorage, persist } from "zustand/middleware"
 
+import type { TableSort } from "@/features/tasks/types/table-sort"
+import { pageSettingsStorage } from "@/features/views/services/page-settings-storage"
 import type { ViewConfig } from "@/types/bindings/views"
 
 interface ViewState {
   pages: Record<string, ViewConfig>
+  tableSorts: Record<string, TableSort | null>
   changePage: (path: string, config: ViewConfig) => void
-  resetPage: (path: string) => void
+  changeTableSort: (path: string, sort: TableSort | null) => void
 }
 
 export const useViewStore = create<ViewState>()(
   persist(
     (set) => ({
       pages: {},
+      tableSorts: {},
       changePage: (path, config) =>
         set(({ pages }) => ({ pages: { ...pages, [path]: config } })),
-      resetPage: (path) =>
-        set(({ pages }) => ({
-          pages: Object.fromEntries(
-            Object.entries(pages).filter(([current]) => current !== path)
-          ),
+      changeTableSort: (path, sort) =>
+        set(({ tableSorts }) => ({
+          tableSorts: { ...tableSorts, [path]: sort },
         })),
     }),
-    { name: "nx-todo-page-filters" }
+    {
+      name: "page-settings",
+      storage: createJSONStorage(() => pageSettingsStorage),
+      skipHydration: true,
+    }
   )
 )

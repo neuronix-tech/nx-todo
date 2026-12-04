@@ -38,7 +38,7 @@ export function PageSearch({ placeholder, value, onChange }: PageSearchProps) {
       />
       {value === "" && (
         <InputGroupAddon align="inline-end" className="max-lg:hidden">
-          <Kbd>/</Kbd>
+          <Kbd>⌘F</Kbd>
         </InputGroupAddon>
       )}
     </InputGroup>

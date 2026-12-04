@@ -17,7 +17,7 @@ test("every page has its own search", async ({ app }) => {
   for (const name of ["All tasks", "In progress", "Late", "Client", ...PAGES]) {
     await sidebar.getByRole("link", { name }).last().click()
     await expect(page(app, name)).toBeVisible()
-    await app.keyboard.press("/")
+    await app.keyboard.press("Meta+f")
     await expect(
       page(app, name).getByPlaceholder(/^Search .+\.\.\.$/)
     ).toBeFocused()
@@ -32,7 +32,7 @@ test("goes to every main page from the keyboard", async ({ app }) => {
 })
 
 test("searches inside the page and clears with Escape", async ({ app }) => {
-  await app.keyboard.press("/")
+  await app.keyboard.press("Meta+f")
   await app.keyboard.type("design")
   await expect(card(app, "Review design")).toBeVisible()
   await expect(card(app, "Send proposal")).toHaveCount(0)
@@ -40,22 +40,52 @@ test("searches inside the page and clears with Escape", async ({ app }) => {
   await expect(card(app, "Send proposal")).toBeVisible()
 })
 
-test("never changes the layout when filtering or changing page", async ({
-  app,
-}) => {
-  const board = app.getByRole("button", { name: "Board", exact: true })
+test("every page keeps its own layout, filters and order", async ({ app }) => {
+  const layout = (name: string) =>
+    app.getByRole("button", { name, exact: true })
+  const chip = app.getByRole("button", { name: "Change status filter" })
+  const sidebar = app.locator("[data-slot=sidebar-container]")
   await app.keyboard.press("f")
   await app.keyboard.type("in progress")
   await app.keyboard.press("Enter")
-  await expect(board).toHaveAttribute("aria-pressed", "true")
-  await app.keyboard.type("vivid")
-  await expect(board).toHaveAttribute("aria-pressed", "true")
+  await expect(layout("Board")).toHaveAttribute("aria-pressed", "true")
   await app.keyboard.press("Shift+V")
-  const list = app.getByRole("button", { name: "List", exact: true })
-  await expect(list).toHaveAttribute("aria-pressed", "true")
-  await app.keyboard.press("Meta+2")
-  await page(app, "Projects").getByRole("link", { name: "Client" }).click()
-  await expect(list).toHaveAttribute("aria-pressed", "true")
+  await expect(layout("List")).toHaveAttribute("aria-pressed", "true")
+
+  await sidebar.getByRole("link", { name: /^High/ }).click()
+  await expect(layout("Board")).toHaveAttribute("aria-pressed", "true")
+  await expect(chip).toHaveCount(0)
+  await layout("Table").click()
+  await app
+    .getByRole("button", { name: "Priority", exact: true })
+    .last()
+    .click()
+
+  await app.waitForTimeout(100)
+  await app.reload()
+  await expect(layout("Table")).toHaveAttribute("aria-pressed", "true")
+  await expect(
+    app.getByRole("columnheader", { name: "Priority" })
+  ).toHaveAttribute("aria-sort", "ascending")
+  await app.keyboard.press("Meta+1")
+  await expect(layout("List")).toHaveAttribute("aria-pressed", "true")
+  await expect(chip).toContainText("In progress")
+})
+
+test("going to a page from search keeps its filters", async ({ app }) => {
+  const sidebar = app.locator("[data-slot=sidebar-container]")
+  await sidebar.getByRole("link", { name: /^High/ }).click()
+  await app.keyboard.press("f")
+  await app.keyboard.type("to do")
+  await app.keyboard.press("Enter")
+  await app.keyboard.press("Meta+1")
+  await app.mouse.move(0, 0)
+  await app.keyboard.press("Meta+k")
+  await app.keyboard.type("high")
+  await app.getByRole("option", { name: /^High 1 task/ }).click()
+  await expect(
+    app.getByRole("button", { name: "Change status filter" })
+  ).toContainText("To do")
 })
 
 test("chooses several filters with the mouse and edits them", async ({

@@ -22,9 +22,11 @@ breadcrumbs when it is inside another page. Nothing opens in a sheet from the si
 The bar on top has the name, the button that hides the sidebar and the arrows to go back and
 forward. The rest of it is free for tabs.
 
-- `/` searches the open page. `⌘K` finds anything.
+- `⌘F` searches the open page. `⌘K` finds anything.
 - `F` filters. With the keyboard it closes after one filter, with the mouse it stays open.
-- The layout is the same in every list and only changes when someone changes it. Each list
-  remembers its own filters and order.
+- Each list remembers its own layout, filters, order and table sorting. They are in the
+  database, so they stay after closing the application and are in the backups.
+- The manual order only changes by dragging in it. In any other order, dragging changes the
+  status and nothing else.
 - `⌘1` to `⌘6` go to a page, `Esc` goes up one level, `⌘[` and `⌘]` go back and forward.
 - `[` hides the sidebar and `{` collapses its sections.

@@ -31,10 +31,7 @@ export function TaskListItem({ task, isDone }: TaskListItemProps) {
         aria-label={task.title}
         data-task-id={task.id}
         style={{ transform: CSS.Translate.toString(transform), transition }}
-        className={cn(
-          isDragging &&
-            "rounded-md bg-background ring-2 ring-ring ring-inset *:opacity-40"
-        )}
+        className={cn(isDragging && "opacity-40")}
         onClick={() => openTask(task.id)}
         onPointerMove={() => focusTask(task.id)}
         {...listeners}

@@ -1,9 +1,8 @@
-import { useState } from "react"
-
+import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
 import { useTaskColumns } from "@/features/tasks/hooks/use-task-columns"
 import { useTaskNavigation } from "@/features/tasks/hooks/use-task-navigation"
-import type { TableSort } from "@/features/tasks/types/table-sort"
 import { sortByColumn } from "@/features/tasks/utils/sort-by-column"
+import { useViewStore } from "@/features/views/store/view-store"
 import type { Task } from "@/types/bindings/tasks"
 
 import { Table, TableBody, TableHeader, TableRow } from "@/components/ui/table"
@@ -11,16 +10,19 @@ import { TableHeaderCell } from "@/features/tasks/components/table/table-header-
 import { TaskTableRow } from "@/features/tasks/components/table/task-table-row"
 
 export function TaskTable({ tasks }: { tasks: Task[] }) {
-  const [sort, setSort] = useState<TableSort | null>(null)
+  const { path } = useTaskListPage()
+  const sort = useViewStore((state) => state.tableSorts[path] ?? null)
+  const changeTableSort = useViewStore((state) => state.changeTableSort)
   const columns = useTaskColumns()
   const rows = sortByColumn(tasks, columns, sort)
   useTaskNavigation([rows])
 
   function toggleSort(columnId: string) {
     if (sort?.columnId !== columnId) {
-      setSort({ columnId, direction: "ascending" })
+      changeTableSort(path, { columnId, direction: "ascending" })
     } else {
-      setSort(
+      changeTableSort(
+        path,
         sort.direction === "ascending"
           ? { columnId, direction: "descending" }
           : null

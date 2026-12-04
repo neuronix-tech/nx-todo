@@ -5,6 +5,7 @@ import {
   useFilterChoices,
   type FilterChoice,
 } from "@/features/views/hooks/use-filter-choices"
+import { usePageView } from "@/features/views/hooks/use-page-view"
 import { useViewStore } from "@/features/views/store/view-store"
 import { buildFilters } from "@/features/views/utils/build-filters"
 import { filterTasks } from "@/features/views/utils/filter-tasks"
@@ -32,7 +33,9 @@ export function useQuickLists(): (search: string) => QuickList[] {
   const { data: tasks = [] } = useTasks()
   const { data: statuses = [] } = useStatuses()
   const today = useToday()
-  const resetPage = useViewStore((state) => state.resetPage)
+  const pages = useViewStore((state) => state.pages)
+  const changePage = useViewStore((state) => state.changePage)
+  const { config } = usePageView()
   const navigate = useNavigate()
 
   function countTasks(chosen: FilterChoice[]): number {
@@ -55,7 +58,12 @@ export function useQuickLists(): (search: string) => QuickList[] {
       count: countTasks(match.choices),
       open: () => {
         const path = listPath(match.choices)
-        resetPage(path)
+        if (match.choices.length > 1) {
+          const filters = buildFilters(
+            match.choices.map(({ key, value }) => [key, value])
+          )
+          changePage(path, { ...(pages[path] ?? config), filters })
+        }
         void navigate(path)
       },
     }))

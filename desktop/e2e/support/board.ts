@@ -20,6 +20,7 @@ interface CommandArgs {
   externalId: string
   externalIds: string[]
   isEnabled: boolean
+  settings: string
   group: string
   isChosen: boolean
   query: string
@@ -243,6 +244,9 @@ export function installBackend(tasks: Task[]) {
     },
     list_added_groups: () => [{ id: "app", tasks: 2 }],
     preview_removal: () => ({ tasks: 2, projects: ["app"] }),
+    read_page_settings: () => localStorage.getItem("settings"),
+    save_page_settings: ({ settings }) =>
+      localStorage.setItem("settings", settings),
     list_views: () => views,
     save_view: ({ id, name, config }) => {
       const view = { id: id ?? "view", name, config }
