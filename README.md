@@ -7,7 +7,18 @@ an issue, a document, a folder.
 that is yours. There is no server and no account, and it works without internet. Data leaves
 your Mac only for the apps you connect.
 
-- Create a task in seconds from anywhere with `⌘⇧Space`.
+**It is built for speed, with your hands on the keyboard.** Inspired by Raycast: call it, type
+a few letters, press `Enter` and go back to work.
+
+| Keys | What they do |
+| --- | --- |
+| `⌘⇧Space` | Create a task from any application |
+| `⌘K` | Find any task, link or command |
+| `C` | Create a task |
+| `S` `P` `D` | Change the status, priority or due date of the selected task |
+| `⌘Enter` | Open the real thing behind the task |
+| `?` | See every shortcut. Change them in Settings. |
+
 - Work from the apps you connect appears, moves and disappears on its own.
 - Automations take care of the repetitive part.
 

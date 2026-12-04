@@ -13,6 +13,17 @@ the user's Mac. Every change respects this:
 - Data leaves the Mac only for an application the user connected.
 - A future server or mobile app is optional. The desktop application never needs it.
 
+**It is made for people who work fast and keep their hands on the keyboard.** Raycast
+is the reference: call it, type a few letters, press `Enter`, go back to work. The
+person already knows what they want, so the application must not slow them down:
+
+- Design the keys first and the screen second. The mouse works, but is never needed.
+- Count the steps. A frequent action is one shortcut, or a few letters and `Enter`.
+- Let people type to find things instead of remembering where they are.
+- Choose the likely answer for them, so `Enter` is often enough.
+- Keep up with fast hands. A key pressed before the screen is ready still counts.
+- Show the shortcut next to its action, so each click teaches the faster way.
+
 This root holds independent projects, each in its own folder with its own
 `package.json` and `CLAUDE.md`. Read the one for the project you are changing.
 
