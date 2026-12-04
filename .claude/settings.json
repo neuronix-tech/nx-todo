@@ -1,0 +1,6 @@
+{
+  "enabledPlugins": {
+    "nx-workflow@n-stack": true,
+    "nx-platform@n-stack": true
+  }
+}

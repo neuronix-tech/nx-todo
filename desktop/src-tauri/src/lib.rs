@@ -1,0 +1,119 @@
+mod app;
+mod core;
+mod features;
+
+use log::LevelFilter;
+use tauri::{Manager, RunEvent, WindowEvent};
+
+use crate::{
+    app::{
+        capture_panel::hide_capture_panel,
+        setup::setup,
+        windows::{CAPTURE_WINDOW, MAIN_WINDOW, show_main_window},
+    },
+    features::{
+        automations, backups, capture, integrations, preferences, projects, resources, tags, tasks,
+        views, workflow,
+    },
+};
+
+pub fn run() {
+    let application = tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            if let Err(error) = show_main_window(app) {
+                log::error!("{error}");
+            }
+        }))
+        .plugin(
+            tauri_plugin_log::Builder::new()
+                .level(LevelFilter::Warn)
+                .build(),
+        )
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_nspanel::init())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(
+            tauri_plugin_window_state::Builder::new()
+                .with_denylist(&[CAPTURE_WINDOW])
+                .build(),
+        )
+        .invoke_handler(tauri::generate_handler![
+            automations::commands::delete_automation,
+            automations::commands::list_automation_runs,
+            automations::commands::list_automations,
+            automations::commands::save_automation,
+            backups::commands::export_backup,
+            backups::commands::open_backups_folder,
+            backups::commands::restore_backup,
+            capture::commands::close_capture,
+            integrations::commands::create_task_worktree,
+            integrations::commands::list_integrations,
+            integrations::commands::list_worktree_repositories,
+            integrations::commands::save_status_mapping,
+            integrations::commands::save_sync_settings,
+            integrations::commands::set_integration_enabled,
+            integrations::commands::sync_now,
+            preferences::commands::get_preferences,
+            preferences::commands::save_capture_shortcut,
+            projects::commands::create_project,
+            projects::commands::delete_project,
+            projects::commands::list_projects,
+            projects::commands::rename_project,
+            resources::commands::attach_link,
+            resources::commands::delete_resource,
+            resources::commands::open_resource,
+            resources::commands::open_task_resources,
+            resources::commands::rename_resource,
+            resources::commands::reveal_resource,
+            tags::commands::create_tag,
+            tags::commands::delete_tag,
+            tags::commands::list_tags,
+            tags::commands::rename_tag,
+            tasks::commands::add_subtask,
+            tasks::commands::change_task,
+            tasks::commands::create_task,
+            tasks::commands::delete_subtask,
+            tasks::commands::delete_task,
+            tasks::commands::list_activity,
+            tasks::commands::list_tasks,
+            tasks::commands::move_task,
+            tasks::commands::restore_task,
+            tasks::commands::update_subtask,
+            views::commands::delete_view,
+            views::commands::list_views,
+            views::commands::save_view,
+            workflow::commands::create_status,
+            workflow::commands::delete_status,
+            workflow::commands::list_statuses,
+            workflow::commands::reorder_statuses,
+            workflow::commands::update_status,
+        ])
+        .on_window_event(|window, event| match event {
+            WindowEvent::CloseRequested { api, .. } if window.label() == MAIN_WINDOW => {
+                api.prevent_close();
+                if let Err(error) = window.hide() {
+                    log::error!("{error}");
+                }
+            }
+            WindowEvent::Focused(false) if window.label() == CAPTURE_WINDOW => {
+                if let Err(error) = hide_capture_panel(window.app_handle()) {
+                    log::error!("{error}");
+                }
+            }
+            _ => {}
+        })
+        .setup(setup)
+        .build(tauri::generate_context!());
+
+    match application {
+        Ok(application) => application.run(|app, event| {
+            if let RunEvent::Reopen { .. } = event
+                && let Err(error) = show_main_window(app)
+            {
+                log::error!("{error}");
+            }
+        }),
+        Err(error) => log::error!("{error}"),
+    }
+}

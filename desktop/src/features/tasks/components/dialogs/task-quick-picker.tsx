@@ -1,0 +1,101 @@
+import { PRIORITY_OPTIONS } from "@/features/tasks/constants/priority-options"
+import { isPriority } from "@/features/tasks/constants/priorities"
+import { useProjectOptions } from "@/features/projects/hooks/use-project-options"
+import { createTag } from "@/features/tags/services/create-tag"
+import { createProject } from "@/features/projects/services/create-project"
+import { useTagOptions } from "@/features/tags/hooks/use-tag-options"
+import { useTask } from "@/features/tasks/hooks/use-task"
+import { useChangeTask } from "@/features/tasks/queries/use-change-task"
+import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
+import { useStatusOptions } from "@/features/workflow/hooks/use-status-options"
+import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
+import type { TaskChange } from "@/types/bindings/tasks"
+
+import { OptionList } from "@/components/forms/option-list"
+import { CommandDialog } from "@/components/ui/command"
+
+export function TaskQuickPicker() {
+  const picker = useTaskDialogStore((state) => state.quickPicker)
+  const close = useTaskDialogStore((state) => state.closeQuickPicker)
+  const task = useTask(picker?.taskId ?? null)
+  const statusOptions = useStatusOptions()
+  const projectOptions = useProjectOptions()
+  const tagOptions = useTagOptions()
+  const { mutate: change } = useChangeTask()
+  const { mutate: addTag } = useDesktopMutation(createTag, {
+    onSuccess: (tag) => toggleTag(tag.id),
+  })
+  const { mutate: addProject } = useDesktopMutation(createProject, {
+    onSuccess: (project) =>
+      applyAndClose({ field: "projectId", value: project.id }),
+  })
+
+  function apply(value: TaskChange) {
+    if (task) change({ task, change: value })
+  }
+
+  function applyAndClose(value: TaskChange) {
+    apply(value)
+    close()
+  }
+
+  function toggleTag(tagId: string) {
+    if (!task) return
+    apply({
+      field: "tagIds",
+      value: task.tagIds.includes(tagId)
+        ? task.tagIds.filter((current) => current !== tagId)
+        : [...task.tagIds, tagId],
+    })
+  }
+
+  function setPriority(value: string) {
+    if (isPriority(value)) applyAndClose({ field: "priority", value })
+  }
+
+  return (
+    <CommandDialog
+      open={picker !== null && task !== null}
+      onOpenChange={close}
+      title={task?.title}
+      description="Change the task"
+    >
+      {task && picker?.field === "status" && (
+        <OptionList
+          placeholder="Set status..."
+          options={statusOptions}
+          selected={[task.statusId]}
+          onSelect={(value) => applyAndClose({ field: "statusId", value })}
+        />
+      )}
+      {task && picker?.field === "priority" && (
+        <OptionList
+          placeholder="Set priority..."
+          options={PRIORITY_OPTIONS}
+          selected={[task.priority]}
+          onSelect={setPriority}
+        />
+      )}
+      {task && picker?.field === "project" && (
+        <OptionList
+          placeholder="Set project..."
+          createLabel="Create project"
+          options={projectOptions}
+          selected={task.projectId ? [task.projectId] : []}
+          onSelect={(value) => applyAndClose({ field: "projectId", value })}
+          onCreate={addProject}
+        />
+      )}
+      {task && picker?.field === "tags" && (
+        <OptionList
+          placeholder="Add tags..."
+          createLabel="Create tag"
+          options={tagOptions}
+          selected={task.tagIds}
+          onSelect={toggleTag}
+          onCreate={addTag}
+        />
+      )}
+    </CommandDialog>
+  )
+}

@@ -1,0 +1,11 @@
+{
+  "name": "nx-todo",
+  "private": true,
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "postinstall": "npm --prefix desktop install",
+    "dev": "npm --prefix desktop run dev",
+    "build": "npm --prefix desktop run build",
+    "check": "npm --prefix desktop run check"
+  }
+}

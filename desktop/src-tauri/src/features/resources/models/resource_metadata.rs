@@ -1,0 +1,17 @@
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize, TS)]
+#[serde(default, rename_all = "camelCase")]
+#[ts(export, export_to = "resources.ts")]
+pub struct ResourceMetadata {
+    pub repository: Option<String>,
+    pub branch: Option<String>,
+    pub path: Option<String>,
+    pub agent_state: Option<String>,
+    pub status_label: Option<String>,
+    pub status_kind: Option<String>,
+    pub scope: Option<String>,
+    pub priority: Option<String>,
+    pub due_date: Option<String>,
+}

@@ -1,0 +1,15 @@
+#!/bin/sh
+pattern='^[a-z0-9-]+/[a-z0-9]+-[0-9]+-[a-z0-9-]+$'
+
+while read -r local_ref _ remote_ref _; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Pushing to main is blocked. Open a pull request."
+    exit 1
+  fi
+  branch=${local_ref#refs/heads/}
+  if ! echo "$branch" | grep -Eq "$pattern"; then
+    echo "Invalid branch name: $branch"
+    echo "Use <user>/<team>-<number>-<slug>, for example andrescampuzano/nxc-1-add-calendar"
+    exit 1
+  fi
+done

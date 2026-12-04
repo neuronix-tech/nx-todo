@@ -1,0 +1,16 @@
+use tauri::{AppHandle, Manager};
+
+use crate::core::errors::app_error::{AppError, AppResult};
+
+pub const MAIN_WINDOW: &str = "main";
+pub const CAPTURE_WINDOW: &str = "capture";
+
+pub fn show_main_window(app: &AppHandle) -> AppResult<()> {
+    let window = app
+        .get_webview_window(MAIN_WINDOW)
+        .ok_or(AppError::NotFound("The window"))?;
+    window.unminimize()?;
+    window.show()?;
+    window.set_focus()?;
+    Ok(())
+}

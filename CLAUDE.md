@@ -1,0 +1,57 @@
+# nx-todo
+
+A personal command center: one board with everything you work on, where each
+task opens the real thing (a worktree, an issue, a chat, a file). It runs on
+your Mac, keeps its data there, and is built to be fast.
+
+This root holds independent projects, each in its own folder with its own
+`package.json` and `CLAUDE.md`. Read the one for the project you are changing.
+
+```
+desktop/    The application: Tauri 2, React and Rust
+docs/       Documentation that covers more than one project
+```
+
+A new project (crons, a website, a server, a mobile app) is a new folder here.
+It never goes inside `desktop/`.
+
+# Rule 1: No code comments
+
+**Never write a comment in code. No exceptions.** No `//`, `/* */`, `{/* */}`,
+`///`, `#`, `--`, JSDoc, TODO, section dividers or commented-out code, in any
+language or configuration file that allows them.
+
+- If code needs explaining, rename things or split it until it does not.
+- What a feature does and why goes in its `docs/`.
+- What changed goes in the commit message.
+- `npm run lint` fails on any comment. Never silence it.
+
+# Rule 2: Write plainly
+
+This applies to names, interface text, documentation, commits and pull requests.
+
+- Short, concrete sentences that describe what exists today.
+- No filler or inflated words: "seamless", "robust", "leverage", "powerful",
+  "comprehensive", "enhance", "streamline".
+- No emojis, no history ("now", "previously", "new"), no references to a chat or
+  to whoever asked for the change.
+
+# Rule 3: Use it before you say it works
+
+**A change is finished when you have run the application and used the change the
+way a person would.** Types and tests passing is not enough. `desktop/CLAUDE.md`
+explains how. If you could not check something, say so.
+
+# Rule 4: Structure comes first
+
+Everything is organized by what it is about, then by what kind of file it is.
+Never drop files in a shared folder because it is "just one for now". The rules
+are in `docs/architecture/directory-structure.md`. Read them before you create,
+move or rename a file.
+
+# Rule 5: Git
+
+- Branches: `<user>/<team>-<number>-<slug>`. Pull requests go to `main`.
+- Titles: `<type>: <what>`, with type `feature`, `fix` or `chore`.
+- Before a pull request, the docs of every feature you changed are correct and
+  `npm run check` passes.

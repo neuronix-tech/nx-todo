@@ -1,0 +1,158 @@
+use std::time::Duration;
+
+use async_trait::async_trait;
+use serde_json::Value;
+
+use super::{
+    sync_issues::sync_issues,
+    team_states::{default_status, read_team_states},
+};
+use crate::{
+    core::{context::app_context::AppContext, errors::app_error::AppResult},
+    features::{
+        integrations::{
+            models::{
+                external_status::ExternalStatus, integration::Integration, provider::Provider,
+                sync_settings::SyncSettings,
+            },
+            repository::status_mappings::list_mappings,
+        },
+        resources::{models::resource::Resource, services::open_uri::open_uri},
+    },
+};
+
+pub struct LinearIntegration;
+
+#[async_trait]
+impl Integration for LinearIntegration {
+    fn provider(&self) -> Provider {
+        Provider::Linear
+    }
+
+    fn sync_interval(&self) -> Duration {
+        Duration::from_secs(60)
+    }
+
+    fn default_settings(&self) -> SyncSettings {
+        SyncSettings {
+            create_tasks: true,
+            remove_tasks: false,
+            assign_project: true,
+            pull_status: true,
+            push_status: false,
+        }
+    }
+
+    async fn check_connection(&self, context: &AppContext) -> AppResult<()> {
+        let _: Value = context.orca.call(&["linear", "team", "list"]).await?;
+        Ok(())
+    }
+
+    async fn sync(&self, context: &AppContext, settings: &SyncSettings) -> AppResult<()> {
+        sync_issues(context, settings).await
+    }
+
+    async fn push_status(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+        status_id: &str,
+    ) -> AppResult<Option<String>> {
+        let Some(identifier) = resource.external_id.as_deref() else {
+            return Ok(None);
+        };
+        let team = identifier.split('-').next().unwrap_or_default();
+        let states = read_team_states(context, team).await?;
+        let mapped: Vec<String> = list_mappings(&context.db, Provider::Linear)
+            .await?
+            .into_iter()
+            .filter(|mapping| mapping.status_id.as_deref() == Some(status_id))
+            .map(|mapping| mapping.external_status)
+            .collect();
+        let current = resource.external_status.as_deref().unwrap_or_default();
+        let Some(target) = choose_target(&states, &mapped, current, status_id) else {
+            return Ok(None);
+        };
+        let _: Value = context
+            .orca
+            .call(&["linear", "status", "set", identifier, "--to", target])
+            .await?;
+        Ok(Some(target.to_owned()))
+    }
+
+    async fn open(&self, _context: &AppContext, resource: &Resource) -> AppResult<()> {
+        open_uri(&resource.uri).await
+    }
+}
+
+fn choose_target<'a>(
+    states: &'a [ExternalStatus],
+    mapped: &[String],
+    current: &str,
+    status_id: &str,
+) -> Option<&'a str> {
+    if mapped.iter().any(|name| name == current) {
+        return None;
+    }
+    let candidates: Vec<&ExternalStatus> = states
+        .iter()
+        .filter(|state| mapped.contains(&state.name))
+        .collect();
+    candidates
+        .iter()
+        .find(|state| is_standard_name(&state.name))
+        .or_else(|| {
+            candidates
+                .iter()
+                .find(|state| default_status(&state.kind, &state.name) == Some(status_id))
+        })
+        .or(candidates.first())
+        .map(|state| state.name.as_str())
+}
+
+fn is_standard_name(name: &str) -> bool {
+    ["Todo", "In Progress", "In Review", "Done", "Canceled"].contains(&name)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ExternalStatus, choose_target};
+
+    fn state(name: &str, kind: &str) -> ExternalStatus {
+        ExternalStatus {
+            external_id: name.into(),
+            name: name.into(),
+            kind: kind.into(),
+            color: None,
+            position: 0.0,
+        }
+    }
+
+    #[test]
+    fn prefers_the_standard_state_of_the_team() {
+        let states = [state("Showcase", "completed"), state("Done", "completed")];
+        let mapped = ["Showcase".to_owned(), "Done".to_owned()];
+        assert_eq!(
+            choose_target(&states, &mapped, "Todo", "done"),
+            Some("Done")
+        );
+    }
+
+    #[test]
+    fn leaves_an_issue_that_already_matches() {
+        let states = [state("Todo", "unstarted")];
+        assert_eq!(
+            choose_target(&states, &["Todo".to_owned()], "Todo", "todo"),
+            None
+        );
+    }
+
+    #[test]
+    fn skips_statuses_the_team_does_not_have() {
+        let states = [state("Todo", "unstarted")];
+        assert_eq!(
+            choose_target(&states, &["Ready".to_owned()], "Todo", "waiting"),
+            None
+        );
+    }
+}

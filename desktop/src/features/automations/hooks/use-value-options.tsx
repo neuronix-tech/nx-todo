@@ -1,0 +1,40 @@
+import type { ValueKind } from "@/features/automations/constants/steps"
+import { useIntegrations } from "@/features/integrations/queries/use-integrations"
+import { useIsIntegrationEnabled } from "@/features/integrations/hooks/use-is-integration-enabled"
+import { useWorktreeRepositories } from "@/features/integrations/queries/use-worktree-repositories"
+import { useProjectOptions } from "@/features/projects/hooks/use-project-options"
+import { useTagOptions } from "@/features/tags/hooks/use-tag-options"
+import { PRIORITY_OPTIONS } from "@/features/tasks/constants/priority-options"
+import { SOURCES } from "@/features/views/constants/sources"
+import { useStatusOptions } from "@/features/workflow/hooks/use-status-options"
+
+import type { PickerOption } from "@/components/forms/option-list"
+
+export function useValueOptions(): Record<ValueKind, PickerOption[]> {
+  const status = useStatusOptions()
+  const project = useProjectOptions()
+  const tag = useTagOptions()
+  const { data: integrations = [] } = useIntegrations()
+  const { data: repositories = [] } = useWorktreeRepositories(
+    useIsIntegrationEnabled("orca")
+  )
+  const linear = integrations.find(
+    (integration) => integration.provider === "linear"
+  )
+
+  return {
+    status,
+    project,
+    tag,
+    priority: PRIORITY_OPTIONS,
+    source: SOURCES,
+    repository: repositories.map((repository) => ({
+      value: repository.id,
+      label: repository.displayName,
+    })),
+    linearStatus: (linear?.mappings ?? []).map((mapping) => ({
+      value: mapping.externalStatus,
+      label: mapping.externalStatus,
+    })),
+  }
+}

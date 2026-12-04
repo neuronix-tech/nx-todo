@@ -1,0 +1,97 @@
+use serde_json::json;
+
+use super::workspace::{Workspace, worktree};
+use crate::{
+    core::events::actor::Actor,
+    features::{
+        integrations::models::provider::Provider,
+        tasks::{models::task_change::TaskChange, services::change_task::change_task},
+    },
+};
+
+#[tokio::test]
+async fn mirrors_a_worktree_from_creation_to_deletion() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Orca, true).await;
+    workspace.reply(
+        "worktrees.json",
+        &json!({ "worktrees": [worktree("login", "todo", None), worktree("other", "todo", None)] }),
+    );
+    workspace.sync(Provider::Orca).await;
+    workspace.sync(Provider::Orca).await;
+    assert_eq!(workspace.tasks().await.len(), 2);
+
+    workspace.reply(
+        "worktrees.json",
+        &json!({ "worktrees": [worktree("other", "in-review", None)] }),
+    );
+    workspace.sync(Provider::Orca).await;
+    assert_eq!(workspace.tasks().await.len(), 2);
+    workspace.sync(Provider::Orca).await;
+
+    let task = workspace.only_task().await;
+    assert_eq!(task.title, "other");
+    assert_eq!(task.status_id, "needs-review");
+    assert!(workspace.calls("worktree set").is_empty());
+}
+
+#[tokio::test]
+async fn keeps_a_task_with_notes_when_its_worktree_is_deleted() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Orca, true).await;
+    workspace.reply(
+        "worktrees.json",
+        &json!({ "worktrees": [worktree("login", "todo", None), worktree("other", "status-5", None)] }),
+    );
+    workspace.sync(Provider::Orca).await;
+    let task = workspace.only_task().await;
+    let notes = TaskChange::Description("Ask the client first".into());
+    change_task(&workspace.context, &task.id, &notes, &Actor::User)
+        .await
+        .expect("the notes are saved");
+
+    workspace.reply(
+        "worktrees.json",
+        &json!({ "worktrees": [worktree("other", "status-5", None)] }),
+    );
+    workspace.sync(Provider::Orca).await;
+    workspace.sync(Provider::Orca).await;
+
+    assert!(workspace.only_task().await.resources.is_empty());
+}
+
+#[tokio::test]
+async fn never_removes_everything_when_orca_answers_with_an_empty_board() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Orca, true).await;
+    workspace.reply(
+        "worktrees.json",
+        &json!({ "worktrees": [worktree("login", "todo", None)] }),
+    );
+    workspace.sync(Provider::Orca).await;
+    workspace.reply("worktrees.json", &json!({ "worktrees": [] }));
+    for _ in 0..4 {
+        workspace.sync(Provider::Orca).await;
+    }
+    assert_eq!(workspace.tasks().await.len(), 1);
+}
+
+#[tokio::test]
+async fn moves_the_worktree_when_the_task_moves() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Orca, true).await;
+    workspace.reply(
+        "worktrees.json",
+        &json!({ "worktrees": [worktree("login", "todo", None)] }),
+    );
+    workspace.sync(Provider::Orca).await;
+    let task = workspace.only_task().await;
+
+    workspace.move_to(&task, "done").await;
+    workspace.move_to(&task, "waiting").await;
+
+    assert_eq!(
+        workspace.calls("worktree set"),
+        ["worktree set --worktree id:repo::login --workspace-status completed --json"]
+    );
+}

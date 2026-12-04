@@ -1,0 +1,81 @@
+use crate::{
+    core::{
+        clock::timestamps::now,
+        context::app_context::AppContext,
+        errors::app_error::{AppError, AppResult},
+        events::{actor::Actor, domain_event::DomainEvent},
+        identity::new_id::new_id,
+    },
+    features::{
+        automations::models::trigger_kind::TriggerKind,
+        resources::services::attach_link::attach_link,
+        tasks::{
+            models::{new_task::NewTask, priority::Priority, task_source::TaskSource},
+            repository::{
+                activity::record_activity,
+                task_positions::{bottom_position, top_position},
+                task_tags::replace_tags,
+            },
+        },
+        workflow::repository::read_statuses::get_status,
+    },
+};
+
+pub async fn create_task(
+    context: &AppContext,
+    input: &NewTask,
+    source: TaskSource,
+    actor: &Actor,
+) -> AppResult<String> {
+    let title = input.title.trim();
+    if title.is_empty() {
+        return Err(AppError::Invalid("Write a title for the task.".into()));
+    }
+    let status = get_status(&context.db, &input.status_id).await?;
+    let position = match actor {
+        Actor::User => top_position(&context.db, &status.id).await?,
+        _ => bottom_position(&context.db, &status.id).await?,
+    };
+    let id = new_id();
+    let created_at = now();
+    sqlx::query(
+        "INSERT INTO tasks (id, number, title, description, status_id, priority, project_id,
+                            due_date, position, source, created_at, updated_at)
+         SELECT ?, COALESCE(MAX(number), 0) + 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM tasks",
+    )
+    .bind(&id)
+    .bind(title)
+    .bind(&input.description)
+    .bind(&status.id)
+    .bind(input.priority)
+    .bind(&input.project_id)
+    .bind(&input.due_date)
+    .bind(position)
+    .bind(source)
+    .bind(&created_at)
+    .bind(&created_at)
+    .execute(&context.db)
+    .await?;
+    replace_tags(&context.db, &id, &input.tag_ids).await?;
+    record_activity(&context.db, &id, actor, "created the task").await?;
+    for link in &input.links {
+        attach_link(context, &id, link, actor).await?;
+    }
+
+    context.publish(DomainEvent::new(
+        TriggerKind::TaskCreated,
+        &id,
+        Some(status.id),
+        actor,
+    ));
+    if input.priority != Priority::None {
+        context.publish(DomainEvent::new(
+            TriggerKind::TaskPriorityChanged,
+            &id,
+            Some(input.priority.key().into()),
+            actor,
+        ));
+    }
+    context.notify_data_changed();
+    Ok(id)
+}

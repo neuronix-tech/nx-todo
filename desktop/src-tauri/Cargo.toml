@@ -1,0 +1,35 @@
+[package]
+name = "nx-todo"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "nx_todo_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+async-trait = "0.1.92"
+chrono = { version = "0.4.45", features = ["serde"] }
+log = "0.4.35"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "sqlite", "macros", "migrate", "derive", "json"] }
+tauri = { version = "2.13.0", features = ["tray-icon", "image-png", "macos-private-api"] }
+tauri-nspanel = "2.1.1"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-global-shortcut = "2.4.1"
+tauri-plugin-log = "2.10.2"
+tauri-plugin-notification = "2.8.1"
+tauri-plugin-single-instance = "2.5.5"
+tauri-plugin-window-state = "2.5.1"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt", "time", "process", "sync", "macros", "io-util"] }
+ts-rs = "12.0.1"
+url = "2.5.9"
+uuid = { version = "1.29.3", features = ["v7"] }
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dev-dependencies]
+tempfile = "3.27.0"

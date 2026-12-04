@@ -1,0 +1,151 @@
+use std::{fs, os::unix::fs::PermissionsExt};
+
+use serde_json::{Value, json};
+use tempfile::TempDir;
+
+use crate::{
+    core::{
+        context::app_context::{AppContext, SharedContext},
+        db::connect::connect,
+        events::actor::Actor,
+    },
+    features::{
+        integrations::{
+            models::provider::Provider,
+            repository::integrations::save_integration,
+            services::{
+                push_pending_statuses::push_pending_statuses, registry::find_integration,
+                sync_integration::sync_integration,
+            },
+            transport::orca_cli::OrcaCli,
+        },
+        tasks::{
+            models::{task::Task, task_change::TaskChange},
+            repository::read_tasks::list_tasks,
+            services::change_task::change_task,
+        },
+    },
+};
+
+const FAKE_ORCA: &str = r#"#!/bin/sh
+cd "$(dirname "$0")"
+echo "$*" >> calls.txt
+case "$1 $2" in
+  "worktree ps") cat worktrees.json ;;
+  "linear list") cat issues.json ;;
+  "linear team") cat states.json ;;
+  *) echo '{"ok":true,"result":{}}' ;;
+esac
+"#;
+
+pub struct Workspace {
+    pub context: SharedContext,
+    directory: TempDir,
+}
+
+impl Workspace {
+    pub async fn new() -> Self {
+        let directory = TempDir::new().expect("a temporary folder");
+        let script = directory.path().join("orca");
+        fs::write(&script, FAKE_ORCA).expect("the fake is written");
+        fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).expect("it can run");
+        let db = connect(&directory.path().join("test.db"))
+            .await
+            .expect("a database");
+        let (context, _) = AppContext::new(db, directory.path().to_owned(), OrcaCli::new(script));
+        let workspace = Self { context, directory };
+        workspace.reply("worktrees.json", &json!({ "worktrees": [] }));
+        workspace.reply("issues.json", &json!({ "issues": [] }));
+        workspace.reply(
+            "states.json",
+            &json!({ "states": [
+                { "id": "1", "name": "Todo", "type": "unstarted", "position": 1 },
+                { "id": "2", "name": "In Progress", "type": "started", "position": 2 },
+                { "id": "3", "name": "Done", "type": "completed", "position": 3 },
+            ]}),
+        );
+        workspace
+    }
+
+    pub fn reply(&self, file: &str, result: &Value) {
+        let reply = json!({ "ok": true, "result": result }).to_string();
+        fs::write(self.directory.path().join(file), reply).expect("the reply is written");
+    }
+
+    pub async fn enable(&self, provider: Provider, push_status: bool) {
+        let integration = find_integration(provider.key()).expect("the integration");
+        let mut settings = integration.default_settings();
+        settings.push_status = push_status;
+        save_integration(&self.context.db, provider, true, &settings)
+            .await
+            .expect("it is enabled");
+    }
+
+    pub async fn sync(&self, provider: Provider) {
+        let integration = find_integration(provider.key()).expect("the integration");
+        sync_integration(&self.context, integration)
+            .await
+            .expect("the sync runs");
+        let error: Option<String> =
+            sqlx::query_scalar("SELECT last_error FROM integrations WHERE provider = ?")
+                .bind(provider.key())
+                .fetch_one(&self.context.db)
+                .await
+                .expect("the integration row");
+        assert_eq!(error, None);
+    }
+
+    pub async fn tasks(&self) -> Vec<Task> {
+        list_tasks(&self.context.db).await.expect("the tasks")
+    }
+
+    pub async fn only_task(&self) -> Task {
+        let mut tasks = self.tasks().await;
+        assert_eq!(tasks.len(), 1);
+        tasks.remove(0)
+    }
+
+    pub async fn move_to(&self, task: &Task, status_id: &str) {
+        let change = TaskChange::StatusId(status_id.into());
+        change_task(&self.context, &task.id, &change, &Actor::User)
+            .await
+            .expect("the task moves");
+        push_pending_statuses(&self.context)
+            .await
+            .expect("the push runs");
+    }
+
+    pub fn calls(&self, prefix: &str) -> Vec<String> {
+        fs::read_to_string(self.directory.path().join("calls.txt"))
+            .unwrap_or_default()
+            .lines()
+            .filter(|call| call.starts_with(prefix))
+            .map(str::to_owned)
+            .collect()
+    }
+}
+
+pub fn worktree(name: &str, column: &str, issue: Option<&str>) -> Value {
+    json!({
+        "worktreeId": format!("repo::{name}"),
+        "repo": "Platform",
+        "path": format!("/worktrees/{name}"),
+        "branch": format!("refs/heads/{name}"),
+        "displayName": name,
+        "workspaceStatus": column,
+        "linkedLinearIssue": issue,
+        "agents": [],
+    })
+}
+
+pub fn issue(identifier: &str, state: &str, kind: &str, priority: &str) -> Value {
+    json!({
+        "identifier": identifier,
+        "title": format!("Issue {identifier}"),
+        "url": format!("https://linear.app/acme/issue/{identifier}"),
+        "state": { "name": state, "type": kind },
+        "team": { "key": "ENG", "name": "Engineering" },
+        "priorityLabel": priority,
+        "dueDate": null,
+    })
+}

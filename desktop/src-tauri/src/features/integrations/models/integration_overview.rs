@@ -1,0 +1,16 @@
+use serde::Serialize;
+use ts_rs::TS;
+
+use super::{provider::Provider, status_mapping::StatusMapping, sync_settings::SyncSettings};
+
+#[derive(Clone, Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "integrations.ts")]
+pub struct IntegrationOverview {
+    pub provider: Provider,
+    pub is_enabled: bool,
+    pub settings: SyncSettings,
+    pub mappings: Vec<StatusMapping>,
+    pub last_synced_at: Option<String>,
+    pub last_error: Option<String>,
+}

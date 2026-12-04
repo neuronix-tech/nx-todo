@@ -1,0 +1,99 @@
+import { memo } from "react"
+
+import { useProjects } from "@/features/projects/queries/use-projects"
+import { useTags } from "@/features/tags/queries/use-tags"
+import { taskCode } from "@/features/tasks/utils/task-code"
+import { cn } from "@/lib/utils"
+import type { Task } from "@/types/bindings/tasks"
+
+import { TruncatedText } from "@/components/data-display/truncated-text"
+import { ResourceChip } from "@/features/resources/components/badges/resource-chip"
+import { TagBadge } from "@/features/tags/components/badges/tag-badge"
+import { DueDateBadge } from "@/features/tasks/components/badges/due-date-badge"
+import { PriorityIcon } from "@/features/tasks/components/badges/priority-icon"
+import { SubtaskProgress } from "@/features/tasks/components/badges/subtask-progress"
+
+const VISIBLE_RESOURCES = 3
+
+interface TaskCardProps {
+  task: Task
+  isDone: boolean
+  isFocused?: boolean
+  isDragging?: boolean
+}
+
+export const TaskCard = memo(function TaskCard({
+  task,
+  isDone,
+  isFocused = false,
+  isDragging = false,
+}: TaskCardProps) {
+  const { data: tags = [] } = useTags()
+  const { data: projects = [] } = useProjects()
+  const project = projects.find((current) => current.id === task.projectId)
+  const taskTags = tags.filter((tag) => task.tagIds.includes(tag.id))
+  const hiddenResources = task.resources.length - VISIBLE_RESOURCES
+
+  return (
+    <article
+      className={cn(
+        "flex flex-col gap-2 rounded-lg border bg-card p-2.5 shadow-xs transition-colors",
+        isFocused && "border-ring ring-1 ring-ring/40",
+        isDragging && "shadow-lg"
+      )}
+    >
+      <div className="flex items-center gap-1.5 text-[0.6875rem] text-muted-foreground">
+        <span className="shrink-0 font-mono">{taskCode(task)}</span>
+        {project && (
+          <>
+            <span aria-hidden>·</span>
+            <TruncatedText text={project.name} />
+          </>
+        )}
+        {task.priority !== "none" && (
+          <PriorityIcon priority={task.priority} className="ml-auto" />
+        )}
+      </div>
+      <TruncatedText
+        text={task.title}
+        className={cn(
+          "line-clamp-2 text-xs/relaxed font-medium whitespace-normal",
+          isDone && "text-muted-foreground"
+        )}
+      />
+      {taskTags.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {taskTags.map((tag) => (
+            <TagBadge key={tag.id} tag={tag} />
+          ))}
+        </div>
+      )}
+      {task.resources.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1">
+          {task.resources.slice(0, VISIBLE_RESOURCES).map((resource) => (
+            <ResourceChip
+              key={resource.id}
+              resource={resource}
+              taskTitle={task.title}
+            />
+          ))}
+          {hiddenResources > 0 && (
+            <span className="px-1 text-[0.6875rem] text-muted-foreground">
+              +{hiddenResources}
+            </span>
+          )}
+        </div>
+      )}
+      {(task.dueDate || task.subtasks.length > 0) && (
+        <div className="flex items-center gap-3">
+          {task.dueDate && (
+            <DueDateBadge dueDate={task.dueDate} isDone={isDone} />
+          )}
+          {task.subtasks.length > 0 && (
+            <SubtaskProgress subtasks={task.subtasks} />
+          )}
+        </div>
+      )}
+    </article>
+  )
+})

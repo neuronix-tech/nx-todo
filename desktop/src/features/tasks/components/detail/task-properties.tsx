@@ -1,0 +1,57 @@
+import { useChangeTask } from "@/features/tasks/queries/use-change-task"
+import type { Task, TaskChange } from "@/types/bindings/tasks"
+
+import { ProjectPicker } from "@/features/projects/components/selectors/project-picker"
+import { TagPicker } from "@/features/tags/components/selectors/tag-picker"
+import { TaskProperty } from "@/features/tasks/components/detail/task-property"
+import { DueDatePicker } from "@/features/tasks/components/selectors/due-date-picker"
+import { PriorityPicker } from "@/features/tasks/components/selectors/priority-picker"
+import { StatusPicker } from "@/features/workflow/components/selectors/status-picker"
+
+export function TaskProperties({ task }: { task: Task }) {
+  const { mutate } = useChangeTask()
+
+  function apply(change: TaskChange) {
+    mutate({ task, change })
+  }
+
+  return (
+    <div className="flex flex-col gap-0.5">
+      <TaskProperty label="Status">
+        <StatusPicker
+          variant="ghost"
+          value={task.statusId}
+          onChange={(value) => apply({ field: "statusId", value })}
+        />
+      </TaskProperty>
+      <TaskProperty label="Priority">
+        <PriorityPicker
+          variant="ghost"
+          value={task.priority}
+          onChange={(value) => apply({ field: "priority", value })}
+        />
+      </TaskProperty>
+      <TaskProperty label="Project">
+        <ProjectPicker
+          variant="ghost"
+          value={task.projectId}
+          onChange={(value) => apply({ field: "projectId", value })}
+        />
+      </TaskProperty>
+      <TaskProperty label="Tags">
+        <TagPicker
+          variant="ghost"
+          value={task.tagIds}
+          onChange={(value) => apply({ field: "tagIds", value })}
+        />
+      </TaskProperty>
+      <TaskProperty label="Due date">
+        <DueDatePicker
+          variant="ghost"
+          value={task.dueDate}
+          onChange={(value) => apply({ field: "dueDate", value })}
+        />
+      </TaskProperty>
+    </div>
+  )
+}

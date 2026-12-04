@@ -1,0 +1,44 @@
+use std::{fs, path::PathBuf};
+
+use tauri::{App, AppHandle, Manager, async_runtime::block_on};
+
+use crate::{
+    app::{
+        capture_panel::create_capture_panel, shortcut::register_capture_shortcut,
+        tray::create_tray, workers::start_workers,
+    },
+    core::{context::app_context::AppContext, db::connect::connect, errors::app_error::AppResult},
+    features::{
+        backups::services::restore_backup::prepare_database_file,
+        integrations::transport::orca_cli::OrcaCli,
+        preferences::repository::preferences::read_preferences,
+    },
+};
+
+const DATA_DIR_VARIABLE: &str = "NX_TODO_DATA_DIR";
+
+pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+    let handle = app.handle();
+    let data_dir = resolve_data_dir(handle)?;
+    let db = block_on(connect(&prepare_database_file(&data_dir)?))?;
+    let (context, receivers) = AppContext::new(db, data_dir, OrcaCli::locate());
+    let preferences = block_on(read_preferences(&context.db))?;
+
+    app.manage(context.clone());
+    create_tray(handle)?;
+    create_capture_panel(handle)?;
+    if let Err(error) = register_capture_shortcut(handle, &preferences.capture_shortcut) {
+        log::warn!("{error}");
+    }
+    start_workers(handle, &context, receivers);
+    Ok(())
+}
+
+fn resolve_data_dir(app: &AppHandle) -> AppResult<PathBuf> {
+    let directory = match std::env::var_os(DATA_DIR_VARIABLE) {
+        Some(path) => PathBuf::from(path),
+        None => app.path().app_data_dir()?,
+    };
+    fs::create_dir_all(&directory)?;
+    Ok(directory)
+}

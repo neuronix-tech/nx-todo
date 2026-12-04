@@ -1,0 +1,46 @@
+use crate::{
+    core::{context::app_context::AppContext, errors::app_error::AppResult, events::actor::Actor},
+    features::{
+        automations::models::action::Action,
+        integrations::services::create_worktree::create_worktree,
+        resources::services::open_resource::open_resource,
+        tasks::{
+            models::{task::Task, task_change::TaskChange},
+            services::change_task::change_task,
+        },
+    },
+};
+
+pub async fn run_action(
+    context: &AppContext,
+    task: &Task,
+    action: &Action,
+    actor: &Actor,
+) -> AppResult<()> {
+    let change = match action {
+        Action::SetStatus(status_id) => TaskChange::StatusId(status_id.clone()),
+        Action::SetPriority(priority) => TaskChange::Priority(*priority),
+        Action::SetProject(project_id) => TaskChange::ProjectId(Some(project_id.clone())),
+        Action::AddTag(tag_id) => {
+            let mut tag_ids = task.tag_ids.clone();
+            if !tag_ids.contains(tag_id) {
+                tag_ids.push(tag_id.clone());
+            }
+            TaskChange::TagIds(tag_ids)
+        }
+        Action::CreateWorktree(repository_id) => {
+            return create_worktree(context, &task.id, repository_id, actor).await;
+        }
+        Action::OpenLinks => {
+            for resource in &task.resources {
+                open_resource(context, resource).await?;
+            }
+            return Ok(());
+        }
+        Action::Notify => {
+            context.show_notification(actor.label(), task.title.clone());
+            return Ok(());
+        }
+    };
+    change_task(context, &task.id, &change, actor).await
+}

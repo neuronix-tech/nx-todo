@@ -1,0 +1,66 @@
+import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
+import { useNewTaskDefaults } from "@/features/views/hooks/use-new-task-defaults"
+import { useVisibleTasks } from "@/features/views/hooks/use-visible-tasks"
+import { useViews } from "@/features/views/queries/use-views"
+import { useViewStore } from "@/features/views/store/view-store"
+
+import { EmptyFilterState } from "@/components/data-display/empty-filter-state"
+import { DataLoading } from "@/components/feedback/data-loading"
+import { PageContainer } from "@/components/layout/page-container"
+import { Button } from "@/components/ui/button"
+import { TaskBoard } from "@/features/tasks/components/board/task-board"
+import { EmptyBoard } from "@/features/tasks/components/empty/empty-board"
+import { TaskList } from "@/features/tasks/components/list/task-list"
+import { SaveViewDialog } from "@/features/views/components/dialogs/save-view-dialog"
+import { FilterBar } from "@/features/views/components/filters/filter-bar"
+import { LayoutToggle } from "@/features/views/components/selectors/layout-toggle"
+import { SortPicker } from "@/features/views/components/selectors/sort-picker"
+import { IconPlus } from "@tabler/icons-react"
+
+export function TasksPage() {
+  const { isLoading, total, tasks, statuses } = useVisibleTasks()
+  const { data: views = [] } = useViews()
+  const { layout, viewId, clearFilters } = useViewStore()
+  const openCreate = useTaskDialogStore((state) => state.openCreate)
+  const defaults = useNewTaskDefaults()
+  const view = views.find((current) => current.id === viewId)
+
+  return (
+    <PageContainer
+      title={view?.name ?? "All tasks"}
+      detail={
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {tasks.length}
+        </span>
+      }
+      actions={
+        <>
+          <SortPicker />
+          <LayoutToggle />
+          <Button size="sm" onClick={() => openCreate(defaults)}>
+            <IconPlus />
+            Task
+          </Button>
+        </>
+      }
+    >
+      <FilterBar />
+      <DataLoading isLoading={isLoading}>
+        {total === 0 && <EmptyBoard />}
+        {total > 0 && tasks.length === 0 && (
+          <EmptyFilterState
+            description={`You have ${total} tasks, but none match the selected filters.`}
+            onClearFilters={clearFilters}
+          />
+        )}
+        {tasks.length > 0 && layout === "board" && (
+          <TaskBoard tasks={tasks} statuses={statuses} />
+        )}
+        {tasks.length > 0 && layout === "list" && (
+          <TaskList tasks={tasks} statuses={statuses} />
+        )}
+      </DataLoading>
+      <SaveViewDialog />
+    </PageContainer>
+  )
+}
