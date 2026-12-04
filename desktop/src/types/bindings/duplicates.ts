@@ -3,8 +3,10 @@ import type { Priority } from "./tasks";
 
 export type JoiningRule = "issue" | "branch";
 
-export type MergeRecord = { keptId: string, joinedId: string, resourceIds: Array<string>, subtaskIds: Array<string>, waitingIds: Array<string>, description: string, notes: string, priority: Priority, dueDate: string | null, projectId: string | null, hasOwnProject: boolean, tagIds: Array<string>, blockerIds: Array<string>, };
+export type MergeRecord = { keptId: string, joinedId: string, resourceIds: Array<string>, subtaskIds: Array<string>, waiting: Array<WaitingTask>, description: string, notes: string, priority: Priority, dueDate: string | null, projectId: string | null, hasOwnProject: boolean, tagIds: Array<string>, blockerIds: Array<string>, };
 
-export type MoveRecord = { resourceId: string, previousTaskId: string, createdTaskId: string | null, wasPlaced: boolean, };
+export type MoveRecord = { resourceId: string, previousTaskId: string, createdTaskId: string | null, wasPlaced: boolean, targetId: string, targetProjectId: string | null, };
 
 export type PossibleDuplicate = { firstId: string, secondId: string, resourceId: string, rule: JoiningRule, shared: string, };
+
+export type WaitingTask = { id: string, blockerIds: Array<string>, };

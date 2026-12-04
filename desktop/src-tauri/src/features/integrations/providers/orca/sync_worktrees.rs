@@ -128,7 +128,11 @@ pub async fn list_new_worktrees(context: &AppContext) -> AppResult<NewItems> {
             status_id: status_id.clone(),
             group: worktree.repo_id.clone(),
             joins: issue.map(|issue| issue.title).or_else(|| {
-                let same = work.of_branch(worktree.branch_name(), Provider::Github);
+                let same = work.of_branch(
+                    worktree.branch_name(),
+                    work.repository_of(&worktree.repo_id),
+                    Provider::Github,
+                );
                 same.map(|task| task.title.clone())
             }),
         });
@@ -220,7 +224,11 @@ async fn import_worktree(
     };
     let work = SameWork::read(context).await?;
     let same = work
-        .of_branch(worktree.branch_name(), Provider::Github)
+        .of_branch(
+            worktree.branch_name(),
+            work.repository_of(&worktree.repo_id),
+            Provider::Github,
+        )
         .map(|task| task.id.clone());
     let task_id = if let Some(resource) = linked_task {
         restore_task(context, &resource.task_id).await?;

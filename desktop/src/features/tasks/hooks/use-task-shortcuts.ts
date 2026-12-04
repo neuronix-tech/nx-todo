@@ -2,7 +2,7 @@ import { useOpenResource } from "@/features/resources/queries/use-open-resource"
 import { openTaskResources } from "@/features/resources/services/open-task-resources"
 import { useAttachStore } from "@/features/integrations/store/attach-store"
 import type { ShortcutAction } from "@/features/shortcuts/constants/shortcut-actions"
-import { useTask } from "@/features/tasks/hooks/use-task"
+import { useCurrentTask } from "@/features/navigation/hooks/use-current-task"
 import { useConfirmDeleteTask } from "@/features/tasks/hooks/use-confirm-delete-task"
 import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
@@ -15,7 +15,7 @@ export function useTaskShortcuts() {
   const { openTask, closeTask } = useOpenTask()
   const openQuickPicker = useTaskDialogStore((state) => state.openQuickPicker)
   const openAttach = useAttachStore((state) => state.openAttach)
-  const task = useTask(focusedTaskId)
+  const task = useCurrentTask()
   const askToDelete = useConfirmDeleteTask()
   const { mutate: openResource } = useOpenResource()
   const { mutate: openAll } = useDesktopMutation(openTaskResources)

@@ -125,7 +125,11 @@ pub async fn list_new_pull_requests(context: &AppContext) -> AppResult<NewItems>
             continue;
         };
         let joins = work
-            .of_branch(&pull_request.head_ref_name, Provider::Orca)
+            .of_branch(
+                &pull_request.head_ref_name,
+                Some(&pull_request.repository.name_with_owner),
+                Provider::Orca,
+            )
             .map(|task| task.title.clone());
         items.push(NewItem {
             external_id: id,
@@ -177,7 +181,11 @@ async fn import(
     status_id: &str,
 ) -> AppResult<String> {
     let work = SameWork::read(context).await?;
-    let same = work.of_branch(&pull_request.head_ref_name, Provider::Orca);
+    let same = work.of_branch(
+        &pull_request.head_ref_name,
+        Some(&pull_request.repository.name_with_owner),
+        Provider::Orca,
+    );
     let task_id = match same {
         Some(task) => task.id.clone(),
         None => {

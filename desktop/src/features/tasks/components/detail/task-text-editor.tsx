@@ -19,7 +19,10 @@ export function TaskTextEditor({
   label,
   placeholder,
 }: TaskTextEditorProps) {
-  const { mutate, isPending } = useChangeText(task, field)
+  const { mutate, isPending, isError, startSession } = useChangeText(
+    task,
+    field
+  )
 
   return (
     <MarkdownEditor
@@ -28,7 +31,9 @@ export function TaskTextEditor({
       placeholder={placeholder}
       value={text[field]}
       isSaving={isPending}
+      hasFailed={isError}
       onSave={mutate}
+      onLeave={startSession}
     />
   )
 }

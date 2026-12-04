@@ -2,6 +2,7 @@ import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
 import { DEFAULT_VIEW } from "@/features/views/constants/default-view"
 import { EMPTY_FILTERS } from "@/features/views/constants/empty-filters"
 import { LAYOUTS } from "@/features/views/constants/layouts"
+import { useExistingFilters } from "@/features/views/hooks/use-existing-filters"
 import { useViewStore } from "@/features/views/store/view-store"
 import type { ViewConfig, ViewFilters } from "@/types/bindings/views"
 
@@ -11,13 +12,14 @@ export function usePageView() {
   const { path, view, filters } = useTaskListPage()
   const changed = useViewStore((state) => state.pages[path])
   const changePage = useViewStore((state) => state.changePage)
+  const withoutDeleted = useExistingFilters()
   const saved = changed ?? view?.config ?? DEFAULT_VIEW
   const config = {
     ...saved,
-    filters: {
+    filters: withoutDeleted({
       ...EMPTY_FILTERS,
       ...(changed ? saved.filters : (filters ?? saved.filters)),
-    },
+    }),
   }
 
   function change(next: Partial<ViewConfig>) {
@@ -54,7 +56,7 @@ export function usePageView() {
     hasChanges:
       view !== null &&
       JSON.stringify([config.filters, config.sort]) !==
-        JSON.stringify([view.config.filters, view.config.sort]),
+        JSON.stringify([withoutDeleted(view.config.filters), view.config.sort]),
     change,
     toggleFilter,
     showOnly,

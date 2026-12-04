@@ -6,16 +6,17 @@ import { createProject } from "@/features/projects/services/create-project"
 import { useListSearch } from "@/hooks/data/use-list-search"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 
+import { NoDataEmptyState } from "@/components/data-display/no-data-empty-state"
 import { NameDialog } from "@/components/dialogs/name-dialog"
 import { DataLoading } from "@/components/feedback/data-loading"
 import { Page } from "@/components/layout/page"
 import { PageContent } from "@/components/layout/page-section"
 import { Button } from "@/components/ui/button"
 import { ProjectList } from "@/features/projects/components/list/project-list"
-import { IconPlus } from "@tabler/icons-react"
+import { IconFolder, IconPlus } from "@tabler/icons-react"
 
 export function ProjectsPage() {
-  const { isLoading } = useProjects()
+  const { data: projects = [], isLoading } = useProjects()
   const { search, matches } = useListSearch("Search projects...")
   const [isCreating, setCreating] = useState(false)
   const navigate = useNavigate()
@@ -35,9 +36,17 @@ export function ProjectsPage() {
       }
     >
       <DataLoading isLoading={isLoading}>
-        <PageContent>
-          <ProjectList matches={matches} />
-        </PageContent>
+        {projects.length === 0 ? (
+          <NoDataEmptyState
+            icon={<IconFolder />}
+            title="No projects yet"
+            description="Create a project to group related tasks."
+          />
+        ) : (
+          <PageContent>
+            <ProjectList matches={matches} />
+          </PageContent>
+        )}
       </DataLoading>
       <NameDialog
         isOpen={isCreating}

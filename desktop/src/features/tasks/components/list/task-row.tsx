@@ -38,17 +38,28 @@ export function TaskRow({ task, isDone, isFocused }: TaskRowProps) {
       </span>
       <TruncatedText
         text={task.title}
-        className={cn("font-medium", isDone && "text-muted-foreground")}
+        className={cn(
+          "min-w-32 font-medium",
+          isDone && "text-muted-foreground"
+        )}
       />
       <div className="ml-auto flex shrink-0 items-center gap-2">
         {task.blockerIds.length > 0 && <BlockedBadge task={task} />}
-        {tags
-          .filter((tag) => task.tagIds.includes(tag.id))
-          .map((tag) => (
-            <TagBadge key={tag.id} tag={tag} />
-          ))}
-        {task.resources.slice(0, VISIBLE_RESOURCES).map((resource) => (
-          <div key={resource.id} className="max-w-40">
+        <div className="flex items-center gap-2 max-[1200px]:hidden">
+          {tags
+            .filter((tag) => task.tagIds.includes(tag.id))
+            .map((tag) => (
+              <TagBadge key={tag.id} tag={tag} />
+            ))}
+        </div>
+        {task.resources.slice(0, VISIBLE_RESOURCES).map((resource, index) => (
+          <div
+            key={resource.id}
+            className={cn(
+              "max-w-40 max-[1000px]:hidden",
+              index > 0 && "max-[1200px]:hidden"
+            )}
+          >
             <ResourceChip resource={resource} taskTitle={task.title} />
           </div>
         ))}

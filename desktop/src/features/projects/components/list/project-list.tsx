@@ -12,7 +12,6 @@ import {
   EditableList,
   EditableListItem,
 } from "@/components/data-display/editable-list"
-import { NoDataEmptyState } from "@/components/data-display/no-data-empty-state"
 import { AppDialog } from "@/components/dialogs/app-dialog"
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog"
 import { NameDialog } from "@/components/dialogs/name-dialog"
@@ -22,7 +21,6 @@ import { ProjectIcon } from "@/features/projects/components/badges/project-icon"
 import { MergeProjectForm } from "@/features/projects/components/forms/merge-project-form"
 import { ProjectCounts } from "@/features/projects/components/list/project-counts"
 import { ProjectSourcesButton } from "@/features/projects/components/list/project-sources-button"
-import { IconFolder } from "@tabler/icons-react"
 
 interface ProjectListProps {
   matches: (text: string) => boolean
@@ -44,16 +42,6 @@ export function ProjectList({ matches }: ProjectListProps) {
   const { mutate: remove } = useDesktopMutation(deleteProject, {
     onSuccess: () => setDeleting(null),
   })
-
-  if (projects.length === 0) {
-    return (
-      <NoDataEmptyState
-        icon={<IconFolder />}
-        title="No projects yet"
-        description="Create a project to group related tasks."
-      />
-    )
-  }
 
   return (
     <EditableList>

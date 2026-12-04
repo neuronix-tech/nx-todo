@@ -2,7 +2,10 @@ use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
     features::{
         integrations::{
-            repository::outbox::{OutboxEntry, complete, list_due, postpone},
+            repository::{
+                integrations::read_integration,
+                outbox::{OutboxEntry, complete, list_due, postpone},
+            },
             services::registry::find_integration,
         },
         resources::repository::{
@@ -30,6 +33,10 @@ async fn push_entry(context: &AppContext, entry: &OutboxEntry) -> AppResult<()> 
     let Some(integration) = find_integration(&resource.provider) else {
         return Ok(());
     };
+    let row = read_integration(&context.db, integration).await?;
+    if !row.is_enabled || !row.settings.push_status {
+        return Ok(());
+    }
     let pushed = integration
         .push_status(context, &resource, &entry.target_status)
         .await?;

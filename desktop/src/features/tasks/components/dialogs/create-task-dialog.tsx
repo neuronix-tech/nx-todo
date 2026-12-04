@@ -16,11 +16,13 @@ export function CreateTaskDialog() {
   const draft = useTaskDialogStore((state) => state.draft)
   const opening = useTaskDialogStore((state) => state.opening)
   const closeCreate = useTaskDialogStore((state) => state.closeCreate)
+  const keepUnsaved = useTaskDialogStore((state) => state.keepUnsaved)
   const focusTask = useTaskFocusStore((state) => state.focusTask)
   const navigate = useNavigate()
   const shownDraft = useLastPresent(draft)
 
   function handleCreated(taskId: string) {
+    keepUnsaved({})
     closeCreate()
     focusTask(taskId)
   }
@@ -44,6 +46,7 @@ export function CreateTaskDialog() {
             key={opening}
             draft={shownDraft}
             onCreated={handleCreated}
+            onDraftChange={keepUnsaved}
             onConnect={handleConnect}
           />
         )}

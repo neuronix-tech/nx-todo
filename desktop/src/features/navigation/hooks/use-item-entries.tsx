@@ -35,7 +35,7 @@ export function useItemEntries(
   const { resource, action } = scope
   const current =
     details?.actions.find((option) => option.key === action.key) ?? action
-  const group = `${action.label} of ${resource.title}`
+  const group = `${resource.title}: ${action.label}`
 
   function run(value: string) {
     mutate({ action, value })

@@ -29,6 +29,13 @@ pub async fn refresh_issue(
     issue: &Issue,
     status_id: Option<&str>,
 ) -> AppResult<()> {
+    if resource.external_id.as_deref() != Some(&issue.identifier) {
+        sqlx::query("UPDATE OR IGNORE resources SET external_id = ? WHERE id = ?")
+            .bind(&issue.identifier)
+            .bind(&resource.id)
+            .execute(&context.db)
+            .await?;
+    }
     follow_description(
         context,
         Provider::Linear.key(),

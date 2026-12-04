@@ -1,4 +1,4 @@
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use futures_util::future::try_join_all;
 
@@ -56,7 +56,19 @@ pub async fn sync_issues(context: &AppContext, settings: &SyncSettings) -> AppRe
         .filter_map(|resource| Some((resource.external_id.clone()?, resource)))
         .collect();
 
-    for issue in &issues {
+    let listed: HashSet<&str> = issues
+        .iter()
+        .map(|issue| issue.identifier.as_str())
+        .collect();
+    let unlisted = known
+        .extract_if(|identifier, _| !listed.contains(identifier.as_str()))
+        .collect();
+    let refreshed = refresh_unlisted(context, settings, unlisted, &mappings).await?;
+
+    for issue in issues
+        .iter()
+        .filter(|issue| !refreshed.contains(&issue.identifier))
+    {
         let status_id = mappings.get(&issue.state.name).and_then(Option::as_deref);
         if let Some(resource) = known.remove(&issue.identifier) {
             refresh_issue(context, settings, &resource, issue, status_id).await?;
@@ -74,7 +86,6 @@ pub async fn sync_issues(context: &AppContext, settings: &SyncSettings) -> AppRe
         }
     }
     intake.close(context).await?;
-    refresh_unlisted(context, settings, known, &mappings).await?;
 
     let teams: BTreeSet<&str> = issues.iter().map(|issue| issue.team.key.as_str()).collect();
     try_join_all(
@@ -156,7 +167,8 @@ async fn refresh_unlisted(
     settings: &SyncSettings,
     resources: HashMap<String, Resource>,
     mappings: &HashMap<String, Option<String>>,
-) -> AppResult<()> {
+) -> AppResult<HashSet<String>> {
+    let mut refreshed = HashSet::new();
     for (identifier, resource) in resources {
         let kind = resource.metadata.status_kind.as_deref().unwrap_or_default();
         if is_closed(kind) {
@@ -168,11 +180,12 @@ async fn refresh_unlisted(
                     default_status(&issue.state.kind, &issue.state.name).map(str::to_owned)
                 });
                 refresh_issue(context, settings, &resource, &issue, status_id.as_deref()).await?;
+                refreshed.insert(issue.identifier);
             }
             Err(error) => log::warn!("{identifier}: {error}"),
         }
     }
-    Ok(())
+    Ok(refreshed)
 }
 
 async fn read_mappings(

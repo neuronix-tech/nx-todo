@@ -19,5 +19,6 @@ pub mod queue_status_push;
 pub mod registry;
 pub mod release_resource;
 pub mod remove_imported;
+pub mod require_connection;
 pub mod run_item_action;
 pub mod sync_integration;

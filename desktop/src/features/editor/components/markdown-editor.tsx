@@ -12,7 +12,9 @@ interface MarkdownEditorProps {
   placeholder: string
   value: string
   isSaving: boolean
+  hasFailed: boolean
   onSave: (markdown: string) => void
+  onLeave: () => void
 }
 
 export function MarkdownEditor({
@@ -21,7 +23,9 @@ export function MarkdownEditor({
   placeholder,
   value,
   isSaving,
+  hasFailed,
   onSave,
+  onLeave,
 }: MarkdownEditorProps) {
   const editor = useEditor({
     extensions: editorExtensions({ taskId, placeholder }),
@@ -37,7 +41,7 @@ export function MarkdownEditor({
       },
     },
   })
-  useEditorDraft(editor, { value, isSaving, onSave })
+  useEditorDraft(editor, { value, isSaving, hasFailed, onSave, onLeave })
 
   return (
     <>

@@ -11,10 +11,11 @@ import { errorToast } from "@/components/feedback/form-toast"
 export function useChangeText(task: Task, field: TextField) {
   const queryClient = useQueryClient()
   const remember = useUndoStore((state) => state.remember)
-  const isRemembered = useRef(false)
+  const session = useRef(0)
+  const rememberedSession = useRef(-1)
   const queryKey = ["task-text", task.id]
 
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: (value: string) => changeTask(task.id, { field, value }),
     scope: { id: `${task.id}-${field}` },
     onMutate: async (value) => {
@@ -24,11 +25,12 @@ export function useChangeText(task: Task, field: TextField) {
         queryKey,
         (text) => text && { ...text, [field]: value }
       )
-      return previous?.[field]
+      return { previous: previous?.[field], session: session.current }
     },
-    onSuccess: (_data, _value, previous) => {
-      if (isRemembered.current || previous === undefined) return
-      isRemembered.current = true
+    onSuccess: (_data, _value, { previous, session: edited }) => {
+      const isRemembered = rememberedSession.current === edited
+      if (isRemembered || previous === undefined) return
+      rememberedSession.current = edited
       remember({
         title: task.title,
         revert: () => changeTask(task.id, { field, value: previous }),
@@ -37,4 +39,10 @@ export function useChangeText(task: Task, field: TextField) {
     onError: (error) => errorToast(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   })
+
+  function startSession() {
+    session.current += 1
+  }
+
+  return { ...mutation, startSession }
 }

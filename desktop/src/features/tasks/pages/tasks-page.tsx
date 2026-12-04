@@ -5,6 +5,7 @@ import { useProjects } from "@/features/projects/queries/use-projects"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useNewTaskDefaults } from "@/features/views/hooks/use-new-task-defaults"
 import { useTaskSearch } from "@/features/views/hooks/use-task-search"
+import { countOf } from "@/lib/format/count-of"
 import { useVisibleTasks } from "@/features/views/hooks/use-visible-tasks"
 import { usePageView } from "@/features/views/hooks/use-page-view"
 
@@ -67,7 +68,7 @@ export function TasksPage() {
         {total === 0 && <EmptyBoard />}
         {total > 0 && tasks.length === 0 && (
           <EmptyFilterState
-            description={`You have ${total} tasks, but none match your search and filters.`}
+            description={`You have ${countOf(total, "tasks")} here, but nothing matches your search and filters.`}
             onClearFilters={handleClear}
           />
         )}

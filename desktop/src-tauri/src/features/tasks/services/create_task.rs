@@ -8,7 +8,7 @@ use crate::{
     },
     features::{
         automations::models::trigger_kind::TriggerKind,
-        resources::services::attach_link::attach_link,
+        resources::services::{attach_link::attach_link, detect_link::detect_link},
         tasks::{
             models::{new_task::NewTask, priority::Priority, task_source::TaskSource},
             repository::{
@@ -30,6 +30,9 @@ pub async fn create_task(
     let title = input.title.trim();
     if title.is_empty() {
         return Err(AppError::Invalid("Write a title for the task.".into()));
+    }
+    for link in &input.links {
+        detect_link(link)?;
     }
     let status = get_status(&context.db, &input.status_id).await?;
     let position = match actor {

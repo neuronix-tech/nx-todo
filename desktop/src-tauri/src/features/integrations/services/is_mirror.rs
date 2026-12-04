@@ -10,7 +10,8 @@ pub fn is_mirror(task: &Task, resource: &Resource) -> bool {
     let has_own_content =
         has_own_description || !task.notes.is_empty() || !task.subtasks.is_empty();
     let has_other_links = task.resources.iter().any(|other| {
-        let is_automatic = other.external_id.is_some() && other.external_status.is_none();
+        let is_automatic =
+            other.external_id.is_some() && other.external_status.is_none() && !other.is_placed;
         other.id != resource.id && !is_automatic
     });
     is_imported && !has_own_content && !has_other_links

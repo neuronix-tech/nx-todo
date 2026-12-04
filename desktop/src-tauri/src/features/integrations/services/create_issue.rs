@@ -23,11 +23,12 @@ pub async fn create_issue(
     team_key: &str,
     actor: &Actor,
 ) -> AppResult<()> {
-    let task = get_task(&context.db, task_id).await?;
     let _lock = context.sync_lock.lock().await;
+    let task = get_task(&context.db, task_id).await?;
     let issue = Issue::create(context, &task, team_key).await?;
     let provider = Provider::Linear.key();
-    if remove_local_images(&task.description) == task.description {
+    let current = get_task(&context.db, task_id).await?.description;
+    if current == task.description && remove_local_images(&current) == current {
         let change = TaskChange::Description(issue.description().to_owned());
         change_task(context, task_id, &change, actor).await?;
     }

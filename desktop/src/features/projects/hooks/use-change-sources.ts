@@ -5,11 +5,9 @@ import { setPrimarySource } from "@/features/projects/services/set-primary-sourc
 import { unlinkSource } from "@/features/projects/services/unlink-source"
 import { describeSource } from "@/features/projects/utils/describe-source"
 import { findSourceOwner } from "@/features/projects/utils/find-source-owner"
-import { useUndoStore } from "@/features/tasks/store/undo-store"
+import { offerUndo } from "@/features/tasks/utils/offer-undo"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import type { Project, ProjectSource } from "@/types/bindings/projects"
-
-import { successToast } from "@/components/feedback/form-toast"
 
 interface SourceChange {
   before: Project[]
@@ -20,14 +18,11 @@ interface SourceChange {
 
 export function useChangeSources() {
   const { data: projects = [] } = useProjects()
-  const remember = useUndoStore((state) => state.remember)
   const { mutate } = useDesktopMutation(({ save }: SourceChange) => save(), {
     onSuccess: (_, { before, message, detail }) => {
-      const revert = () => restoreProjects(before)
-      remember({ title: detail, revert })
-      successToast(message, detail, {
-        label: "Undo",
-        onClick: () => void revert(),
+      offerUndo(message, {
+        title: detail,
+        revert: () => restoreProjects(before),
       })
     },
   })

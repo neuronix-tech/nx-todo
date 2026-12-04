@@ -3,9 +3,7 @@ use crate::{
     features::{
         duplicates::models::merge_record::MergeRecord,
         tasks::{
-            repository::{
-                dependencies::replace_blockers, read_tasks::get_task, task_tags::replace_tags,
-            },
+            repository::{dependencies::replace_blockers, task_tags::replace_tags},
             services::restore_task::restore_task,
         },
     },
@@ -48,11 +46,8 @@ pub async fn undo_merge(context: &AppContext, record: &MergeRecord) -> AppResult
     .execute(db)
     .await?;
     replace_tags(db, &record.kept_id, &record.tag_ids).await?;
-    for waiting_id in &record.waiting_ids {
-        let mut waits_for = get_task(db, waiting_id).await?.blocker_ids;
-        waits_for.retain(|id| *id != record.kept_id);
-        waits_for.push(record.joined_id.clone());
-        replace_blockers(db, waiting_id, &waits_for).await?;
+    for task in &record.waiting {
+        replace_blockers(db, &task.id, &task.blocker_ids).await?;
     }
     replace_blockers(db, &record.kept_id, &record.blocker_ids).await?;
     context.notify_data_changed();

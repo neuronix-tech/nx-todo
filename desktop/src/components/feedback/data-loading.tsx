@@ -7,14 +7,12 @@ import { Spinner } from "@/components/ui/spinner"
 
 interface DataLoadingProps {
   isLoading: boolean
-  skeleton?: ReactNode
   className?: string
   children: ReactNode
 }
 
 export function DataLoading({
   isLoading,
-  skeleton,
   className,
   children,
 }: DataLoadingProps) {
@@ -22,7 +20,6 @@ export function DataLoading({
 
   if (!isLoading) return <>{children}</>
   if (!showIndicator) return null
-  if (skeleton) return <>{skeleton}</>
 
   return (
     <div className={cn("flex items-center justify-center py-16", className)}>

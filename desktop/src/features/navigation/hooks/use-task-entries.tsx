@@ -83,7 +83,7 @@ export function useTaskEntries({
           id: `item ${resource.id} ${action.key}`,
           group,
           icon,
-          title: `${action.label} of ${resource.title}`,
+          title: `${resource.title}: ${action.label}`,
           context: INTEGRATION_DETAILS[provider].label,
           code: action.code,
           select: () =>

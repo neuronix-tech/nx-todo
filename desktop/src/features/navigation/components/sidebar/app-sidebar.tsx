@@ -4,6 +4,12 @@ import { APP_PAGES } from "@/config/navigation/app-pages"
 import { useCommandPaletteStore } from "@/features/navigation/store/command-palette-store"
 import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
 
+import {
+  shortcutKeys,
+  useShortcutStore,
+} from "@/features/shortcuts/store/shortcut-store"
+import { keySymbols } from "@/features/shortcuts/utils/key-symbols"
+
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import {
   Sidebar,
@@ -23,6 +29,8 @@ export function AppSidebar() {
   const setPaletteOpen = useCommandPaletteStore((state) => state.setOpen)
   const { pathname } = useLocation()
   const isOpen = useSidebarStore((state) => state.isOpen)
+  const custom = useShortcutStore((state) => state.custom)
+  const searchKeys = keySymbols(shortcutKeys(custom, "search"))
 
   return (
     <Sidebar inert={!isOpen} className="transition-[left]">
@@ -39,8 +47,9 @@ export function AppSidebar() {
                 Search
               </span>
               <KbdGroup>
-                <Kbd>⌘</Kbd>
-                <Kbd>K</Kbd>
+                {searchKeys.map((key) => (
+                  <Kbd key={key}>{key}</Kbd>
+                ))}
               </KbdGroup>
             </SidebarMenuButton>
             <CollapseAllButton />

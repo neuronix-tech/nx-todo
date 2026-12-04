@@ -44,9 +44,15 @@ export function useVisibleTasks() {
       today,
       finishedIds: finishedStatusIds(statuses ?? []),
     }).filter((task) => shownIds.has(task.statusId))
+    const archivedIds = (statuses ?? [])
+      .filter((status) => status.category === "archived")
+      .map((status) => status.id)
+    const possible = (tasks ?? []).filter(
+      (task) => statusIds.length > 0 || !archivedIds.includes(task.statusId)
+    )
     return {
       isLoading: !tasks || !statuses,
-      total: tasks?.length ?? 0,
+      total: possible.length,
       statuses: shownStatuses,
       tasks: sortTasks(visible, sort),
     }

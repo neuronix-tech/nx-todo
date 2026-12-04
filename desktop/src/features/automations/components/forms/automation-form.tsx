@@ -5,6 +5,8 @@ import { CONDITIONS } from "@/features/automations/constants/steps"
 import { automationSchema } from "@/features/automations/schemas/automation-schema"
 import { saveAutomation } from "@/features/automations/services/save-automation"
 import { useActionDetails } from "@/features/automations/hooks/use-action-details"
+import { useAutomationDraftStore } from "@/features/automations/store/automation-draft-store"
+import type { AutomationDraft } from "@/features/automations/types/automation-draft"
 import { toActionInput } from "@/features/automations/utils/to-action-input"
 import { buildDraft } from "@/features/automations/utils/build-draft"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
@@ -24,7 +26,11 @@ export function AutomationForm({
 }: {
   automation: Automation | null
 }) {
-  const [draft, setDraft] = useState(() => buildDraft(automation))
+  const draftId = automation?.id ?? "new"
+  const { drafts, keepDraft, forgetDraft } = useAutomationDraftStore()
+  const [initial] = useState(() => buildDraft(automation))
+  const draft = drafts[draftId] ?? initial
+  const setDraft = (next: AutomationDraft) => keepDraft(draftId, next)
   const actionDetails = useActionDetails()
   const [error, setError] = useState<string>()
   const navigate = useNavigate()
@@ -32,6 +38,7 @@ export function AutomationForm({
     (input: AutomationInput) => saveAutomation(automation?.id ?? null, input),
     {
       onSuccess: () => {
+        forgetDraft(draftId)
         successToast("Automation saved.")
         void navigate("/automations")
       },
@@ -109,6 +116,7 @@ export function AutomationForm({
           variant="ghost"
           nativeButton={false}
           render={<Link to="/automations" />}
+          onClick={() => forgetDraft(draftId)}
         >
           Cancel
         </Button>

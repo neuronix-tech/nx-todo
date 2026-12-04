@@ -28,7 +28,12 @@ pub async fn change_task(
 ) -> AppResult<()> {
     let task = get_task(&context.db, task_id).await?;
     match change {
-        TaskChange::Title(title) => set_title(&context.db, task_id, title).await?,
+        TaskChange::Title(title) => {
+            set_title(&context.db, task_id, title).await?;
+            if task.title != title.trim() {
+                record_activity(&context.db, task_id, actor, "renamed the task").await?;
+            }
+        }
         TaskChange::Description(description) => {
             sqlx::query("UPDATE tasks SET description = ? WHERE id = ?")
                 .bind(description)
@@ -51,6 +56,9 @@ pub async fn change_task(
         }
         TaskChange::Priority(priority) => set_priority(context, &task, *priority, actor).await?,
         TaskChange::ProjectId(project_id) => {
+            if task.project_id != *project_id {
+                record_activity(&context.db, task_id, actor, "changed the project").await?;
+            }
             sqlx::query(
                 "UPDATE tasks SET project_id = ?1, has_own_project = ?1 IS NOT
                    (SELECT project_id FROM source_projects WHERE task_id = ?2)

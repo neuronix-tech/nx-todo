@@ -9,4 +9,6 @@ pub struct MoveRecord {
     pub previous_task_id: String,
     pub created_task_id: Option<String>,
     pub was_placed: bool,
+    pub target_id: String,
+    pub target_project_id: Option<String>,
 }

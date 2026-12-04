@@ -2,8 +2,6 @@ import { useEffect, useState } from "react"
 
 export const LOADING_INDICATOR_DELAY_MS = 200
 
-export const SWITCH_INDICATOR_DELAY_MS = 500
-
 export function useDelayedFlag(
   active: boolean,
   delayMs: number = LOADING_INDICATOR_DELAY_MS

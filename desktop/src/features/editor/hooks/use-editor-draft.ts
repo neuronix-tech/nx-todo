@@ -6,7 +6,9 @@ const SAVE_DELAY_MS = 500
 interface EditorDraft {
   value: string
   isSaving: boolean
+  hasFailed: boolean
   onSave: (markdown: string) => void
+  onLeave: () => void
 }
 
 export function useEditorDraft(editor: Editor, draft: EditorDraft) {
@@ -25,12 +27,13 @@ export function useEditorDraft(editor: Editor, draft: EditorDraft) {
 
     function save(): boolean {
       clearTimeout(timer)
-      if (!isEdited.current) return false
+      const { hasFailed } = latest.current
+      if (!isEdited.current && !hasFailed) return false
       isEdited.current = false
       const markdown = editor.getMarkdown().trimEnd()
       const isOriginal = markdown === loaded.current.markdown
       const result = isOriginal ? loaded.current.source : markdown
-      if (result === saved.current) return false
+      if (result === saved.current && !hasFailed) return false
       saved.current = result
       latest.current.onSave(result)
       return true
@@ -44,6 +47,7 @@ export function useEditorDraft(editor: Editor, draft: EditorDraft) {
 
     function handleBlur() {
       if (!save()) showLatest(editor)
+      latest.current.onLeave()
     }
 
     editor.on("update", handleUpdate)
@@ -56,8 +60,9 @@ export function useEditorDraft(editor: Editor, draft: EditorDraft) {
   }, [editor])
 
   function showLatest(target: Editor) {
-    const { value, isSaving } = latest.current
-    if (value === saved.current || isSaving || isEdited.current) return
+    const { value, isSaving, hasFailed } = latest.current
+    const isPending = isSaving || hasFailed || isEdited.current
+    if (value === saved.current || isPending) return
     target.commands.setContent(value, {
       contentType: "markdown",
       emitUpdate: false,
@@ -71,5 +76,5 @@ export function useEditorDraft(editor: Editor, draft: EditorDraft) {
 
   useEffect(() => {
     if (!editor.isFocused) showLatest(editor)
-  }, [editor, draft.value, draft.isSaving])
+  }, [editor, draft.value, draft.isSaving, draft.hasFailed])
 }

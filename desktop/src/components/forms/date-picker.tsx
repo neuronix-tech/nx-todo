@@ -97,6 +97,7 @@ export function DatePicker({
         </div>
         <Calendar
           mode="single"
+          required
           selected={value ? parseISO(value) : undefined}
           defaultMonth={value ? parseISO(value) : undefined}
           onSelect={choose}

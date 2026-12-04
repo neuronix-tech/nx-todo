@@ -14,18 +14,29 @@ use crate::{
     },
 };
 
-const SHARED_BRANCHES: [&str; 6] = ["", "main", "master", "develop", "dev", "staging"];
+const SHARED_BRANCHES: [&str; 8] = [
+    "",
+    "main",
+    "master",
+    "develop",
+    "dev",
+    "staging",
+    "production",
+    "release",
+];
 
 struct Source {
     task: usize,
     resource_id: String,
     is_placed: bool,
+    repository: Option<String>,
 }
 
 pub struct SameWork {
     tasks: Vec<Task>,
     joins_issues: bool,
     joins_branches: bool,
+    repositories: HashMap<String, String>,
     by_issue: HashMap<String, Source>,
     by_named_issue: HashMap<String, Vec<Source>>,
     by_branch: HashMap<(Provider, String), Vec<Source>>,
@@ -37,6 +48,7 @@ impl SameWork {
             tasks: list_tasks(&context.db).await?,
             joins_issues: is_rule_enabled(&context.db, JoiningRule::Issue).await?,
             joins_branches: is_rule_enabled(&context.db, JoiningRule::Branch).await?,
+            repositories: read_repositories(context).await?,
             by_issue: HashMap::new(),
             by_named_issue: HashMap::new(),
             by_branch: HashMap::new(),
@@ -67,13 +79,23 @@ impl SameWork {
         self.tasks.get(source.task)
     }
 
-    pub fn of_branch(&self, branch: &str, other: Provider) -> Option<&Task> {
+    pub fn repository_of(&self, container: &str) -> Option<&str> {
+        self.repositories.get(container).map(String::as_str)
+    }
+
+    pub fn of_branch(
+        &self,
+        branch: &str,
+        repository: Option<&str>,
+        other: Provider,
+    ) -> Option<&Task> {
         let issue = issue_key(branch)
             .filter(|_| self.joins_issues)
             .and_then(|issue| self.by_issue.get(&issue));
         let source = issue.or_else(|| {
-            self.only_source(branch, other)
-                .filter(|_| self.joins_branches)
+            self.only_source(branch, other).filter(|source| {
+                self.joins_branches && is_same(source.repository.as_deref(), repository)
+            })
         })?;
         self.tasks.get(source.task)
     }
@@ -97,6 +119,10 @@ impl SameWork {
             if *provider == Provider::Orca
                 && let Some(worktree) = self.only_source(branch, Provider::Orca)
                 && let Some(pull_request) = self.only_source(branch, Provider::Github)
+                && is_same(
+                    worktree.repository.as_deref(),
+                    pull_request.repository.as_deref(),
+                )
             {
                 found.extend(self.compare(worktree, pull_request, JoiningRule::Branch, branch));
             }
@@ -131,7 +157,10 @@ impl SameWork {
     }
 
     fn add_source(&mut self, task: usize, resource: &Resource) {
+        let container = resource.metadata.group();
+        let repository = self.repositories.get(container).cloned();
         let source = || Source {
+            repository: repository.clone(),
             task,
             resource_id: resource.id.clone(),
             is_placed: resource.is_placed,
@@ -166,4 +195,20 @@ impl SameWork {
             _ => None,
         }
     }
+}
+
+async fn read_repositories(context: &AppContext) -> AppResult<HashMap<String, String>> {
+    let linked: Vec<(String, String)> = sqlx::query_as(
+        "SELECT external_id, repository FROM project_links WHERE repository IS NOT NULL
+         UNION
+         SELECT value, value FROM resources JOIN json_each(metadata, '$.containers')
+         WHERE provider = 'github'",
+    )
+    .fetch_all(&context.db)
+    .await?;
+    Ok(linked.into_iter().collect())
+}
+
+fn is_same(first: Option<&str>, second: Option<&str>) -> bool {
+    first.is_none() || second.is_none() || first == second
 }

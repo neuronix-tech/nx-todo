@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::json;
@@ -71,11 +71,18 @@ impl PullRequest {
              }}"
         );
         let open: OpenPullRequests = context.github.query(&query).await?;
-        let requested = open.requested.nodes.into_iter().map(|pull_request| Self {
-            is_review_requested: true,
-            ..pull_request
-        });
-        Ok(requested.chain(open.authored.nodes).collect())
+        let authored = open.authored.nodes;
+        let mine: HashSet<String> = authored.iter().map(Self::id).collect();
+        let requested = open
+            .requested
+            .nodes
+            .into_iter()
+            .filter(|pull_request| !mine.contains(&pull_request.id()))
+            .map(|pull_request| Self {
+                is_review_requested: true,
+                ..pull_request
+            });
+        Ok(requested.chain(authored).collect())
     }
 
     pub async fn search(context: &AppContext, text: &str) -> AppResult<Vec<Self>> {

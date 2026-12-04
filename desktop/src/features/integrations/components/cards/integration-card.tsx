@@ -2,6 +2,7 @@ import { Link } from "react-router"
 
 import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integration-details"
 import { formatRelativeTime } from "@/lib/format/dates"
+import { countOf } from "@/lib/format/count-of"
 import type { IntegrationOverview } from "@/types/bindings/integrations"
 
 import { ToneDot } from "@/components/data-display/tone-dot"
@@ -16,7 +17,7 @@ function syncLabel(integration: IntegrationOverview): string {
   if (integration.lastError) return integration.lastError
   if (!integration.lastSyncedAt) return "Syncing..."
   if (integration.newItems > 0)
-    return `${integration.newItems} new items to review`
+    return `${countOf(integration.newItems, "new items")} to review`
   return `Synced ${formatRelativeTime(integration.lastSyncedAt)}`
 }
 

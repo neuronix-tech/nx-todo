@@ -9,14 +9,17 @@ use crate::{
     },
     features::{
         duplicates::{
-            models::merge_record::MergeRecord, services::join_same_work::has_own_description,
+            models::merge_record::{MergeRecord, WaitingTask},
+            services::join_same_work::has_own_description,
         },
         projects::services::place_tasks::place_tasks,
         resources::repository::update_resource::move_resource,
         tasks::{
             models::{priority::Priority, task::Task},
             repository::{
-                activity::record_activity, dependencies::replace_blockers, read_tasks::get_task,
+                activity::record_activity,
+                dependencies::replace_blockers,
+                read_tasks::{get_task, list_tasks},
                 task_tags::replace_tags,
             },
             services::delete_task::delete_task,
@@ -36,11 +39,15 @@ pub async fn merge_tasks(
     let db = &context.db;
     let kept = get_task(db, kept_id).await?;
     let joined = get_task(db, joined_id).await?;
-    let waiting_ids: Vec<String> =
-        sqlx::query_scalar("SELECT task_id FROM task_dependencies WHERE blocker_id = ?")
-            .bind(joined_id)
-            .fetch_all(db)
-            .await?;
+    let waiting: Vec<WaitingTask> = list_tasks(db)
+        .await?
+        .into_iter()
+        .filter(|task| task.blocker_ids.iter().any(|id| id == joined_id))
+        .map(|task| WaitingTask {
+            id: task.id,
+            blocker_ids: task.blocker_ids,
+        })
+        .collect();
 
     for resource in &joined.resources {
         move_resource(db, &resource.id, kept_id).await?;
@@ -57,7 +64,7 @@ pub async fn merge_tasks(
     save_properties(db, &kept, &joined).await?;
     let tag_ids = [kept.tag_ids.clone(), joined.tag_ids.clone()].concat();
     replace_tags(db, kept_id, &tag_ids).await?;
-    join_blockers(db, &kept, &joined, &waiting_ids).await?;
+    join_blockers(db, &kept, &joined, &waiting).await?;
     record_activity(
         db,
         kept_id,
@@ -73,7 +80,7 @@ pub async fn merge_tasks(
         joined_id: joined.id,
         resource_ids: joined.resources.into_iter().map(|one| one.id).collect(),
         subtask_ids: joined.subtasks.into_iter().map(|one| one.id).collect(),
-        waiting_ids,
+        waiting,
         description: kept.description,
         notes: kept.notes,
         priority: kept.priority,
@@ -122,18 +129,18 @@ async fn join_blockers(
     db: &SqlitePool,
     kept: &Task,
     joined: &Task,
-    waiting_ids: &[String],
+    waiting: &[WaitingTask],
 ) -> AppResult<()> {
     let mut blockers = [kept.blocker_ids.clone(), joined.blocker_ids.clone()].concat();
     blockers.retain(|id| *id != kept.id && *id != joined.id);
     replace_blockers(db, &kept.id, &blockers)
         .await
         .or_else(skip_loop)?;
-    for waiting_id in waiting_ids.iter().filter(|id| **id != kept.id) {
-        let mut waits_for = get_task(db, waiting_id).await?.blocker_ids;
+    for task in waiting.iter().filter(|task| task.id != kept.id) {
+        let mut waits_for = task.blocker_ids.clone();
         waits_for.retain(|id| *id != joined.id);
         waits_for.push(kept.id.clone());
-        replace_blockers(db, waiting_id, &waits_for)
+        replace_blockers(db, &task.id, &waits_for)
             .await
             .or_else(skip_loop)?;
     }

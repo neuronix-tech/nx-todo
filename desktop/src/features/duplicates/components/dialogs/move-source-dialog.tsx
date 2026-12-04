@@ -13,6 +13,7 @@ const OWN_TASK = "own"
 export function MoveSourceDialog() {
   const { source, closeMove } = useMoveSourceStore()
   const shown = useLastPresent(source)
+  const title = shown?.title ?? ""
   const task = useTask(shown?.taskId ?? null)
   const tasks = useTaskOptions(shown?.taskId ?? null)
   const { mutate: move } = useMoveSource()
@@ -32,12 +33,12 @@ export function MoveSourceDialog() {
     <CommandDialog
       open={source !== null}
       onOpenChange={closeMove}
-      title={`Move “${shown?.title}”`}
+      title={`Move “${title}”`}
       description="Choose where to move it"
     >
       <OptionList
         key={shown?.id}
-        placeholder={`Choose a task for “${shown?.title}”...`}
+        placeholder={`Choose a task for “${title}”...`}
         options={hasOthers ? [ownTask, ...tasks] : tasks}
         selected={[]}
         onSelect={handleSelect}

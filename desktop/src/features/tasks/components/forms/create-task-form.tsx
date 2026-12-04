@@ -24,16 +24,18 @@ import { IconLink } from "@tabler/icons-react"
 interface CreateTaskFormProps {
   draft: Partial<NewTask>
   onCreated: (taskId: string) => void
+  onDraftChange: (draft: Partial<NewTask>) => void
   onConnect?: () => void
 }
 
 export function CreateTaskForm({
   draft,
   onCreated,
+  onDraftChange,
   onConnect,
 }: CreateTaskFormProps) {
   const { data: statuses = [] } = useStatuses()
-  const { control, register, handleSubmit, formState } = useForm<NewTask>({
+  const form = useForm<NewTask>({
     resolver: zodResolver(newTaskSchema),
     defaultValues: {
       title: "",
@@ -47,6 +49,7 @@ export function CreateTaskForm({
       ...draft,
     },
   })
+  const { control, register, handleSubmit, formState, getValues } = form
   const [apps, setApps] = useState<AppChoice[]>([])
   const { mutate: attach } = useAttachChoice()
   const { mutate, isPending } = useDesktopMutation(createTask, {
@@ -62,6 +65,10 @@ export function CreateTaskForm({
       onSubmit={handleSubmit((values) => {
         if (!isPending) mutate(values)
       })}
+      onChange={() => {
+        const values = getValues()
+        onDraftChange(values.title || values.links[0] ? values : {})
+      }}
       onKeyDown={handleFormKeys}
       className="flex min-h-0 flex-1 flex-col"
     >

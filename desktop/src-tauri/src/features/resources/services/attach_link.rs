@@ -4,7 +4,11 @@ use crate::{
         integrations::services::{claim_resource::claim_resource, registry::find_integration},
         resources::{
             models::resource_metadata::ResourceMetadata,
-            repository::insert_resource::insert_resource, services::detect_link::detect_link,
+            repository::{
+                find_resource::find_by_external_id, insert_resource::insert_resource,
+                update_resource::set_placed,
+            },
+            services::detect_link::detect_link,
         },
         tasks::repository::activity::record_activity,
     },
@@ -30,6 +34,11 @@ pub async fn attach_link(
         &ResourceMetadata::default(),
     )
     .await?;
+    if let Some(external_id) = &link.external_id
+        && let Some(resource) = find_by_external_id(&context.db, link.provider, external_id).await?
+    {
+        set_placed(&context.db, &resource.id, true).await?;
+    }
     record_activity(
         &context.db,
         task_id,

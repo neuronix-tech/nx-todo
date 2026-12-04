@@ -33,11 +33,13 @@ export function useMoveTask() {
       )
       return { previousNextId: column[index + 1]?.id ?? null }
     },
-    onSuccess: (_, { task }, { previousNextId }) =>
+    onSuccess: (_, { task, statusId, nextTaskId }, { previousNextId }) => {
+      if (task.statusId === statusId && nextTaskId === previousNextId) return
       remember({
         title: task.title,
         revert: () => moveTask(task.id, task.statusId, previousNextId),
-      }),
+      })
+    },
     onError: (error) => errorToast(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["tasks"] }),
   })

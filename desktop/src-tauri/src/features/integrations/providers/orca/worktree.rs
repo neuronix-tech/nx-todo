@@ -49,7 +49,10 @@ pub struct Worktree {
 
 impl Worktree {
     pub async fn list(context: &AppContext) -> AppResult<Vec<Self>> {
-        let list: WorktreeList = context.orca.call(&["worktree", "ps"]).await?;
+        let list: WorktreeList = context
+            .orca
+            .call(&["worktree", "ps", "--limit", "10000"])
+            .await?;
         Ok(list
             .worktrees
             .into_iter()

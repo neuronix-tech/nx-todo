@@ -26,7 +26,7 @@ action has a code, like `TA05`, that you can type in `⌘K`.
 | `⌘Enter` | Open the real thing behind the task |
 | `?` | See every shortcut. Change them in Settings. |
 
-- Work from the apps you connect appears, moves and disappears on its own.
+- Choose what to import from your apps. After that, a change on either side shows on the other.
 - Automations take care of the repetitive part.
 
 ## Run it

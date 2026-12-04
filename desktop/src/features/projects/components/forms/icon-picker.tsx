@@ -107,7 +107,7 @@ export function IconPicker({
           </p>
         )}
       </div>
-      <div role="group" aria-label="Colour" className="flex justify-between">
+      <div role="group" aria-label="Color" className="flex justify-between">
         {TONE_KEYS.map((key) => (
           <button
             key={key}

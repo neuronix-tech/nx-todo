@@ -35,6 +35,7 @@ pub async fn move_source(
     let task_id = target_id
         .or(created_task_id.as_deref())
         .unwrap_or(&previous.id);
+    let target = get_task(&context.db, task_id).await?;
     move_resource(&context.db, resource_id, task_id).await?;
     set_placed(&context.db, resource_id, true).await?;
     record_activity(
@@ -54,6 +55,8 @@ pub async fn move_source(
         previous_task_id: previous.id,
         created_task_id,
         was_placed: resource.is_placed,
+        target_id: target.id,
+        target_project_id: target.project_id,
     })
 }
 
@@ -61,6 +64,11 @@ pub async fn undo_move(context: &AppContext, record: &MoveRecord) -> AppResult<(
     restore_task(context, &record.previous_task_id).await?;
     move_resource(&context.db, &record.resource_id, &record.previous_task_id).await?;
     set_placed(&context.db, &record.resource_id, record.was_placed).await?;
+    sqlx::query("UPDATE tasks SET project_id = ? WHERE id = ? AND has_own_project = 0")
+        .bind(&record.target_project_id)
+        .bind(&record.target_id)
+        .execute(&context.db)
+        .await?;
     if let Some(created_task_id) = &record.created_task_id {
         delete_task(context, created_task_id).await?;
     }
