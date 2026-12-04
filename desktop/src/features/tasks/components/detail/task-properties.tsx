@@ -53,7 +53,6 @@ export function TaskProperties({ task }: { task: Task }) {
       </TaskProperty>
       <TaskProperty label="Blocked by">
         <BlockerPicker
-          variant="ghost"
           task={task}
           onChange={(value) => apply({ field: "blockerIds", value })}
         />
