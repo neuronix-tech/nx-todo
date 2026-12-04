@@ -55,11 +55,9 @@ export function useChangeSources() {
     mutate({
       before: [project],
       message: source
-        ? "Primary source chosen."
-        : `${project.name} has no primary source.`,
-      detail: source
-        ? `${project.name} follows ${source.name} in ${describeSource(source)}.`
-        : "It keeps its name and icon.",
+        ? `Name and icon from ${describeSource(source)}.`
+        : "Name and icon set by you.",
+      detail: project.name,
       save: () => setPrimarySource(project.id, source),
     })
   }

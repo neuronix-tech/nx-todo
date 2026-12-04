@@ -7,6 +7,7 @@ import { useLastPresent } from "@/hooks/dom/use-last-present"
 import { AppDialog } from "@/components/dialogs/app-dialog"
 import { FollowedDetails } from "@/features/projects/components/list/followed-details"
 import { ProjectSourceRow } from "@/features/projects/components/list/project-source-row"
+import { PrimarySourcePicker } from "@/features/projects/components/selectors/primary-source-picker"
 import { SourceSearch } from "@/features/projects/components/selectors/source-search"
 
 export function ProjectSourcesDialog() {
@@ -20,7 +21,7 @@ export function ProjectSourcesDialog() {
       isOpen={projectId !== null}
       onOpenChange={closeSources}
       title={`Sources of ${project?.name}`}
-      description="Tasks from these sources go in this project. The primary source also gives it its name and icon: when they change there, they change here. Having a primary is optional."
+      description="Tasks from these sources go in this project."
       size="lg"
     >
       {project && (
@@ -31,13 +32,16 @@ export function ProjectSourcesDialog() {
                 <ProjectSourceRow
                   key={sourceKey(source)}
                   source={source}
-                  onPrimaryChange={(isPrimary) =>
-                    choosePrimary(project, isPrimary ? source : null)
-                  }
                   onRemove={() => unlink(project, source)}
                 />
               ))}
             </ul>
+          )}
+          {project.sources.length > 0 && (
+            <PrimarySourcePicker
+              project={project}
+              onChange={(source) => choosePrimary(project, source)}
+            />
           )}
           <FollowedDetails project={project} />
           <div className="border-t">

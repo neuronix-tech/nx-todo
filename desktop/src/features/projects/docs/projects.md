@@ -18,7 +18,8 @@ Sources are managed from the Projects page, from the page of a project, or with 
 
 ## Primary source
 
-A project has one primary source or none (`PR05`). Its name, icon and colour follow that source,
+A project has one primary source or none (`PR05`). In the sources of a project it is the choice
+"Name and icon": from one of them, or "Set by me". Its name, icon and colour follow that source,
 which is read every minute. Linear only gives a name.
 
 A name or icon changed by hand stays until the one of the source is chosen again. If another

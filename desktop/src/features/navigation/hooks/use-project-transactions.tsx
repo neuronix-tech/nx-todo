@@ -75,24 +75,24 @@ export function useProjectTransactions(): GlobalTransaction[] {
     },
     {
       code: "PR05",
-      title: "Choose the primary source of a project",
+      title: "Choose where a project gets its name and icon",
       area: AREA,
-      keywords: "follow sync name icon logo",
+      keywords: "primary source follow sync logo",
       icon: <IconStar />,
       ask: {
-        placeholder: "Choose which source a project follows...",
+        placeholder: "Choose a project and where they come from...",
         options: [
           ...linked
             .filter(({ source }) => !source.isPrimary)
             .map(({ project, source }) => ({
               value: sourceKey(source),
-              label: `${project.name} follows ${source.name}`,
+              label: `${project.name}: from ${source.name}`,
               detail: describeSource(source),
               icon: <ResourceIcon provider={source.provider} />,
             })),
           ...followers.map(({ id, name }) => ({
             value: id,
-            label: `${name} follows no source`,
+            label: `${name}: set by me`,
             icon: <IconStarOff />,
           })),
         ],
