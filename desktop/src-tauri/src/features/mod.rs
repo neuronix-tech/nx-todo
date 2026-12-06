@@ -10,5 +10,6 @@ pub mod projects;
 pub mod resources;
 pub mod tags;
 pub mod tasks;
+pub mod updates;
 pub mod views;
 pub mod workflow;

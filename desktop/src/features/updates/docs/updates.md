@@ -4,6 +4,10 @@ The installed app checks for a new version a few seconds after it opens and ever
 a message stays on screen until it is used: "Update now" downloads it, installs it and restarts.
 Settings shows the version and can check at once, and so does `SE05` in `⌘K`.
 
+To restart, the app starts a small shell script and quits. The script waits until the old process has
+ended, then opens the app again, so the Dock shows a single nx-todo the whole time. Restoring a backup
+restarts the same way. If the old process is still there after ten seconds, the script opens the app anyway.
+
 The development build never checks, and it has its own name, `nx-todo dev`, and its own data. The
 installed app and the development build can be open at the same time.
 
