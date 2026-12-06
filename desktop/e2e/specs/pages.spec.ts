@@ -76,6 +76,7 @@ test("going to a page from search keeps its filters", async ({ app }) => {
   const sidebar = app.locator("[data-slot=sidebar-container]")
   await sidebar.getByRole("link", { name: /^High/ }).click()
   await app.keyboard.press("f")
+  await expect(app.getByPlaceholder("Filter by...")).toBeFocused()
   await app.keyboard.type("to do")
   await app.keyboard.press("Enter")
   await app.keyboard.press("Meta+1")
