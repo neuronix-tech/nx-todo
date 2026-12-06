@@ -3,7 +3,7 @@ import { expect, test } from "../support/app"
 test("offers a new version and installs it", async ({ app }) => {
   await app.evaluate(() => localStorage.setItem("update", "0.2.0"))
   await app.reload()
-  const offer = app.getByText("nx-todo 0.2.0 is ready to install.")
+  const offer = app.getByText("nx-todo 0.2.0 is ready.")
   await expect(offer).toBeVisible({ timeout: 10_000 })
   await app.getByRole("button", { name: "Update now" }).click()
   await expect
