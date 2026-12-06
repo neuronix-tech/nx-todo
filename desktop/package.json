@@ -7,7 +7,7 @@
     "node": ">=20.19"
   },
   "scripts": {
-    "dev": "tauri dev",
+    "dev": "sh -c 'set -a; [ ! -f .env.local ] || . ./.env.local; set +a; exec tauri dev \"$@\"' sh",
     "dev:web": "vite",
     "build": "CI=true tauri build",
     "build:web": "tsc --noEmit && vite build",

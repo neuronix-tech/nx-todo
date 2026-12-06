@@ -38,6 +38,9 @@ npm install
 npm run dev
 ```
 
+`npm run dev` reads `desktop/.env.local` when it exists. In an Orca worktree, the setup script
+writes it so the worktree's app uses its own copy of the data.
+
 `npm run build` creates the application in `desktop/src-tauri/target/release/bundle/`.
 
 ## Repository
