@@ -30,9 +30,10 @@ function announceUpdate(version: string, isAsked: boolean) {
   if (store.announced === version && !isAsked) return
   store.announce(version)
   toast.add({
-    title: `nx-todo ${version} is ready to install.`,
+    type: "update",
+    title: `nx-todo ${version} is ready.`,
     description:
-      "The app restarts in a few seconds, and nothing you did is lost.",
+      "The app restarts with the new version, and nothing you did is lost.",
     timeout: 0,
     actionProps: { children: "Update now", onClick: () => void updateNow() },
   })

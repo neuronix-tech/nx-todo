@@ -44,10 +44,16 @@ const DEFAULT_TASKS = [
   seedTask({ id: "c", number: 3, title: "Fix login", statusId: "in-progress" }),
 ]
 
+const HARMLESS_RESIZE_NOTICE = "ResizeObserver loop"
+
 export const test = base.extend<AppFixtures>({
   app: async ({ page }, provide) => {
     const errors: string[] = []
-    page.on("pageerror", (error) => errors.push(error.message))
+    page.on("pageerror", (error) => {
+      if (!error.message.startsWith(HARMLESS_RESIZE_NOTICE)) {
+        errors.push(error.message)
+      }
+    })
     await page.addInitScript(installBackend, DEFAULT_TASKS)
     await page.goto("/")
     await expect(
