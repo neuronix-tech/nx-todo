@@ -7,7 +7,7 @@
     "node": ">=20.19"
   },
   "scripts": {
-    "dev": "sh -c 'set -a; [ ! -f .env.local ] || . ./.env.local; set +a; exec tauri dev \"$@\"' sh",
+    "dev": "sh -c 'set -a; [ ! -f .env.local ] || . ./.env.local; set +a; exec tauri dev --config src-tauri/tauri.dev.conf.json \"$@\"' sh",
     "dev:web": "vite",
     "build": "CI=true tauri build",
     "build:web": "tsc --noEmit && vite build",
@@ -34,6 +34,8 @@
     "@tanstack/react-query": "^5.108.4",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
     "@tiptap/extension-bold": "^3.35.1",
     "@tiptap/extension-code": "^3.35.1",
     "@tiptap/extension-details": "^3.35.1",

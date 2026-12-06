@@ -10,6 +10,7 @@ import { useSidebarTransactions } from "@/features/navigation/hooks/use-sidebar-
 import { useCommandPaletteStore } from "@/features/navigation/store/command-palette-store"
 import type { GlobalTransaction } from "@/features/navigation/types/transaction"
 import { createProject } from "@/features/projects/services/create-project"
+import { checkForUpdate } from "@/features/updates/utils/check-for-update"
 import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
 import { useDeletedTasks } from "@/features/tasks/queries/use-deleted-tasks"
 import { restoreTask } from "@/features/tasks/services/restore-task"
@@ -28,6 +29,7 @@ import {
   IconFolderPlus,
   IconKeyboard,
   IconPlus,
+  IconRefresh,
   IconRestore,
   IconTrash,
   IconSunMoon,
@@ -142,6 +144,14 @@ export function useGlobalTransactions(): GlobalTransaction[] {
       area: "Settings",
       icon: <IconFolderOpen />,
       run: () => showBackups(),
+    },
+    {
+      code: "SE05",
+      title: "Check for updates",
+      area: "Settings",
+      keywords: "update new version upgrade",
+      icon: <IconRefresh />,
+      run: () => void checkForUpdate(true),
     },
   ]
 }

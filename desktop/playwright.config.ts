@@ -7,6 +7,7 @@ export default defineConfig({
   testDir: "e2e/specs",
   outputDir: "e2e/results/reports",
   fullyParallel: true,
+  retries: process.env.CI ? 2 : 0,
   reporter: "line",
   use: {
     ...devices["Desktop Safari"],

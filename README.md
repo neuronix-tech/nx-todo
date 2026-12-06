@@ -29,6 +29,15 @@ action has a code, like `TA05`, that you can type in `⌘K`.
 - Choose what to import from your apps. After that, a change on either side shows on the other.
 - Automations take care of the repetitive part.
 
+## Install
+
+1. Download the `.dmg` file of the [latest release](https://github.com/neuronix-tech/nx-todo/releases/latest).
+2. Open it and drag nx-todo to Applications.
+3. The first time, macOS blocks it because it isn't signed by Apple. Open System Settings,
+   Privacy & Security, and click "Open Anyway".
+
+nx-todo tells you when a new version is ready and installs it with one click.
+
 ## Run it
 
 Requires macOS, Node 20.19 or later and Rust (`brew install rust`).
@@ -38,10 +47,13 @@ npm install
 npm run dev
 ```
 
+The development build opens as "nx-todo dev", with its own data, next to the installed app.
 `npm run dev` reads `desktop/.env.local` when it exists. In an Orca worktree, the setup script
 writes it so the worktree's app uses its own copy of the data.
 
-`npm run build` creates the application in `desktop/src-tauri/target/release/bundle/`.
+`npm run build` creates the application in `desktop/src-tauri/target/release/bundle/`. To publish
+a version, change `version` in `desktop/package.json` and merge it: see
+[`updates.md`](desktop/src/features/updates/docs/updates.md).
 
 ## Repository
 
