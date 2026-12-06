@@ -233,6 +233,14 @@ export function installBackend(tasks: Task[]) {
   }
 
   const handlers: Record<string, (args: CommandArgs) => unknown> = {
+    "plugin:app|version": () => "0.1.0",
+    "plugin:updater|check": () =>
+      localStorage.getItem("update") && {
+        rid: 1,
+        currentVersion: "0.1.0",
+        version: localStorage.getItem("update"),
+        rawJson: {},
+      },
     list_tasks: () => board.tasks,
     get_task_text: ({ id }) => readText(id),
     list_statuses: () => statuses,
