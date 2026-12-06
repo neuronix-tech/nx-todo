@@ -1,19 +1,24 @@
 import { useEffect } from "react"
 
+import {
+  CHECK_INTERVAL_MS,
+  FIRST_CHECK_DELAY_MS,
+  REMINDER_TICK_MS,
+} from "@/features/updates/constants/update-timing"
 import { checkForUpdate } from "@/features/updates/utils/check-for-update"
-
-const FIRST_CHECK_DELAY_MS = 5000
-const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000
+import { remindUpdate } from "@/features/updates/utils/remind-update"
 
 export function useUpdateChecks() {
   useEffect(() => {
     if (import.meta.env.DEV) return
     const check = () => void checkForUpdate(false)
     const first = setTimeout(check, FIRST_CHECK_DELAY_MS)
-    const later = setInterval(check, CHECK_INTERVAL_MS)
+    const checks = setInterval(check, CHECK_INTERVAL_MS)
+    const reminders = setInterval(remindUpdate, REMINDER_TICK_MS)
     return () => {
       clearTimeout(first)
-      clearInterval(later)
+      clearInterval(checks)
+      clearInterval(reminders)
     }
   }, [])
 }
