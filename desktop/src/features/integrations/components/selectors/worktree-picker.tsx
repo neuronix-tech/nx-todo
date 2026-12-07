@@ -5,7 +5,7 @@ import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 
 import { OptionPicker } from "@/components/forms/option-picker"
 import { Spinner } from "@/components/ui/spinner"
-import { IconGitBranch } from "@tabler/icons-react"
+import { OrcaIcon } from "@/features/integrations/components/icons/orca-icon"
 
 export function WorktreePicker({ taskId }: { taskId: string }) {
   const isEnabled = useIsIntegrationEnabled("orca")
@@ -24,12 +24,12 @@ export function WorktreePicker({ taskId }: { taskId: string }) {
       options={repositories.map((repository) => ({
         value: repository.id,
         label: repository.displayName,
-        icon: <IconGitBranch />,
+        icon: <OrcaIcon />,
       }))}
       selected={[]}
       onChange={([repositoryId]) => repositoryId && mutate(repositoryId)}
     >
-      {isPending ? <Spinner className="size-3" /> : <IconGitBranch />}
+      {isPending ? <Spinner className="size-3" /> : <OrcaIcon />}
       {isPending ? "Creating..." : "New worktree"}
     </OptionPicker>
   )

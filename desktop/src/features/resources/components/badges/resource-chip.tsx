@@ -9,6 +9,8 @@ import { Hint } from "@/components/feedback/hint"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
 import { ResourceStateMark } from "@/features/resources/components/badges/resource-state-mark"
 
+const PROVIDERS_WITH_MARK = ["orca", "github"]
+
 interface ResourceChipProps {
   resource: Resource
   taskTitle: string
@@ -41,14 +43,10 @@ export function ResourceChip({ resource, taskTitle }: ResourceChipProps) {
         onPointerDown={(event) => event.stopPropagation()}
         className="flex h-6 max-w-full min-w-0 items-center gap-1.5 rounded-md border bg-background px-1.5 text-[0.6875rem] text-muted-foreground transition-colors hover:bg-accent"
       >
-        <ResourceIcon provider={resource.provider} />
+        <ResourceIcon provider={resource.provider} glyph={state?.glyph} />
         <span className="truncate">{label}</span>
-        {resource.provider === "orca" && state && (
-          <ResourceStateMark
-            tone={state.tone}
-            isLive={state.isLive}
-            size="sm"
-          />
+        {state && PROVIDERS_WITH_MARK.includes(resource.provider) && (
+          <ResourceStateMark tone={state.tone} mark={state.mark} size="sm" />
         )}
       </button>
     </Hint>

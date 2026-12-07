@@ -3,6 +3,7 @@ import type { ComponentType } from "react"
 import type { Tone } from "@/lib/colors/tones"
 
 import { LinearIcon } from "@/features/integrations/components/icons/linear-icon"
+import { OrcaIcon } from "@/features/integrations/components/icons/orca-icon"
 import {
   IconApps,
   IconBrandDiscord,
@@ -20,7 +21,6 @@ import {
   IconFile,
   IconFileText,
   IconFolder,
-  IconGitBranch,
   IconMail,
   IconPresentation,
   IconSparkles,
@@ -38,7 +38,7 @@ interface ResourceProvider {
 const WEB: ResourceProvider = { label: "Web", icon: IconWorld, tone: "slate" }
 
 const PROVIDERS: Record<string, ResourceProvider> = {
-  orca: { label: "Orca", icon: IconGitBranch, tone: "sky" },
+  orca: { label: "Orca", icon: OrcaIcon, tone: "zinc" },
   linear: { label: "Linear", icon: LinearIcon, tone: "indigo" },
   github: { label: "GitHub", icon: IconBrandGithub, tone: "zinc" },
   whatsapp: { label: "WhatsApp", icon: IconBrandWhatsapp, tone: "emerald" },

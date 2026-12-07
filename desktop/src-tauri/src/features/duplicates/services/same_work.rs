@@ -14,7 +14,7 @@ use crate::{
     },
 };
 
-const SHARED_BRANCHES: [&str; 8] = [
+pub const SHARED_BRANCHES: [&str; 8] = [
     "",
     "main",
     "master",

@@ -1,6 +1,9 @@
 use std::collections::HashMap;
 
-use super::pull_request::{PullRequest, is_closed};
+use super::{
+    follow_branches::follow_branches,
+    pull_request::{PullRequest, is_closed},
+};
 use crate::{
     core::{
         context::app_context::AppContext,
@@ -89,7 +92,7 @@ pub async fn sync_pull_requests(context: &AppContext, settings: &SyncSettings) -
             refresh(context, settings, &mappings, resource, &pull_request).await?;
         }
     }
-    Ok(())
+    follow_branches(context).await
 }
 
 pub async fn list_new_pull_requests(context: &AppContext) -> AppResult<NewItems> {

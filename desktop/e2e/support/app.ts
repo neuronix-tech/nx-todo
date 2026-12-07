@@ -23,6 +23,7 @@ const DEFAULT_TASKS = [
         metadata: {
           containers: [],
           repository: null,
+          remote: null,
           branch: null,
           linkedIssue: null,
           path: null,
@@ -32,6 +33,9 @@ const DEFAULT_TASKS = [
           comment: null,
           statusLabel: null,
           statusKind: null,
+          checks: null,
+          review: null,
+          hasConflicts: false,
           scope: null,
           priority: null,
           dueDate: null,

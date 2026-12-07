@@ -1,4 +1,8 @@
+use std::collections::HashMap;
+
 use serde::Deserialize;
+
+use super::repository_icon::OrcaRepository;
 
 use crate::{
     core::{
@@ -45,6 +49,8 @@ pub struct Worktree {
     pub linked_linear_issue: Option<String>,
     #[serde(default)]
     pub agents: Vec<Agent>,
+    #[serde(skip)]
+    pub remote: Option<String>,
 }
 
 impl Worktree {
@@ -53,10 +59,15 @@ impl Worktree {
             .orca
             .call(&["worktree", "ps", "--limit", "10000"])
             .await?;
+        let remotes = read_remotes(context).await;
         Ok(list
             .worktrees
             .into_iter()
             .filter(|worktree| !worktree.is_archived && !worktree.bot_home)
+            .map(|worktree| Self {
+                remote: remotes.get(&worktree.repo_id).cloned(),
+                ..worktree
+            })
             .collect())
     }
 
@@ -99,6 +110,7 @@ impl Worktree {
         ResourceMetadata {
             containers: vec![self.repo_id.clone()],
             repository: Some(self.repo.clone()),
+            remote: self.remote.clone(),
             branch: Some(self.branch_name().to_owned()),
             linked_issue: self.linked_linear_issue.clone(),
             path: Some(self.path.clone()),
@@ -110,4 +122,12 @@ impl Worktree {
             ..ResourceMetadata::default()
         }
     }
+}
+
+async fn read_remotes(context: &AppContext) -> HashMap<String, String> {
+    let repositories = OrcaRepository::list(context).await.unwrap_or_default();
+    repositories
+        .into_iter()
+        .filter_map(|repository| Some((repository.id.clone(), repository.remote()?)))
+        .collect()
 }

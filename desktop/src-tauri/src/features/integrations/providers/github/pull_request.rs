@@ -13,7 +13,9 @@ use crate::{
     },
 };
 
-const FIELDS: &str = "... on PullRequest { number title body url isDraft state headRefName repository { name nameWithOwner } }";
+const FIELDS: &str = "... on PullRequest { number title body url isDraft state headRefName
+  reviewDecision mergeable repository { name nameWithOwner }
+  commits(last: 1) { nodes { commit { statusCheckRollup { state } } } } }";
 const READ_LIMIT: usize = 40;
 
 #[derive(Clone, Debug, Deserialize)]
@@ -21,6 +23,28 @@ const READ_LIMIT: usize = 40;
 pub struct Repository {
     pub name: String,
     pub name_with_owner: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CheckRollup {
+    pub state: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Commit {
+    pub status_check_rollup: Option<CheckRollup>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct CommitNode {
+    pub commit: Commit,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct Commits {
+    pub nodes: Vec<CommitNode>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -34,6 +58,12 @@ pub struct PullRequest {
     pub state: String,
     pub head_ref_name: String,
     pub repository: Repository,
+    #[serde(default)]
+    pub review_decision: Option<String>,
+    #[serde(default)]
+    pub mergeable: Option<String>,
+    #[serde(default)]
+    pub commits: Commits,
     #[serde(skip)]
     pub is_review_requested: bool,
 }
@@ -58,6 +88,18 @@ struct OpenPullRequests {
 #[serde(rename_all = "camelCase")]
 struct RepositoryNode {
     pull_request: Option<PullRequest>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct BranchNode {
+    pull_requests: Search,
+}
+
+#[derive(Clone, Debug)]
+pub struct Branch {
+    pub repository: String,
+    pub name: String,
 }
 
 impl PullRequest {
@@ -120,6 +162,35 @@ impl PullRequest {
             .collect())
     }
 
+    pub async fn find_by_branches(
+        context: &AppContext,
+        branches: &[Branch],
+    ) -> AppResult<Vec<(usize, Self)>> {
+        let mut found = Vec::new();
+        let selectors: Vec<(usize, String)> = branches
+            .iter()
+            .enumerate()
+            .filter_map(|(index, branch)| Some((index, branch_selector(branch)?)))
+            .collect();
+        for chunk in selectors.chunks(READ_LIMIT) {
+            let fields: Vec<String> = chunk
+                .iter()
+                .map(|(index, selector)| format!("b{index}: {selector}"))
+                .collect();
+            let query = format!("query {{ {} }}", fields.join(" "));
+            let nodes: HashMap<String, Option<BranchNode>> = context.github.query(&query).await?;
+            for (alias, node) in nodes {
+                let index = alias.trim_start_matches('b').parse::<usize>().ok();
+                let newest = node.and_then(|node| node.pull_requests.nodes.into_iter().next());
+                if let (Some(index), Some(pull_request)) = (index, newest) {
+                    found.push((index, pull_request));
+                }
+            }
+        }
+        found.sort_by_key(|(index, _)| *index);
+        Ok(found)
+    }
+
     pub async fn read(context: &AppContext, id: &str) -> AppResult<Self> {
         Self::read_many(context, &[id.to_owned()])
             .await?
@@ -141,6 +212,12 @@ impl PullRequest {
         }
     }
 
+    fn checks(&self) -> Option<String> {
+        let commit = &self.commits.nodes.last()?.commit;
+        let rollup = commit.status_check_rollup.as_ref()?;
+        Some(rollup.state.to_lowercase())
+    }
+
     pub fn link(&self) -> DetectedLink {
         DetectedLink {
             external_id: Some(self.id()),
@@ -159,6 +236,12 @@ impl PullRequest {
             branch: Some(self.head_ref_name.clone()),
             status_label: Some(self.status().into()),
             status_kind: Some(self.state.to_lowercase()),
+            checks: self.checks(),
+            review: self
+                .review_decision
+                .as_ref()
+                .map(|decision| decision.to_lowercase()),
+            has_conflicts: self.mergeable.as_deref() == Some("CONFLICTING"),
             ..ResourceMetadata::default()
         }
     }
@@ -188,19 +271,37 @@ pub async fn find_by_id<T: DeserializeOwned>(context: &AppContext, selector: &st
         .ok_or(AppError::NotFound("The pull request"))
 }
 
+fn branch_selector(branch: &Branch) -> Option<String> {
+    let (owner, name) = parse_repository(&branch.repository)?;
+    let head = serde_json::to_string(&branch.name).ok()?;
+    Some(format!(
+        "repository(owner: \"{owner}\", name: \"{name}\")
+           {{ pullRequests(headRefName: {head}, first: 1,
+                           orderBy: {{ field: CREATED_AT, direction: DESC }})
+              {{ nodes {{ {FIELDS} }} }} }}"
+    ))
+}
+
 fn parse_id(id: &str) -> Option<(&str, &str, i32)> {
     let (repository, number) = id.split_once('#')?;
+    let (owner, name) = parse_repository(repository)?;
+    Some((owner, name, number.parse().ok()?))
+}
+
+fn parse_repository(repository: &str) -> Option<(&str, &str)> {
     let (owner, name) = repository.split_once('/')?;
     let is_safe = |text: &str| {
-        text.chars()
-            .all(|character| character.is_ascii_alphanumeric() || "-_.".contains(character))
+        !text.is_empty()
+            && text
+                .chars()
+                .all(|character| character.is_ascii_alphanumeric() || "-_.".contains(character))
     };
-    (is_safe(owner) && is_safe(name)).then_some((owner, name, number.parse().ok()?))
+    (is_safe(owner) && is_safe(name)).then_some((owner, name))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::parse_id;
+    use super::{Branch, branch_selector, parse_id};
 
     #[test]
     fn reads_the_repository_and_the_number() {
@@ -211,5 +312,20 @@ mod tests {
     fn rejects_text_that_could_change_the_query() {
         assert_eq!(parse_id("acme/app\")#12"), None);
         assert_eq!(parse_id("acme/app#12) { x }"), None);
+    }
+
+    #[test]
+    fn quotes_the_branch_so_it_cannot_change_the_query() {
+        let branch = Branch {
+            repository: "acme/app".into(),
+            name: "ana/fix\") { x }".into(),
+        };
+        let selector = branch_selector(&branch).expect("a selector");
+        assert!(selector.contains(r#"headRefName: "ana/fix\") { x }""#));
+        let unsafe_owner = Branch {
+            repository: "acme\"/app".into(),
+            name: "fix".into(),
+        };
+        assert_eq!(branch_selector(&unsafe_owner), None);
     }
 }

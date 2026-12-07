@@ -10,6 +10,8 @@ Two rules join tasks after a sync. Both are in Integrations and can be turned of
   their branch.
 - **Same branch:** a worktree and a pull request of one branch of a repository, except branches that everyone
   shares, like `main`.
+  When GitHub is connected, the pull request of the branch of a worktree is also attached to its
+  task, even if it was never imported. See "Following a branch" in `integrations.md`.
 
 A task with its own notes, subtasks or text is never joined into another by itself. Two like that
 show "This may be a duplicate", with "Merge tasks" and "Not a duplicate".

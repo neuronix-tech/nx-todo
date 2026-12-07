@@ -2,4 +2,4 @@
 
 export type Resource = { id: string, taskId: string, provider: string, externalId: string | null, title: string, uri: string, externalStatus: string | null, metadata: ResourceMetadata, };
 
-export type ResourceMetadata = { containers: Array<string>, repository: string | null, branch: string | null, linkedIssue: string | null, path: string | null, agentState: string | null, agentTitle: string | null, agentMessage: string | null, comment: string | null, statusLabel: string | null, statusKind: string | null, scope: string | null, priority: string | null, dueDate: string | null, labels: Array<string>, };
+export type ResourceMetadata = { containers: Array<string>, repository: string | null, remote: string | null, branch: string | null, linkedIssue: string | null, path: string | null, agentState: string | null, agentTitle: string | null, agentMessage: string | null, comment: string | null, statusLabel: string | null, statusKind: string | null, checks: string | null, review: string | null, hasConflicts: boolean, scope: string | null, priority: string | null, dueDate: string | null, labels: Array<string>, };
