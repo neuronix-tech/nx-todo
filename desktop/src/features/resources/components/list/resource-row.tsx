@@ -8,7 +8,6 @@ import { resourceState } from "@/features/resources/utils/resource-state"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import type { Resource } from "@/types/bindings/resources"
 
-import { ToneDot } from "@/components/data-display/tone-dot"
 import { TruncatedText } from "@/components/data-display/truncated-text"
 import { Hint } from "@/components/feedback/hint"
 import { Button } from "@/components/ui/button"
@@ -19,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
+import { ResourceStateMark } from "@/features/resources/components/badges/resource-state-mark"
 import { ItemPanel } from "@/features/integrations/components/items/item-panel"
 import {
   IconArrowRight,
@@ -55,9 +55,10 @@ export function ResourceRow({ resource }: { resource: Resource }) {
           )}
           {state && (
             <span className="ml-auto flex shrink-0 items-center gap-1.5 text-muted-foreground">
-              <ToneDot
-                color={state.tone}
-                className={state.isLive ? "animate-pulse" : undefined}
+              <ResourceStateMark
+                tone={state.tone}
+                isLive={state.isLive}
+                size="md"
               />
               {state.label}
             </span>
