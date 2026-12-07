@@ -64,7 +64,7 @@ test("keeps the detected update in the top bar", async ({ app }) => {
     .toEqual(
       expect.arrayContaining([
         "plugin:updater|download_and_install",
-        "plugin:process|restart",
+        "restart_after_update",
       ])
     )
 })
