@@ -2,6 +2,7 @@ export const SHORTCUT_ACTIONS = {
   newTask: { label: "New task", group: "anywhere", keys: "C" },
   search: { label: "Search and commands", group: "anywhere", keys: "Mod+K" },
   undo: { label: "Undo", group: "anywhere", keys: "Mod+Z" },
+  syncAll: { label: "Sync your apps", group: "anywhere", keys: "Mod+R" },
   nextLayout: { label: "Change layout", group: "anywhere", keys: "Shift+V" },
   help: { label: "Keyboard shortcuts", group: "anywhere", keys: "?" },
   toggleSections: {

@@ -33,6 +33,20 @@ describe("matchFilters", () => {
     expect(best("to do orca")).toEqual(["To do", "Orca"])
   })
 
+  it("reads names typed with or without their spaces", () => {
+    expect(best("todo orca")).toEqual(["To do", "Orca"])
+    expect(best("orca next7days")).toEqual(["Orca", "Next 7 days"])
+    expect(best("needsreview")).toEqual(["Needs review"])
+  })
+
+  it("reads all as every task", () => {
+    expect(best("all orca to do")).toEqual(["Orca", "To do"])
+    expect(matchFilters("all", choices)).toEqual([{ choices: [], score: 1 }])
+    expect(matchFilters("all tasks", choices)).toEqual([
+      { choices: [], score: 1 },
+    ])
+  })
+
   it("finds nothing when a word is not a filter", () => {
     expect(best("orca invoice")).toEqual([])
     expect(best("show tasks")).toEqual([])

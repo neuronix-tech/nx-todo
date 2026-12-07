@@ -95,3 +95,8 @@ move or rename a file.
 - Titles: `<type>: <what>`, with type `feature`, `fix` or `chore`.
 - Before a pull request, the docs of every feature you changed are correct and
   `npm run check` passes.
+
+# Rule 6: Publish only when asked
+
+**Never create a pull request, push a branch or merge unless I ask for it in that
+message.** Finishing a change, a passing check or an earlier yes is not asking.

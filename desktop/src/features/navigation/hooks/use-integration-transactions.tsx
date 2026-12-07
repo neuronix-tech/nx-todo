@@ -11,7 +11,7 @@ import { chooseGroup } from "@/features/integrations/services/choose-group"
 import { getNewItems } from "@/features/integrations/services/get-new-items"
 import { addNewItems } from "@/features/integrations/services/add-new-items"
 import { useRemoveImported } from "@/features/integrations/hooks/use-remove-imported"
-import { syncNow } from "@/features/integrations/services/sync-now"
+import { useSyncAll } from "@/features/integrations/hooks/use-sync-all"
 import type { GlobalTransaction } from "@/features/navigation/types/transaction"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { countOf } from "@/lib/format/count-of"
@@ -27,7 +27,7 @@ const FRESH_MS = 60_000
 
 export function useIntegrationTransactions(): GlobalTransaction[] {
   const { data: integrations = [] } = useIntegrations()
-  const { mutate: sync } = useDesktopMutation(syncNow)
+  const syncAll = useSyncAll()
   const { setEnabled } = useSetIntegrationEnabled()
   const { mutate: add } = useDesktopMutation(
     ({ provider, groups }: { provider: Provider; groups: string[] }) =>
@@ -72,11 +72,12 @@ export function useIntegrationTransactions(): GlobalTransaction[] {
   return [
     {
       code: "IN02",
-      title: "Sync all apps now",
-      keywords: "check changes refresh",
+      title: "Sync your apps",
+      keywords: "check changes refresh reload all apps now",
       area: "Integrations",
       icon: <IconRefresh />,
-      run: () => sync(),
+      shortcut: "syncAll",
+      run: () => void syncAll(),
     },
     ...JOINING_RULES.map(({ rule, code, label }) => {
       const isEnabled = preferences?.joiningRules.includes(rule) ?? true

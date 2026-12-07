@@ -14,6 +14,7 @@ import {
   useShortcutStore,
 } from "@/features/shortcuts/store/shortcut-store"
 import { eventKeys } from "@/features/shortcuts/utils/event-keys"
+import { useSyncAll } from "@/features/integrations/hooks/use-sync-all"
 import { useOpenedTask } from "@/features/tasks/hooks/use-opened-task"
 import { useTaskShortcuts } from "@/features/tasks/hooks/use-task-shortcuts"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
@@ -26,6 +27,9 @@ import { hasOpenOverlay } from "@/lib/keyboard/has-open-overlay"
 import { isTypingTarget } from "@/lib/keyboard/is-typing-target"
 
 import { errorToast, successToast } from "@/components/feedback/form-toast"
+
+const ALWAYS_ALLOWED: ShortcutAction[] = ["search", "syncAll"]
+const BROWSER_RELOAD = "Mod+R"
 
 const ALLOWED_WHILE_TYPING: ShortcutAction[] = [
   "searchPage",
@@ -62,6 +66,7 @@ export function useAppShortcuts() {
   const { showNextLayout } = usePageView()
   const setFilterOpen = useFilterMenuStore((state) => state.setOpen)
   const navigate = useNavigate()
+  const syncAll = useSyncAll()
   const toggleAll = useSidebarStore((state) => state.toggleAll)
   const { isOpen, setOpen, setShortcutsOpen } = useCommandPaletteStore()
   const { actions: taskActions, moveFocus } = useTaskShortcuts()
@@ -72,6 +77,7 @@ export function useAppShortcuts() {
     newTask: () => openCreate(defaults),
     search: () => setOpen(!isOpen),
     undo: () => void undoLast(),
+    syncAll: () => void syncAll(),
     help: () => setShortcutsOpen(true),
     toggleSections: toggleAll,
     searchPage: focusPageSearch,
@@ -99,9 +105,10 @@ export function useAppShortcuts() {
     const isFree = !isTyping && !isPressingControl && !hasOverlay
     const isAllowed =
       isFree ||
-      action === "search" ||
+      (action !== undefined && ALWAYS_ALLOWED.includes(action)) ||
       (action && !hasOverlay && ALLOWED_WHILE_TYPING.includes(action))
     const run = action && isAllowed && actions[action]
+    if (keys === BROWSER_RELOAD) event.preventDefault()
     if (run) {
       event.preventDefault()
       run()

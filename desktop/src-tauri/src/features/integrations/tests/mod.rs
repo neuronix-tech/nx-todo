@@ -9,4 +9,5 @@ mod orca_sync;
 mod project_sources;
 mod review;
 mod same_work;
+mod sync_all;
 mod workspace;

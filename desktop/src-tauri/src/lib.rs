@@ -4,6 +4,7 @@ mod features;
 
 use log::LevelFilter;
 use tauri::{Manager, RunEvent, WindowEvent, async_runtime};
+use tauri_plugin_window_state::StateFlags;
 
 use crate::{
     app::{
@@ -15,7 +16,7 @@ use crate::{
     features::{
         automations, backups, capture, duplicates, images,
         images::services::serve_image::serve_image, integrations, notifications, preferences,
-        projects, resources, tags, tasks, views, workflow,
+        projects, resources, tags, tasks, updates, views, workflow,
     },
 };
 
@@ -35,9 +36,9 @@ pub fn run() {
         .plugin(tauri_nspanel::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_process::init())
         .plugin(
             tauri_plugin_window_state::Builder::new()
+                .with_state_flags(StateFlags::all() - StateFlags::VISIBLE)
                 .with_denylist(&[CAPTURE_WINDOW])
                 .build(),
         )
@@ -133,6 +134,7 @@ pub fn run() {
             tasks::commands::move_task,
             tasks::commands::restore_task,
             tasks::commands::update_subtask,
+            updates::commands::restart_after_update,
             views::commands::delete_view,
             views::commands::list_views,
             views::commands::save_view,

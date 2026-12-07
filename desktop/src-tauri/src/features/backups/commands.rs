@@ -3,7 +3,10 @@ use std::path::PathBuf;
 use tauri::{AppHandle, State};
 
 use crate::{
-    core::{context::app_context::SharedContext, errors::app_error::AppResult},
+    core::{
+        context::app_context::SharedContext, errors::app_error::AppResult,
+        process::restart_app::restart_app,
+    },
     features::{
         backups::services::{restore_backup::stage_restore, save_backup},
         resources::services::open_uri::open_uri,
@@ -24,7 +27,8 @@ pub async fn restore_backup(
     save_backup::save_backup_before(&context, "restoring").await?;
     stage_restore(&context.data_dir, &path).await?;
     context.db.close().await;
-    app.restart()
+    restart_app(&app);
+    Ok(())
 }
 
 #[tauri::command]

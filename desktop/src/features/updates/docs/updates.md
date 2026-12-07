@@ -1,8 +1,21 @@
-# Updates
+The installed app checks for a new version a few seconds after it opens and every hour.
 
-The installed app checks for a new version a few seconds after it opens and every four hours. When there is one,
-a message stays on screen until it is used: "Update now" downloads it, installs it and restarts.
-Settings shows the version and can check at once, and so does `SE05` in `⌘K`.
+When there is one:
+
+- A message offers it. "Update now" downloads it, installs it and restarts. The message can be
+  closed, and it comes back one hour after it was closed and every time the app opens.
+- The right end of the top bar says "Update detected" with the version and an "Install" button
+  while the update waits. One click installs it and restarts. It goes away when a check finds no
+  update. It has a fixed width, so whatever sits to its left in the top bar scrolls sideways
+  instead of pushing it.
+
+Settings shows the version and can check at once, and so does `SE05` in `⌘K`. When someone
+checks, the message shows at once if there is an update, or "You have the latest version." if
+there is none.
+
+To restart, the app starts a small shell script and quits. The script waits until the old process has
+ended, then opens the app again, so the Dock shows a single nx-todo the whole time. Restoring a backup
+restarts the same way. If the old process is still there after ten seconds, the script opens the app anyway.
 
 The development build never checks, and it has its own name, `nx-todo dev`, and its own data. The
 installed app and the development build can be open at the same time.

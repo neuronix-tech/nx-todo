@@ -108,6 +108,10 @@ impl Workspace {
         workspace
     }
 
+    pub fn path(&self) -> &std::path::Path {
+        self.directory.path()
+    }
+
     pub fn reply(&self, file: &str, result: &Value) {
         let reply = json!({ "ok": true, "result": result }).to_string();
         fs::write(self.directory.path().join(file), reply).expect("the reply is written");

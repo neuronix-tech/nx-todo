@@ -15,6 +15,9 @@ two digits. `00` is the page of the area and `01` creates.
 - Typing a result applies it to that task: "urgent", "waiting", "due tomorrow".
 - Typing filters together shows those tasks: "urgent today", or an app and a priority. The
   order does not matter. The filters can be changed or saved as a view there.
+- "All" and "all tasks" open All tasks. "All" before filters reads as every task that
+  matches them: "all orca to do".
+- A name reads the same with or without its spaces: "todo" finds "To do".
 - It controls the application too: "collapse projects", "hide sidebar", "sort by newest",
   "filter by high", "connect GitHub", "turn off" an automation.
 - A transaction that needs a value asks for it, like the name of a new project.
