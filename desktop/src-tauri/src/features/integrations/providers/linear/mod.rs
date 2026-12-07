@@ -1,3 +1,5 @@
+pub mod api_key;
+pub mod delete_issue;
 pub mod issue;
 pub mod issue_actions;
 pub mod linear_integration;

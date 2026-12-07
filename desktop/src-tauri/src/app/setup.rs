@@ -7,10 +7,17 @@ use crate::{
         capture_panel::create_capture_panel, shortcut::register_capture_shortcut,
         tray::create_tray, workers::start_workers,
     },
-    core::{context::app_context::AppContext, db::connect::connect, errors::app_error::AppResult},
+    core::{
+        context::app_context::{AppContext, Connections},
+        db::connect::connect,
+        errors::app_error::AppResult,
+        secrets::keychain::Keychain,
+    },
     features::{
         backups::services::restore_backup::prepare_database_file,
-        integrations::transport::{github_cli::GithubCli, orca_cli::OrcaCli},
+        integrations::transport::{
+            github_cli::GithubCli, linear_api::LinearApi, orca_cli::OrcaCli,
+        },
         preferences::repository::preferences::read_preferences,
     },
 };
@@ -21,8 +28,13 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     let handle = app.handle();
     let data_dir = resolve_data_dir(handle)?;
     let db = block_on(connect(&prepare_database_file(&data_dir)?))?;
-    let (context, receivers) =
-        AppContext::new(db, data_dir, OrcaCli::locate(), GithubCli::locate());
+    let connections = Connections {
+        orca: OrcaCli::locate(),
+        github: GithubCli::locate(),
+        linear: LinearApi::locate(),
+        keychain: Keychain::locate(data_dir.to_string_lossy()),
+    };
+    let (context, receivers) = AppContext::new(db, data_dir, connections);
     let preferences = block_on(read_preferences(&context.db))?;
 
     app.manage(context.clone());

@@ -13,6 +13,7 @@ import { SettingsCard } from "@/components/layout/settings-card"
 import { SyncReview } from "@/features/integrations/components/review/sync-review"
 import { IntegrationActions } from "@/features/integrations/components/settings/integration-actions"
 import { IntegrationSwitch } from "@/features/integrations/components/settings/integration-switch"
+import { LinearKeyCard } from "@/features/integrations/components/settings/linear-key-card"
 import { RemoveImported } from "@/features/integrations/components/settings/remove-imported"
 import { StatusMappingRow } from "@/features/integrations/components/settings/status-mapping-row"
 import { SyncSettingsCard } from "@/features/integrations/components/settings/sync-settings-card"
@@ -58,6 +59,7 @@ export function IntegrationPage() {
                 </SettingsCard>
               </PageSection>
             )}
+            {provider === "linear" && <LinearKeyCard />}
             <IntegrationActions provider={integration.provider} />
             <RemoveImported provider={integration.provider} />
           </PageContent>

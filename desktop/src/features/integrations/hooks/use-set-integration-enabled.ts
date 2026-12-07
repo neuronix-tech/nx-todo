@@ -46,7 +46,7 @@ export function useSetIntegrationEnabled() {
     ).length
     const kept = `Nothing will be deleted in ${label}.`
     if (count === 0) return kept
-    return `The ${countOf(count, "tasks")} linked to ${label} will stay in nx-todo but won't update anymore. ${kept}`
+    return `The ${countOf(count, "tasks")} linked to ${label} will stay in nx-todo but won't update anymore. ${kept} Deleting one of those tasks later only removes its link.`
   }
 
   function setEnabled(change: Change) {

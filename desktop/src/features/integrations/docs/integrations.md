@@ -17,8 +17,11 @@ ones automatically" starts off. When it is on, only items that arrive later are 
 connecting again, choosing a project, or changing a setting or a status, leaves what exists
 waiting for review.
 
-"Added tasks" removes the tasks that nobody changed, from one project or from all, after
-saving a backup. Tasks that were renamed, moved, planned, tagged or written in stay. Imported projects
+Unchecking a project stops new items from it. Its tasks stay, linked and updated, and a message
+says so. Disconnecting an application stops all its updates, and its tasks keep their links.
+
+"Delete imported tasks" removes the tasks that nobody changed, from one project or from all, after
+saving a backup, and stops importing from them. Nothing changes in the application. Tasks that were renamed, moved, planned, tagged or written in stay. Imported projects
 left empty are deleted, unless a view, an automation or a source of another application uses them.
 
 From search, `OR10`, `LI10` and `GH10` add a project, `03` adds everything new from the chosen
@@ -59,11 +62,11 @@ integration that is always ready, for pages, files, folders and chats.
 
 ## What can be done with an item
 
-| Item                | Actions                                                         |
-| ------------------- | --------------------------------------------------------------- |
-| Linear issue        | `LI04` Status, `LI05` Priority, `LI06` Due date, `LI07` Comment |
-| Orca worktree       | `OR04` Column, `OR05` Comment                                   |
-| GitHub pull request | `GH07` Comment, `GH08` Approve                                  |
+| Item                | Actions                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| Linear issue        | `LI04` Status, `LI05` Priority, `LI06` Due date, `LI07` Comment, `LI08` Delete issue |
+| Orca worktree       | `OR04` Column, `OR05` Comment, `OR06` Delete worktree                                |
+| GitHub pull request | `GH07` Comment, `GH08` Approve, `GH11` Close                                         |
 
 They are on the task page, in `⌘K` with their code, and as steps of an automation. Each
 integration declares its own, and those of a disconnected one disappear. The task page also
@@ -73,7 +76,34 @@ shows the details and comments of the item, updated every 30 seconds.
 
 "New worktree" and "New issue" in a task create them in Orca and Linear, already linked.
 
+## Deleting a task and its items
+
+Deleting a task deletes its items in their applications with the same press. Each integration
+says, with `check_item`, what happens to an item: it is closed with one of its actions, it blocks
+the deletion with a reason, or only its link is removed.
+
+| Item                | Closed with            | Blocks when                           |
+| ------------------- | ---------------------- | ------------------------------------- |
+| Orca worktree       | `OR06` Delete worktree | It has changes that are not committed |
+| Linear issue        | `LI08` Delete issue    | There is no Linear API key            |
+| GitHub pull request | `GH11` Close           | Someone else opened it                |
+
+- Only the link is removed for links, items already closed, the main folder of a repository,
+  Orca folders and items of a disconnected application.
+- An item that cannot be checked blocks the deletion, so nothing is deleted on a guess.
+- If an application fails midway, the task stays with the items that are still open, and the
+  message names the ones already done.
+- `OR06` keeps the branch. `LI08` needs a Linear API key, saved on the Linear page; the key stays
+  in the Mac's Keychain and nx-todo checks it with Linear before saving it. Linear keeps deleted
+  issues for 30 days in Recently deleted.
+- The warning also has a button for each item that can be closed, to close only that one.
+- An item that blocks has a button that fixes it, declared with its state: it opens the item in its
+  application, opens the settings of the integration, or removes the item from the task.
+- An action that deletes an item also removes its link from the task.
+
+Why it works this way is in `decisions/0001-a-task-and-its-items-go-together.md`.
+
 ## Detaching and projects
 
-A detached item does not come back until it is attached again. How projects
-get their tasks is in `projects/docs/projects.md`.
+Detaching an item does not change it in its application. nx-todo stops following it until it is
+attached again. How projects get their tasks is in `projects/docs/projects.md`.

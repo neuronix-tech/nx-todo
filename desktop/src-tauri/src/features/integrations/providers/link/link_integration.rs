@@ -9,11 +9,13 @@ use crate::{
     },
     features::{
         integrations::models::{
+            action_outcome::ActionOutcome,
             available_item::AvailableItem,
             integration::Integration,
             item_action::ItemAction,
             item_details::{ItemDetails, ItemFact},
             item_snapshot::ItemSnapshot,
+            item_state::ItemState,
             new_items::NewItems,
             provider::Provider,
             sync_settings::SyncSettings,
@@ -99,8 +101,19 @@ impl Integration for LinkIntegration {
         _resource: &Resource,
         _key: &str,
         _value: &str,
-    ) -> AppResult<String> {
+    ) -> AppResult<ActionOutcome> {
         Err(AppError::Invalid("A link cannot be changed.".into()))
+    }
+
+    async fn check_item(&self, _context: &AppContext, resource: &Resource) -> AppResult<ItemState> {
+        Ok(ItemState::Closed(
+            match resource.provider.as_str() {
+                "folder" => "Only the link is removed. The folder stays on your Mac.",
+                "file" => "Only the link is removed. The file stays on your Mac.",
+                _ => "Only the link is removed.",
+            }
+            .into(),
+        ))
     }
 
     async fn push_status(

@@ -7,16 +7,19 @@ use super::{
     list_repositories::list_repositories,
     sync_worktrees::{default_status, import_worktrees, list_new_worktrees, sync_worktrees},
     worktree::Worktree,
-    worktree_actions::{list_worktree_actions, read_worktree_details, run_worktree_action},
+    worktree_actions::{
+        check_worktree, list_worktree_actions, read_worktree_details, run_worktree_action,
+    },
 };
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
     features::{
         integrations::{
             models::{
-                available_item::AvailableItem, available_source::AvailableSource,
-                integration::Integration, item_action::ItemAction, item_details::ItemDetails,
-                item_snapshot::ItemSnapshot, new_items::NewItems, provider::Provider,
+                action_outcome::ActionOutcome, available_item::AvailableItem,
+                available_source::AvailableSource, integration::Integration,
+                item_action::ItemAction, item_details::ItemDetails, item_snapshot::ItemSnapshot,
+                item_state::ItemState, new_items::NewItems, provider::Provider,
                 status_mapping::StatusMapping, sync_settings::SyncSettings,
             },
             repository::status_mappings::list_mappings,
@@ -122,8 +125,12 @@ impl Integration for OrcaIntegration {
         resource: &Resource,
         key: &str,
         value: &str,
-    ) -> AppResult<String> {
+    ) -> AppResult<ActionOutcome> {
         run_worktree_action(context, resource, key, value).await
+    }
+
+    async fn check_item(&self, context: &AppContext, resource: &Resource) -> AppResult<ItemState> {
+        check_worktree(context, resource).await
     }
 
     async fn push_status(

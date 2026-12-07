@@ -86,3 +86,29 @@ test("uses the actions of an app in an automation", async ({ app }) => {
       },
     ])
 })
+
+test("saves a Linear key, refuses one Linear rejects and removes it", async ({
+  app,
+}) => {
+  await app.keyboard.press("Meta+5")
+  await app
+    .getByRole("article")
+    .filter({ has: app.getByRole("heading", { name: "Linear" }) })
+    .getByRole("button", { name: "Configure" })
+    .click()
+  const field = app.getByLabel("Linear API key")
+  const save = app.getByRole("button", { name: "Save key" })
+  await expect(save).toBeDisabled()
+
+  await field.fill("lin_api_wrong")
+  await app.keyboard.press("Enter")
+  await expect(app.getByText("Linear refused the API key.")).toBeVisible()
+  await expect(save).toBeVisible()
+
+  await field.fill("lin_api_good")
+  await app.keyboard.press("Enter")
+  await expect(app.getByText("Linear API key saved.")).toBeVisible()
+  await expect(app.getByText("Linear knows it as Ana.")).toBeVisible()
+  await app.getByRole("button", { name: "Remove key" }).click()
+  await expect(save).toBeVisible()
+})
