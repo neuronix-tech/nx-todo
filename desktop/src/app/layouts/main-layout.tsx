@@ -22,6 +22,7 @@ import { ShortcutsDialog } from "@/features/shortcuts/components/shortcuts-dialo
 import { CreateTaskDialog } from "@/features/tasks/components/dialogs/create-task-dialog"
 import { TaskQuickPicker } from "@/features/tasks/components/dialogs/task-quick-picker"
 import { TaskPage } from "@/features/tasks/pages/task-page"
+import { UpdateNotice } from "@/features/updates/components/update-notice"
 
 export function MainLayout() {
   const { width, isOpen, isResizing, setOpen } = useSidebarStore()
@@ -46,8 +47,14 @@ export function MainLayout() {
       <main className="flex h-full min-w-0 flex-1 flex-col bg-background">
         <div
           data-tauri-drag-region
-          className="h-10 shrink-0 border-b bg-sidebar"
-        />
+          className="flex h-10 shrink-0 border-b bg-sidebar"
+        >
+          <div
+            data-tauri-drag-region
+            className="flex min-w-0 flex-1 overflow-x-auto"
+          />
+          <UpdateNotice />
+        </div>
         <div className="relative flex min-h-0 flex-1 flex-col">
           <div inert={isTaskOpen} className="flex min-h-0 flex-1 flex-col">
             <Outlet />

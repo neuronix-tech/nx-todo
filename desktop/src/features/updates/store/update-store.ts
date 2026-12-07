@@ -6,17 +6,21 @@ type UpdateState = "idle" | "checking" | "current" | "installing" | "failed"
 interface UpdateStore {
   update: Update | null
   state: UpdateState
-  announced: string | null
+  offered: string | null
+  closedAt: number | null
   setUpdate: (update: Update | null) => void
   setState: (state: UpdateState) => void
-  announce: (version: string) => void
+  offer: (version: string) => void
+  close: (closedAt: number) => void
 }
 
 export const useUpdateStore = create<UpdateStore>((set) => ({
   update: null,
   state: "idle",
-  announced: null,
+  offered: null,
+  closedAt: null,
   setUpdate: (update) => set({ update }),
   setState: (state) => set({ state }),
-  announce: (version) => set({ announced: version }),
+  offer: (version) => set({ offered: version }),
+  close: (closedAt) => set({ offered: null, closedAt }),
 }))

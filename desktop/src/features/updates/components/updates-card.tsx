@@ -10,7 +10,7 @@ import { SettingsCard } from "@/components/layout/settings-card"
 import { Button } from "@/components/ui/button"
 
 const HINTS = {
-  idle: "nx-todo checks for updates when it opens and every few hours.",
+  idle: "nx-todo checks for updates when it opens and every hour.",
   checking: "Checking for updates...",
   current: "You have the latest version.",
   installing: "Installing the update. The app restarts in a few seconds.",
