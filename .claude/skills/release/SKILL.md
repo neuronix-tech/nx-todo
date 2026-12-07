@@ -15,8 +15,12 @@ It is never permission to merge.
 ## 1. Check main
 
 - `git fetch origin --tags`. Work from `origin/main`.
-- Find the pull request of the last commit on `main` (its title ends with `(#<number>)`) and
-  run `gh pr checks <number>`. Every check must have passed.
+- If the working tree has changes, stop and tell me. Otherwise run
+  `git switch --detach origin/main` and `npm run check`. It must pass. The checks of each
+  pull request ran before it was merged, so only this proves that `main` works with all of
+  them together.
+- The end-to-end tests use port 1431, which other worktrees also use. If it is taken, wait
+  until it is free and run them again.
 - `gh run list --workflow Release --branch main --limit 1` must not show a failure.
 - If anything failed, stop and tell me what.
 
@@ -34,8 +38,9 @@ It is never permission to merge.
 
 - Create a Linear issue in the NXC team titled `Release v<version>`, with the list of
   changes as its description, assigned to me.
-- Create the branch `<user>/nxc-<number>-release-<version>` from `origin/main`. `<user>` is
-  the prefix of my other branches, such as `andrescampuzano`.
+- Create the branch `<user>/nxc-<number>-release-<version>` from `origin/main`, with the
+  version written with hyphens, such as `andrescampuzano/nxc-242-release-0-2-0`. The
+  pre-push hook rejects dots. `<user>` is the prefix of my other branches.
 - In `desktop/`, run `npm version <version> --no-git-tag-version`. It changes
   `package.json` and `package-lock.json` only.
 - Commit with the title `chore: Version <version>`, push and open a pull request to `main`
