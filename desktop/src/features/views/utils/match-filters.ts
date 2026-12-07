@@ -1,4 +1,6 @@
+const ALL_WORD = "all"
 const SMALL_WORDS = [
+  ALL_WORD,
   "and",
   "everything",
   "for",
@@ -54,6 +56,21 @@ function scorePhrase(typed: string[], label: string): number {
     if (isWhole && typed.length === words.length) return 1
     return start === 0 ? base : base - 0.15
   }
+  return scoreJoined(typed.join(""), words)
+}
+
+function scoreJoined(typed: string, words: string[]): number {
+  for (let start = 0; start < words.length; start++) {
+    for (let end = start + 1; end <= words.length; end++) {
+      const joined = words.slice(start, end).join("")
+      const isWhole = joined === typed
+      const isPrefix = typed.length >= MIN_PREFIX && joined.startsWith(typed)
+      if (!isWhole && !isPrefix) continue
+      const base = isWhole ? 0.95 : 0.85
+      if (isWhole && start === 0 && end === words.length) return 1
+      return start === 0 ? base : base - 0.15
+    }
+  }
   return 0
 }
 
@@ -91,7 +108,11 @@ export function matchFilters<Choice extends { label: string }>(
   search: string,
   choices: Choice[]
 ): FilterMatch<Choice>[] {
-  const typed = tokenize(search).filter((word) => !SMALL_WORDS.includes(word))
+  const words = tokenize(search)
+  const typed = words.filter((word) => !SMALL_WORDS.includes(word))
+  if (typed.length === 0 && words.includes(ALL_WORD)) {
+    return [{ choices: [], score: 1 }]
+  }
   if (typed.length === 0 || typed.length > LONGEST_NAME * 2) return []
   const matches = combine(typed, choices).sort(
     (a, b) => b.score - a.score || a.choices.length - b.choices.length
