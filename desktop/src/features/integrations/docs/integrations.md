@@ -37,6 +37,23 @@ names of custom columns, so they can be named in its settings.
 
 The same work is one task, whatever comes first. See `duplicates.md`.
 
+## Syncing now
+
+`⌘R`, or `IN02` in `⌘K`, syncs every connected app at once: it sends the changes that wait, reads
+each app and reloads what the screen shows. It works from any page, also while typing.
+
+The right end of the top bar shows the state of all apps together:
+
+| State            | What it shows                                                        |
+| ---------------- | -------------------------------------------------------------------- |
+| Syncing          | "Syncing..." with a turning icon                                     |
+| Everything is up | "Synced 2 minutes ago", counted from the app that synced longest ago |
+| An app failed    | "Linear could not sync" in red. The hint shows the error.            |
+
+Clicking it syncs too. Pressing `⌘R` again while a sync runs does nothing more. A failed sync also
+shows a message with the error. Without a connected app, the top bar shows nothing, and `⌘R` reloads
+the tasks and says that there was nothing to sync.
+
 ## Changes
 
 | Change                                            | Result                                                                   |

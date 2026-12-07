@@ -185,11 +185,7 @@ pub async fn save_status_mapping(
 
 #[tauri::command]
 pub async fn sync_now(context: State<'_, SharedContext>) -> AppResult<()> {
-    for integration in integrations() {
-        context.request_sync(integration.provider());
-    }
-    context.outbox_changed.notify_one();
-    Ok(())
+    services::sync_all::sync_all(&context).await
 }
 
 #[tauri::command]

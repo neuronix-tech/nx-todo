@@ -22,6 +22,7 @@ import { ShortcutsDialog } from "@/features/shortcuts/components/shortcuts-dialo
 import { CreateTaskDialog } from "@/features/tasks/components/dialogs/create-task-dialog"
 import { TaskQuickPicker } from "@/features/tasks/components/dialogs/task-quick-picker"
 import { TaskPage } from "@/features/tasks/pages/task-page"
+import { SyncStatus } from "@/features/integrations/components/status/sync-status"
 import { UpdateNotice } from "@/features/updates/components/update-notice"
 
 export function MainLayout() {
@@ -53,6 +54,7 @@ export function MainLayout() {
             data-tauri-drag-region
             className="flex min-w-0 flex-1 overflow-x-auto"
           />
+          <SyncStatus />
           <UpdateNotice />
         </div>
         <div className="relative flex min-h-0 flex-1 flex-col">
