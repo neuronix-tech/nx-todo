@@ -8,6 +8,7 @@ import { toneClasses } from "@/lib/colors/tones"
 import { keepFocus } from "@/lib/pointer/keep-focus"
 import { cn } from "@/lib/utils"
 
+import { DotWave } from "@/components/feedback/dot-wave"
 import { Hint } from "@/components/feedback/hint"
 import { Button } from "@/components/ui/button"
 import { IconAlertTriangle, IconRefresh } from "@tabler/icons-react"
@@ -49,14 +50,16 @@ export function SyncStatus() {
           onMouseDown={keepFocus}
           onClick={() => void syncAll()}
         >
-          {isFailed ? (
-            <IconAlertTriangle data-icon="inline-start" />
-          ) : (
-            <IconRefresh
+          {isFailed && <IconAlertTriangle data-icon="inline-start" />}
+          {isSyncing && (
+            <span
               data-icon="inline-start"
-              className={cn(state === "syncing" && "animate-spin")}
-            />
+              className="flex size-3 shrink-0 items-center justify-center"
+            >
+              <DotWave className={toneClasses("amber").dot} />
+            </span>
           )}
+          {!isFailed && !isSyncing && <IconRefresh data-icon="inline-start" />}
           <span className="min-w-0 truncate">{label}</span>
         </Button>
       </Hint>
