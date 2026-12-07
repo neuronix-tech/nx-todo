@@ -23,6 +23,7 @@ interface QuickList {
 
 function listPath(choices: FilterChoice[]): string {
   const [only] = choices
+  if (choices.length === 0) return "/"
   if (only && choices.length === 1) return `/${only.page}/${only.value}`
   const pairs = choices.map(({ key, value }) => [key, value])
   return `/show/${new URLSearchParams(pairs).toString()}`
