@@ -2570,6 +2570,7 @@ dependencies = [
  "async-trait",
  "base64 0.22.1",
  "chrono",
+ "dispatch2",
  "futures-util",
  "log",
  "mac-usernotifications",
