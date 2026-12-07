@@ -46,7 +46,7 @@ The right end of the top bar shows the state of all apps together:
 
 | State            | What it shows                                                        |
 | ---------------- | -------------------------------------------------------------------- |
-| Syncing          | "Syncing..." with a turning icon                                     |
+| Syncing          | "Syncing..." with a wave of amber squares                            |
 | Everything is up | "Synced 2 minutes ago", counted from the app that synced longest ago |
 | An app failed    | "Linear could not sync" in red. The hint shows the error.            |
 
