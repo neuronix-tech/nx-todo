@@ -4,6 +4,7 @@ mod features;
 
 use log::LevelFilter;
 use tauri::{Manager, RunEvent, WindowEvent, async_runtime};
+use tauri_plugin_window_state::StateFlags;
 
 use crate::{
     app::{
@@ -37,6 +38,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_window_state::Builder::new()
+                .with_state_flags(StateFlags::all() - StateFlags::VISIBLE)
                 .with_denylist(&[CAPTURE_WINDOW])
                 .build(),
         )

@@ -1,3 +1,4 @@
+use dispatch2::DispatchQueue;
 use tauri::{AppHandle, Manager};
 
 use crate::core::errors::app_error::{AppError, AppResult};
@@ -13,4 +14,13 @@ pub fn show_main_window(app: &AppHandle) -> AppResult<()> {
     window.show()?;
     window.set_focus()?;
     Ok(())
+}
+
+pub fn show_main_window_after_restore(app: &AppHandle) {
+    let app = app.clone();
+    DispatchQueue::main().exec_async(move || {
+        if let Err(error) = show_main_window(&app) {
+            log::error!("{error}");
+        }
+    });
 }

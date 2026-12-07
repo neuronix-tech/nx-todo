@@ -5,7 +5,7 @@ use tauri::{App, AppHandle, Manager, async_runtime::block_on};
 use crate::{
     app::{
         capture_panel::create_capture_panel, shortcut::register_capture_shortcut,
-        tray::create_tray, workers::start_workers,
+        tray::create_tray, windows::show_main_window_after_restore, workers::start_workers,
     },
     core::{context::app_context::AppContext, db::connect::connect, errors::app_error::AppResult},
     features::{
@@ -32,6 +32,7 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         log::warn!("{error}");
     }
     start_workers(handle, &context, receivers);
+    show_main_window_after_restore(handle);
     Ok(())
 }
 

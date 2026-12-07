@@ -16,6 +16,8 @@
         "title": "nx-todo",
         "width": 1440,
         "height": 900,
+        "center": true,
+        "visible": false,
         "minWidth": 900,
         "minHeight": 600,
         "titleBarStyle": "Overlay",
