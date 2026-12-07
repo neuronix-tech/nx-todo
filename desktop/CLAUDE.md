@@ -92,6 +92,9 @@ An integration implements `Integration` in
   `run_action` does it. The task page, `⌘K` and automations are built from them: never
   write a control, a transaction or an automation step for a single integration.
 - A change that the application refuses is an error the user reads, never a success.
+- Deleting a task deletes its items in their applications. Each integration declares, in
+  `check_item`, which of its `list_actions` closes an item or why it cannot. See
+  `features/integrations/docs/decisions/`.
 
 What has no integration is attached with "Link". Its icon comes from `detect_link.rs`
 and `resources/constants/providers.tsx`.

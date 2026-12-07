@@ -1,12 +1,16 @@
+pub mod action_outcome;
 pub mod available_item;
 pub mod available_source;
 pub mod external_status;
 pub mod integration;
 pub mod integration_overview;
 pub mod item_action;
+pub mod item_check;
 pub mod item_details;
+pub mod item_fix;
 pub mod item_group;
 pub mod item_snapshot;
+pub mod item_state;
 pub mod linear_team;
 pub mod new_items;
 pub mod provider;

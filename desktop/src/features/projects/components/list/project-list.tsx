@@ -1,8 +1,8 @@
 import { useState } from "react"
 
 import { useProjects } from "@/features/projects/queries/use-projects"
-import { deleteProject } from "@/features/projects/services/delete-project"
 import { renameProject } from "@/features/projects/services/rename-project"
+import { useDeleteProjectStore } from "@/features/projects/store/delete-project-store"
 import { useProjectIconStore } from "@/features/projects/store/project-icon-store"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { useLastPresent } from "@/hooks/dom/use-last-present"
@@ -13,7 +13,6 @@ import {
   EditableListItem,
 } from "@/components/data-display/editable-list"
 import { AppDialog } from "@/components/dialogs/app-dialog"
-import { ConfirmDialog } from "@/components/dialogs/confirm-dialog"
 import { NameDialog } from "@/components/dialogs/name-dialog"
 import { Hint } from "@/components/feedback/hint"
 import { Button } from "@/components/ui/button"
@@ -29,19 +28,15 @@ interface ProjectListProps {
 export function ProjectList({ matches }: ProjectListProps) {
   const { data: projects = [] } = useProjects()
   const openIcon = useProjectIconStore((state) => state.openIcon)
+  const askToDelete = useDeleteProjectStore((state) => state.askToDelete)
   const [editing, setEditing] = useState<Project | null>(null)
-  const [deleting, setDeleting] = useState<Project | null>(null)
   const [merging, setMerging] = useState<Project | null>(null)
   const merged = useLastPresent(merging)
   const edited = useLastPresent(editing)
-  const deleted = useLastPresent(deleting)
   const { mutate: rename, isPending } = useDesktopMutation(
     (name: string) => renameProject(edited?.id ?? "", name),
     { onSuccess: () => setEditing(null) }
   )
-  const { mutate: remove } = useDesktopMutation(deleteProject, {
-    onSuccess: () => setDeleting(null),
-  })
 
   return (
     <EditableList>
@@ -75,7 +70,7 @@ export function ProjectList({ matches }: ProjectListProps) {
               projects.length > 1 ? () => setMerging(project) : undefined
             }
             onRename={() => setEditing(project)}
-            onDelete={() => setDeleting(project)}
+            onDelete={() => askToDelete(project)}
           />
         ))}
       <NameDialog
@@ -101,14 +96,6 @@ export function ProjectList({ matches }: ProjectListProps) {
           />
         )}
       </AppDialog>
-      <ConfirmDialog
-        isOpen={deleting !== null}
-        onOpenChange={() => setDeleting(null)}
-        title={`Delete the project “${deleted?.name}”?`}
-        description="Its tasks won't be deleted. They will have no project."
-        confirmLabel="Delete project"
-        onConfirm={() => deleted && remove(deleted.id)}
-      />
     </EditableList>
   )
 }

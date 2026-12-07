@@ -4,12 +4,15 @@ use crate::{
     core::{
         context::app_context::SharedContext, errors::app_error::AppResult, events::actor::Actor,
     },
-    features::tasks::{
-        models::{
-            activity_entry::ActivityEntry, deleted_task::DeletedTask, new_task::NewTask,
-            task::Task, task_change::TaskChange, task_source::TaskSource, task_text::TaskText,
+    features::{
+        integrations::models::item_check::ItemCheck,
+        tasks::{
+            models::{
+                activity_entry::ActivityEntry, deleted_task::DeletedTask, new_task::NewTask,
+                task::Task, task_change::TaskChange, task_source::TaskSource, task_text::TaskText,
+            },
+            repository, services,
         },
-        repository, services,
     },
 };
 
@@ -56,7 +59,15 @@ pub async fn move_task(
 
 #[tauri::command]
 pub async fn delete_task(context: State<'_, SharedContext>, id: String) -> AppResult<()> {
-    services::delete_task::delete_task(&context, &id).await
+    services::delete_task_and_items::delete_task_and_items(&context, &id).await
+}
+
+#[tauri::command]
+pub async fn check_task_deletion(
+    context: State<'_, SharedContext>,
+    id: String,
+) -> AppResult<Vec<ItemCheck>> {
+    services::check_deletion::check_deletion(&context, &id).await
 }
 
 #[tauri::command]

@@ -1,7 +1,12 @@
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{issue::Issue, team_states::read_team_states};
+use super::{
+    api_key::read_api_key,
+    delete_issue::delete_issue,
+    issue::Issue,
+    team_states::{is_closed, read_team_states},
+};
 use crate::{
     core::{
         context::app_context::AppContext,
@@ -9,14 +14,19 @@ use crate::{
     },
     features::integrations::{
         models::{
+            action_outcome::ActionOutcome,
             item_action::{ActionInput, ActionOption, ItemAction},
             item_details::{ItemComment, ItemDetails, ItemFact},
+            item_fix::{FixKind, ItemFix},
+            item_state::ItemState,
             provider::Provider,
         },
         repository::status_mappings::list_mappings,
     },
 };
 
+const STATUS: &str = "status";
+const DELETE: &str = "delete";
 const PRIORITIES: [(&str, &str); 5] = [
     ("urgent", "Urgent"),
     ("high", "High"),
@@ -62,13 +72,11 @@ pub async fn read_issue_details(context: &AppContext, id: &str) -> AppResult<Ite
         .call(&["linear", "issue", id, "--comments"])
         .await?;
     let issue = reply.issue;
-    let statuses = read_team_states(context, &issue.team.key)
-        .await?
-        .into_iter()
-        .map(|state| ActionOption::new(&state.name, &state.name))
-        .collect();
+    let statuses = team_statuses(context, &issue).await?;
+    let has_key = read_api_key(context).await?.is_some();
     let actions = issue_actions(statuses)
         .into_iter()
+        .filter(|action| action.key != DELETE || has_key)
         .map(|action| {
             let value = match action.key.as_str() {
                 "status" => Some(issue.state.name.clone()),
@@ -101,12 +109,50 @@ pub async fn read_issue_details(context: &AppContext, id: &str) -> AppResult<Ite
     })
 }
 
+pub async fn check_issue(context: &AppContext, id: &str) -> AppResult<ItemState> {
+    let issue = Issue::get(context, id).await?;
+    if is_closed(&issue.state.kind) {
+        return Ok(ItemState::Closed(format!(
+            "It is already {} in Linear, so only the link is removed.",
+            issue.state.name
+        )));
+    }
+    if read_api_key(context).await?.is_none() {
+        return Ok(ItemState::Blocked {
+            text: format!(
+                "It is still {} in Linear. Deleting issues from nx-todo needs a Linear API key. Add one, or close the issue in Linear first.",
+                issue.state.name
+            ),
+            fix: Some(ItemFix::new(FixKind::Settings, "Add key")),
+        });
+    }
+    Ok(ItemState::Closable {
+        text: "Linear deletes the issue and keeps it in Recently deleted for 30 days.".into(),
+        action: delete_action(),
+    })
+}
+
+async fn team_statuses(context: &AppContext, issue: &Issue) -> AppResult<Vec<ActionOption>> {
+    Ok(read_team_states(context, &issue.team.key)
+        .await?
+        .into_iter()
+        .map(|state| ActionOption::new(&state.name, &state.name))
+        .collect())
+}
+
+fn delete_action() -> ItemAction {
+    ItemAction::new(DELETE, "LI08", "Delete issue", ActionInput::Nothing)
+}
+
 pub async fn run_issue_action(
     context: &AppContext,
     id: &str,
     key: &str,
     value: &str,
-) -> AppResult<String> {
+) -> AppResult<ActionOutcome> {
+    if key == DELETE {
+        return delete_issue(context, id).await;
+    }
     let (args, message) = match key {
         "status" => (
             vec!["linear", "status", "set", id, "--to", value],
@@ -131,7 +177,7 @@ pub async fn run_issue_action(
         _ => return Err(AppError::NotFound("The action")),
     };
     let _: Value = context.orca.call(&args).await?;
-    Ok(message)
+    Ok(ActionOutcome::changed(message))
 }
 
 fn issue_actions(statuses: Vec<ActionOption>) -> Vec<ItemAction> {
@@ -139,10 +185,11 @@ fn issue_actions(statuses: Vec<ActionOption>) -> Vec<ItemAction> {
         .map(|(value, label)| ActionOption::new(value, label))
         .to_vec();
     vec![
-        ItemAction::new("status", "LI04", "Status", ActionInput::Choice).choose_from(statuses),
+        ItemAction::new(STATUS, "LI04", "Status", ActionInput::Choice).choose_from(statuses),
         ItemAction::new("priority", "LI05", "Priority", ActionInput::Choice)
             .choose_from(priorities),
         ItemAction::new("dueDate", "LI06", "Due date", ActionInput::Date),
         ItemAction::new("comment", "LI07", "Comment", ActionInput::Text),
+        delete_action(),
     ]
 }

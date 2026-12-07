@@ -55,9 +55,20 @@ wait for each other, directly or through others.
 
 ## Deleting
 
-A warning lists what happens to the subtasks and to each linked item. Deleting a task never
-deletes anything in another application: the worktree, issue, pull request or file stays.
-`⌘Enter` confirms and `Enter` or `Esc` cancels, as in every warning.
+Deleting a task also deletes its linked items in their applications, so nothing stays open there
+and missing here. The warning lists each item and what happens to it:
+
+- A worktree is deleted in Orca, and its branch stays.
+- A Linear issue is deleted, with a Linear API key. Linear keeps it for 30 days.
+- A pull request you opened is closed.
+- A link, an item that is already closed or one of a disconnected application only loses its link.
+
+The button says "Delete all" when items are deleted too. Each item that can be closed also has its
+own button, like "Delete worktree", which closes only that item and keeps the question open. An item nx-todo cannot close shows in red
+and blocks the deletion, with a button that fixes it: "Open" for a worktree with changes that are
+not committed, "Add key" for a Linear issue without a key, and "Remove" for a pull request someone
+else opened. `⌘Enter` confirms, also before the check ends when only links are
+removed. `Enter` or `Esc` cancels, as in every warning.
 
 Detaching an item, deleting a view and disconnecting an application also ask first.
 
@@ -69,4 +80,4 @@ What was typed in a new task stays there until the task is created, also after c
 
 `⌘Z` reverts the latest changes, moves and deletions, up to 30, until the application
 closes. Deleted tasks stay in the database: `TA16` restores
-any of the last 100, at any time.
+any of the last 100, at any time. Undo restores the task, not its deleted items.

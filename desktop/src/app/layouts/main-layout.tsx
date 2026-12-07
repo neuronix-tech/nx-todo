@@ -17,9 +17,11 @@ import { WindowBar } from "@/features/navigation/components/window/window-bar"
 import { MoveSourceDialog } from "@/features/duplicates/components/dialogs/move-source-dialog"
 import { AttachDialog } from "@/features/integrations/components/attach/attach-dialog"
 import { ProjectSourcesDialog } from "@/features/projects/components/dialogs/project-sources-dialog"
+import { DeleteProjectDialog } from "@/features/projects/components/dialogs/delete-project-dialog"
 import { ProjectIconDialog } from "@/features/projects/components/dialogs/project-icon-dialog"
 import { ShortcutsDialog } from "@/features/shortcuts/components/shortcuts-dialog"
 import { CreateTaskDialog } from "@/features/tasks/components/dialogs/create-task-dialog"
+import { DeleteTaskDialog } from "@/features/tasks/components/dialogs/delete-task-dialog"
 import { TaskQuickPicker } from "@/features/tasks/components/dialogs/task-quick-picker"
 import { TaskPage } from "@/features/tasks/pages/task-page"
 import { SyncStatus } from "@/features/integrations/components/status/sync-status"
@@ -70,9 +72,11 @@ export function MainLayout() {
       <MoveSourceDialog />
       <ProjectIconDialog />
       <ProjectSourcesDialog />
+      <DeleteProjectDialog />
       <CommandPalette />
       <ShortcutsDialog />
       <CurrentConfirmDialog />
+      <DeleteTaskDialog />
     </SidebarProvider>
   )
 }

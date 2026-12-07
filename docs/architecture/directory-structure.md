@@ -69,6 +69,7 @@ features/<feature>/
   hooks/        queries/   services/   store/
   schemas/      types/     constants/  utils/   fixtures/
   docs/         What the feature does today
+    decisions/  Why it works that way: 0001-name.md, numbers never reused
 ```
 
 ## Rust: `desktop/src-tauri/src/`

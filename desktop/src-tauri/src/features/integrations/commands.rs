@@ -21,6 +21,7 @@ use crate::{
             sync_settings::SyncSettings,
             worktree_repository::WorktreeRepository,
         },
+        providers::linear::api_key,
         repository::{
             chosen_items::forget_waiting,
             integrations::{read_integration, save_integration},
@@ -209,6 +210,21 @@ pub async fn create_task_worktree(
 pub async fn list_linear_teams(context: State<'_, SharedContext>) -> AppResult<Vec<LinearTeam>> {
     let list: TeamList = context.orca.call(&["linear", "team", "list"]).await?;
     Ok(list.teams)
+}
+
+#[tauri::command]
+pub async fn has_linear_key(context: State<'_, SharedContext>) -> AppResult<bool> {
+    Ok(api_key::read_api_key(&context).await?.is_some())
+}
+
+#[tauri::command]
+pub async fn save_linear_key(context: State<'_, SharedContext>, key: String) -> AppResult<String> {
+    api_key::save_api_key(&context, &key).await
+}
+
+#[tauri::command]
+pub async fn remove_linear_key(context: State<'_, SharedContext>) -> AppResult<()> {
+    api_key::remove_api_key(&context).await
 }
 
 #[tauri::command]

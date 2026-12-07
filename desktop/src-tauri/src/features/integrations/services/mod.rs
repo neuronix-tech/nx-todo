@@ -1,4 +1,5 @@
 pub mod attach_item;
+pub mod check_items;
 pub mod choose_group;
 pub mod claim_resource;
 pub mod create_issue;

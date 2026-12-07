@@ -5,9 +5,10 @@ use tempfile::TempDir;
 
 use crate::{
     core::{
-        context::app_context::{AppContext, SharedContext},
+        context::app_context::{AppContext, Connections, SharedContext},
         db::connect::connect,
         events::actor::Actor,
+        secrets::keychain::Keychain,
     },
     features::{
         integrations::{
@@ -20,7 +21,7 @@ use crate::{
                 push_pending_statuses::push_pending_statuses, registry::find_integration,
                 sync_integration::sync_integration,
             },
-            transport::{github_cli::GithubCli, orca_cli::OrcaCli},
+            transport::{github_cli::GithubCli, linear_api::LinearApi, orca_cli::OrcaCli},
         },
         tasks::{
             models::{task::Task, task_change::TaskChange},
@@ -33,6 +34,27 @@ use crate::{
 const FAKE_ORCA: &str = r#"#!/bin/sh
 cd "$(dirname "$0")"
 echo "$*" >> calls.txt
+case "$1" in
+  --silent)
+    body=$(cat)
+    echo "linear-api $(printf "%s" "$body" | tr "\n" " ")" >> calls.txt
+    case "$body" in
+      *issueDelete*) cat linear-deleted.json ;;
+      *"issue(id"*) cat linear-issue.json ;;
+      *) cat linear-viewer.json ;;
+    esac
+    exit 0 ;;
+  find-generic-password)
+    if [ -f key.txt ]; then cat key.txt; exit 0; fi
+    echo "The specified item could not be found in the keychain." >&2
+    exit 44 ;;
+  -i)
+    sed -E 's/.* -w "(.*)"$/\1/' > key.txt
+    exit 0 ;;
+  delete-generic-password)
+    rm -f key.txt
+    exit 0 ;;
+esac
 case "$1 $2" in
   "worktree ps") cat worktrees.json ;;
   "repo list") cat repos.json ;;
@@ -60,16 +82,21 @@ impl Workspace {
         let db = connect(&directory.path().join("test.db"))
             .await
             .expect("a database");
-        let (context, _) = AppContext::new(
-            db,
-            directory.path().to_owned(),
-            OrcaCli::new(script.clone()),
-            GithubCli::new(script),
-        );
+        let connections = Connections {
+            orca: OrcaCli::new(script.clone()),
+            github: GithubCli::new(script.clone()),
+            linear: LinearApi::new(script.clone()),
+            keychain: Keychain::new(script, "test"),
+        };
+        let (context, _) = AppContext::new(db, directory.path().to_owned(), connections);
         let workspace = Self { context, directory };
         workspace.reply("worktrees.json", &json!({ "worktrees": [] }));
         workspace.reply("issues.json", &json!({ "issues": [] }));
         workspace.reply("repos.json", &json!({ "repos": [] }));
+        workspace.write(
+            "linear-viewer.json",
+            &json!({ "data": { "viewer": { "name": "Ana" } } }),
+        );
         workspace.reply(
             "states.json",
             &json!({ "states": [
@@ -88,6 +115,11 @@ impl Workspace {
     pub fn reply(&self, file: &str, result: &Value) {
         let reply = json!({ "ok": true, "result": result }).to_string();
         fs::write(self.directory.path().join(file), reply).expect("the reply is written");
+    }
+
+    pub fn write(&self, file: &str, content: &Value) {
+        fs::write(self.directory.path().join(file), content.to_string())
+            .expect("the file is written");
     }
 
     pub fn reply_github(&self, requested: &[Value], authored: &[Value], read: &Value) {

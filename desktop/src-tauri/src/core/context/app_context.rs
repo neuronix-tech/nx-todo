@@ -4,12 +4,19 @@ use sqlx::SqlitePool;
 use tokio::sync::{Mutex, Notify, mpsc};
 
 use crate::{
-    core::events::domain_event::DomainEvent,
+    core::{events::domain_event::DomainEvent, secrets::keychain::Keychain},
     features::integrations::{
         models::provider::Provider,
-        transport::{github_cli::GithubCli, orca_cli::OrcaCli},
+        transport::{github_cli::GithubCli, linear_api::LinearApi, orca_cli::OrcaCli},
     },
 };
+
+pub struct Connections {
+    pub orca: OrcaCli,
+    pub github: GithubCli,
+    pub linear: LinearApi,
+    pub keychain: Keychain,
+}
 
 pub struct ContextReceivers {
     pub events: mpsc::UnboundedReceiver<DomainEvent>,
@@ -22,6 +29,8 @@ pub struct AppContext {
     pub data_dir: PathBuf,
     pub orca: OrcaCli,
     pub github: GithubCli,
+    pub linear: LinearApi,
+    pub keychain: Keychain,
     pub data_changed: Notify,
     pub outbox_changed: Notify,
     pub sync_lock: Mutex<()>,
@@ -36,9 +45,14 @@ impl AppContext {
     pub fn new(
         db: SqlitePool,
         data_dir: PathBuf,
-        orca: OrcaCli,
-        github: GithubCli,
+        connections: Connections,
     ) -> (SharedContext, ContextReceivers) {
+        let Connections {
+            orca,
+            github,
+            linear,
+            keychain,
+        } = connections;
         let (events, event_receiver) = mpsc::unbounded_channel();
         let (opened_tasks, opened_task_receiver) = mpsc::unbounded_channel();
         let (sync_requests, sync_request_receiver) = mpsc::unbounded_channel();
@@ -47,6 +61,8 @@ impl AppContext {
             data_dir,
             orca,
             github,
+            linear,
+            keychain,
             data_changed: Notify::new(),
             outbox_changed: Notify::new(),
             sync_lock: Mutex::new(()),

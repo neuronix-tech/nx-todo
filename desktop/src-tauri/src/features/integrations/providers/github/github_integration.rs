@@ -6,7 +6,8 @@ use super::{
     list_repositories::list_repositories,
     pull_request::PullRequest,
     pull_request_actions::{
-        pull_request_actions, read_pull_request_details, run_pull_request_action,
+        check_pull_request, pull_request_actions, read_pull_request_details,
+        run_pull_request_action,
     },
     sync_pull_requests::{import_pull_requests, list_new_pull_requests, sync_pull_requests},
 };
@@ -14,10 +15,10 @@ use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
     features::{
         integrations::models::{
-            available_item::AvailableItem, available_source::AvailableSource,
-            integration::Integration, item_action::ItemAction, item_details::ItemDetails,
-            item_snapshot::ItemSnapshot, new_items::NewItems, provider::Provider,
-            sync_settings::SyncSettings,
+            action_outcome::ActionOutcome, available_item::AvailableItem,
+            available_source::AvailableSource, integration::Integration, item_action::ItemAction,
+            item_details::ItemDetails, item_snapshot::ItemSnapshot, item_state::ItemState,
+            new_items::NewItems, provider::Provider, sync_settings::SyncSettings,
         },
         resources::{models::resource::Resource, services::open_uri::open_uri},
     },
@@ -120,7 +121,7 @@ impl Integration for GithubIntegration {
         resource: &Resource,
         key: &str,
         value: &str,
-    ) -> AppResult<String> {
+    ) -> AppResult<ActionOutcome> {
         run_pull_request_action(
             context,
             resource.external_id.as_deref().unwrap_or_default(),
@@ -128,6 +129,10 @@ impl Integration for GithubIntegration {
             value,
         )
         .await
+    }
+
+    async fn check_item(&self, context: &AppContext, resource: &Resource) -> AppResult<ItemState> {
+        check_pull_request(context, resource.external_id.as_deref().unwrap_or_default()).await
     }
 
     async fn push_status(

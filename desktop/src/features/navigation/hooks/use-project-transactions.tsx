@@ -2,6 +2,7 @@ import type { GlobalTransaction } from "@/features/navigation/types/transaction"
 import { useChangeSources } from "@/features/projects/hooks/use-change-sources"
 import { useProjectOptions } from "@/features/projects/hooks/use-project-options"
 import { useProjects } from "@/features/projects/queries/use-projects"
+import { useDeleteProjectStore } from "@/features/projects/store/delete-project-store"
 import { useProjectIconStore } from "@/features/projects/store/project-icon-store"
 import { useProjectSourcesStore } from "@/features/projects/store/project-sources-store"
 import { describeSource } from "@/features/projects/utils/describe-source"
@@ -14,6 +15,7 @@ import {
   IconPlugOff,
   IconStar,
   IconStarOff,
+  IconTrash,
 } from "@tabler/icons-react"
 
 const AREA = "Projects"
@@ -23,6 +25,7 @@ export function useProjectTransactions(): GlobalTransaction[] {
   const projectOptions = useProjectOptions()
   const openIcon = useProjectIconStore((state) => state.openIcon)
   const openSources = useProjectSourcesStore((state) => state.openSources)
+  const askToDelete = useDeleteProjectStore((state) => state.askToDelete)
   const { unlink, choosePrimary } = useChangeSources()
   const linked = projects.flatMap((project) =>
     project.sources.map((source) => ({ project, source }))
@@ -102,6 +105,18 @@ export function useProjectTransactions(): GlobalTransaction[] {
         const follower = followers.find(({ id }) => id === key)
         if (found) choosePrimary(found.project, found.source)
         else if (follower) choosePrimary(follower, null)
+      },
+    },
+    {
+      code: "PR06",
+      title: "Delete a project",
+      area: AREA,
+      keywords: "remove",
+      icon: <IconTrash />,
+      ask: { placeholder: "Choose a project...", options: projectOptions },
+      run: (id) => {
+        const project = projects.find((current) => current.id === id)
+        if (project) askToDelete(project)
       },
     },
   ]

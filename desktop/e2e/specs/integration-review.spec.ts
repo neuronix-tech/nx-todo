@@ -46,3 +46,22 @@ test("adds a project from search", async ({ app }) => {
   await expect(card(app, "Fix totals")).toBeVisible()
   await expect(card(app, "Add export")).toBeHidden()
 })
+
+test("says what happens to the tasks of a project that is unchecked", async ({
+  app,
+}) => {
+  await app.keyboard.press("Meta+k")
+  await app.keyboard.type("connect github")
+  await app.keyboard.press("Enter")
+  const page = app.getByRole("region", { name: "GitHub" })
+  const project = page.getByRole("checkbox", { name: "app" })
+  await project.click()
+  await expect(project).toBeChecked()
+  await project.click()
+  await expect(
+    app.getByText("nx-todo stops adding new items from app.")
+  ).toBeVisible()
+  await expect(
+    app.getByText("Its tasks stay and keep updating.", { exact: false })
+  ).toBeVisible()
+})

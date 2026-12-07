@@ -19,7 +19,7 @@ export function RemoveImported({ provider }: { provider: Provider }) {
   return (
     <PageSection
       title="Delete imported tasks"
-      description={`Only the tasks in nx-todo are deleted. Your ${itemsLabel} stay in ${label}.`}
+      description={`Only the tasks in nx-todo are deleted, and nx-todo stops importing from those projects. Your ${itemsLabel} stay in ${label}.`}
       actions={
         <Button
           variant="outline"

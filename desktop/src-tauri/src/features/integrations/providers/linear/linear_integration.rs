@@ -5,7 +5,7 @@ use serde_json::Value;
 
 use super::{
     issue::Issue,
-    issue_actions::{list_issue_actions, read_issue_details, run_issue_action},
+    issue_actions::{check_issue, list_issue_actions, read_issue_details, run_issue_action},
     list_teams::list_teams,
     sync_issues::{import_issues, list_new_issues, sync_issues},
     team_states::{default_status, read_team_states},
@@ -15,9 +15,10 @@ use crate::{
     features::{
         integrations::{
             models::{
-                available_item::AvailableItem, available_source::AvailableSource,
-                external_status::ExternalStatus, integration::Integration, item_action::ItemAction,
-                item_details::ItemDetails, item_snapshot::ItemSnapshot, new_items::NewItems,
+                action_outcome::ActionOutcome, available_item::AvailableItem,
+                available_source::AvailableSource, external_status::ExternalStatus,
+                integration::Integration, item_action::ItemAction, item_details::ItemDetails,
+                item_snapshot::ItemSnapshot, item_state::ItemState, new_items::NewItems,
                 provider::Provider, sync_settings::SyncSettings,
             },
             repository::status_mappings::list_mappings,
@@ -123,8 +124,12 @@ impl Integration for LinearIntegration {
         resource: &Resource,
         key: &str,
         value: &str,
-    ) -> AppResult<String> {
+    ) -> AppResult<ActionOutcome> {
         run_issue_action(context, issue_id(resource), key, value).await
+    }
+
+    async fn check_item(&self, context: &AppContext, resource: &Resource) -> AppResult<ItemState> {
+        check_issue(context, issue_id(resource)).await
     }
 
     async fn push_status(

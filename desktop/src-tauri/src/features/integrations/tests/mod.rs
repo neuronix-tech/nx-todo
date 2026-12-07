@@ -1,5 +1,6 @@
 mod connections;
 mod control;
+mod deleting_tasks;
 mod github_sync;
 mod item_actions;
 mod kept_data;

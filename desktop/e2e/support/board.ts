@@ -1,5 +1,7 @@
 import type { SavedView, ViewConfig } from "@/types/bindings/views"
 import type {
+  ItemAction,
+  ItemCheck,
   ItemDetails,
   NewItem,
   Provider,
@@ -232,6 +234,9 @@ export function installBackend(tasks: Task[]) {
     return task
   }
 
+  const CHECK_DELAY = 300
+  let linearKey: string | null = null
+  const CLOSED = ["Done", "Canceled"]
   const handlers: Record<string, (args: CommandArgs) => unknown> = {
     "plugin:app|version": () => "0.1.0",
     "plugin:updater|check": () =>
@@ -380,11 +385,28 @@ export function installBackend(tasks: Task[]) {
                 ]
               : []),
           ]
-        : [],
+        : provider === "orca" && query.includes("login")
+          ? [
+              {
+                provider,
+                externalId: "repo::login",
+                title: "login",
+                detail: "Platform",
+              },
+            ]
+          : [],
     list_item_actions: ({ provider }) =>
       provider === "linear" ? item.actions : [],
     read_item_details: () => item,
-    run_item_action: ({ key, value }) => {
+    run_item_action: ({ resourceId, key, value }) => {
+      for (const task of board.tasks) {
+        const resource = task.resources.find(({ id }) => id === resourceId)
+        if (resource && key === "status") resource.externalStatus = value
+        if (resource && key === "delete") {
+          task.resources = task.resources.filter(({ id }) => id !== resourceId)
+          return
+        }
+      }
       const action = item.actions.find((current) => current.key === key)
       if (action?.input === "choice") action.value = value
       else {
@@ -407,7 +429,7 @@ export function installBackend(tasks: Task[]) {
         taskId,
         provider,
         externalId,
-        title: externalId,
+        title: provider === "orca" ? "login" : externalId,
         uri: "https://linear.app",
         externalStatus: "Todo",
         metadata: { ...emptyMetadata, statusLabel: "Todo" },
@@ -506,6 +528,86 @@ export function installBackend(tasks: Task[]) {
     open_resource: ({ id }) => {
       board.opened.push(id)
     },
+    has_linear_key: () => linearKey !== null,
+    save_linear_key: ({ key }) => {
+      if (key.includes("wrong")) {
+        throw {
+          code: "external",
+          message:
+            "Linear refused the API key. Create a new key in Linear and save it in nx-todo's Linear settings.",
+        }
+      }
+      linearKey = key
+      return "Ana"
+    },
+    remove_linear_key: () => {
+      linearKey = null
+    },
+    check_task_deletion: async ({ id }) => {
+      await new Promise((resolve) => setTimeout(resolve, CHECK_DELAY))
+      return checkDeletion(id)
+    },
+  }
+
+  function closingAction(code: string, label: string): ItemAction {
+    return {
+      key: "delete",
+      code,
+      label,
+      input: "nothing",
+      value: null,
+      options: [],
+    }
+  }
+
+  function checkDeletion(id: string): ItemCheck[] {
+    return find(id).resources.map((resource): ItemCheck => {
+      const check = {
+        resourceId: resource.id,
+        provider: resource.provider,
+        title: resource.title,
+        action: null,
+        fix: null,
+      }
+      if (resource.provider === "orca") {
+        return {
+          ...check,
+          outcome: "close",
+          text: `Orca deletes the worktree. Its branch ${resource.title} stays.`,
+          action: closingAction("OR06", "Delete worktree"),
+        }
+      }
+      const status = resource.externalStatus ?? "Todo"
+      if (resource.provider !== "linear" || CLOSED.includes(status)) {
+        return {
+          ...check,
+          outcome: "unlink",
+          text: "Only the link is removed.",
+        }
+      }
+      if (resource.externalId === "ENG-9") {
+        return {
+          ...check,
+          outcome: "blocked",
+          text: "Ana opened it, so only they can close it. Remove it from this task, or wait until it is merged or closed.",
+          fix: { kind: "remove", label: "Remove" },
+        }
+      }
+      if (linearKey) {
+        return {
+          ...check,
+          outcome: "close",
+          text: "Linear deletes the issue and keeps it in Recently deleted for 30 days.",
+          action: closingAction("LI08", "Delete issue"),
+        }
+      }
+      return {
+        ...check,
+        outcome: "blocked",
+        text: `It is still ${status} in Linear. Deleting issues from nx-todo needs a Linear API key. Add one, or close the issue in Linear first.`,
+        fix: { kind: "settings", label: "Add key" },
+      }
+    })
   }
 
   Object.assign(window, {
@@ -521,12 +623,12 @@ export function installBackend(tasks: Task[]) {
           return args.handler
         }
         const handler = handlers[command]
-        const reply = handler
+        const reply = await (handler
           ? handler(args)
           : command.startsWith("list_")
             ? []
-            : null
-        if (handler && !/^(list|get)_/.test(command)) {
+            : null)
+        if (handler && !/^(list|get|plan)_/.test(command)) {
           setTimeout(() => {
             for (const id of listeners) {
               callbacks[id]?.({ event: "data-changed", id, payload: null })

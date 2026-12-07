@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { useConfirmKeys } from "@/hooks/dom/use-confirm-keys"
 import type { Consequence } from "@/store/confirm/confirm-store"
 
@@ -21,6 +23,9 @@ interface ConfirmDialogProps {
   consequences?: Consequence[]
   confirmLabel: string
   variant?: "default" | "destructive"
+  isConfirmDisabled?: boolean
+  isPending?: boolean
+  children?: ReactNode
   onConfirm: () => void
   onOpenChange: (isOpen: boolean) => void
 }
@@ -32,6 +37,9 @@ export function ConfirmDialog({
   consequences = [],
   confirmLabel,
   variant = "destructive",
+  isConfirmDisabled = false,
+  isPending = false,
+  children,
   onConfirm,
   onOpenChange,
 }: ConfirmDialogProps) {
@@ -47,9 +55,15 @@ export function ConfirmDialog({
         {consequences.length > 0 && (
           <ConsequenceList consequences={consequences} />
         )}
+        {children}
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction variant={variant} onClick={onConfirm}>
+          <AlertDialogAction
+            variant={variant}
+            disabled={isConfirmDisabled}
+            isLoading={isPending}
+            onClick={onConfirm}
+          >
             {confirmLabel}
             <Kbd>⌘↵</Kbd>
           </AlertDialogAction>

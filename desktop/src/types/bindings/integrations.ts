@@ -9,9 +9,13 @@ export type AddedGroup = { id: string, name: string, tasks: number, };
 
 export type AvailableItem = { provider: Provider, externalId: string, title: string, detail: string, };
 
+export type FixKind = "open" | "settings" | "remove";
+
 export type IntegrationOverview = { provider: Provider, isEnabled: boolean, isBuiltIn: boolean, newItems: number, chosenGroups: Array<string>, settings: SyncSettings, mappings: Array<StatusMapping>, lastSyncedAt: string | null, lastError: string | null, };
 
 export type ItemAction = { key: string, code: string, label: string, input: ActionInput, options: Array<ActionOption>, value: string | null, };
+
+export type ItemCheck = { resourceId: string, provider: string, title: string, outcome: ItemOutcome, text: string, action: ItemAction | null, fix: ItemFix | null, };
 
 export type ItemComment = { id: string, author: string, body: string, createdAt: string, };
 
@@ -19,7 +23,11 @@ export type ItemDetails = { title: string, facts: Array<ItemFact>, comments: Arr
 
 export type ItemFact = { label: string, value: string, };
 
+export type ItemFix = { kind: FixKind, label: string, };
+
 export type ItemGroup = { id: string, name: string, source: ProjectSource, };
+
+export type ItemOutcome = "close" | "blocked" | "unlink";
 
 export type LinearTeam = { key: string, name: string, };
 

@@ -3,9 +3,10 @@ use std::time::Duration;
 use async_trait::async_trait;
 
 use super::{
-    available_item::AvailableItem, available_source::AvailableSource, item_action::ItemAction,
-    item_details::ItemDetails, item_snapshot::ItemSnapshot, new_items::NewItems,
-    provider::Provider, sync_settings::SyncSettings,
+    action_outcome::ActionOutcome, available_item::AvailableItem,
+    available_source::AvailableSource, item_action::ItemAction, item_details::ItemDetails,
+    item_snapshot::ItemSnapshot, item_state::ItemState, new_items::NewItems, provider::Provider,
+    sync_settings::SyncSettings,
 };
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
@@ -63,7 +64,9 @@ pub trait Integration: Send + Sync {
         resource: &Resource,
         key: &str,
         value: &str,
-    ) -> AppResult<String>;
+    ) -> AppResult<ActionOutcome>;
+
+    async fn check_item(&self, context: &AppContext, resource: &Resource) -> AppResult<ItemState>;
 
     async fn push_status(
         &self,

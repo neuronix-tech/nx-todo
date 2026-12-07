@@ -31,3 +31,9 @@ primary. Without a primary source the project keeps its name and icon.
 An icon can be changed from the Projects page or with `PR02`: a symbol, an emoji, one or two
 letters, or an image. Images are kept on the Mac, so they show without internet. Only images that
 Orca has itself or that are on GitHub are copied.
+
+## Deleting
+
+`PR06` or the menu of a project deletes it. Its tasks stay, without a project. Its sources stay
+chosen, so their items keep arriving, without a project. To keep tasks and sources together,
+merge the project into another one instead.

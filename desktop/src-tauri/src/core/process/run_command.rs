@@ -1,6 +1,6 @@
 use std::{path::Path, process::Stdio, time::Duration};
 
-use tokio::{process::Command, time::timeout};
+use tokio::{io::AsyncWriteExt, process::Command, time::timeout};
 
 use crate::core::errors::app_error::{AppError, AppResult};
 
@@ -15,13 +15,30 @@ pub async fn run_command(
     args: &[&str],
     limit: Duration,
 ) -> AppResult<CommandOutput> {
-    let child = Command::new(program)
+    run_command_with_input(program, args, None, limit).await
+}
+
+pub async fn run_command_with_input(
+    program: &Path,
+    args: &[&str],
+    input: Option<&str>,
+    limit: Duration,
+) -> AppResult<CommandOutput> {
+    let stdin = if input.is_some() {
+        Stdio::piped()
+    } else {
+        Stdio::null()
+    };
+    let mut child = Command::new(program)
         .args(args)
-        .stdin(Stdio::null())
+        .stdin(stdin)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .kill_on_drop(true)
         .spawn()?;
+    if let (Some(input), Some(mut pipe)) = (input, child.stdin.take()) {
+        pipe.write_all(input.as_bytes()).await?;
+    }
     let output = timeout(limit, child.wait_with_output())
         .await
         .map_err(|_| {
