@@ -3,12 +3,11 @@ import type { MouseEvent } from "react"
 import { resourceProvider } from "@/features/resources/constants/providers"
 import { useOpenResource } from "@/features/resources/queries/use-open-resource"
 import { resourceState } from "@/features/resources/utils/resource-state"
-import { cn } from "@/lib/utils"
 import type { Resource } from "@/types/bindings/resources"
 
-import { ToneDot } from "@/components/data-display/tone-dot"
 import { Hint } from "@/components/feedback/hint"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
+import { ResourceStateMark } from "@/features/resources/components/badges/resource-state-mark"
 
 interface ResourceChipProps {
   resource: Resource
@@ -45,9 +44,10 @@ export function ResourceChip({ resource, taskTitle }: ResourceChipProps) {
         <ResourceIcon provider={resource.provider} />
         <span className="truncate">{label}</span>
         {resource.provider === "orca" && state && (
-          <ToneDot
-            color={state.tone}
-            className={cn("size-1.5", state.isLive && "animate-pulse")}
+          <ResourceStateMark
+            tone={state.tone}
+            isLive={state.isLive}
+            size="sm"
           />
         )}
       </button>
