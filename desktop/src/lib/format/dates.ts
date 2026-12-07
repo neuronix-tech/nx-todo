@@ -2,7 +2,7 @@ import {
   differenceInCalendarDays,
   differenceInSeconds,
   format,
-  formatDistanceToNowStrict,
+  formatDistanceStrict,
   isThisYear,
   parseISO,
 } from "date-fns"
@@ -24,9 +24,12 @@ export function formatFullDay(dateKey: string): string {
   return format(parseISO(dateKey), "EEEE, MMM d, yyyy")
 }
 
-export function formatRelativeTime(timestamp: string): string {
-  if (differenceInSeconds(new Date(), parseISO(timestamp)) < 60) {
+export function formatRelativeTime(
+  timestamp: string,
+  now: Date = new Date()
+): string {
+  if (differenceInSeconds(now, parseISO(timestamp)) < 60) {
     return "just now"
   }
-  return formatDistanceToNowStrict(parseISO(timestamp), { addSuffix: true })
+  return formatDistanceStrict(parseISO(timestamp), now, { addSuffix: true })
 }

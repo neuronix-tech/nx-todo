@@ -159,7 +159,7 @@ export function installBackend(tasks: Task[]) {
       },
     ],
     lastSyncedAt: "2026-01-01T00:00:00.000Z",
-    lastError: null,
+    lastError: null as string | null,
   }))
 
   const item: ItemDetails = {
@@ -351,6 +351,15 @@ export function installBackend(tasks: Task[]) {
     },
     list_tags: () => [{ id: "sales", name: "sales", color: "violet" }],
     list_integrations: () => integrations,
+    sync_now: () => {
+      for (const integration of integrations) {
+        integration.lastSyncedAt = new Date().toISOString()
+        integration.lastError =
+          integration.provider === "linear"
+            ? localStorage.getItem("linearSyncError")
+            : null
+      }
+    },
     search_items: ({ provider, query }) =>
       provider === "linear"
         ? [
