@@ -16,6 +16,7 @@ const GROUPS = [
   { id: "anywhere", title: "Anywhere" },
   { id: "task", title: "Selected task" },
   { id: "pages", title: "Pages" },
+  { id: "newTask", title: "New task" },
 ]
 
 export function ShortcutsDialog() {

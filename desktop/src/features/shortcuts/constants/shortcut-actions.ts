@@ -54,4 +54,11 @@ export const FIXED_SHORTCUTS = [
   { label: "Go up one level", group: "pages", keys: "Esc" },
   { label: "Move between tasks", group: "task", keys: "↑+↓+←+→" },
   { label: "Open the next or previous task", group: "task", keys: "Mod+↑+↓" },
+  { label: "Create the task", group: "newTask", keys: "Mod+Enter" },
+  {
+    label: "Create it and start another",
+    group: "newTask",
+    keys: "Mod+Shift+Enter",
+  },
+  { label: "Expand or shrink", group: "newTask", keys: "Mod+Shift+E" },
 ] as const

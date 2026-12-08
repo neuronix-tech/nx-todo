@@ -1,7 +1,7 @@
-import { EditorContent, useEditor } from "@tiptap/react"
+import { EditorContent } from "@tiptap/react"
 
-import { editorExtensions } from "@/features/editor/extensions/editor-extensions"
 import { useEditorDraft } from "@/features/editor/hooks/use-editor-draft"
+import { useMarkdownEditor } from "@/features/editor/hooks/use-markdown-editor"
 
 import { SelectionMenu } from "@/features/editor/components/menus/selection-menu"
 import { TableMenu } from "@/features/editor/components/menus/table-menu"
@@ -27,20 +27,7 @@ export function MarkdownEditor({
   onSave,
   onLeave,
 }: MarkdownEditorProps) {
-  const editor = useEditor({
-    extensions: editorExtensions({ taskId, placeholder }),
-    content: value,
-    contentType: "markdown",
-    shouldRerenderOnTransaction: false,
-    editorProps: {
-      attributes: {
-        "aria-label": label,
-        "aria-multiline": "true",
-        role: "textbox",
-        class: "markdown",
-      },
-    },
-  })
+  const editor = useMarkdownEditor({ taskId, label, placeholder, value })
   useEditorDraft(editor, { value, isSaving, hasFailed, onSave, onLeave })
 
   return (

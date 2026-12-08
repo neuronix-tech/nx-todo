@@ -9,7 +9,7 @@ interface Board {
   texts: Record<string, TaskText>
 }
 
-const TITLE = "What needs to be done?"
+const TITLE = "Task title"
 
 async function readTask(app: Page, title: string) {
   const board = await app.evaluate<Board>("window.board")

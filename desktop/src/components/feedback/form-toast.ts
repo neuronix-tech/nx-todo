@@ -14,12 +14,18 @@ export function successToast(
   description?: string,
   action?: ToastActionOptions
 ) {
-  toast.add({
+  const id: string = toast.add({
     title: message,
     description,
     type: "success",
     actionProps: action
-      ? { children: action.label, onClick: action.onClick }
+      ? {
+          children: action.label,
+          onClick: () => {
+            toast.close(id)
+            action.onClick()
+          },
+        }
       : undefined,
   })
 }

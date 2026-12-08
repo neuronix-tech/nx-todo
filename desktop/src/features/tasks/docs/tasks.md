@@ -30,9 +30,23 @@ anywhere. A linked worktree shows its comment, branch and the last message of it
 
 ## Creating
 
-`C` opens the form with the filters already applied as values. `Tab` moves between
-properties, `Enter` or any letter opens the one in focus, and `⌘Enter` creates the task. The quick
-capture shortcut opens the same form above any application.
+`C` opens the form with the filters already applied as values. It has the title, the description and
+the properties in one row. `Enter` in the title goes to the description, which works like the one on
+the task page: markdown, `/` for blocks and images. `Tab` moves between properties, `Enter` or any
+letter opens the one in focus, and `⌘Enter` creates the task. Links and items of your apps are added
+with "Apps". The quick capture shortcut opens the same form above any application.
+
+| Action                      | How                     |
+| --------------------------- | ----------------------- |
+| Create the task             | `⌘Enter`                |
+| Create it and start another | `⌘⇧Enter`               |
+| Add images                  | Drop, paste or `/image` |
+| Expand or shrink the form   | `⌘⇧E`                   |
+
+With "Create more" on, creating a task keeps the form open: the title and the description are cleared,
+and the status, priority, project, tags, due date and new issues or worktrees stay for the next task.
+A message offers to open the task that was created. The switch and the size of the form are
+remembered.
 
 ## Due dates
 
