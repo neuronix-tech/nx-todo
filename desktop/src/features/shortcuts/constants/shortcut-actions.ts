@@ -20,6 +20,7 @@ export const SHORTCUT_ACTIONS = {
   goToAutomations: { label: "Automations", group: "pages", keys: "Mod+4" },
   goToIntegrations: { label: "Integrations", group: "pages", keys: "Mod+5" },
   goToSettings: { label: "Settings", group: "pages", keys: "Mod+6" },
+  goToAlarms: { label: "Alarms", group: "pages", keys: "Mod+7" },
   openTask: { label: "Open", group: "task", keys: "Enter" },
   openFirstLink: {
     label: "Open the first linked item",
@@ -33,6 +34,7 @@ export const SHORTCUT_ACTIONS = {
   setProject: { label: "Project", group: "task", keys: "R" },
   setDueDate: { label: "Due date", group: "task", keys: "D" },
   setBlockers: { label: "Blocked by", group: "task", keys: "B" },
+  setAlarm: { label: "Alarm", group: "task", keys: "L" },
   mergeTask: { label: "Merge with another task", group: "task", keys: "M" },
   attachLink: { label: "Link to an app", group: "task", keys: "A" },
   deleteTask: { label: "Delete", group: "task", keys: "Backspace" },

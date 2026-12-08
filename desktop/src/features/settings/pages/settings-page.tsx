@@ -2,6 +2,7 @@ import { useListSearch } from "@/hooks/data/use-list-search"
 
 import { Page } from "@/components/layout/page"
 import { PageContent, PageSection } from "@/components/layout/page-section"
+import { AlarmSoundCard } from "@/features/alarms/components/settings/alarm-sound-card"
 import { BackupsCard } from "@/features/backups/components/backups-card"
 import { PreferencesCard } from "@/features/preferences/components/preferences-card"
 import { ShortcutsSection } from "@/features/shortcuts/components/shortcuts-section"
@@ -20,6 +21,11 @@ export function SettingsPage() {
             <PreferencesCard />
           </PageSection>
         )}
+        {matches("Alarms tone sound volume loud quiet ring earphones") && (
+          <PageSection title="Alarms">
+            <AlarmSoundCard />
+          </PageSection>
+        )}
         {matches("Keyboard shortcuts keys") && <ShortcutsSection />}
         {matches("Statuses columns board colors") && <StatusesSection />}
         {matches("Tags labels") && (
@@ -33,10 +39,7 @@ export function SettingsPage() {
           </PageSection>
         )}
         {matches("Data backups export restore") && (
-          <PageSection
-            title="Data"
-            description="All your data is stored on this Mac. nx-todo saves a backup every day and keeps it for two weeks."
-          >
+          <PageSection title="Data">
             <BackupsCard />
           </PageSection>
         )}

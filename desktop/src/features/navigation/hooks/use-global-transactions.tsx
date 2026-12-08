@@ -3,6 +3,7 @@ import { useNavigate } from "react-router"
 import { APP_PAGES } from "@/config/navigation/app-pages"
 import { useExportBackup } from "@/features/backups/hooks/use-export-backup"
 import { openBackupsFolder } from "@/features/backups/services/open-backups-folder"
+import { useAlarmTransactions } from "@/features/navigation/hooks/use-alarm-transactions"
 import { useIntegrationTransactions } from "@/features/navigation/hooks/use-integration-transactions"
 import { useListTransactions } from "@/features/navigation/hooks/use-list-transactions"
 import { useProjectTransactions } from "@/features/navigation/hooks/use-project-transactions"
@@ -61,6 +62,7 @@ export function useGlobalTransactions(): GlobalTransaction[] {
   const listTransactions = useListTransactions()
   const sidebarTransactions = useSidebarTransactions()
   const integrationTransactions = useIntegrationTransactions()
+  const alarmTransactions = useAlarmTransactions()
 
   return [
     {
@@ -115,6 +117,7 @@ export function useGlobalTransactions(): GlobalTransaction[] {
       run: () => void navigate("/automations/new"),
     },
     ...integrationTransactions,
+    ...alarmTransactions,
     {
       code: "SE01",
       title: "Switch theme",

@@ -1,6 +1,7 @@
 import type { ShortcutAction } from "@/features/shortcuts/constants/shortcut-actions"
 
 import {
+  IconAlarm,
   IconBolt,
   IconChecklist,
   IconFolder,
@@ -53,6 +54,13 @@ export const APP_PAGES: AppPage[] = [
     icon: IconPlugConnected,
     shortcut: "goToIntegrations",
     code: "IN00",
+  },
+  {
+    title: "Alarms",
+    path: "/alarms",
+    icon: IconAlarm,
+    shortcut: "goToAlarms",
+    code: "AL00",
   },
   {
     title: "Settings",

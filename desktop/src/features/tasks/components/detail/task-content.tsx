@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react"
 import { useTaskText } from "@/features/tasks/queries/use-task-text"
 import type { Task } from "@/types/bindings/tasks"
 
+import { TaskAlarms } from "@/features/alarms/components/detail/task-alarms"
 import { TaskProjectIcon } from "@/features/tasks/components/badges/task-project-icon"
 import { OtherDescription } from "@/features/tasks/components/detail/other-description"
 import { TaskActivity } from "@/features/tasks/components/detail/task-activity"
@@ -55,6 +56,7 @@ export function TaskContent({ task }: { task: Task }) {
             )}
           </div>
           <TaskSubtasks task={task} />
+          <TaskAlarms task={task} />
           <TaskLinks task={task} />
           <TaskSection title="Notes">
             {text && (

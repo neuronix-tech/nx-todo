@@ -7,6 +7,7 @@ two digits. `00` is the page of the area and `01` creates.
 | ---------------------------- | --------------------------------------------- |
 | Tasks                        | `TA`                                          |
 | Projects, views, automations | `PR`, `VI`, `AU`                              |
+| Alarms                       | `AL`                                          |
 | Integrations, settings       | `IN`, `SE`                                    |
 | The sidebar                  | `SB`                                          |
 | Items of an application      | Declared by its integration: `LI`, `OR`, `GH` |
@@ -26,4 +27,4 @@ two digits. `00` is the page of the area and `01` creates.
 - Small typos are forgiven, but never go before the word that was typed.
 
 Codes are never reused or renumbered. They live in `use-global-transactions.tsx`,
-`use-task-transactions.tsx`, `use-project-transactions.tsx` and each integration's `list_actions`.
+`use-task-transactions.tsx`, `use-project-transactions.tsx`, `use-alarm-transactions.tsx` and each integration's `list_actions`.

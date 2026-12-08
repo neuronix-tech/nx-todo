@@ -14,6 +14,7 @@ import { SidebarProvider } from "@/components/ui/sidebar"
 import { CommandPalette } from "@/features/navigation/components/palette/command-palette"
 import { AppSidebar } from "@/features/navigation/components/sidebar/app-sidebar"
 import { WindowBar } from "@/features/navigation/components/window/window-bar"
+import { AlarmDialog } from "@/features/alarms/components/dialogs/alarm-dialog"
 import { MoveSourceDialog } from "@/features/duplicates/components/dialogs/move-source-dialog"
 import { AttachDialog } from "@/features/integrations/components/attach/attach-dialog"
 import { ProjectSourcesDialog } from "@/features/projects/components/dialogs/project-sources-dialog"
@@ -68,6 +69,7 @@ export function MainLayout() {
       </main>
       <CreateTaskDialog />
       <TaskQuickPicker />
+      <AlarmDialog />
       <AttachDialog />
       <MoveSourceDialog />
       <ProjectIconDialog />

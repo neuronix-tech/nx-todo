@@ -16,6 +16,7 @@ import type { PropertyChange } from "@/features/tasks/types/property-change"
 
 import { OptionList } from "@/components/forms/option-list"
 import { CommandDialog } from "@/components/ui/command"
+import { AlarmTimeList } from "@/features/alarms/components/selectors/alarm-time-list"
 import { DueDateList } from "@/features/tasks/components/selectors/due-date-list"
 
 export function TaskQuickPicker() {
@@ -134,6 +135,9 @@ export function TaskQuickPicker() {
           selected={[]}
           onSelect={handleMerge}
         />
+      )}
+      {task && picker?.field === "alarm" && (
+        <AlarmTimeList task={task} onDone={close} />
       )}
       {task && picker?.field === "dueDate" && (
         <DueDateList

@@ -42,6 +42,7 @@ export function useTaskShortcuts() {
         setProject: () => openQuickPicker(task.id, "project"),
         setDueDate: () => openQuickPicker(task.id, "dueDate"),
         setBlockers: () => openQuickPicker(task.id, "blockers"),
+        setAlarm: () => openQuickPicker(task.id, "alarm"),
         mergeTask: () => openQuickPicker(task.id, "merge"),
         attachLink: () => openAttach(task.id),
         deleteTask: () =>

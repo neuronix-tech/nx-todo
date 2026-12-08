@@ -2,6 +2,8 @@ import { createBrowserRouter, Navigate, RouterProvider } from "react-router"
 
 import { MainLayout } from "@/app/layouts/main-layout"
 import { ErrorPage } from "@/app/pages/error-page"
+import { AlarmPanelPage } from "@/features/alarms/pages/alarm-panel-page"
+import { AlarmsPage } from "@/features/alarms/pages/alarms-page"
 import { AutomationPage } from "@/features/automations/pages/automation-page"
 import { AutomationsPage } from "@/features/automations/pages/automations-page"
 import { CapturePage } from "@/features/capture/pages/capture-page"
@@ -27,6 +29,7 @@ const TASK_LISTS = [
 
 const router = createBrowserRouter([
   { path: "/capture", element: <CapturePage /> },
+  { path: "/alarm", element: <AlarmPanelPage /> },
   {
     element: <MainLayout />,
     errorElement: <ErrorPage />,
@@ -39,6 +42,7 @@ const router = createBrowserRouter([
       })),
       { path: "/projects", element: <ProjectsPage /> },
       { path: "/views", element: <ViewsPage /> },
+      { path: "/alarms", element: <AlarmsPage /> },
       { path: "/automations", element: <AutomationsPage /> },
       { path: "/automations/:id", element: <AutomationPage /> },
       { path: "/integrations", element: <IntegrationsPage /> },

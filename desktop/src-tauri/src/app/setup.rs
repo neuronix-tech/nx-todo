@@ -4,8 +4,9 @@ use tauri::{App, AppHandle, Manager, async_runtime::block_on};
 
 use crate::{
     app::{
-        capture_panel::create_capture_panel, shortcut::register_capture_shortcut,
-        tray::create_tray, windows::show_main_window_after_restore, workers::start_workers,
+        alarm_panel::create_alarm_panel, capture_panel::create_capture_panel,
+        shortcut::register_capture_shortcut, tray::create_tray,
+        windows::show_main_window_after_restore, workers::start_workers,
     },
     core::{
         context::app_context::{AppContext, Connections},
@@ -40,6 +41,7 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(context.clone());
     create_tray(handle)?;
     create_capture_panel(handle)?;
+    create_alarm_panel(handle)?;
     if let Err(error) = register_capture_shortcut(handle, &preferences.capture_shortcut) {
         log::warn!("{error}");
     }

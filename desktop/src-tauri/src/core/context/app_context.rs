@@ -1,7 +1,10 @@
 use std::{path::PathBuf, sync::Arc};
 
 use sqlx::SqlitePool;
-use tokio::sync::{Mutex, Notify, mpsc};
+use tokio::{
+    process::Child,
+    sync::{Mutex, Notify, mpsc},
+};
 
 use crate::{
     core::{events::domain_event::DomainEvent, secrets::keychain::Keychain},
@@ -33,6 +36,10 @@ pub struct AppContext {
     pub keychain: Keychain,
     pub data_changed: Notify,
     pub outbox_changed: Notify,
+    pub alarms_changed: Notify,
+    pub alarm_rang: Notify,
+    pub alarm_sound: Mutex<()>,
+    pub alarm_preview: Mutex<Option<Child>>,
     pub sync_lock: Mutex<()>,
     pub opened_tasks: mpsc::UnboundedSender<String>,
     events: mpsc::UnboundedSender<DomainEvent>,
@@ -65,6 +72,10 @@ impl AppContext {
             keychain,
             data_changed: Notify::new(),
             outbox_changed: Notify::new(),
+            alarms_changed: Notify::new(),
+            alarm_rang: Notify::new(),
+            alarm_sound: Mutex::new(()),
+            alarm_preview: Mutex::new(None),
             sync_lock: Mutex::new(()),
             opened_tasks,
             events,

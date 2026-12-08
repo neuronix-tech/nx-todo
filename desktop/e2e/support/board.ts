@@ -1,3 +1,4 @@
+import type { Alarm, AlarmInput, AlarmSound } from "@/types/bindings/alarms"
 import type { SavedView, ViewConfig } from "@/types/bindings/views"
 import type {
   ItemAction,
@@ -19,6 +20,9 @@ interface Board {
   automation: unknown
   opened: string[]
   commands: string[]
+  alarms: Alarm[]
+  sound: AlarmSound
+  previews: { tone: string; volume: number }[]
 }
 
 interface CommandArgs {
@@ -42,7 +46,14 @@ interface CommandArgs {
   id: string
   statusId: string
   nextTaskId: string | null
-  input: NewTask
+  input: NewTask & AlarmInput
+  ids: string[]
+  alarms: Alarm[]
+  until: string
+  isOn: boolean
+  sound: AlarmSound
+  tone: string
+  volume: number
   name: string
   config: ViewConfig
   change: { field: string; value: unknown }
@@ -85,6 +96,9 @@ export function installBackend(tasks: Task[]) {
     automation: null,
     opened: [],
     commands: [],
+    alarms: JSON.parse(localStorage.getItem("alarms") ?? "[]") as Alarm[],
+    sound: { tone: "ringtone/Radar", volume: 50, startsQuietly: true },
+    previews: [],
   }
   const statuses = [
     ["todo", "To do", "slate", "open"],
@@ -238,6 +252,38 @@ export function installBackend(tasks: Task[]) {
     return task
   }
 
+  function nextRingAt(time: string, date: string | null, repeatDays: number) {
+    const [hours = 0, minutes = 0] = time.split(":").map(Number)
+    const ring = date ? new Date(`${date}T00:00:00`) : new Date()
+    ring.setHours(hours, minutes, 0, 0)
+    if (date && repeatDays === 0 && ring <= new Date()) {
+      throw {
+        code: "invalid",
+        message: "This time has already passed. Choose a later one.",
+      }
+    }
+    while (ring <= new Date()) ring.setDate(ring.getDate() + 1)
+    return ring.toISOString()
+  }
+
+  function findAlarm(id: string) {
+    const alarm = board.alarms.find((current) => current.id === id)
+    if (!alarm) throw new Error("The alarm does not exist.")
+    return alarm
+  }
+
+  function finishRing(alarm: Alarm) {
+    alarm.ringingSince = null
+    alarm.isSnoozed = false
+    if (alarm.repeatDays === 0) {
+      alarm.isOn = false
+      alarm.ringsAt = null
+    } else {
+      alarm.ringsAt = nextRingAt(alarm.time, null, alarm.repeatDays)
+    }
+    return alarm
+  }
+
   const CHECK_DELAY = 300
   let linearKey: string | null = null
   const CLOSED = ["Done", "Canceled"]
@@ -251,6 +297,69 @@ export function installBackend(tasks: Task[]) {
         rawJson: {},
       },
     list_tasks: () => board.tasks,
+    list_alarms: () => board.alarms,
+    get_alarm_sound: () => board.sound,
+    save_alarm_sound: ({ sound }) => {
+      board.sound = sound
+    },
+    list_alarm_tones: () => [
+      { id: "ringtone/Radar", name: "Radar", group: "Alarm tones" },
+      { id: "ringtone/Chimes", name: "Chimes", group: "Alarm tones" },
+      { id: "sound/Glass", name: "Glass", group: "Mac sounds" },
+    ],
+    preview_alarm_tone: ({ tone, volume }) => {
+      board.previews.push({ tone, volume })
+    },
+    save_alarm: ({ id, input }) => {
+      const ringsAt = nextRingAt(input.time, input.date, input.repeatDays)
+      const alarm: Alarm = {
+        id: id ?? `alarm-${board.alarms.length + 1}`,
+        taskId: input.taskId,
+        time: input.time,
+        date: input.repeatDays === 0 ? input.date : null,
+        repeatDays: input.repeatDays,
+        isOn: true,
+        ringsAt,
+        isSnoozed: false,
+        ringingSince: null,
+        createdAt: new Date().toISOString(),
+      }
+      board.alarms = [
+        ...board.alarms.filter((current) => current.id !== alarm.id),
+        alarm,
+      ]
+      return alarm
+    },
+    set_alarm_on: ({ id, isOn }) => {
+      const alarm = findAlarm(id)
+      alarm.isOn = isOn
+      alarm.isSnoozed = false
+      alarm.ringingSince = null
+      alarm.ringsAt = isOn
+        ? nextRingAt(alarm.time, null, alarm.repeatDays)
+        : null
+      return alarm
+    },
+    snooze_alarm: ({ id, until }) => {
+      const alarm = findAlarm(id)
+      alarm.isOn = true
+      alarm.isSnoozed = true
+      alarm.ringingSince = null
+      alarm.ringsAt = until
+      return alarm
+    },
+    stop_alarm: ({ id }) => finishRing(findAlarm(id)),
+    delete_alarms: ({ ids }) => {
+      const deletedAlarms = board.alarms.filter(({ id }) => ids.includes(id))
+      board.alarms = board.alarms.filter(({ id }) => !ids.includes(id))
+      return deletedAlarms
+    },
+    restore_alarms: ({ alarms }) => {
+      board.alarms = [...board.alarms, ...alarms]
+    },
+    open_alarm_task: ({ taskId }) => {
+      board.opened.push(taskId)
+    },
     get_task_text: ({ id }) => readText(id),
     list_statuses: () => statuses,
     list_projects: () => projects,
@@ -618,6 +727,10 @@ export function installBackend(tasks: Task[]) {
     board,
     __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: () => undefined },
     __TAURI_INTERNALS__: {
+      metadata: {
+        currentWindow: { label: "main" },
+        currentWebview: { windowLabel: "main", label: "main" },
+      },
       transformCallback: (callback: EventCallback) =>
         callbacks.push(callback) - 1,
       invoke: async (command: string, args: CommandArgs) => {

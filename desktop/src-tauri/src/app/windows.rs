@@ -1,10 +1,14 @@
 use dispatch2::DispatchQueue;
 use tauri::{AppHandle, Manager};
 
-use crate::core::errors::app_error::{AppError, AppResult};
+use crate::{
+    app::alarm_panel::keep_alarm_panel_in_front,
+    core::errors::app_error::{AppError, AppResult},
+};
 
 pub const MAIN_WINDOW: &str = "main";
 pub const CAPTURE_WINDOW: &str = "capture";
+pub const ALARM_WINDOW: &str = "alarm";
 
 pub fn show_main_window(app: &AppHandle) -> AppResult<()> {
     let window = app
@@ -22,5 +26,6 @@ pub fn show_main_window_after_restore(app: &AppHandle) {
         if let Err(error) = show_main_window(&app) {
             log::error!("{error}");
         }
+        keep_alarm_panel_in_front(&app);
     });
 }

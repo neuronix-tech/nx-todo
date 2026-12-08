@@ -1,3 +1,5 @@
+import { useAlarmActions } from "@/features/alarms/hooks/use-alarm-actions"
+import { useAlarms } from "@/features/alarms/queries/use-alarms"
 import { useIsIntegrationEnabled } from "@/features/integrations/hooks/use-is-integration-enabled"
 import { useLinearTeams } from "@/features/integrations/queries/use-linear-teams"
 import { useWorktreeRepositories } from "@/features/integrations/queries/use-worktree-repositories"
@@ -20,6 +22,8 @@ import type { Task } from "@/types/bindings/tasks"
 import { successToast } from "@/components/feedback/form-toast"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
 import {
+  IconAlarmOff,
+  IconAlarmPlus,
   IconAntennaBars5,
   IconArrowMerge,
   IconCalendar,
@@ -86,6 +90,13 @@ const FIELDS: FieldTransaction[] = [
     icon: IconLock,
   },
   {
+    code: "AL01",
+    title: "Set an alarm",
+    field: "alarm",
+    shortcut: "setAlarm",
+    icon: IconAlarmPlus,
+  },
+  {
     code: "TA14",
     title: "Merge with another task",
     field: "merge",
@@ -115,6 +126,13 @@ export function useTaskTransactions(): TaskTransaction[] {
     { onSuccess: () => successToast("Worktree created.") }
   )
   const { mutate: openAll } = useDesktopMutation(openTaskResources)
+  const { data: alarms = [] } = useAlarms()
+  const { remove: removeAlarms } = useAlarmActions()
+
+  function deleteAlarms(task: Task) {
+    const ofTask = alarms.filter(({ taskId }) => taskId === task.id)
+    if (ofTask.length > 0) removeAlarms(ofTask)
+  }
 
   const creations: TaskTransaction[] = [
     ...(teams.length > 0
@@ -169,7 +187,7 @@ export function useTaskTransactions(): TaskTransaction[] {
     ...FIELDS.map(({ code, title, field, shortcut, icon: FieldIcon }) => ({
       code,
       title,
-      area: "Tasks",
+      area: code.startsWith("AL") ? "Alarms" : "Tasks",
       icon: <FieldIcon />,
       shortcut,
       runOn: (task: { id: string }) => openQuickPicker(task.id, field),
@@ -201,6 +219,14 @@ export function useTaskTransactions(): TaskTransaction[] {
       icon: <IconExternalLink />,
       shortcut: "openLinks",
       runOn: (task) => openAll(task.id),
+    },
+    {
+      code: "AL02",
+      title: "Delete its alarms",
+      area: "Alarms",
+      keywords: "remove clear alarms reminders",
+      icon: <IconAlarmOff />,
+      runOn: deleteAlarms,
     },
     {
       code: "TA13",
