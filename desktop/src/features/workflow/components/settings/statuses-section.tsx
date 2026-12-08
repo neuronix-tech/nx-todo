@@ -31,7 +31,6 @@ export function StatusesSection() {
   return (
     <PageSection
       title="Statuses"
-      description="Each status is a column of your board. Drag them to change the order."
       actions={
         <Button variant="outline" size="sm" onClick={openCreate}>
           <IconPlus />

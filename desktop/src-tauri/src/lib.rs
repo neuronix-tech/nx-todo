@@ -10,11 +10,11 @@ use crate::{
     app::{
         capture_panel::hide_capture_panel,
         setup::setup,
-        windows::{CAPTURE_WINDOW, MAIN_WINDOW, show_main_window},
+        windows::{ALARM_WINDOW, CAPTURE_WINDOW, MAIN_WINDOW, show_main_window},
     },
     core::context::app_context::SharedContext,
     features::{
-        automations, backups, capture, duplicates, images,
+        alarms, automations, backups, capture, duplicates, images,
         images::services::serve_image::serve_image, integrations, notifications, preferences,
         projects, resources, tags, tasks, updates, views, workflow,
     },
@@ -39,7 +39,7 @@ pub fn run() {
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(StateFlags::all() - StateFlags::VISIBLE)
-                .with_denylist(&[CAPTURE_WINDOW])
+                .with_denylist(&[CAPTURE_WINDOW, ALARM_WINDOW])
                 .build(),
         )
         .register_asynchronous_uri_scheme_protocol("nx-image", |app, request, responder| {
@@ -49,6 +49,20 @@ pub fn run() {
             });
         })
         .invoke_handler(tauri::generate_handler![
+            alarms::commands::close_alarm_panel,
+            alarms::commands::delete_alarms,
+            alarms::commands::get_alarm_sound,
+            alarms::commands::list_alarm_tones,
+            alarms::commands::preview_alarm_tone,
+            alarms::commands::save_alarm_sound,
+            alarms::commands::stop_alarm_preview,
+            alarms::commands::list_alarms,
+            alarms::commands::open_alarm_task,
+            alarms::commands::restore_alarms,
+            alarms::commands::save_alarm,
+            alarms::commands::set_alarm_on,
+            alarms::commands::snooze_alarm,
+            alarms::commands::stop_alarm,
             automations::commands::delete_automation,
             automations::commands::list_automation_runs,
             automations::commands::list_automations,

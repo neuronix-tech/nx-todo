@@ -1,3 +1,4 @@
+pub mod alarm_panel;
 pub mod capture_panel;
 pub mod setup;
 pub mod shortcut;

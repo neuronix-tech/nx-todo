@@ -42,6 +42,21 @@
         "skipTaskbar": true,
         "visibleOnAllWorkspaces": true,
         "shadow": false
+      },
+      {
+        "label": "alarm",
+        "url": "/alarm",
+        "title": "Alarm",
+        "width": 480,
+        "height": 420,
+        "visible": false,
+        "decorations": false,
+        "transparent": true,
+        "resizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visibleOnAllWorkspaces": true,
+        "shadow": false
       }
     ],
     "macOSPrivateApi": true,

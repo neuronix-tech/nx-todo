@@ -1,3 +1,4 @@
+pub mod alarms;
 pub mod automations;
 pub mod backups;
 pub mod capture;

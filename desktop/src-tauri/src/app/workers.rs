@@ -4,9 +4,10 @@ use tauri::{AppHandle, Emitter, async_runtime::spawn};
 use tokio::sync::mpsc::UnboundedReceiver;
 
 use crate::{
-    app::windows::show_main_window,
+    app::{alarm_panel::show_alarm_panel, windows::show_main_window},
     core::context::app_context::{ContextReceivers, SharedContext},
     features::{
+        alarms::workers::alarm_worker::run_alarm_worker,
         automations::workers::automation_worker::run_automation_worker,
         backups::workers::backup_worker::run_backup_worker,
         integrations::workers::{outbox_worker::run_outbox_worker, sync_worker::run_sync_worker},
@@ -22,6 +23,8 @@ pub fn start_workers(app: &AppHandle, context: &SharedContext, receivers: Contex
     spawn(run_sync_worker(context.clone(), receivers.sync_requests));
     spawn(run_outbox_worker(context.clone()));
     spawn(run_backup_worker(context.clone()));
+    spawn(run_alarm_worker(context.clone()));
+    spawn(show_ringing_alarms(app.clone(), context.clone()));
     spawn(forward_data_changes(app.clone(), context.clone()));
     spawn(show_opened_tasks(app.clone(), receivers.opened_tasks));
 }
@@ -42,6 +45,15 @@ async fn show_opened_tasks(app: AppHandle, mut opened_tasks: UnboundedReceiver<S
             log::error!("{error}");
         }
         if let Err(error) = app.emit(OPEN_TASK_EVENT, task_id) {
+            log::error!("{error}");
+        }
+    }
+}
+
+async fn show_ringing_alarms(app: AppHandle, context: SharedContext) {
+    loop {
+        context.alarm_rang.notified().await;
+        if let Err(error) = show_alarm_panel(&app) {
             log::error!("{error}");
         }
     }

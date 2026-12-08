@@ -1,7 +1,7 @@
 # Tasks
 
 A task has a title and, optionally, a description, notes, a status, a priority, a project, tags, a due
-date, subtasks, links and other tasks that block it. Its code is `NX-` and a number that
+date, subtasks, alarms, links and other tasks that block it. Its code is `NX-` and a number that
 is never reused.
 
 ## Layouts
@@ -21,7 +21,7 @@ selected in the filter.
 ## Task page
 
 Clicking a task, or `Enter`, opens its page over the board: title, description, subtasks,
-links, notes and activity, with its properties on the right. Every task shortcut works there.
+alarms, links, notes and activity, with its properties on the right. Every task shortcut works there.
 `⌘↑` and `⌘↓` go to the previous and next task. `Esc` leaves the text, then the page.
 
 The description of an imported task follows its issue or pull request until it is edited

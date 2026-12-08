@@ -1,6 +1,7 @@
 import { memo } from "react"
 
 import { useProjects } from "@/features/projects/queries/use-projects"
+import { useTaskAlarms } from "@/features/alarms/hooks/use-task-alarms"
 import { useTags } from "@/features/tags/queries/use-tags"
 import { taskCode } from "@/features/tasks/utils/task-code"
 import { cn } from "@/lib/utils"
@@ -10,6 +11,7 @@ import { TruncatedText } from "@/components/data-display/truncated-text"
 import { ResourceChip } from "@/features/resources/components/badges/resource-chip"
 import { ProjectIcon } from "@/features/projects/components/badges/project-icon"
 import { TagBadge } from "@/features/tags/components/badges/tag-badge"
+import { AlarmBadge } from "@/features/alarms/components/badges/alarm-badge"
 import { BlockedBadge } from "@/features/tasks/components/badges/blocked-badge"
 import { DueDateBadge } from "@/features/tasks/components/badges/due-date-badge"
 import { PriorityIcon } from "@/features/tasks/components/badges/priority-icon"
@@ -35,6 +37,7 @@ export const TaskCard = memo(function TaskCard({
   const project = projects.find((current) => current.id === task.projectId)
   const taskTags = tags.filter((tag) => task.tagIds.includes(tag.id))
   const hiddenResources = task.resources.length - VISIBLE_RESOURCES
+  const hasAlarm = useTaskAlarms(task.id).some((alarm) => alarm.isOn)
 
   return (
     <article
@@ -88,8 +91,9 @@ export const TaskCard = memo(function TaskCard({
       )}
       {(task.dueDate ||
         task.subtasks.length > 0 ||
-        task.blockerIds.length > 0) && (
-        <div className="flex items-center gap-3">
+        task.blockerIds.length > 0 ||
+        hasAlarm) && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {task.blockerIds.length > 0 && <BlockedBadge task={task} />}
           {task.dueDate && (
             <DueDateBadge dueDate={task.dueDate} isDone={isDone} />
@@ -97,6 +101,7 @@ export const TaskCard = memo(function TaskCard({
           {task.subtasks.length > 0 && (
             <SubtaskProgress subtasks={task.subtasks} />
           )}
+          <AlarmBadge taskId={task.id} />
         </div>
       )}
     </article>

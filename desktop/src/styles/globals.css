@@ -157,7 +157,9 @@ div[data-slot="toast-viewport"] {
 }
 
 html[data-window="capture"],
-html[data-window="capture"] body {
+html[data-window="capture"] body,
+html[data-window="alarm"],
+html[data-window="alarm"] body {
   background: transparent;
 }
 
