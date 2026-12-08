@@ -60,6 +60,7 @@ case "$1 $2" in
   "repo list") cat repos.json ;;
   "linear list-issues") cat issues.json ;;
   "linear team") cat states.json ;;
+  "linear project") echo '{"ok":true,"result":{"projects":[]}}' ;;
   "linear issue") cat issue.json ;;
   "linear create") cat created.json ;;
   "api graphql")
@@ -104,7 +105,7 @@ impl Workspace {
         );
         workspace.reply(
             "states.json",
-            &json!({ "states": [
+            &json!({ "teams": [], "states": [
                 { "id": "1", "name": "Todo", "type": "unstarted", "position": 1 },
                 { "id": "2", "name": "In Progress", "type": "started", "position": 2 },
                 { "id": "3", "name": "Done", "type": "completed", "position": 3 },

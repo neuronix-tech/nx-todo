@@ -1,6 +1,9 @@
 import type { KeyboardEvent } from "react"
 
-import { chooseGroup } from "@/features/integrations/services/choose-group"
+import { useSourceIcons } from "@/features/integrations/queries/use-source-icons"
+import { chooseGroups } from "@/features/integrations/services/choose-groups"
+import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integration-details"
+import { countOf } from "@/lib/format/count-of"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import type {
   IntegrationOverview,
@@ -9,6 +12,7 @@ import type {
 } from "@/types/bindings/integrations"
 
 import { successToast } from "@/components/feedback/form-toast"
+import { ChoiceRow } from "@/features/integrations/components/review/choice-row"
 import { GroupChoice } from "@/features/integrations/components/review/group-choice"
 
 const MOVES: Record<string, number> = { ArrowUp: -1, ArrowDown: 1 }
@@ -27,15 +31,30 @@ export function GroupChoices({
   onChange,
 }: GroupChoicesProps) {
   const { provider, chosenGroups } = integration
+  const { groupsLabel } = INTEGRATION_DETAILS[provider]
+  const { data: icons = [] } = useSourceIcons(provider)
+  const chosenCount = news.groups.filter(({ id }) =>
+    chosenGroups.includes(id)
+  ).length
+  const isAllChosen = news.groups.every(({ id }) => chosenGroups.includes(id))
   const { mutate: choose } = useDesktopMutation(
-    ({ group, isChosen }: { group: ItemGroup; isChosen: boolean }) =>
-      chooseGroup(provider, group.id, isChosen),
+    ({ groups, isChosen }: { groups: ItemGroup[]; isChosen: boolean }) =>
+      chooseGroups(
+        provider,
+        groups.map(({ source }) => source),
+        isChosen
+      ),
     {
-      onSuccess: (_, { group, isChosen }) => {
-        if (isChosen || !news.here.includes(group.id)) return
+      onSuccess: (_, { groups, isChosen }) => {
+        const stopped = groups.filter(({ id }) => news.here.includes(id))
+        if (isChosen || stopped.length === 0) return
+        const names =
+          stopped.length === 1
+            ? stopped[0]?.name
+            : countOf(stopped.length, groupsLabel)
         successToast(
-          `nx-todo stops adding new items from ${group.name}.`,
-          "Its tasks stay and keep updating. To delete them here, use “Delete imported tasks”."
+          `nx-todo stops adding new items from ${names}.`,
+          "Their tasks stay and keep updating. To delete them here, use “Delete imported tasks”."
         )
       },
     }
@@ -52,6 +71,13 @@ export function GroupChoices({
     boxes[current + move]?.focus()
   }
 
+  function handleChooseAll(isChosen: boolean) {
+    const groups = news.groups.filter(
+      ({ id }) => chosenGroups.includes(id) !== isChosen
+    )
+    if (groups.length > 0) choose({ groups, isChosen })
+  }
+
   function handleLeaveOut(id: string, isLeftOut: boolean) {
     const next = new Set(leftOut)
     if (isLeftOut) next.add(id)
@@ -65,14 +91,27 @@ export function GroupChoices({
       onKeyDown={handleKeyDown}
       className="max-h-112 overflow-y-auto border-t py-1"
     >
+      <li className="mb-1 border-b pb-1">
+        <ChoiceRow
+          label={`Choose all ${groupsLabel}`}
+          isChosen={isAllChosen}
+          onChange={handleChooseAll}
+        >
+          <span className="font-medium">All {groupsLabel}</span>
+          <span className="text-muted-foreground">
+            {chosenCount} of {news.groups.length} chosen
+          </span>
+        </ChoiceRow>
+      </li>
       {news.groups.map((group) => (
         <GroupChoice
           key={group.id}
           group={group}
+          icon={icons.find(({ externalId }) => externalId === group.id)?.icon}
           items={news.items.filter((item) => item.group === group.id)}
           isChosen={chosenGroups.includes(group.id)}
           leftOut={leftOut}
-          onChoose={(isChosen) => choose({ group, isChosen })}
+          onChoose={(isChosen) => choose({ groups: [group], isChosen })}
           onLeaveOut={handleLeaveOut}
         />
       ))}

@@ -30,7 +30,8 @@ primary. Without a primary source the project keeps its name and icon.
 
 An icon can be changed from the Projects page or with `PR02`: a symbol, an emoji, one or two
 letters, or an image. Images are kept on the Mac, so they show without internet. Only images that
-Orca has itself or that are on GitHub are copied.
+Orca has itself, that are on GitHub, or that are a website's icon from Google's favicon service, as
+Orca uses, are copied.
 
 ## Deleting
 

@@ -15,6 +15,7 @@ pub mod linear_team;
 pub mod new_items;
 pub mod provider;
 pub mod removal;
+pub mod source_icon;
 pub mod status_mapping;
 pub mod sync_settings;
 pub mod worktree_repository;
