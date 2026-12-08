@@ -1,4 +1,4 @@
-import type { ReactElement } from "react"
+import type { ReactElement, ReactNode } from "react"
 
 import { Kbd } from "@/components/ui/kbd"
 import {
@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/tooltip"
 
 interface HintProps {
-  label: string
+  label: ReactNode
   shortcut?: string
   children: ReactElement<Record<string, unknown>>
 }

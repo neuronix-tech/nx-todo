@@ -8,6 +8,7 @@ pub enum ActionInput {
     Choice,
     Text,
     Date,
+    Time,
     Nothing,
 }
 

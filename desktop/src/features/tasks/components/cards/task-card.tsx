@@ -3,11 +3,13 @@ import { memo } from "react"
 import { useProjects } from "@/features/projects/queries/use-projects"
 import { useTaskAlarms } from "@/features/alarms/hooks/use-task-alarms"
 import { useTags } from "@/features/tags/queries/use-tags"
+import { appResources } from "@/features/resources/utils/app-resources"
 import { taskCode } from "@/features/tasks/utils/task-code"
 import { cn } from "@/lib/utils"
 import type { Task } from "@/types/bindings/tasks"
 
 import { TruncatedText } from "@/components/data-display/truncated-text"
+import { ScheduledBadge } from "@/features/integrations/components/badges/scheduled-badge"
 import { ResourceChip } from "@/features/resources/components/badges/resource-chip"
 import { ProjectIcon } from "@/features/projects/components/badges/project-icon"
 import { TagBadge } from "@/features/tags/components/badges/tag-badge"
@@ -36,7 +38,9 @@ export const TaskCard = memo(function TaskCard({
   const { data: projects = [] } = useProjects()
   const project = projects.find((current) => current.id === task.projectId)
   const taskTags = tags.filter((tag) => task.tagIds.includes(tag.id))
-  const hiddenResources = task.resources.length - VISIBLE_RESOURCES
+  const apps = appResources(task.resources)
+  const hiddenResources = apps.length - VISIBLE_RESOURCES
+  const isScheduled = apps.length < task.resources.length
   const hasAlarm = useTaskAlarms(task.id).some((alarm) => alarm.isOn)
 
   return (
@@ -73,9 +77,9 @@ export const TaskCard = memo(function TaskCard({
           ))}
         </div>
       )}
-      {task.resources.length > 0 && (
+      {apps.length > 0 && (
         <div className="flex flex-wrap items-center gap-1">
-          {task.resources.slice(0, VISIBLE_RESOURCES).map((resource) => (
+          {apps.slice(0, VISIBLE_RESOURCES).map((resource) => (
             <ResourceChip
               key={resource.id}
               resource={resource}
@@ -90,6 +94,7 @@ export const TaskCard = memo(function TaskCard({
         </div>
       )}
       {(task.dueDate ||
+        isScheduled ||
         task.subtasks.length > 0 ||
         task.blockerIds.length > 0 ||
         hasAlarm) && (
@@ -98,6 +103,7 @@ export const TaskCard = memo(function TaskCard({
           {task.dueDate && (
             <DueDateBadge dueDate={task.dueDate} isDone={isDone} />
           )}
+          <ScheduledBadge task={task} />
           {task.subtasks.length > 0 && (
             <SubtaskProgress subtasks={task.subtasks} />
           )}

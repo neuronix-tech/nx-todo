@@ -2,15 +2,17 @@ use crate::features::integrations::{
     models::integration::Integration,
     providers::{
         github::github_integration::GithubIntegration,
+        google_calendar::google_calendar_integration::GoogleCalendarIntegration,
         linear::linear_integration::LinearIntegration, link::link_integration::LinkIntegration,
         orca::orca_integration::OrcaIntegration,
     },
 };
 
-static INTEGRATIONS: [&dyn Integration; 4] = [
+static INTEGRATIONS: [&dyn Integration; 5] = [
     &OrcaIntegration,
     &LinearIntegration,
     &GithubIntegration,
+    &GoogleCalendarIntegration,
     &LinkIntegration,
 ];
 

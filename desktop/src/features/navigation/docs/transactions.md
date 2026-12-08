@@ -3,14 +3,14 @@
 `⌘K` finds anything and does anything. Every action has a code: two letters for its area and
 two digits. `00` is the page of the area and `01` creates.
 
-| Area                         | Codes                                         |
-| ---------------------------- | --------------------------------------------- |
-| Tasks                        | `TA`                                          |
-| Projects, views, automations | `PR`, `VI`, `AU`                              |
-| Alarms                       | `AL`                                          |
-| Integrations, settings       | `IN`, `SE`                                    |
-| The sidebar                  | `SB`                                          |
-| Items of an application      | Declared by its integration: `LI`, `OR`, `GH` |
+| Area                         | Codes                                               |
+| ---------------------------- | --------------------------------------------------- |
+| Tasks                        | `TA`                                                |
+| Projects, views, automations | `PR`, `VI`, `AU`                                    |
+| Alarms                       | `AL`                                                |
+| Integrations, settings       | `IN`, `SE`                                          |
+| The sidebar                  | `SB`                                                |
+| Items of an application      | Declared by its integration: `LI`, `OR`, `GH`, `GC` |
 
 - The task that is open, or the one under the pointer, comes first with its actions.
 - Typing a result applies it to that task: "urgent", "waiting", "due tomorrow".

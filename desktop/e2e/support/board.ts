@@ -152,9 +152,16 @@ export function installBackend(tasks: Task[]) {
     newProject("client", "Client"),
     newProject("internal", "Internal"),
   ]
-  const integrations = ["orca", "linear", "github", "link"].map((provider) => ({
+  const integrations = [
+    "orca",
+    "linear",
+    "github",
+    "google-calendar",
+    "link",
+  ].map((provider) => ({
     provider,
-    isEnabled: provider !== "github",
+    kinds: [provider === "google-calendar" ? "property" : "items"],
+    isEnabled: !["github", "google-calendar"].includes(provider),
     isBuiltIn: provider === "link",
     newItems: 0,
     chosenGroups: new Array<string>(),
@@ -234,6 +241,7 @@ export function installBackend(tasks: Task[]) {
     priority: null,
     dueDate: null,
     labels: [],
+    timeRange: null,
   }
 
   function readText(id: string) {
@@ -572,6 +580,7 @@ export function installBackend(tasks: Task[]) {
         uri: "https://linear.app",
         externalStatus: "Todo",
         metadata: { ...emptyMetadata, statusLabel: "Todo" },
+        isProperty: false,
       })
     },
     save_automation: ({ input }) => {

@@ -10,6 +10,7 @@ use crate::{
     features::integrations::{
         models::{
             available_item::AvailableItem,
+            busy_time::BusyTime,
             integration::Integration,
             integration_overview::IntegrationOverview,
             item_action::ItemAction,
@@ -22,7 +23,13 @@ use crate::{
             sync_settings::SyncSettings,
             worktree_repository::WorktreeRepository,
         },
-        providers::linear::api_key,
+        providers::{
+            google_calendar::{
+                busy_times::list_busy_times, calendar_account::read_calendar_name,
+                sign_in::cancel_sign_in,
+            },
+            linear::api_key,
+        },
         repository::{
             chosen_items::forget_waiting,
             integrations::{read_integration, save_integration},
@@ -57,6 +64,7 @@ pub async fn list_integrations(
         let row = read_integration(&context.db, *integration).await?;
         overviews.push(IntegrationOverview {
             provider: integration.provider(),
+            kinds: integration.kinds(),
             is_enabled: row.is_enabled,
             is_built_in: integration.is_built_in(),
             new_items: row.waiting_items.map_or(0, |items| items.0.len()),
@@ -79,6 +87,8 @@ pub async fn set_integration_enabled(
     let integration = require_integration(provider)?;
     if is_enabled {
         integration.check_connection(&context).await?;
+    } else {
+        integration.disconnect(&context).await?;
     }
     let row = read_integration(&context.db, integration).await?;
     save_integration(&context.db, provider, is_enabled, &row.settings).await?;
@@ -310,6 +320,36 @@ pub async fn rename_external_status(
         .await?;
     context.notify_data_changed();
     Ok(())
+}
+
+#[tauri::command]
+pub async fn create_task_event(
+    context: State<'_, SharedContext>,
+    task_id: String,
+    interval: String,
+) -> AppResult<()> {
+    services::create_event::create_event(&context, &task_id, &interval, &Actor::User).await
+}
+
+#[tauri::command]
+pub async fn list_calendar_busy_times(
+    context: State<'_, SharedContext>,
+    from: String,
+    to: String,
+) -> AppResult<Vec<BusyTime>> {
+    list_busy_times(&context, &from, &to).await
+}
+
+#[tauri::command]
+pub async fn read_google_calendar_name(
+    context: State<'_, SharedContext>,
+) -> AppResult<Option<String>> {
+    read_calendar_name(&context).await
+}
+
+#[tauri::command]
+pub fn cancel_google_sign_in() {
+    cancel_sign_in();
 }
 
 fn require_integration(provider: Provider) -> AppResult<&'static dyn Integration> {

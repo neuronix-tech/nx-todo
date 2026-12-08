@@ -5,7 +5,9 @@ use crate::{
         context::app_context::SharedContext, errors::app_error::AppResult, events::actor::Actor,
     },
     features::{
-        integrations::repository::ignored_items::ignore_item,
+        integrations::{
+            repository::ignored_items::ignore_item, services::is_property::is_property,
+        },
         resources::{repository, services},
         tasks::repository::read_tasks::get_task,
     },
@@ -59,7 +61,11 @@ pub async fn open_task_resources(
     task_id: String,
 ) -> AppResult<()> {
     let task = get_task(&context.db, &task_id).await?;
-    for resource in &task.resources {
+    for resource in task
+        .resources
+        .iter()
+        .filter(|resource| !is_property(resource))
+    {
         services::open_resource::open_resource(&context, resource).await?;
     }
     Ok(())

@@ -21,7 +21,8 @@ selected in the filter.
 ## Task page
 
 Clicking a task, or `Enter`, opens its page over the board: title, description, subtasks,
-alarms, links, notes and activity, with its properties on the right. Every task shortcut works there.
+alarms, its apps, notes and activity, with its properties on the right. With Google Calendar
+connected, the properties include "Scheduled", its time in the calendar (`⇧C`). Every task shortcut works there.
 `⌘↑` and `⌘↓` go to the previous and next task. `Esc` leaves the text, then the page.
 
 The description of an imported task follows its issue or pull request until it is edited
@@ -75,6 +76,8 @@ and missing here. The warning lists each item and what happens to it:
 - A worktree is deleted in Orca, and its branch stays.
 - A Linear issue is deleted, with a Linear API key. Linear keeps it for 30 days.
 - A pull request you opened is closed.
+- An event still to come is deleted from Google Calendar. Past events and events someone else
+  organizes stay.
 - A link, an item that is already closed or one of a disconnected application only loses its link.
 
 The button says "Delete all" when items are deleted too. Each item that can be closed also has its

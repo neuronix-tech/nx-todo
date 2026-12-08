@@ -2,6 +2,7 @@ import type { ComponentType } from "react"
 
 import type { Tone } from "@/lib/colors/tones"
 
+import { GoogleCalendarIcon } from "@/features/integrations/components/icons/google-calendar-icon"
 import { LinearIcon } from "@/features/integrations/components/icons/linear-icon"
 import { OrcaIcon } from "@/features/integrations/components/icons/orca-icon"
 import {
@@ -17,7 +18,6 @@ import {
   IconBrandTelegram,
   IconBrandTrello,
   IconBrandWhatsapp,
-  IconCalendar,
   IconFile,
   IconFileText,
   IconFolder,
@@ -66,7 +66,7 @@ const PROVIDERS: Record<string, ResourceProvider> = {
   },
   "google-calendar": {
     label: "Google Calendar",
-    icon: IconCalendar,
+    icon: GoogleCalendarIcon,
     tone: "blue",
   },
   "google-meet": { label: "Google Meet", icon: IconVideo, tone: "emerald" },

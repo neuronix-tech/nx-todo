@@ -21,7 +21,7 @@ export function useRunItemAction(resourceId: string) {
     onMutate: async ({ action, value }) => {
       await queryClient.cancelQueries({ queryKey })
       const previous = queryClient.getQueryData<ItemDetails>(queryKey)
-      if (action.input === "choice" || action.input === "date") {
+      if (action.input !== "text" && action.input !== "nothing") {
         queryClient.setQueryData<ItemDetails>(
           queryKey,
           (details) =>

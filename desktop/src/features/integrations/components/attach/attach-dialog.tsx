@@ -6,6 +6,7 @@ import type {
   AppChoice,
   AttachedApp,
 } from "@/features/integrations/types/app-choice"
+import { appResources } from "@/features/resources/utils/app-resources"
 import { useDetachResource } from "@/features/resources/hooks/use-detach-resource"
 import { useTask } from "@/features/tasks/hooks/use-task"
 import { useLastPresent } from "@/hooks/dom/use-last-present"
@@ -47,7 +48,7 @@ export function AttachDialog() {
       {task && (
         <AttachSteps
           key={opening}
-          attached={task.resources}
+          attached={appResources(task.resources)}
           onChoose={handleChoose}
           onRemove={handleRemove}
           onConnect={handleConnect}

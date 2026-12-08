@@ -20,6 +20,7 @@ objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std"
 objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSString"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
+sha2 = "0.11.3"
 sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "sqlite", "macros", "migrate", "derive", "json"] }
 tauri = { version = "2.13.0", features = ["tray-icon", "image-png", "macos-private-api"] }
 tauri-nspanel = "2.1.1"
@@ -30,10 +31,10 @@ tauri-plugin-single-instance = "2.5.5"
 tauri-plugin-updater = "2"
 tauri-plugin-window-state = "2.5.1"
 thiserror = "2.0.21"
-tokio = { version = "1.54.1", features = ["rt", "time", "process", "sync", "macros", "io-util"] }
+tokio = { version = "1.54.1", features = ["rt", "time", "process", "sync", "macros", "io-util", "net"] }
 ts-rs = "12.0.1"
 url = "2.5.9"
-uuid = { version = "1.29.3", features = ["v7"] }
+uuid = { version = "1.29.3", features = ["v4", "v7"] }
 
 [build-dependencies]
 tauri-build = { version = "2.8.0", features = [] }

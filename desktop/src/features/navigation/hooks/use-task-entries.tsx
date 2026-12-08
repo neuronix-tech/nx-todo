@@ -6,6 +6,7 @@ import { useTaskTransactions } from "@/features/navigation/hooks/use-task-transa
 import { useTaskValues } from "@/features/navigation/hooks/use-task-values"
 import type { PaletteEntry } from "@/features/navigation/types/palette-entry"
 import type { PaletteScope } from "@/features/navigation/types/palette-scope"
+import { askTaskScope } from "@/features/navigation/utils/ask-task-scope"
 import { useOpenResource } from "@/features/resources/queries/use-open-resource"
 import { useOpenedTask } from "@/features/tasks/hooks/use-opened-task"
 import { taskCode } from "@/features/tasks/utils/task-code"
@@ -47,15 +48,11 @@ export function useTaskEntries({
         title: transaction.title,
         code: transaction.code,
         shortcut: transaction.shortcut,
-        select: () =>
-          transaction.ask
-            ? onEnter({
-                kind: "ask",
-                title: transaction.title,
-                question: transaction.ask,
-                answer: (value) => transaction.runOn(task, value),
-              })
-            : onRun(() => transaction.runOn(task, "")),
+        select: () => {
+          const ask = askTaskScope(transaction, task)
+          if (ask) onEnter(ask)
+          else onRun(() => transaction.runOn(task, ""))
+        },
       })),
     ...task.resources.flatMap((resource) => {
       const icon = <ResourceIcon provider={resource.provider} />
@@ -70,15 +67,19 @@ export function useTaskEntries({
           title: `Open ${resource.title}`,
           select: () => onRun(() => openResource(resource.id)),
         },
-        {
-          id: `move ${resource.id}`,
-          group,
-          icon,
-          title: `Move “${resource.title}” to another task`,
-          keywords: "split separate source duplicate",
-          code: "TA15",
-          select: () => onRun(() => openMove(resource)),
-        },
+        ...(resource.isProperty
+          ? []
+          : [
+              {
+                id: `move ${resource.id}`,
+                group,
+                icon,
+                title: `Move “${resource.title}” to another task`,
+                keywords: "split separate source duplicate",
+                code: "TA15",
+                select: () => onRun(() => openMove(resource)),
+              },
+            ]),
         ...itemActions.map(({ provider, action }) => ({
           id: `item ${resource.id} ${action.key}`,
           group,

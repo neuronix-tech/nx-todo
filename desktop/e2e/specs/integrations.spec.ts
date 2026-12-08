@@ -112,3 +112,29 @@ test("saves a Linear key, refuses one Linear rejects and removes it", async ({
   await app.getByRole("button", { name: "Remove key" }).click()
   await expect(save).toBeVisible()
 })
+
+test("explains each kind of app in the hint of its badge", async ({ app }) => {
+  await app.keyboard.press("Meta+5")
+  const orca = app.getByRole("article").filter({ hasText: "Orca" })
+  await orca.getByText("Items", { exact: true }).hover()
+  await expect(app.locator("[data-slot=tooltip-content]")).toContainText(
+    "Items: Things to open and work in"
+  )
+  await app.mouse.move(0, 0)
+  await expect(app.locator("[data-slot=tooltip-content]")).toHaveCount(0)
+  const calendar = app
+    .getByRole("article")
+    .filter({ hasText: "Google Calendar" })
+  await calendar.getByText("Property", { exact: true }).hover()
+  await expect(app.locator("[data-slot=tooltip-content]")).toContainText(
+    "Property: A value of the task"
+  )
+})
+
+test("shows what an app does in the hint of its name", async ({ app }) => {
+  await app.keyboard.press("Meta+5")
+  await app.getByRole("heading", { name: "Orca", exact: true }).hover()
+  await expect(app.locator("[data-slot=tooltip-content]")).toHaveText(
+    "Worktrees and their agents."
+  )
+})

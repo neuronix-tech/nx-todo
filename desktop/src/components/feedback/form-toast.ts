@@ -29,3 +29,21 @@ export function successToast(
       : undefined,
   })
 }
+
+export function waitingToast(
+  message: string,
+  description: string,
+  action: ToastActionOptions
+): string {
+  return toast.add({
+    title: message,
+    description,
+    type: "loading",
+    timeout: 0,
+    actionProps: { children: action.label, onClick: action.onClick },
+  })
+}
+
+export function closeToast(id: string) {
+  toast.close(id)
+}

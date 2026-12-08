@@ -21,7 +21,12 @@ use crate::{
                 push_pending_statuses::push_pending_statuses, registry::find_integration,
                 sync_integration::sync_integration,
             },
-            transport::{github_cli::GithubCli, linear_api::LinearApi, orca_cli::OrcaCli},
+            transport::{
+                github_cli::GithubCli,
+                google_api::{GoogleApi, GoogleClient, GoogleEndpoints},
+                linear_api::LinearApi,
+                orca_cli::OrcaCli,
+            },
         },
         tasks::{
             models::{task::Task, task_change::TaskChange},
@@ -37,6 +42,25 @@ echo "$*" >> calls.txt
 case "$1" in
   --silent)
     body=$(cat)
+    case "$body" in
+      *google.test*)
+        method=$(printf "%s" "$body" | sed -n 's/^request = "\(.*\)"$/\1/p')
+        address=$(printf "%s" "$body" | sed -n 's/^url = "\(.*\)"$/\1/p')
+        echo "google $method $address" >> calls.txt
+        case "$method $address" in
+          *google.test/token) reply=google-token ;;
+          *freeBusy) reply=google-busy ;;
+          DELETE*) reply=google-deleted ;;
+          POST*) reply=google-created ;;
+          PATCH*) reply=google-moved ;;
+          *"events?"*) reply=google-events ;;
+          *"/events/"*) reply=google-event ;;
+          *) reply=google-calendar ;;
+        esac
+        if [ -f "$reply.json" ]; then cat "$reply.json"; else printf "{}"; fi
+        printf "\nnx-todo-status:%s" "$(cat "$reply.status" 2>/dev/null || echo 200)"
+        exit 0 ;;
+    esac
     echo "linear-api $(printf "%s" "$body" | tr "\n" " ")" >> calls.txt
     case "$body" in
       *issueDelete*) cat linear-deleted.json ;;
@@ -91,6 +115,18 @@ impl Workspace {
             orca: OrcaCli::new(script.clone()),
             github: GithubCli::new(script.clone()),
             linear: LinearApi::new(script.clone()),
+            google: GoogleApi::new(
+                script.clone(),
+                GoogleEndpoints {
+                    auth: "https://google.test/auth".into(),
+                    token: "https://google.test/token".into(),
+                    api: "https://google.test".into(),
+                },
+                Some(GoogleClient {
+                    id: "client".into(),
+                    secret: "secret".into(),
+                }),
+            ),
             keychain: Keychain::new(script, "test"),
         };
         let (context, _) = AppContext::new(db, directory.path().to_owned(), connections);

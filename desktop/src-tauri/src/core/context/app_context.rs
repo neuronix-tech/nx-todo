@@ -10,7 +10,9 @@ use crate::{
     core::{events::domain_event::DomainEvent, secrets::keychain::Keychain},
     features::integrations::{
         models::provider::Provider,
-        transport::{github_cli::GithubCli, linear_api::LinearApi, orca_cli::OrcaCli},
+        transport::{
+            github_cli::GithubCli, google_api::GoogleApi, linear_api::LinearApi, orca_cli::OrcaCli,
+        },
     },
 };
 
@@ -18,6 +20,7 @@ pub struct Connections {
     pub orca: OrcaCli,
     pub github: GithubCli,
     pub linear: LinearApi,
+    pub google: GoogleApi,
     pub keychain: Keychain,
 }
 
@@ -33,6 +36,7 @@ pub struct AppContext {
     pub orca: OrcaCli,
     pub github: GithubCli,
     pub linear: LinearApi,
+    pub google: GoogleApi,
     pub keychain: Keychain,
     pub data_changed: Notify,
     pub outbox_changed: Notify,
@@ -58,6 +62,7 @@ impl AppContext {
             orca,
             github,
             linear,
+            google,
             keychain,
         } = connections;
         let (events, event_receiver) = mpsc::unbounded_channel();
@@ -69,6 +74,7 @@ impl AppContext {
             orca,
             github,
             linear,
+            google,
             keychain,
             data_changed: Notify::new(),
             outbox_changed: Notify::new(),

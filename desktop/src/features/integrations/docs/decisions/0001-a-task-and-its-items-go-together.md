@@ -24,12 +24,13 @@ applications, with the same press.
 - An item that cannot be checked blocks the deletion, so a task is never deleted on a guess.
 - The delete command checks again before it deletes, so no screen can skip the rule.
 
-| Application | Closed with                             | Blocks when                           |
-| ----------- | --------------------------------------- | ------------------------------------- |
-| Orca        | Delete worktree, which keeps its branch | It has changes that are not committed |
-| Linear      | Delete issue                            | There is no Linear API key            |
-| GitHub      | Close                                   | Someone else opened the pull request  |
-| Link        | Only the link is removed                | Never                                 |
+| Application     | Closed with                              | Blocks when                           |
+| --------------- | ---------------------------------------- | ------------------------------------- |
+| Orca            | Delete worktree, which keeps its branch  | It has changes that are not committed |
+| Linear          | Delete issue                             | There is no Linear API key            |
+| GitHub          | Close                                    | Someone else opened the pull request  |
+| Google Calendar | Delete event, for an event still to come | Someone else organizes the event      |
+| Link            | Only the link is removed                 | Never                                 |
 
 ## What nx-todo tracks
 

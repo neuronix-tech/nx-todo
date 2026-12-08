@@ -37,6 +37,7 @@ export const SHORTCUT_ACTIONS = {
   setAlarm: { label: "Alarm", group: "task", keys: "L" },
   mergeTask: { label: "Merge with another task", group: "task", keys: "M" },
   attachLink: { label: "Link to an app", group: "task", keys: "A" },
+  scheduleTask: { label: "Schedule", group: "task", keys: "Shift+C" },
   deleteTask: { label: "Delete", group: "task", keys: "Backspace" },
 } as const
 

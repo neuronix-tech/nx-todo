@@ -9,6 +9,7 @@ const OLD = new Date(Date.now() - 5 * 60_000).toISOString()
 function app(overrides: Partial<IntegrationOverview>): IntegrationOverview {
   return {
     provider: "orca",
+    kinds: ["items"],
     isEnabled: true,
     isBuiltIn: false,
     newItems: 0,

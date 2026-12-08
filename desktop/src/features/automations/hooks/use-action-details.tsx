@@ -24,7 +24,7 @@ export function useActionDetails(): StepDetail[] {
       : detail
   )
   const items = useItemActions()
-    .filter(({ action }) => action.input !== "date")
+    .filter(({ action }) => action.input !== "date" && action.input !== "time")
     .map(({ provider, action }): StepDetail => ({
       kind: itemStepKind(provider, action.key),
       label: action.label,

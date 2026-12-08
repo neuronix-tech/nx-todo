@@ -32,7 +32,9 @@ function worktree(taskId: string, agentState: string) {
       priority: null,
       dueDate: null,
       labels: [],
+      timeRange: null,
     },
+    isProperty: false,
   }
 }
 
