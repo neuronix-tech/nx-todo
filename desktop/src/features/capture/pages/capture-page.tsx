@@ -43,7 +43,9 @@ export function CapturePage() {
           key={session}
           draft={unsaved}
           onDraftChange={setUnsaved}
-          onCreated={() => {
+          onClose={() => void closeCapture()}
+          onCreated={(_taskId, keepOpen) => {
+            if (keepOpen) return
             setUnsaved({})
             void closeCapture()
           }}

@@ -26,7 +26,8 @@
         "trafficLightPosition": {
           "x": 14,
           "y": 18
-        }
+        },
+        "dragDropEnabled": false
       },
       {
         "label": "capture",
@@ -41,7 +42,8 @@
         "alwaysOnTop": true,
         "skipTaskbar": true,
         "visibleOnAllWorkspaces": true,
-        "shadow": false
+        "shadow": false,
+        "dragDropEnabled": false
       },
       {
         "label": "alarm",

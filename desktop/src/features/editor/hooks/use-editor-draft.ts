@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react"
 import type { Editor } from "@tiptap/react"
 
+import { trimEmptyEnd } from "@/features/editor/utils/trim-empty-end"
+
 const SAVE_DELAY_MS = 500
 
 interface EditorDraft {
@@ -23,14 +25,14 @@ export function useEditorDraft(editor: Editor, draft: EditorDraft) {
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined
-    loaded.current.markdown = editor.getMarkdown().trimEnd()
+    loaded.current.markdown = trimEmptyEnd(editor.getMarkdown())
 
     function save(): boolean {
       clearTimeout(timer)
       const { hasFailed } = latest.current
       if (!isEdited.current && !hasFailed) return false
       isEdited.current = false
-      const markdown = editor.getMarkdown().trimEnd()
+      const markdown = trimEmptyEnd(editor.getMarkdown())
       const isOriginal = markdown === loaded.current.markdown
       const result = isOriginal ? loaded.current.source : markdown
       if (result === saved.current && !hasFailed) return false
@@ -70,7 +72,7 @@ export function useEditorDraft(editor: Editor, draft: EditorDraft) {
     saved.current = value
     loaded.current = {
       source: value,
-      markdown: target.getMarkdown().trimEnd(),
+      markdown: trimEmptyEnd(target.getMarkdown()),
     }
   }
 

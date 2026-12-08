@@ -89,3 +89,49 @@ export function card(page: Page, title: string) {
 }
 
 export { expect }
+
+const PIXEL =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+
+async function imageTransfer(page: Page) {
+  return page.evaluateHandle((data) => {
+    const transfer = new DataTransfer()
+    const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0))
+    transfer.items.add(new File([bytes], "shot.png", { type: "image/png" }))
+    return transfer
+  }, PIXEL)
+}
+
+async function pointIn(target: Locator, edge: "top" | "bottom") {
+  const box = await target.boundingBox()
+  if (!box) throw new Error("The text is not visible.")
+  const offset = Math.min(4, box.height / 4)
+  return {
+    clientX: box.x + 20,
+    clientY: edge === "top" ? box.y + offset : box.y + box.height - offset,
+  }
+}
+
+export async function dragImageOver(
+  page: Page,
+  target: Locator,
+  edge: "top" | "bottom" = "bottom"
+) {
+  const dataTransfer = await imageTransfer(page)
+  await target.dispatchEvent("dragover", {
+    dataTransfer,
+    ...(await pointIn(target, edge)),
+  })
+}
+
+export async function dropImage(
+  page: Page,
+  target: Locator,
+  edge: "top" | "bottom" = "bottom"
+) {
+  const dataTransfer = await imageTransfer(page)
+  await target.dispatchEvent("drop", {
+    dataTransfer,
+    ...(await pointIn(target, edge)),
+  })
+}

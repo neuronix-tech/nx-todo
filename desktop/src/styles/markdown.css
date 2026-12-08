@@ -174,3 +174,11 @@
 .markdown [data-type="callout"] > * + * {
   @apply mt-2;
 }
+
+.markdown .image-drop-line {
+  @apply pointer-events-none my-1 h-0.5 rounded-full bg-primary;
+}
+
+.markdown .image-drop-target {
+  @apply rounded-sm bg-primary/10 ring-2 ring-primary/40;
+}

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { card, expect, test } from "../support/app"
+import { card, dragImageOver, dropImage, expect, test } from "../support/app"
 
 const TEXT = "First paragraph here\n\nSecond paragraph there\n\n- One\n- Two"
 
@@ -177,4 +177,29 @@ test("typing into a text that starts with an image keeps the image", async ({
   await app.keyboard.type("Hello ")
   await expect.poll(() => savedText(app)).toContain("Hello")
   expect(await savedText(app)).toContain(image)
+})
+
+test("adds an image dropped on the description of a task", async ({ app }) => {
+  await openWithText(app, "Before")
+  await dropImage(app, description(app))
+  await expect(
+    description(app).getByRole("button", { name: "shot.png" })
+  ).toBeVisible()
+  await expect
+    .poll(() => savedText(app))
+    .toBe("Before\n\n![shot.png](nx-image:dropped)")
+})
+
+test("adds an image between the paragraphs where it is dropped", async ({
+  app,
+}) => {
+  await openWithText(app, "First line\n\nSecond line")
+  const second = description(app).getByText("Second line")
+  await dragImageOver(app, second, "top")
+  await expect(description(app).locator(".image-drop-line")).toBeVisible()
+  await dropImage(app, second, "top")
+  await expect(description(app).locator(".image-drop-line")).toHaveCount(0)
+  await expect
+    .poll(() => savedText(app))
+    .toBe("First line\n\n![shot.png](nx-image:dropped)\n\nSecond line")
 })

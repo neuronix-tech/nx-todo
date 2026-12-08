@@ -1,10 +1,12 @@
 import { card, column, dragTo, expect, test } from "../support/app"
 
 test("chooses with Enter and creates with Command Enter", async ({ app }) => {
-  const title = app.getByPlaceholder("What needs to be done?")
+  const title = app.getByPlaceholder("Task title")
   await app.keyboard.press("c")
   await app.keyboard.type("Call the bank")
   await app.keyboard.press("Enter")
+  await app.keyboard.type("Before noon")
+  await app.keyboard.press("Tab")
   await app.keyboard.press("Tab")
   await app.keyboard.press("Enter")
   await app.getByRole("option", { name: "High" }).waitFor()
@@ -50,7 +52,7 @@ test("keeps shortcuts working right after closing and while a message shows", as
   await expect(card(app, "Review design")).toHaveCount(0)
   await expect(app.getByText("Task deleted.")).toBeVisible()
   await app.keyboard.press("c")
-  await expect(app.getByPlaceholder("What needs to be done?")).toBeFocused()
+  await expect(app.getByPlaceholder("Task title")).toBeFocused()
 })
 
 test("creates several tasks in a row without waiting", async ({ app }) => {

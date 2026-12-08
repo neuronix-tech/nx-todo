@@ -1,37 +1,59 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useState } from "react"
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react"
 import { Controller, useForm } from "react-hook-form"
 
+import type { MarkdownFieldHandle } from "@/features/editor/types/markdown-field-handle"
 import { useAttachChoice } from "@/features/integrations/hooks/use-attach-choice"
 import type { AppChoice } from "@/features/integrations/types/app-choice"
+import { useCreateTaskKeys } from "@/features/tasks/hooks/use-create-task-keys"
 import { newTaskSchema } from "@/features/tasks/schemas/new-task-schema"
 import { createTask } from "@/features/tasks/services/create-task"
+import { useCreateTaskStore } from "@/features/tasks/store/create-task-store"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { handleFormKeys } from "@/lib/keyboard/handle-form-keys"
+import { cn } from "@/lib/utils"
 import type { NewTask } from "@/types/bindings/tasks"
 
-import { Button } from "@/components/ui/button"
-import { Kbd } from "@/components/ui/kbd"
+import { MarkdownField } from "@/features/editor/components/markdown-field"
 import { AppPicker } from "@/features/integrations/components/selectors/app-picker"
 import { ProjectPicker } from "@/features/projects/components/selectors/project-picker"
 import { TagPicker } from "@/features/tags/components/selectors/tag-picker"
+import { CreateTaskFooter } from "@/features/tasks/components/forms/create-task-footer"
+import { CreateTaskHeader } from "@/features/tasks/components/forms/create-task-header"
 import { DueDatePicker } from "@/features/tasks/components/selectors/due-date-picker"
 import { PriorityPicker } from "@/features/tasks/components/selectors/priority-picker"
 import { StatusPicker } from "@/features/workflow/components/selectors/status-picker"
-import { IconLink } from "@tabler/icons-react"
 
 interface CreateTaskFormProps {
   draft: Partial<NewTask>
-  onCreated: (taskId: string) => void
+  canExpand?: boolean
+  onCreated: (taskId: string, keepOpen: boolean) => void
   onDraftChange: (draft: Partial<NewTask>) => void
+  onClose: () => void
   onConnect?: () => void
+}
+
+function singleLine(value: string): string {
+  return value.replace(/\s*\n+\s*/g, " ")
+}
+
+function keepsForNext(choice: AppChoice): boolean {
+  return choice.kind === "issue" || choice.kind === "worktree"
 }
 
 export function CreateTaskForm({
   draft,
+  canExpand = false,
   onCreated,
   onDraftChange,
+  onClose,
   onConnect,
 }: CreateTaskFormProps) {
   const { data: statuses = [] } = useStatuses()
@@ -49,45 +71,125 @@ export function CreateTaskForm({
       ...draft,
     },
   })
-  const { control, register, handleSubmit, formState, getValues } = form
+  const {
+    control,
+    register,
+    handleSubmit,
+    formState,
+    subscribe,
+    setValue,
+    setFocus,
+  } = form
   const [apps, setApps] = useState<AppChoice[]>([])
+  const [editorKey, setEditorKey] = useState(0)
+  const description = useRef<MarkdownFieldHandle>(null)
+  const startAnother = useRef(false)
+  const isExpanded = useCreateTaskStore(
+    (state) => state.isExpanded && canExpand
+  )
+  const toggleExpanded = useCreateTaskStore((state) => state.toggleExpanded)
   const { mutate: attach } = useAttachChoice()
   const { mutate, isPending } = useDesktopMutation(createTask, {
     onSuccess: (taskId) => {
       for (const choice of apps) attach({ taskId, choice })
-      onCreated(taskId)
+      const keepOpen =
+        startAnother.current || useCreateTaskStore.getState().createMore
+      if (keepOpen) startNext()
+      onCreated(taskId, keepOpen)
     },
   })
   const titleError = formState.errors.title?.message
 
+  useEffect(() => {
+    return subscribe({
+      formState: { values: true },
+      callback: ({ values }) => {
+        const hasText = Boolean(values.title || values.description)
+        onDraftChange(hasText ? values : {})
+      },
+    })
+  }, [subscribe, onDraftChange])
+
+  function startNext() {
+    setValue("title", "")
+    setValue("description", "")
+    setApps((current) => current.filter(keepsForNext))
+    setEditorKey((current) => current + 1)
+    setFocus("title")
+  }
+
+  const submit = handleSubmit((values) => {
+    if (!isPending) mutate(values)
+  })
+
+  function create(another: boolean) {
+    startAnother.current = another
+    void submit()
+  }
+
+  const handleKeyDownCapture = useCreateTaskKeys({
+    onCreate: create,
+    onToggleExpanded: canExpand ? toggleExpanded : undefined,
+  })
+
+  function handleTitleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== "Enter" || event.metaKey) return
+    event.preventDefault()
+    event.stopPropagation()
+    description.current?.focus()
+  }
+
+  function handleSubmitEvent(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    create(false)
+  }
+
   return (
     <form
-      onSubmit={handleSubmit((values) => {
-        if (!isPending) mutate(values)
-      })}
-      onChange={() => {
-        const values = getValues()
-        onDraftChange(values.title || values.links[0] ? values : {})
-      }}
+      onSubmit={handleSubmitEvent}
+      onKeyDownCapture={handleKeyDownCapture}
       onKeyDown={handleFormKeys}
       className="flex min-h-0 flex-1 flex-col"
     >
-      <div className="flex flex-col gap-3 p-4">
-        <input
+      <CreateTaskHeader canExpand={canExpand} onClose={onClose} />
+      <div className="flex min-h-0 flex-1 flex-col gap-2 px-4 pt-3 pb-4">
+        <textarea
           autoFocus
+          rows={1}
           autoComplete="off"
           aria-label="Title"
           aria-invalid={titleError !== undefined}
-          placeholder="What needs to be done?"
-          className="w-full bg-transparent text-base font-medium outline-none placeholder:text-muted-foreground"
-          {...register("title")}
+          placeholder="Task title"
+          className="field-sizing-content w-full resize-none bg-transparent text-lg font-semibold outline-none placeholder:text-muted-foreground"
+          {...register("title", { setValueAs: singleLine })}
+          onKeyDown={handleTitleKeyDown}
         />
         {titleError && (
           <p role="alert" className="text-xs text-destructive">
             {titleError}
           </p>
         )}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <Controller
+          name="description"
+          control={control}
+          render={({ field }) => (
+            <MarkdownField
+              key={editorKey}
+              ref={description}
+              label="Description"
+              placeholder="Add a description, paste an image, or press / for options..."
+              value={field.value}
+              onChange={field.onChange}
+              className={cn(
+                "min-h-0 flex-1 overflow-y-auto text-sm [&_.markdown]:outline-none",
+                isExpanded && "[&_.markdown]:min-h-full",
+                !isExpanded && "[&_.markdown]:min-h-16",
+                !isExpanded && (canExpand ? "max-h-72" : "max-h-48")
+              )}
+            />
+          )}
+        />
+        <div className="flex flex-wrap items-center gap-1.5 pt-2">
           <Controller
             name="statusId"
             control={control}
@@ -125,42 +227,8 @@ export function CreateTaskForm({
           />
           <AppPicker value={apps} onChange={setApps} onConnect={onConnect} />
         </div>
-        <Controller
-          name="links"
-          control={control}
-          render={({ field }) => (
-            <label className="flex items-center gap-2 text-muted-foreground">
-              <IconLink className="size-3.5 shrink-0" />
-              <input
-                autoComplete="off"
-                aria-label="Link"
-                value={field.value[0] ?? ""}
-                onChange={(event) =>
-                  field.onChange(event.target.value ? [event.target.value] : [])
-                }
-                placeholder="Paste a link, a file path or a phone number"
-                className="w-full bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
-              />
-            </label>
-          )}
-        />
       </div>
-      <div className="flex items-center justify-between gap-4 border-t px-4 py-3">
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <Kbd>Tab</Kbd> Next
-          </span>
-          <span className="flex items-center gap-1">
-            <Kbd>↵</Kbd> Choose
-          </span>
-        </div>
-        <Button type="submit" isLoading={isPending}>
-          Create
-          <Kbd className="bg-primary-foreground/15 text-primary-foreground">
-            ⌘↵
-          </Kbd>
-        </Button>
-      </div>
+      <CreateTaskFooter isCreating={isPending} />
     </form>
   )
 }

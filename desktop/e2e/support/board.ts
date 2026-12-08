@@ -411,6 +411,7 @@ export function installBackend(tasks: Task[]) {
       }
     },
     create_task_worktree: () => null,
+    add_image: () => "nx-image:dropped",
     set_integration_enabled: ({ provider, isEnabled }) => {
       for (const integration of integrations) {
         if (integration.provider !== provider) continue

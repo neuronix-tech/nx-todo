@@ -12,7 +12,7 @@ test("runs a transaction by its code", async ({ app }) => {
   await run(app, "se00")
   await expect(app.getByRole("main")).toContainText("General")
   await run(app, "ta01")
-  await expect(app.getByPlaceholder("What needs to be done?")).toBeFocused()
+  await expect(app.getByPlaceholder("Task title")).toBeFocused()
 })
 
 test("changes the current task by typing the result", async ({ app }) => {

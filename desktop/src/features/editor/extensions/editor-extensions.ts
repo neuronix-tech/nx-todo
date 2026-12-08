@@ -11,6 +11,7 @@ import StarterKit from "@tiptap/starter-kit"
 
 import { Callout } from "@/features/editor/extensions/callout"
 import { Collapsible } from "@/features/editor/extensions/collapsible"
+import { ImageDrop } from "@/features/editor/extensions/image-drop"
 import { LinkOpener } from "@/features/editor/extensions/link-opener"
 import { NumberedList } from "@/features/editor/extensions/numbered-list"
 import { Paste } from "@/features/editor/extensions/paste"
@@ -54,6 +55,7 @@ export function editorExtensions({
     Markdown,
     SlashMenu,
     Paste,
+    ImageDrop,
     LinkOpener,
   ]
 }
