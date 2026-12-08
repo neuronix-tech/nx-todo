@@ -203,6 +203,7 @@ export function installBackend(tasks: Task[]) {
   const emptyMetadata = {
     containers: [],
     repository: null,
+    remote: null,
     branch: null,
     linkedIssue: null,
     path: null,
@@ -212,6 +213,9 @@ export function installBackend(tasks: Task[]) {
     comment: null,
     statusLabel: null,
     statusKind: null,
+    checks: null,
+    review: null,
+    hasConflicts: false,
     scope: null,
     priority: null,
     dueDate: null,

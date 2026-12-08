@@ -34,6 +34,9 @@ dark. `src/components/ui/` is copied from its kit. **Never edit it.**
 - Colors come from the theme tokens or from `lib/colors/tones.ts`.
 - Icons come from `@tabler/icons-react`. The same action has the same icon
   everywhere.
+- The icon and mark of a source, like an agent working or a pull request merged, follow
+  `features/resources/docs/status-marks.md`. A new or changed state updates that guide, with
+  its icon.
 - Button labels have two words at most. The screen already says what they act on.
 - One primary button per group, and only for the reason the screen exists.
 - Every icon button has a `Hint` with a verb and an object, and the same text as

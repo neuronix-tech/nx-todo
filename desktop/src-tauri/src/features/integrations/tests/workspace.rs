@@ -63,7 +63,11 @@ case "$1 $2" in
   "linear issue") cat issue.json ;;
   "linear create") cat created.json ;;
   "api graphql")
-    case "$*" in *requested*) cat open-prs.json ;; *) cat prs.json ;; esac ;;
+    case "$*" in
+      *requested*) cat open-prs.json ;;
+      *"pullRequests(headRefName"*) cat branch-prs.json ;;
+      *) cat prs.json ;;
+    esac ;;
   *) echo '{"ok":true,"result":{}}' ;;
 esac
 "#;
@@ -93,6 +97,7 @@ impl Workspace {
         workspace.reply("worktrees.json", &json!({ "worktrees": [] }));
         workspace.reply("issues.json", &json!({ "issues": [] }));
         workspace.reply("repos.json", &json!({ "repos": [] }));
+        workspace.write("branch-prs.json", &json!({ "data": {} }));
         workspace.write(
             "linear-viewer.json",
             &json!({ "data": { "viewer": { "name": "Ana" } } }),

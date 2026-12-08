@@ -1,6 +1,9 @@
 use serde::Deserialize;
 
-use crate::features::projects::models::project_icon::{IconKind, ProjectIcon};
+use crate::{
+    core::{context::app_context::AppContext, errors::app_error::AppResult},
+    features::projects::models::project_icon::{IconKind, ProjectIcon},
+};
 
 const TONES: [(&str, [i32; 3]); 12] = [
     ("zinc", [115, 115, 115]),
@@ -54,11 +57,26 @@ pub struct OrcaRepository {
     git_remote_identity: Option<RemoteIdentity>,
 }
 
+#[derive(Debug, Deserialize)]
+struct RepositoryList {
+    repos: Vec<OrcaRepository>,
+}
+
 impl OrcaRepository {
+    pub async fn list(context: &AppContext) -> AppResult<Vec<Self>> {
+        let list: RepositoryList = context.orca.call(&["repo", "list"]).await?;
+        Ok(list.repos)
+    }
+
     pub fn github_name(&self) -> Option<String> {
-        let identity = self.git_remote_identity.as_ref()?;
-        let name = identity.canonical_key.strip_prefix("github.com/")?;
+        let remote = self.remote()?;
+        let name = remote.strip_prefix("github.com/")?;
         Some(name.to_owned())
+    }
+
+    pub fn remote(&self) -> Option<String> {
+        let identity = self.git_remote_identity.as_ref()?;
+        Some(identity.canonical_key.clone()).filter(|key| !key.is_empty())
     }
 
     pub fn plain_icon(&self) -> ProjectIcon {

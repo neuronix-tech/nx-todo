@@ -15,6 +15,7 @@ function worktree(taskId: string, agentState: string) {
     metadata: {
       containers: [],
       repository: "nx-todo",
+      remote: null,
       branch: "main",
       linkedIssue: null,
       path: null,
@@ -24,6 +25,9 @@ function worktree(taskId: string, agentState: string) {
       comment: null,
       statusLabel: null,
       statusKind: null,
+      checks: null,
+      review: null,
+      hasConflicts: false,
       scope: null,
       priority: null,
       dueDate: null,
@@ -83,16 +87,14 @@ test("shows a dot wave while an agent works", async ({ page }) => {
   ).toBeVisible()
 })
 
-test("shows a still dot when the agent finished or needs you", async ({
-  page,
-}) => {
+test("shows an icon when the agent finished or needs you", async ({ page }) => {
   await openBoard(page)
-  await expect(
-    card(page, "Review design").locator("[data-slot=dot-wave]")
-  ).toHaveCount(0)
-  await expect(
-    card(page, "Send proposal").locator("[data-slot=dot-wave]")
-  ).toHaveCount(0)
+  const finished = card(page, "Review design")
+  await expect(finished.locator("[data-slot=dot-wave]")).toHaveCount(0)
+  await expect(finished.locator("svg.tabler-icon-circle-check")).toBeVisible()
+  const waiting = card(page, "Send proposal")
+  await expect(waiting.locator("[data-slot=dot-wave]")).toHaveCount(0)
+  await expect(waiting.locator("svg.tabler-icon-alert-circle")).toBeVisible()
   await expect(page.locator(".animate-pulse")).toHaveCount(0)
 })
 

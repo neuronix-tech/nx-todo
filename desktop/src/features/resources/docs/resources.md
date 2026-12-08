@@ -3,6 +3,9 @@
 A task can have any number of items from your applications. Clicking one opens the real thing: a worktree in
 Orca, an issue in Linear, a pull request, a chat in WhatsApp, a folder in Finder.
 
+Each one shows its app, or its stage, and what is happening with it. Every icon, colour and mark
+is in `status-marks.md`.
+
 `A`, "Apps" in the properties of a task, or "Apps" while creating it, attaches one that exists
 or creates one, and removes what is attached. See `integrations.md`. With the "Link" integration, or pasting at once:
 

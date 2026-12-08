@@ -1,7 +1,5 @@
 use std::collections::BTreeMap;
 
-use serde::Deserialize;
-
 use super::{
     repository_icon::{OrcaIcon, OrcaRepository},
     worktree::Worktree,
@@ -14,20 +12,15 @@ use crate::{
     },
 };
 
-#[derive(Deserialize)]
-struct RepositoryList {
-    repos: Vec<OrcaRepository>,
-}
-
 pub async fn list_repositories(context: &AppContext) -> AppResult<Vec<AvailableSource>> {
-    let list: RepositoryList = context.orca.call(&["repo", "list"]).await?;
+    let repositories = OrcaRepository::list(context).await?;
     let folders: BTreeMap<String, String> = Worktree::list(context)
         .await?
         .into_iter()
-        .filter(|worktree| list.repos.iter().all(|one| one.id != worktree.repo_id))
+        .filter(|worktree| repositories.iter().all(|one| one.id != worktree.repo_id))
         .map(|worktree| (worktree.repo_id, worktree.repo))
         .collect();
-    let repositories = list.repos.iter().map(|repository| AvailableSource {
+    let available = repositories.iter().map(|repository| AvailableSource {
         source: describe(
             &repository.id,
             &repository.display_name,
@@ -44,7 +37,7 @@ pub async fn list_repositories(context: &AppContext) -> AppResult<Vec<AvailableS
         icon: None,
         image: None,
     });
-    Ok(repositories.chain(folders).collect())
+    Ok(available.chain(folders).collect())
 }
 
 fn describe(id: &str, name: &str, repository: Option<String>) -> ProjectSource {

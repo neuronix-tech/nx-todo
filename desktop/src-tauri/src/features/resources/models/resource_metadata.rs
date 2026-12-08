@@ -7,6 +7,7 @@ use ts_rs::TS;
 pub struct ResourceMetadata {
     pub containers: Vec<String>,
     pub repository: Option<String>,
+    pub remote: Option<String>,
     pub branch: Option<String>,
     pub linked_issue: Option<String>,
     pub path: Option<String>,
@@ -16,6 +17,9 @@ pub struct ResourceMetadata {
     pub comment: Option<String>,
     pub status_label: Option<String>,
     pub status_kind: Option<String>,
+    pub checks: Option<String>,
+    pub review: Option<String>,
+    pub has_conflicts: bool,
     pub scope: Option<String>,
     pub priority: Option<String>,
     pub due_date: Option<String>,

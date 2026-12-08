@@ -48,7 +48,7 @@ export function ResourceRow({ resource }: { resource: Resource }) {
           onClick={() => open(resource.id)}
           className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-left text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
         >
-          <ResourceIcon provider={resource.provider} />
+          <ResourceIcon provider={resource.provider} glyph={state?.glyph} />
           <TruncatedText text={resource.title} className="font-medium" />
           {detail !== resource.title && (
             <span className="shrink-0 text-muted-foreground">{detail}</span>
@@ -57,7 +57,7 @@ export function ResourceRow({ resource }: { resource: Resource }) {
             <span className="ml-auto flex shrink-0 items-center gap-1.5 text-muted-foreground">
               <ResourceStateMark
                 tone={state.tone}
-                isLive={state.isLive}
+                mark={state.mark}
                 size="md"
               />
               {state.label}

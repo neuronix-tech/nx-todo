@@ -40,6 +40,28 @@ names of custom columns, so they can be named in its settings.
 
 The same work is one task, whatever comes first. See `duplicates.md`.
 
+## Following a branch
+
+A task with a branch in a GitHub repository gets the pull request of that branch, by itself. Today
+that is a task with an Orca worktree: Orca says which repository the worktree belongs to, and
+GitHub is asked every 2 minutes, or with `⌘R`, for the newest pull request of its branch.
+
+- The pull request is attached as one more source of the task. It is a real GitHub item: its
+  actions, details and comments work, and the task moves when it is merged or closed.
+- It needs GitHub connected and the "Same branch" rule on. Shared branches, like `main`, are never
+  followed.
+- A pull request that is already in another task stays there. One removed from a task does not
+  come back.
+- While its pull request is open, a branch is not asked again. After it closes, a newer pull
+  request of the same branch is attached too.
+
+A pull request shows the icon GitHub uses for its stage, green when open, violet when merged and
+red when closed, and a mark for what needs attention: failing checks, conflicts, a review. Orca
+worktrees show the Orca logo and what their agent does. Every icon and when it shows is in
+`resources/docs/status-marks.md`.
+
+Why it works this way is in `decisions/0002-a-task-follows-its-branch.md`.
+
 ## Syncing now
 
 `⌘R`, or `IN02` in `⌘K`, syncs every connected app at once: it sends the changes that wait, reads
@@ -66,6 +88,7 @@ the tasks and says that there was nothing to sync.
 | The priority, due date or labels change in Linear | The task takes them                                                      |
 | The description changes in Linear or GitHub       | The task takes it, unless it was edited here                             |
 | A pull request is merged or closed                | The task moves                                                           |
+| A pull request is opened for the branch of a task | It is attached to that task                                              |
 | A worktree is deleted                             | Its task is deleted, unless it has its own text, subtasks or other links |
 
 "nx-todo → Linear" starts off, because a team sees
