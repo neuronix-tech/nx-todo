@@ -1,5 +1,7 @@
 import { useOpenResource } from "@/features/resources/queries/use-open-resource"
+import { appResources } from "@/features/resources/utils/app-resources"
 import { openTaskResources } from "@/features/resources/services/open-task-resources"
+import { useSchedule } from "@/features/integrations/hooks/use-schedule"
 import { useAttachStore } from "@/features/integrations/store/attach-store"
 import type { ShortcutAction } from "@/features/shortcuts/constants/shortcut-actions"
 import { useCurrentTask } from "@/features/navigation/hooks/use-current-task"
@@ -16,6 +18,7 @@ export function useTaskShortcuts() {
   const openQuickPicker = useTaskDialogStore((state) => state.openQuickPicker)
   const openAttach = useAttachStore((state) => state.openAttach)
   const task = useCurrentTask()
+  const schedule = useSchedule()
   const askToDelete = useConfirmDeleteTask()
   const { mutate: openResource } = useOpenResource()
   const { mutate: openAll } = useDesktopMutation(openTaskResources)
@@ -32,7 +35,7 @@ export function useTaskShortcuts() {
     ? {
         openTask: () => openTask(task.id),
         openFirstLink: () => {
-          const [resource] = task.resources
+          const [resource] = appResources(task.resources)
           if (resource) openResource(resource.id)
         },
         openLinks: () => openAll(task.id),
@@ -45,6 +48,7 @@ export function useTaskShortcuts() {
         setAlarm: () => openQuickPicker(task.id, "alarm"),
         mergeTask: () => openQuickPicker(task.id, "merge"),
         attachLink: () => openAttach(task.id),
+        scheduleTask: () => schedule.open(task),
         deleteTask: () =>
           askToDelete(task, () => {
             closeTask()

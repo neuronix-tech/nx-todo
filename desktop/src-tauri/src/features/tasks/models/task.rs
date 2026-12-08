@@ -3,7 +3,9 @@ use sqlx::FromRow;
 use ts_rs::TS;
 
 use super::{priority::Priority, subtask::Subtask, task_source::TaskSource};
-use crate::features::resources::models::resource::Resource;
+use crate::features::{
+    integrations::services::is_property::is_property, resources::models::resource::Resource,
+};
 
 const NO_APP: &str = "none";
 
@@ -45,11 +47,13 @@ pub struct Task {
 
 impl Task {
     pub fn has_app(&self, app: &str) -> bool {
-        if app == NO_APP {
-            return self.resources.is_empty();
-        }
-        self.resources
+        let mut apps = self
+            .resources
             .iter()
-            .any(|resource| resource.provider == app)
+            .filter(|resource| !is_property(resource));
+        if app == NO_APP {
+            return apps.next().is_none();
+        }
+        apps.any(|resource| resource.provider == app)
     }
 }

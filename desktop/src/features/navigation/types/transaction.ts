@@ -7,6 +7,7 @@ import type { Task } from "@/types/bindings/tasks"
 export interface Question {
   placeholder: string
   options?: PickerOption[]
+  suggest?: (text: string) => PickerOption[]
 }
 
 interface TransactionBase {
@@ -16,13 +17,14 @@ interface TransactionBase {
   icon: ReactNode
   keywords?: string
   shortcut?: ShortcutAction
-  ask?: Question
 }
 
 export interface GlobalTransaction extends TransactionBase {
+  ask?: Question
   run: (answer: string) => void
 }
 
 export interface TaskTransaction extends TransactionBase {
+  ask?: Question | ((task: Task) => Question)
   runOn: (task: Task, answer: string) => void
 }

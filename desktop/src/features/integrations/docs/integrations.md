@@ -1,7 +1,41 @@
 # Integrations
 
 Orca, Linear and GitHub turn the items you choose into tasks and keep both sides equal. Linear is
-read through Orca's connection and GitHub through the `gh` command, so none needs a key.
+read through Orca's connection and GitHub through the `gh` command, so none needs a key. Google
+Calendar gives your tasks a time in your calendar. See "Google Calendar".
+
+## Kinds
+
+Every integration has one kind or both. Its card in Integrations shows them as a badge with one
+of three variants: "Items", "Property" or "Items/Property". Every badge has the same hint, which
+lists both kinds with their meaning, so the difference is always visible.
+
+| Kind     | What the task gets                                               | Where it shows on a task | Integrations               |
+| -------- | ---------------------------------------------------------------- | ------------------------ | -------------------------- |
+| Items    | Things to open and work in: an issue, a worktree, a chat, a file | The "Apps" section       | Orca, Linear, GitHub, Link |
+| Property | A value of the task that the app keeps, like when it's scheduled | A row in its properties  | Google Calendar            |
+
+- An integration declares its kinds with `kinds` in `Integration`. Items is the default.
+- `is_property` in `Integration` says whether one of its items is a Property. By default only the
+  items of an integration that is only Property are. An integration with both kinds decides it
+  for each item.
+- To choose the kind of a new integration, ask: does it give the task things to open, or a value
+  of the task? Things to open are Items. A value is Property, and it gets its own row in the
+  properties of a task.
+- An integration whose second job is small takes only the kind of its main job. Linear syncs a
+  due date, but its main job is the issue, so it is Items. An integration with two real jobs, like
+  pages to open and a value of the task, has both kinds and the badge "Items/Property".
+- An integration that fits neither is a new kind. Add it to this table with its badge label, and
+  decide where it shows on a task, before building it.
+- Items are attached with `A` and searched inside the app. A Property is set from its row, its
+  shortcut or its transaction, and is never searched or attached.
+- A Property item is not an app of the task: it does not show under "Apps", does not count in
+  the app filters, the sidebar or "No app", and `O`, `⌘Enter` and "Move to another task" skip it.
+  It is still an item of the task, so deleting or merging the task acts on it too.
+- A Property integration declares one action with a time, or another value, to change it, and one
+  without a value that removes it. Its row uses them.
+- On a task the word is "Apps". "Source" is only for projects, where it means where their tasks
+  are imported from.
 
 ## Adding items
 
@@ -37,6 +71,8 @@ adds everything new from the chosen ones and `09` removes.
 | Orca        | Worktrees on the board, except those of bots      | 5 seconds     |
 | Linear      | Open issues assigned to you                       | Minute        |
 | GitHub      | Open pull requests that you opened or must review | 2 minutes     |
+
+Google Calendar imports nothing. The events linked to tasks are checked every 2 minutes.
 
 Each external status matches a status here, or is not imported. Orca does not share the
 names of custom columns, so they can be named in its settings.
@@ -105,11 +141,12 @@ integration that is always ready, for pages, files, folders and chats.
 
 ## What can be done with an item
 
-| Item                | Actions                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------ |
-| Linear issue        | `LI04` Status, `LI05` Priority, `LI06` Due date, `LI07` Comment, `LI08` Delete issue |
-| Orca worktree       | `OR04` Column, `OR05` Comment, `OR06` Delete worktree                                |
-| GitHub pull request | `GH07` Comment, `GH08` Approve, `GH11` Close                                         |
+| Item                  | Actions                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| Linear issue          | `LI04` Status, `LI05` Priority, `LI06` Due date, `LI07` Comment, `LI08` Delete issue |
+| Orca worktree         | `OR04` Column, `OR05` Comment, `OR06` Delete worktree                                |
+| GitHub pull request   | `GH07` Comment, `GH08` Approve, `GH11` Close                                         |
+| Google Calendar event | `GC04` Change time, `GC05` Delete event. On a task, its row in the properties        |
 
 They are on the task page, in `⌘K` with their code, and as steps of an automation. Each
 integration declares its own, and those of a disconnected one disappear. The task page also
@@ -119,19 +156,67 @@ shows the details and comments of the item, updated every 30 seconds.
 
 "New worktree" and "New issue" in a task create them in Orca and Linear, already linked.
 
+## Google Calendar
+
+Turning Google Calendar on opens Google's sign-in in the browser. After "Allow", nx-todo comes
+back to the front and says it is connected. "Cancel" in the waiting message, or "Cancel" on
+Google's page, stops it. The sign-in stays in the Mac's Keychain. Turning it off signs out and
+deletes nothing in the calendar.
+
+A task has one time in the calendar, shown as "Scheduled" in its properties and as a clock next to
+its due date on the card. `⇧C` on a task, `GC01` in `⌘K`, or "Schedule" in its properties asks
+when. On a task that is already scheduled, the same keys change its time and keep its length.
+
+| Answer                         | Event                                                               |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `Enter`                        | The next free hour between 9 AM and 6 PM, today or on the next days |
+| The second and third choices   | The first free hour on the due date, and tomorrow                   |
+| The last choice                | All day on the due date, or today, without blocking time            |
+| "fri 3pm", "tomorrow 10:30"    | That time, for one hour                                             |
+| "dec 15 9am 2h", "mon for 30m" | That length. A day without a time takes its first free hour         |
+| "all day"                      | All day                                                             |
+
+A typed time that overlaps another event says so before `Enter`. A bare hour from 1 to 7 is
+afternoon. Free hours come from the busy times of the main calendar, read every minute.
+
+The event goes to the main calendar with the title of the task. The × next to the time removes it
+from the calendar at once and offers Undo, which creates it again at the same time. `GC04` and
+`GC05` do the same from `⌘K`. Moving it in Google Calendar shows here at the next sync. An event
+deleted there is removed from the task after two syncs, and the task stays.
+
+### The Google client ID
+
+Google signs in only apps registered in a Google Cloud project. nx-todo reads its client ID and
+secret from `NX_TODO_GOOGLE_CLIENT_ID` and `NX_TODO_GOOGLE_CLIENT_SECRET`, first when it starts and
+then from the values built in. `desktop/.env.example` lists them.
+
+- `npm run dev` reads them from `desktop/.env.local`, which git ignores. Copy `.env.example` to
+  start it.
+- The "Release" workflow builds them in from the repository secrets of the same names, and stops
+  before building when one is missing.
+- `npm run build` on a Mac builds in the ones it finds in its environment.
+
+Without them, turning Google Calendar on says that this copy has no client ID.
+
+To create one: in Google Cloud, create a project, enable the Google Calendar API, set up the OAuth
+consent screen with the scopes `calendar.events` and `calendar.readonly`, and create an OAuth
+client of type "Desktop app". While the app is in testing, only the test users added there can
+sign in. Why it works this way is in `decisions/0002-google-sign-in-on-the-mac.md`.
+
 ## Deleting a task and its items
 
 Deleting a task deletes its items in their applications with the same press. Each integration
 says, with `check_item`, what happens to an item: it is closed with one of its actions, it blocks
 the deletion with a reason, or only its link is removed.
 
-| Item                | Closed with            | Blocks when                           |
-| ------------------- | ---------------------- | ------------------------------------- |
-| Orca worktree       | `OR06` Delete worktree | It has changes that are not committed |
-| Linear issue        | `LI08` Delete issue    | There is no Linear API key            |
-| GitHub pull request | `GH11` Close           | Someone else opened it                |
+| Item                  | Closed with            | Blocks when                           |
+| --------------------- | ---------------------- | ------------------------------------- |
+| Orca worktree         | `OR06` Delete worktree | It has changes that are not committed |
+| Linear issue          | `LI08` Delete issue    | There is no Linear API key            |
+| GitHub pull request   | `GH11` Close           | Someone else opened it                |
+| Google Calendar event | `GC05` Delete event    | Someone else organizes it             |
 
-- Only the link is removed for links, items already closed, the main folder of a repository,
+- Only the link is removed for links, items already closed, events that already happened, the main folder of a repository,
   Orca folders and items of a disconnected application.
 - An item that cannot be checked blocks the deletion, so nothing is deleted on a guess.
 - If an application fails midway, the task stays with the items that are still open, and the

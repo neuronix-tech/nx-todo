@@ -21,7 +21,7 @@ const actionSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("changeItem"),
     value: z.object({
-      provider: z.enum(["orca", "linear", "github", "link"]),
+      provider: z.enum(["orca", "linear", "github", "google-calendar", "link"]),
       key: z.string(),
       value: z.string(),
     }),

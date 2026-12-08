@@ -44,7 +44,9 @@ function pullRequest(
       priority: null,
       dueDate: null,
       labels: [],
+      timeRange: null,
     },
+    isProperty: false,
   }
 }
 

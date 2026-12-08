@@ -1,4 +1,5 @@
 import { useAttachStore } from "@/features/integrations/store/attach-store"
+import { appResources } from "@/features/resources/utils/app-resources"
 import { openTaskResources } from "@/features/resources/services/open-task-resources"
 import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
@@ -14,18 +15,19 @@ import { TaskSection } from "@/features/tasks/components/detail/task-section"
 import { IconPlugConnected } from "@tabler/icons-react"
 
 export function TaskLinks({ task }: { task: Task }) {
+  const apps = appResources(task.resources)
   const { mutate: openAll, isPending } = useDesktopMutation(openTaskResources)
   const openAttach = useAttachStore((state) => state.openAttach)
   const shortcut = useShortcutLabel("attachLink")
 
   return (
     <TaskSection
-      title="Sources"
+      title="Apps"
       actions={
         <div className="flex items-center gap-1">
           <IssuePicker taskId={task.id} />
           <WorktreePicker taskId={task.id} />
-          {task.resources.length > 1 && (
+          {apps.length > 1 && (
             <Button
               variant="ghost"
               size="sm"
@@ -39,9 +41,9 @@ export function TaskLinks({ task }: { task: Task }) {
       }
     >
       <TaskDuplicates task={task} />
-      {task.resources.length > 0 && (
+      {apps.length > 0 && (
         <ul className="flex flex-col gap-1">
-          {task.resources.map((resource) => (
+          {apps.map((resource) => (
             <ResourceRow key={resource.id} resource={resource} />
           ))}
         </ul>

@@ -1,6 +1,11 @@
 import type { ReactElement } from "react"
 
+import {
+  SCHEDULE,
+  useSchedule,
+} from "@/features/integrations/hooks/use-schedule"
 import { useAttachStore } from "@/features/integrations/store/attach-store"
+import { appResources } from "@/features/resources/utils/app-resources"
 import { openTaskResources } from "@/features/resources/services/open-task-resources"
 import { useConfirmDeleteTask } from "@/features/tasks/hooks/use-confirm-delete-task"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
@@ -19,6 +24,7 @@ import {
   IconAntennaBars5,
   IconArrowMerge,
   IconCalendar,
+  IconClock,
   IconCircleHalf2,
   IconExternalLink,
   IconFolder,
@@ -37,6 +43,7 @@ export function TaskContextMenu({ task, children }: TaskContextMenuProps) {
   const openQuickPicker = useTaskDialogStore((state) => state.openQuickPicker)
   const openAttach = useAttachStore((state) => state.openAttach)
   const askToDelete = useConfirmDeleteTask()
+  const schedule = useSchedule()
   const { mutate: openAll } = useDesktopMutation(openTaskResources)
 
   return (
@@ -84,7 +91,14 @@ export function TaskContextMenu({ task, children }: TaskContextMenuProps) {
           Link to an app
           <TaskMenuShortcut action="attachLink" />
         </ContextMenuItem>
-        {task.resources.length > 0 && (
+        {schedule.isConnected && (
+          <ContextMenuItem onClick={() => schedule.open(task)}>
+            <IconClock />
+            {SCHEDULE}
+            <TaskMenuShortcut action="scheduleTask" />
+          </ContextMenuItem>
+        )}
+        {appResources(task.resources).length > 0 && (
           <ContextMenuItem onClick={() => openAll(task.id)}>
             <IconExternalLink />
             Open linked items

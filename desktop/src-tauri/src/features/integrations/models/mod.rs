@@ -1,8 +1,10 @@
 pub mod action_outcome;
 pub mod available_item;
 pub mod available_source;
+pub mod busy_time;
 pub mod external_status;
 pub mod integration;
+pub mod integration_kind;
 pub mod integration_overview;
 pub mod item_action;
 pub mod item_check;

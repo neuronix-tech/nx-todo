@@ -1,10 +1,12 @@
 import { useProjects } from "@/features/projects/queries/use-projects"
+import { appResources } from "@/features/resources/utils/app-resources"
 import { useTags } from "@/features/tags/queries/use-tags"
 import { taskCode } from "@/features/tasks/utils/task-code"
 import { cn } from "@/lib/utils"
 import type { Task } from "@/types/bindings/tasks"
 
 import { TruncatedText } from "@/components/data-display/truncated-text"
+import { ScheduledBadge } from "@/features/integrations/components/badges/scheduled-badge"
 import { ResourceChip } from "@/features/resources/components/badges/resource-chip"
 import { TagBadge } from "@/features/tags/components/badges/tag-badge"
 import { AlarmBadge } from "@/features/alarms/components/badges/alarm-badge"
@@ -54,17 +56,22 @@ export function TaskRow({ task, isDone, isFocused }: TaskRowProps) {
               <TagBadge key={tag.id} tag={tag} />
             ))}
         </div>
-        {task.resources.slice(0, VISIBLE_RESOURCES).map((resource, index) => (
-          <div
-            key={resource.id}
-            className={cn(
-              "max-w-40 max-[1000px]:hidden",
-              index > 0 && "max-[1200px]:hidden"
-            )}
-          >
-            <ResourceChip resource={resource} taskTitle={task.title} />
-          </div>
-        ))}
+        <div className="max-[1000px]:hidden">
+          <ScheduledBadge task={task} />
+        </div>
+        {appResources(task.resources)
+          .slice(0, VISIBLE_RESOURCES)
+          .map((resource, index) => (
+            <div
+              key={resource.id}
+              className={cn(
+                "max-w-40 max-[1000px]:hidden",
+                index > 0 && "max-[1200px]:hidden"
+              )}
+            >
+              <ResourceChip resource={resource} taskTitle={task.title} />
+            </div>
+          ))}
         <div className="flex w-28 items-center gap-1.5 text-muted-foreground">
           <TaskProjectIcon task={task} />
           {project && <TruncatedText text={project.name} />}

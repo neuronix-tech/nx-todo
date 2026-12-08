@@ -11,6 +11,9 @@ pub enum Provider {
     Linear,
     Github,
     Link,
+    #[serde(rename = "google-calendar")]
+    #[sqlx(rename = "google-calendar")]
+    GoogleCalendar,
 }
 
 impl Provider {
@@ -20,6 +23,7 @@ impl Provider {
             Self::Linear => "linear",
             Self::Github => "github",
             Self::Link => "link",
+            Self::GoogleCalendar => "google-calendar",
         }
     }
 
@@ -29,6 +33,7 @@ impl Provider {
             Self::Linear => "Linear",
             Self::Github => "GitHub",
             Self::Link => "Link",
+            Self::GoogleCalendar => "Google Calendar",
         }
     }
 }

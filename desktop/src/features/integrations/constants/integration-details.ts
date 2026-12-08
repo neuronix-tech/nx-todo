@@ -105,6 +105,17 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
       },
     ],
   },
+  "google-calendar": {
+    codePrefix: "GC",
+    label: "Google Calendar",
+    description: "Time in your calendar for your tasks.",
+    itemLabel: "event",
+    itemsLabel: "events",
+    groupLabel: "",
+    groupsLabel: "",
+    hasProjectIcons: false,
+    settings: [],
+  },
   link: {
     codePrefix: "LK",
     label: "Link",

@@ -3,6 +3,7 @@ mod control;
 mod deleting_tasks;
 mod following_branches;
 mod github_sync;
+mod google_calendar;
 mod item_actions;
 mod kept_data;
 mod linear_sync;

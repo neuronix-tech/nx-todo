@@ -24,6 +24,7 @@ pub struct ResourceMetadata {
     pub priority: Option<String>,
     pub due_date: Option<String>,
     pub labels: Vec<String>,
+    pub time_range: Option<String>,
 }
 
 impl ResourceMetadata {

@@ -4,6 +4,7 @@ import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids
 import type { PropertyChange } from "@/features/tasks/types/property-change"
 import type { Task } from "@/types/bindings/tasks"
 
+import { ScheduledProperty } from "@/features/integrations/components/properties/scheduled-property"
 import { ProjectPicker } from "@/features/projects/components/selectors/project-picker"
 import { TagPicker } from "@/features/tags/components/selectors/tag-picker"
 import { TaskApps } from "@/features/tasks/components/detail/task-apps"
@@ -66,6 +67,7 @@ export function TaskProperties({ task }: { task: Task }) {
           onChange={(value) => apply({ field: "dueDate", value })}
         />
       </TaskProperty>
+      <ScheduledProperty task={task} />
       <TaskProperty label="Apps">
         <TaskApps task={task} />
       </TaskProperty>

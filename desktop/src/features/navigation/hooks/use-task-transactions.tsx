@@ -1,5 +1,6 @@
 import { useAlarmActions } from "@/features/alarms/hooks/use-alarm-actions"
 import { useAlarms } from "@/features/alarms/queries/use-alarms"
+import { useSchedule } from "@/features/integrations/hooks/use-schedule"
 import { useIsIntegrationEnabled } from "@/features/integrations/hooks/use-is-integration-enabled"
 import { useLinearTeams } from "@/features/integrations/queries/use-linear-teams"
 import { useWorktreeRepositories } from "@/features/integrations/queries/use-worktree-repositories"
@@ -8,6 +9,7 @@ import { createTaskWorktree } from "@/features/integrations/services/create-task
 import { useAttachStore } from "@/features/integrations/store/attach-store"
 import type { TaskTransaction } from "@/features/navigation/types/transaction"
 import { useOpenResource } from "@/features/resources/queries/use-open-resource"
+import { appResources } from "@/features/resources/utils/app-resources"
 import { openTaskResources } from "@/features/resources/services/open-task-resources"
 import type { ShortcutAction } from "@/features/shortcuts/constants/shortcut-actions"
 import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
@@ -133,8 +135,23 @@ export function useTaskTransactions(): TaskTransaction[] {
     const ofTask = alarms.filter(({ taskId }) => taskId === task.id)
     if (ofTask.length > 0) removeAlarms(ofTask)
   }
+  const schedule = useSchedule()
 
   const creations: TaskTransaction[] = [
+    ...(schedule.isConnected
+      ? [
+          {
+            code: "GC01",
+            title: "Schedule the task",
+            area: "Google Calendar",
+            keywords: "calendar plan block time event",
+            icon: <ResourceIcon provider="google-calendar" />,
+            shortcut: "scheduleTask" as const,
+            ask: schedule.question,
+            runOn: schedule.answer,
+          },
+        ]
+      : []),
     ...(teams.length > 0
       ? [
           {
@@ -208,7 +225,7 @@ export function useTaskTransactions(): TaskTransaction[] {
       icon: <IconExternalLink />,
       shortcut: "openFirstLink",
       runOn: (task) => {
-        const [resource] = task.resources
+        const [resource] = appResources(task.resources)
         if (resource) openResource(resource.id)
       },
     },

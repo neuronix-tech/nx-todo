@@ -33,6 +33,7 @@ function metadata(change: Partial<ResourceMetadata>): ResourceMetadata {
     priority: null,
     dueDate: null,
     labels: [],
+    timeRange: null,
     ...change,
   }
 }

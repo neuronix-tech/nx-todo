@@ -8,8 +8,10 @@ import { useQuickListEntries } from "@/features/navigation/hooks/use-quick-list-
 import { useRootEntries } from "@/features/navigation/hooks/use-root-entries"
 import { useTaskEntries } from "@/features/navigation/hooks/use-task-entries"
 import type { PaletteScope } from "@/features/navigation/types/palette-scope"
+import { askTaskScope } from "@/features/navigation/utils/ask-task-scope"
 import { rankEntries } from "@/features/navigation/utils/rank-entries"
 import { scopePlaceholder } from "@/features/navigation/utils/scope-placeholder"
+import { useCommandPaletteStore } from "@/features/navigation/store/command-palette-store"
 import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
 import type { Task } from "@/types/bindings/tasks"
 
@@ -25,7 +27,10 @@ import { PaletteRow } from "@/features/navigation/components/palette/palette-row
 const ONLY_TRANSACTIONS = ">"
 
 export function PaletteContent({ onClose }: { onClose: () => void }) {
-  const [scopes, setScopes] = useState<PaletteScope[]>([])
+  const startScope = useCommandPaletteStore((state) => state.startScope)
+  const [scopes, setScopes] = useState<PaletteScope[]>(
+    startScope ? [startScope] : []
+  )
   const [search, setSearch] = useState("")
   const [selected, setSelected] = useState("")
   const scope = scopes.at(-1) ?? null
@@ -56,7 +61,8 @@ export function PaletteContent({ onClose }: { onClose: () => void }) {
   )
 
   const isText =
-    (scope?.kind === "item" && scope.action.input === "text") ||
+    (scope?.kind === "item" &&
+      (scope.action.input === "text" || scope.action.input === "time")) ||
     (scope?.kind === "ask" && !scope.question.options)
   const entries = {
     root: isOnlyTransactions
@@ -93,17 +99,9 @@ export function PaletteContent({ onClose }: { onClose: () => void }) {
       run(() => openTask(chosen.id))
       return
     }
-    const { title, ask, runOn } = scope.transaction
-    if (ask) {
-      enter({
-        kind: "ask",
-        title,
-        question: ask,
-        answer: (value) => runOn(chosen, value),
-      })
-    } else {
-      run(() => runOn(chosen, ""))
-    }
+    const ask = askTaskScope(scope.transaction, chosen)
+    if (ask) enter(ask)
+    else run(() => scope.transaction.runOn(chosen, ""))
   }
 
   function handleKeyDown(event: KeyboardEvent) {

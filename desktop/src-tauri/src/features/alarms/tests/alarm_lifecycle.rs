@@ -27,7 +27,10 @@ use crate::{
             },
         },
         integrations::transport::{
-            github_cli::GithubCli, linear_api::LinearApi, orca_cli::OrcaCli,
+            github_cli::GithubCli,
+            google_api::{GoogleApi, GoogleEndpoints},
+            linear_api::LinearApi,
+            orca_cli::OrcaCli,
         },
         tasks::{
             models::{new_task::NewTask, task_source::TaskSource},
@@ -53,6 +56,15 @@ async fn board() -> Board {
         orca: OrcaCli::new(missing.clone()),
         github: GithubCli::new(missing.clone()),
         linear: LinearApi::new(missing.clone()),
+        google: GoogleApi::new(
+            missing.clone(),
+            GoogleEndpoints {
+                auth: String::new(),
+                token: String::new(),
+                api: String::new(),
+            },
+            None,
+        ),
         keychain: Keychain::new(missing, "test"),
     };
     let (context, _) = AppContext::new(db, directory.path().to_owned(), connections);

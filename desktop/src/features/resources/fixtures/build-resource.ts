@@ -29,6 +29,8 @@ export function buildResource(provider: string): Resource {
       priority: null,
       dueDate: null,
       labels: [],
+      timeRange: null,
     },
+    isProperty: false,
   }
 }

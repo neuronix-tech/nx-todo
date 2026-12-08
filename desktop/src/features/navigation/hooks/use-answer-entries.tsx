@@ -16,7 +16,10 @@ export function useAnswerEntries(
     ? [{ value: text, label: text, icon: <IconArrowRight /> }]
     : []
 
-  return (scope.question.options ?? written).map((option) => ({
+  const { options, suggest } = scope.question
+  const answers = suggest ? suggest(text) : (options ?? written)
+
+  return answers.map((option) => ({
     id: `answer ${option.value}`,
     group: scope.title,
     icon: option.icon,

@@ -17,7 +17,7 @@ use crate::{
     features::{
         backups::services::restore_backup::prepare_database_file,
         integrations::transport::{
-            github_cli::GithubCli, linear_api::LinearApi, orca_cli::OrcaCli,
+            github_cli::GithubCli, google_api::GoogleApi, linear_api::LinearApi, orca_cli::OrcaCli,
         },
         preferences::repository::preferences::read_preferences,
     },
@@ -33,6 +33,7 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         orca: OrcaCli::locate(),
         github: GithubCli::locate(),
         linear: LinearApi::locate(),
+        google: GoogleApi::locate(),
         keychain: Keychain::locate(data_dir.to_string_lossy()),
     };
     let (context, receivers) = AppContext::new(db, data_dir, connections);

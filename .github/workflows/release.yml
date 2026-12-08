@@ -47,11 +47,22 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Check the Google client ID
+        env:
+          NX_TODO_GOOGLE_CLIENT_ID: ${{ secrets.NX_TODO_GOOGLE_CLIENT_ID }}
+          NX_TODO_GOOGLE_CLIENT_SECRET: ${{ secrets.NX_TODO_GOOGLE_CLIENT_SECRET }}
+        run: |
+          if [ -z "$NX_TODO_GOOGLE_CLIENT_ID" ] || [ -z "$NX_TODO_GOOGLE_CLIENT_SECRET" ]; then
+            echo "::error::Add the NX_TODO_GOOGLE_CLIENT_ID and NX_TODO_GOOGLE_CLIENT_SECRET secrets to the repository, so Google Calendar works in this version."
+            exit 1
+          fi
       - run: npm ci
         working-directory: desktop
       - uses: tauri-apps/tauri-action@action-v1.0.0
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          NX_TODO_GOOGLE_CLIENT_ID: ${{ secrets.NX_TODO_GOOGLE_CLIENT_ID }}
+          NX_TODO_GOOGLE_CLIENT_SECRET: ${{ secrets.NX_TODO_GOOGLE_CLIENT_SECRET }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:

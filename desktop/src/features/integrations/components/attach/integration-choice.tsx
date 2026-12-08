@@ -40,7 +40,8 @@ export function IntegrationChoice({
   const [search, setSearch] = useState(initialSearch)
   const { data: integrations } = useIntegrations()
   const active = (integrations ?? []).filter(
-    (integration) => integration.isEnabled
+    (integration) =>
+      integration.isEnabled && integration.kinds.includes("items")
   )
   const link = search.trim()
   const canPaste =

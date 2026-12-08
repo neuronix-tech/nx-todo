@@ -11,6 +11,7 @@ import { Page } from "@/components/layout/page"
 import { PageContent, PageSection } from "@/components/layout/page-section"
 import { SettingsCard } from "@/components/layout/settings-card"
 import { SyncReview } from "@/features/integrations/components/review/sync-review"
+import { GoogleCalendarCard } from "@/features/integrations/components/settings/google-calendar-card"
 import { IntegrationActions } from "@/features/integrations/components/settings/integration-actions"
 import { IntegrationSwitch } from "@/features/integrations/components/settings/integration-switch"
 import { LinearKeyCard } from "@/features/integrations/components/settings/linear-key-card"
@@ -37,12 +38,25 @@ export function IntegrationPage() {
       <DataLoading isLoading={isLoading}>
         {integration && (
           <PageContent>
-            {integration.isEnabled && (
+            {integration.isEnabled && integration.kinds.includes("items") && (
               <SyncReview key={provider} integration={integration} />
             )}
-            <PageSection title="Settings">
-              <SyncSettingsCard integration={integration} />
-            </PageSection>
+            {integration.isEnabled && provider === "google-calendar" && (
+              <GoogleCalendarCard />
+            )}
+            {!integration.isEnabled && (
+              <PageSection title="Not connected">
+                <p className="text-xs/relaxed text-muted-foreground">
+                  Turn on {detail.label} at the top of this page to connect it.{" "}
+                  {detail.description}
+                </p>
+              </PageSection>
+            )}
+            {detail.settings.length > 0 && (
+              <PageSection title="Settings">
+                <SyncSettingsCard integration={integration} />
+              </PageSection>
+            )}
             {integration.mappings.length > 0 && (
               <PageSection
                 title="Statuses"
@@ -61,7 +75,9 @@ export function IntegrationPage() {
             )}
             {provider === "linear" && <LinearKeyCard />}
             <IntegrationActions provider={integration.provider} />
-            <RemoveImported provider={integration.provider} />
+            {integration.kinds.includes("items") && (
+              <RemoveImported provider={integration.provider} />
+            )}
           </PageContent>
         )}
       </DataLoading>

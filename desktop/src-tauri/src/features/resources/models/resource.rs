@@ -26,4 +26,6 @@ pub struct Resource {
     #[serde(skip)]
     #[ts(skip)]
     pub is_placed: bool,
+    #[sqlx(skip)]
+    pub is_property: bool,
 }
