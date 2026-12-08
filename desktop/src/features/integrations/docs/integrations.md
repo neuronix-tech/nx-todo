@@ -6,11 +6,14 @@ read through Orca's connection and GitHub through the `gh` command, so none need
 ## Adding items
 
 Connecting an application adds nothing. It opens the page of that application, where
-"Sync now" lists its projects, teams or repositories. None is chosen at first, and nothing
-from the others is ever added or suggested. A chosen one shows its new items, and each can be
-unchecked. The summary says what would be added, what is left out and what changes on the other
-side. `⌘Enter` adds it. Each chosen one says in which project its tasks go: an existing one, a
-new one or none. No project is created by itself.
+"Sync now" lists its projects, teams or repositories with their logos, and "All" at the top to
+choose or leave out every one. The list shows first and the logos follow, kept on the Mac. None is chosen at first, and nothing from the others is ever added or suggested. A
+chosen one shows its new items, and each can be unchecked. The summary says what would be added,
+what is left out and what changes on the other side. `⌘Enter` adds it.
+
+Choosing one links it to its project here: the one with the same name or repository, or a new
+one named after it. This happens even when it has nothing new to add, so a repository with only
+its main branch still has its project. Its menu moves it to another project or to none.
 
 Later items of what was chosen wait there too, and the integration shows how many. "Add new
 ones automatically" starts off. When it is on, only items that arrive later are added:
@@ -24,8 +27,8 @@ says so. Disconnecting an application stops all its updates, and its tasks keep 
 saving a backup, and stops importing from them. Nothing changes in the application. Tasks that were renamed, moved, planned, tagged or written in stay. Imported projects
 left empty are deleted, unless a view, an automation or a source of another application uses them.
 
-From search, `OR10`, `LI10` and `GH10` add a project, `03` adds everything new from the chosen
-ones and `09` removes.
+From search, `OR10`, `LI10` and `GH10` add a project, `12` adds all the ones not chosen yet, `03`
+adds everything new from the chosen ones and `09` removes.
 
 ## What can become a task
 

@@ -7,19 +7,17 @@ use crate::{
         errors::app_error::{AppError, AppResult},
     },
     features::{
-        images::services::keep_icon::keep_icon,
-        integrations::models::{
-            available_source::AvailableSource, integration::Integration, provider::Provider,
+        integrations::{
+            models::{
+                available_source::AvailableSource, integration::Integration, provider::Provider,
+            },
+            services::read_source_icon::read_source_icon,
         },
         preferences::repository::preferences::{
             delete_preference, read_preference, save_preference,
         },
         projects::{
-            models::{
-                project::Project,
-                project_icon::{IconKind, ProjectIcon},
-                project_source::ProjectSource,
-            },
+            models::{project::Project, project_source::ProjectSource},
             repository::{
                 list_projects::list_projects,
                 project_links::save_link,
@@ -83,34 +81,13 @@ async fn follow_source(
         context.notify_data_changed();
     }
     if !project.has_own_icon
-        && let Some(icon) = read_icon(context, current).await?
+        && let Some(icon) = read_source_icon(context, current).await?
         && project.icon.as_deref() != Some(&icon)
     {
         save_icon(&context.db, &project.id, &icon, false).await?;
         context.notify_data_changed();
     }
     Ok(())
-}
-
-async fn read_icon(
-    context: &AppContext,
-    available: &AvailableSource,
-) -> AppResult<Option<ProjectIcon>> {
-    let Some(plain) = available.icon.clone() else {
-        return Ok(None);
-    };
-    let image = match &available.image {
-        Some(address) => keep_icon(context, address).await?,
-        None => None,
-    };
-    Ok(Some(match image {
-        Some(value) => ProjectIcon {
-            kind: IconKind::Image,
-            value,
-            ..plain
-        },
-        None => plain,
-    }))
 }
 
 fn read_key(provider: Provider) -> String {

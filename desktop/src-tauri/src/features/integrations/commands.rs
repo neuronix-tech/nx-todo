@@ -18,6 +18,7 @@ use crate::{
             new_items::NewItems,
             provider::Provider,
             removal::{AddedGroup, Removal},
+            source_icon::SourceIcon,
             sync_settings::SyncSettings,
             worktree_repository::WorktreeRepository,
         },
@@ -95,6 +96,15 @@ pub async fn list_new_items(
 }
 
 #[tauri::command]
+pub async fn list_source_icons(
+    context: State<'_, SharedContext>,
+    provider: Provider,
+) -> AppResult<Vec<SourceIcon>> {
+    let integration = require_integration(provider)?;
+    services::list_source_icons::list_source_icons(&context, integration).await
+}
+
+#[tauri::command]
 pub async fn list_sources(
     context: State<'_, SharedContext>,
     provider: Provider,
@@ -142,13 +152,13 @@ pub async fn list_added_groups(
 }
 
 #[tauri::command]
-pub async fn choose_group(
+pub async fn choose_groups(
     context: State<'_, SharedContext>,
     provider: Provider,
-    group: String,
+    sources: Vec<ProjectSource>,
     is_chosen: bool,
 ) -> AppResult<()> {
-    services::choose_group::choose_group(&context, provider, &group, is_chosen).await
+    services::choose_groups::choose_groups(&context, provider, &sources, is_chosen).await
 }
 
 #[tauri::command]

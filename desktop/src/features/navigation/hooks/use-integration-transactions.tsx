@@ -7,7 +7,7 @@ import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integrati
 import { useSetIntegrationEnabled } from "@/features/integrations/hooks/use-set-integration-enabled"
 import { useIntegrations } from "@/features/integrations/queries/use-integrations"
 import { addedGroupsQuery } from "@/features/integrations/queries/use-added-groups"
-import { chooseGroup } from "@/features/integrations/services/choose-group"
+import { chooseGroups } from "@/features/integrations/services/choose-groups"
 import { getNewItems } from "@/features/integrations/services/get-new-items"
 import { addNewItems } from "@/features/integrations/services/add-new-items"
 import { useRemoveImported } from "@/features/integrations/hooks/use-remove-imported"
@@ -16,7 +16,7 @@ import type { GlobalTransaction } from "@/features/navigation/types/transaction"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { countOf } from "@/lib/format/count-of"
 import type { JoiningRule } from "@/types/bindings/duplicates"
-import type { Provider } from "@/types/bindings/integrations"
+import type { ItemGroup, Provider } from "@/types/bindings/integrations"
 
 import { successToast } from "@/components/feedback/form-toast"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
@@ -38,16 +38,39 @@ export function useIntegrationTransactions(): GlobalTransaction[] {
     }
   )
   const { mutate: addGroup } = useDesktopMutation(
-    async ({ provider, group }: { provider: Provider; group: string }) => {
-      await chooseGroup(provider, group, true)
-      return addNewItems(provider, [group])
+    async ({ provider, group }: { provider: Provider; group: ItemGroup }) => {
+      await chooseGroups(provider, [group.source], true)
+      return addNewItems(provider, [group.id])
     },
     {
       onSuccess: (count, { group }) =>
         successToast(
-          `${group} was added.`,
+          `${group.name} was added.`,
           `${countOf(count, "items")} imported.`
         ),
+    }
+  )
+  const { mutate: addGroups } = useDesktopMutation(
+    async ({
+      provider,
+      groups,
+    }: {
+      provider: Provider
+      groups: ItemGroup[]
+    }) => {
+      await chooseGroups(
+        provider,
+        groups.map(({ source }) => source),
+        true
+      )
+      return addNewItems(
+        provider,
+        groups.map(({ id }) => id)
+      )
+    },
+    {
+      onSuccess: (count) =>
+        successToast(`${countOf(count, "items")} imported.`),
     }
   )
   const { data: preferences } = usePreferences()
@@ -127,7 +150,25 @@ export function useIntegrationTransactions(): GlobalTransaction[] {
             .filter(({ id }) => !chosenGroups.includes(id))
             .map(({ id, name }) => ({ value: id, label: name })),
         },
-        run: (group: string) => addGroup({ provider, group }),
+        run: (id: string) => {
+          const group = groups.find((one) => one.id === id)
+          if (group) addGroup({ provider, group })
+        },
+      }
+    }),
+    ...connected.flatMap(({ provider, chosenGroups }, index) => {
+      const { label, codePrefix, groupsLabel } = INTEGRATION_DETAILS[provider]
+      const groups = (available[index]?.data?.groups ?? []).filter(
+        ({ id }) => !chosenGroups.includes(id)
+      )
+      if (groups.length === 0) return []
+      return {
+        code: `${codePrefix}12`,
+        title: `Import all ${groupsLabel} from ${label}`,
+        area: "Integrations",
+        keywords: "choose every select all sync import",
+        icon: <ResourceIcon provider={provider} />,
+        run: () => addGroups({ provider, groups }),
       }
     }),
     ...apps.map(({ provider }, index) => {

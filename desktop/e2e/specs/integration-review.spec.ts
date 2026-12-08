@@ -62,6 +62,29 @@ test("says what happens to the tasks of a project that is unchecked", async ({
     app.getByText("nx-todo stops adding new items from app.")
   ).toBeVisible()
   await expect(
-    app.getByText("Its tasks stay and keep updating.", { exact: false })
+    app.getByText("Their tasks stay and keep updating.", { exact: false })
+  ).toBeVisible()
+})
+
+test("chooses every repository at once and gives each its project", async ({
+  app,
+}) => {
+  await app.keyboard.press("Meta+k")
+  await app.keyboard.type("connect github")
+  await app.keyboard.press("Enter")
+  const page = app.getByRole("region", { name: "GitHub" })
+  const all = page.getByRole("checkbox", { name: "Choose all repositories" })
+  await all.focus()
+  await app.keyboard.press("Enter")
+  await expect(page.getByText("2 of 2 chosen")).toBeVisible()
+  await expect(page.getByRole("checkbox", { name: "site" })).toBeChecked()
+  await expect(
+    page.getByRole("button", { name: "Project for the tasks of site" })
+  ).toHaveText("site")
+
+  await app.keyboard.press("Enter")
+  await expect(page.getByText("0 of 2 chosen")).toBeVisible()
+  await expect(
+    app.getByText("nx-todo stops adding new items from app.")
   ).toBeVisible()
 })

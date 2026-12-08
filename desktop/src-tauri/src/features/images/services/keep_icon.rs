@@ -13,7 +13,7 @@ use crate::{
     },
 };
 
-const ICON_HOST: &str = "https://github.com/";
+const ICON_HOSTS: [&str; 2] = ["https://github.com/", "https://www.google.com/s2/favicons?"];
 
 pub async fn keep_icon(context: &AppContext, address: &str) -> AppResult<Option<String>> {
     let mut hasher = DefaultHasher::new();
@@ -31,7 +31,7 @@ pub async fn keep_icon(context: &AppContext, address: &str) -> AppResult<Option<
 async fn read_image(context: &AppContext, address: &str) -> Option<Vec<u8>> {
     let data = if let Some((_, encoded)) = address.split_once(";base64,") {
         STANDARD.decode(encoded.trim()).ok()?
-    } else if address.starts_with(ICON_HOST) {
+    } else if ICON_HOSTS.iter().any(|host| address.starts_with(host)) {
         download_image(context, address).await.ok()?
     } else {
         return None;

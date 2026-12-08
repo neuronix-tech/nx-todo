@@ -78,9 +78,8 @@ test("chooses the project of what is imported", async ({ app }) => {
   const project = app.getByRole("button", {
     name: "Project for the tasks of site",
   })
-  await expect(project).toHaveText("No project")
-  await project.focus()
-  await app.keyboard.press("ArrowDown")
-  await app.keyboard.press("Enter")
   await expect(project).toHaveText("site")
+  await project.click()
+  await app.getByRole("option", { name: "No project" }).click()
+  await expect(project).toHaveText("No project")
 })

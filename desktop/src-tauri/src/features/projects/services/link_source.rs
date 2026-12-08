@@ -6,7 +6,7 @@ use crate::{
             models::{project::Project, project_source::ProjectSource},
             repository::{
                 find_or_create_project::find_or_create_project,
-                list_projects::get_project,
+                list_projects::{get_project, list_projects},
                 project_links::{delete_link, save_link, set_primary},
                 save_project::{follow_icon, follow_name},
             },
@@ -41,6 +41,39 @@ pub async fn create_from_source(
         choose_primary(context, &project.id, Some(chosen)).await?;
     }
     get_project(&context.db, &project.id).await
+}
+
+pub async fn link_likely_project(context: &AppContext, source: &ProjectSource) -> AppResult<()> {
+    let projects = list_projects(&context.db).await?;
+    let is_linked = projects
+        .iter()
+        .flat_map(|project| &project.sources)
+        .any(|other| other.provider == source.provider && other.external_id == source.external_id);
+    if is_linked {
+        return Ok(());
+    }
+    match projects
+        .iter()
+        .find(|project| is_same_project(project, source))
+    {
+        Some(project) => link_source(context, &project.id, source).await,
+        None => create_from_source(context, source).await.map(|_| ()),
+    }
+}
+
+fn is_same_project(project: &Project, source: &ProjectSource) -> bool {
+    let name = source.name.to_lowercase();
+    let has_repository = source.repository.is_some()
+        && project
+            .sources
+            .iter()
+            .any(|other| other.repository == source.repository);
+    has_repository
+        || project.name.to_lowercase() == name
+        || project
+            .sources
+            .iter()
+            .any(|other| other.name.to_lowercase() == name)
 }
 
 pub async fn unlink_source(

@@ -32,7 +32,7 @@ interface CommandArgs {
   joinedId: string
   resourceId: string
   settings: string
-  group: string
+  sources: ProjectSource[]
   isChosen: boolean
   query: string
   key: string
@@ -334,15 +334,40 @@ export function installBackend(tasks: Task[]) {
       )
       for (const integration of integrations) integration.newItems = 0
     },
-    choose_group: ({ provider, group, isChosen }) => {
+    choose_groups: ({ provider, sources, isChosen }) => {
+      const ids = sources.map(({ externalId }) => externalId)
       for (const integration of integrations) {
         if (integration.provider !== provider) continue
         integration.chosenGroups = [
-          ...integration.chosenGroups.filter((current) => current !== group),
-          ...(isChosen ? [group] : []),
+          ...integration.chosenGroups.filter(
+            (current) => !ids.includes(current)
+          ),
+          ...(isChosen ? ids : []),
         ]
       }
+      if (!isChosen) return
+      for (const source of sources) {
+        const isLinked = projects.some((project) =>
+          project.sources.some(
+            (other) =>
+              other.provider === source.provider &&
+              other.externalId === source.externalId
+          )
+        )
+        if (isLinked) continue
+        const same = projects.find(
+          (project) => project.name.toLowerCase() === source.name.toLowerCase()
+        )
+        if (same) {
+          same.sources.push(source)
+          continue
+        }
+        const project = newProject(source.name, source.name)
+        project.sources = [{ ...source, isPrimary: true }]
+        projects.push(project)
+      }
     },
+    list_source_icons: () => [],
     list_added_groups: () => [{ id: "app", tasks: 2 }],
     preview_removal: () => ({ tasks: 2, projects: ["app"] }),
     read_page_settings: () => localStorage.getItem("settings"),

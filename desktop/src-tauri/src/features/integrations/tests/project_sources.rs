@@ -6,7 +6,9 @@ use crate::{
     features::{
         integrations::{
             models::provider::Provider,
-            services::{attach_item::attach_item, follow_sources::read_again},
+            services::{
+                attach_item::attach_item, choose_groups::choose_groups, follow_sources::read_again,
+            },
         },
         projects::{
             models::{
@@ -293,4 +295,40 @@ async fn a_name_that_is_taken_is_not_followed() {
     .expect("it is the primary");
     reply_repository(&workspace, "Platform", json!(null)).await;
     assert_eq!(read(&workspace, &client).await.name, "Client");
+}
+
+#[tokio::test]
+async fn choosing_a_repository_links_it_to_its_project() {
+    let workspace = Workspace::new().await;
+    let existing = create(&workspace, "platform").await;
+    let other = ProjectSource {
+        name: "Techpro".into(),
+        ..source(Provider::Orca, "techpro", SourceKind::Repository)
+    };
+    choose_groups(
+        &workspace.context,
+        Provider::Orca,
+        &[platform(), other],
+        true,
+    )
+    .await
+    .expect("they are chosen");
+
+    let projects = list_projects(&workspace.context.db)
+        .await
+        .expect("the projects");
+    let names: Vec<&str> = projects
+        .iter()
+        .map(|project| project.name.as_str())
+        .collect();
+    assert_eq!(names, ["platform", "Techpro"]);
+    assert_eq!(read(&workspace, &existing).await.sources, [platform()]);
+
+    unlink_source(&workspace.context, Provider::Orca, "repo")
+        .await
+        .expect("it is unlinked");
+    choose_groups(&workspace.context, Provider::Orca, &[platform()], false)
+        .await
+        .expect("it is left out");
+    assert!(read(&workspace, &existing).await.sources.is_empty());
 }

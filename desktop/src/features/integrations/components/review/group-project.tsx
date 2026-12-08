@@ -10,7 +10,6 @@ import type { ItemGroup } from "@/types/bindings/integrations"
 
 import type { PickerOption } from "@/components/forms/option-list"
 import { OptionPicker } from "@/components/forms/option-picker"
-import { ProjectIcon } from "@/features/projects/components/badges/project-icon"
 import { IconFolder, IconFolderOff, IconFolderPlus } from "@tabler/icons-react"
 
 const NEW_PROJECT = "new"
@@ -59,7 +58,7 @@ export function GroupProject({ group }: { group: ItemGroup }) {
       selected={owner ? [owner.id] : []}
       onChange={handleChange}
     >
-      {owner ? <ProjectIcon icon={owner.icon} /> : <IconFolder />}
+      <IconFolder />
       <span className="truncate">{owner?.name ?? "No project"}</span>
     </OptionPicker>
   )

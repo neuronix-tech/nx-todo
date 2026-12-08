@@ -11,7 +11,7 @@ use crate::{
                 status_mappings::save_mapping,
             },
             services::{
-                choose_group::choose_group,
+                choose_groups::choose_groups,
                 import_items::import_items,
                 list_unchanged::list_unchanged,
                 registry::find_integration,
@@ -19,7 +19,9 @@ use crate::{
             },
         },
         projects::{
-            repository::list_projects::list_projects, services::link_source::create_from_source,
+            models::project_source::{ProjectSource, SourceKind},
+            repository::list_projects::list_projects,
+            services::link_source::create_from_source,
         },
         tasks::{models::task_change::TaskChange, services::change_task::change_task},
     },
@@ -38,7 +40,15 @@ async fn connect(workspace: &Workspace, provider: Provider, is_automatic: bool) 
 }
 
 async fn choose(workspace: &Workspace, provider: Provider, group: &str) {
-    choose_group(&workspace.context, provider, group, true)
+    let source = ProjectSource {
+        provider,
+        external_id: group.to_owned(),
+        kind: SourceKind::Repository,
+        name: group.to_owned(),
+        repository: None,
+        is_primary: false,
+    };
+    choose_groups(&workspace.context, provider, &[source], true)
         .await
         .expect("it is chosen");
 }
