@@ -14,6 +14,7 @@ function worktree(taskId: string, agentState: string) {
     externalStatus: null,
     metadata: {
       containers: [],
+      name: null,
       repository: "nx-todo",
       remote: null,
       branch: "main",

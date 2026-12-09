@@ -26,6 +26,7 @@ function pullRequest(
     externalStatus: change.statusLabel ?? "Open",
     metadata: {
       containers: ["acme/app"],
+      name: null,
       repository: "app",
       remote: null,
       branch: `branch-${taskId}`,

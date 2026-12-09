@@ -15,6 +15,7 @@ import type { ResourceMetadata } from "@/types/bindings/resources"
 function metadata(change: Partial<ResourceMetadata>): ResourceMetadata {
   return {
     containers: [],
+    name: null,
     repository: null,
     remote: null,
     branch: null,

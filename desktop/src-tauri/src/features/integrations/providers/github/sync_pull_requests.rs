@@ -23,6 +23,7 @@ use crate::{
             repository::status_mappings::{add_default_mapping, list_mappings},
             services::{
                 follow_description::follow_description,
+                follow_title::follow_title,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
                 list_here::list_here,
@@ -234,6 +235,15 @@ async fn refresh(
         PROVIDER.key(),
         &pull_request.id(),
         &pull_request.body,
+    )
+    .await?;
+    follow_title(
+        context,
+        PROVIDER,
+        settings,
+        resource,
+        resource.metadata.name.as_deref(),
+        &pull_request.title,
     )
     .await?;
     let status = pull_request.status();

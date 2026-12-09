@@ -181,6 +181,7 @@ impl Issue {
         let project = self.project.as_ref().map(|project| project.id.clone());
         ResourceMetadata {
             containers: project.into_iter().chain([self.team.key.clone()]).collect(),
+            name: Some(self.title.clone()),
             status_label: Some(self.state.name.clone()),
             status_kind: Some(self.state.kind.clone()),
             scope: Some(self.team.key.clone()),

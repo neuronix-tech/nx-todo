@@ -11,6 +11,7 @@ export function buildResource(provider: string): Resource {
     externalStatus: null,
     metadata: {
       containers: [],
+      name: null,
       repository: null,
       remote: null,
       branch: null,

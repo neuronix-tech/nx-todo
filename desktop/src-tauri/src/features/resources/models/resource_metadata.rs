@@ -6,6 +6,7 @@ use ts_rs::TS;
 #[ts(export, export_to = "resources.ts")]
 pub struct ResourceMetadata {
     pub containers: Vec<String>,
+    pub name: Option<String>,
     pub repository: Option<String>,
     pub remote: Option<String>,
     pub branch: Option<String>,
