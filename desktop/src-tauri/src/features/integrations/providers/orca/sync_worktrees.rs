@@ -23,6 +23,7 @@ use crate::{
             },
             repository::status_mappings::{add_default_mapping, list_mappings, save_examples},
             services::{
+                follow_title::follow_title,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
                 list_here::list_here,
@@ -269,6 +270,14 @@ async fn update_known(
     {
         pull_status(context, PROVIDER, resource, status_id).await?;
     }
+    follow_title(
+        context,
+        PROVIDER,
+        resource,
+        Some(&resource.title),
+        worktree.title(),
+    )
+    .await?;
     if has_new_status
         || resource.metadata.0 != metadata
         || resource.missed_polls > 0

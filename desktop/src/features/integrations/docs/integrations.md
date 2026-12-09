@@ -126,9 +126,28 @@ the tasks and says that there was nothing to sync.
 | The task moves                                    | The worktree or issue moves, when that direction is on                   |
 | The priority, due date or labels change in Linear | The task takes them                                                      |
 | The description changes in Linear or GitHub       | The task takes it, unless it was edited here                             |
+| The main item of the task is renamed              | The task takes the new name                                              |
+| A worktree of the main work is renamed            | The task takes the new name                                              |
+| The task is renamed                               | The worktrees of the main work take the name, when that direction is on  |
 | A pull request is merged or closed                | The task moves                                                           |
 | A pull request is opened for the branch of a task | It is attached to that task                                              |
 | A worktree is deleted                             | Its task is deleted, unless it has its own text, subtasks or other links |
+
+### Names
+
+Items that are the same work count as one: a worktree, the pull request of its branch and the
+Linear issue it links to. The main work of a task is its only one. When there are more, it is the
+one with the item from the app the task came from, and a task created here with more than one has
+none. Links count; calendar events do not.
+
+The main item is the item of the main work from the app the task came from, or the first one
+attached. Its name is the task's name. A worktree of the main work follows the task both ways,
+because nx-todo renames worktrees. Linear issues and pull requests are never renamed from here.
+
+| Task came from | Its issue is renamed in Linear | Its worktree is renamed in Orca | It is renamed here   |
+| -------------- | ------------------------------ | ------------------------------- | -------------------- |
+| Orca           | Nothing changes                | The task follows                | The worktree follows |
+| Linear         | The task and worktree follow   | The task follows                | The worktree follows |
 
 "nx-todo → Linear" starts off, because a team sees
 those changes. Changes to send are saved first and retried up to ten times.

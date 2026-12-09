@@ -49,3 +49,18 @@ async fn joins_a_pull_request_to_the_task_of_its_worktree_or_its_issue() {
     assert!(tasks.iter().all(|task| task.resources.len() == 2));
     assert!(tasks.iter().all(|task| task.status_id == "todo"));
 }
+
+#[tokio::test]
+async fn renames_the_task_when_its_pull_request_is_renamed() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Github, false).await;
+    workspace.reply_github(&[pull_request(7, "fix", "OPEN")], &[], &json!({}));
+    workspace.sync(Provider::Github).await;
+
+    let mut renamed = pull_request(7, "fix", "OPEN");
+    renamed["title"] = json!("Fix the login redirect");
+    workspace.reply_github(&[renamed], &[], &json!({}));
+    workspace.sync(Provider::Github).await;
+
+    assert_eq!(workspace.only_task().await.title, "Fix the login redirect");
+}

@@ -9,6 +9,7 @@ use crate::{
     },
     features::{
         automations::models::trigger_kind::TriggerKind,
+        integrations::services::queue_name_push::queue_name_push,
         tasks::{
             models::{priority::Priority, task::Task, task_change::TaskChange},
             repository::{
@@ -32,6 +33,7 @@ pub async fn change_task(
             set_title(&context.db, task_id, title).await?;
             if task.title != title.trim() {
                 record_activity(&context.db, task_id, actor, "renamed the task").await?;
+                queue_name_push(context, task_id, title.trim(), actor).await?;
             }
         }
         TaskChange::Description(description) => {

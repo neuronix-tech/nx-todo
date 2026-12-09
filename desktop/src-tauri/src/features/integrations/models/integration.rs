@@ -87,5 +87,18 @@ pub trait Integration: Send + Sync {
         status_id: &str,
     ) -> AppResult<Option<String>>;
 
+    fn renames_items(&self) -> bool {
+        false
+    }
+
+    async fn push_name(
+        &self,
+        _context: &AppContext,
+        _resource: &Resource,
+        _name: &str,
+    ) -> AppResult<()> {
+        Ok(())
+    }
+
     async fn open(&self, context: &AppContext, resource: &Resource) -> AppResult<()>;
 }

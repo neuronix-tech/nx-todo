@@ -9,7 +9,10 @@ use crate::{
         automations::models::trigger_kind::TriggerKind,
         integrations::{
             models::{provider::Provider, sync_settings::SyncSettings},
-            services::{follow_description::follow_description, pull_status::pull_status},
+            services::{
+                follow_description::follow_description, follow_title::follow_title,
+                pull_status::pull_status,
+            },
         },
         resources::{models::resource::Resource, repository::update_resource::refresh_resource},
         tags::repository::find_or_create_tag::find_or_create_tag,
@@ -41,6 +44,14 @@ pub async fn refresh_issue(
         Provider::Linear.key(),
         &issue.identifier,
         issue.description(),
+    )
+    .await?;
+    follow_title(
+        context,
+        Provider::Linear,
+        resource,
+        resource.metadata.name.as_deref(),
+        &issue.title,
     )
     .await?;
     let metadata = issue.metadata();

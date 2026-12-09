@@ -95,3 +95,23 @@ async fn moves_the_worktree_when_the_task_moves() {
         ["worktree set --worktree id:repo::login --workspace-status completed --json"]
     );
 }
+
+#[tokio::test]
+async fn renames_the_task_when_its_worktree_is_renamed() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Orca, true).await;
+    workspace.reply(
+        "worktrees.json",
+        &json!({ "worktrees": [worktree("login", "todo", None)] }),
+    );
+    workspace.sync(Provider::Orca).await;
+
+    let mut renamed = worktree("login", "todo", None);
+    renamed["displayName"] = json!("Sign in with Google");
+    workspace.reply("worktrees.json", &json!({ "worktrees": [renamed] }));
+    workspace.sync(Provider::Orca).await;
+
+    let task = workspace.only_task().await;
+    assert_eq!(task.title, "Sign in with Google");
+    assert_eq!(task.resources[0].title, "Sign in with Google");
+}

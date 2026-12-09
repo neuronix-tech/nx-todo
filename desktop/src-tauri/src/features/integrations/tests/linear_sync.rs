@@ -136,3 +136,24 @@ async fn finds_the_temporary_address_of_an_image() {
         .expect("the issue is read");
     assert_eq!(address, Some(signed));
 }
+
+#[tokio::test]
+async fn renames_the_task_when_its_issue_is_renamed() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Linear, true).await;
+    workspace.reply(
+        "issues.json",
+        &json!({ "issues": [issue("ENG-1", "Todo", "unstarted", "none")] }),
+    );
+    workspace.sync(Provider::Linear).await;
+
+    let mut renamed = issue("ENG-1", "Todo", "unstarted", "none");
+    renamed["title"] = json!("Export the report as a PDF");
+    workspace.reply("issues.json", &json!({ "issues": [renamed] }));
+    workspace.sync(Provider::Linear).await;
+
+    assert_eq!(
+        workspace.only_task().await.title,
+        "Export the report as a PDF"
+    );
+}

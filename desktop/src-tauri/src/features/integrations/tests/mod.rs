@@ -12,4 +12,5 @@ mod project_sources;
 mod review;
 mod same_work;
 mod sync_all;
+mod task_names;
 mod workspace;

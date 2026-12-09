@@ -159,6 +159,31 @@ impl Integration for OrcaIntegration {
         Ok(Some(target.to_owned()))
     }
 
+    fn renames_items(&self) -> bool {
+        true
+    }
+
+    async fn push_name(
+        &self,
+        context: &AppContext,
+        resource: &Resource,
+        name: &str,
+    ) -> AppResult<()> {
+        let selector = selector_for(resource);
+        let _: Value = context
+            .orca
+            .call(&[
+                "worktree",
+                "set",
+                "--worktree",
+                &selector,
+                "--display-name",
+                name,
+            ])
+            .await?;
+        Ok(())
+    }
+
     async fn open(&self, context: &AppContext, resource: &Resource) -> AppResult<()> {
         let is_folder = resource
             .external_id
