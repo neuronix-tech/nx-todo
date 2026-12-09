@@ -240,6 +240,7 @@ async fn refresh(
     follow_title(
         context,
         PROVIDER,
+        settings,
         resource,
         resource.metadata.name.as_deref(),
         &pull_request.title,

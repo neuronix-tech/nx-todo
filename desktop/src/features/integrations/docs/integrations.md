@@ -126,8 +126,8 @@ the tasks and says that there was nothing to sync.
 | The task moves                                    | The worktree or issue moves, when that direction is on                   |
 | The priority, due date or labels change in Linear | The task takes them                                                      |
 | The description changes in Linear or GitHub       | The task takes it, unless it was edited here                             |
-| The main item of the task is renamed              | The task takes the new name                                              |
-| A worktree of the main work is renamed            | The task takes the new name                                              |
+| The main item of the task is renamed              | The task takes the new name, when that direction is on                   |
+| A worktree of the main work is renamed            | The task takes the new name, when that direction is on                   |
 | The task is renamed                               | The worktrees of the main work take the name, when that direction is on  |
 | A pull request is merged or closed                | The task moves                                                           |
 | A pull request is opened for the branch of a task | It is attached to that task                                              |
@@ -142,7 +142,8 @@ none. Links count; calendar events do not.
 
 The main item is the item of the main work from the app the task came from, or the first one
 attached. Its name is the task's name. A worktree of the main work follows the task both ways,
-because nx-todo renames worktrees. Linear issues and pull requests are never renamed from here.
+because nx-todo renames worktrees. Linear issues and pull requests are never renamed from here. The activity of the task says who
+renamed it and to what.
 
 | Task came from | Its issue is renamed in Linear | Its worktree is renamed in Orca | It is renamed here   |
 | -------------- | ------------------------------ | ------------------------------- | -------------------- |

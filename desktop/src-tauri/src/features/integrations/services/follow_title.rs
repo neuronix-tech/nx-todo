@@ -2,7 +2,8 @@ use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult, events::actor::Actor},
     features::{
         integrations::{
-            models::provider::Provider, repository::name_outbox::is_name_pending,
+            models::{provider::Provider, sync_settings::SyncSettings},
+            repository::name_outbox::is_name_pending,
             services::main_work::main_work,
         },
         resources::models::resource::Resource,
@@ -16,13 +17,18 @@ use crate::{
 pub async fn follow_title(
     context: &AppContext,
     provider: Provider,
+    settings: &SyncSettings,
     resource: &Resource,
     previous: Option<&str>,
     current: &str,
 ) -> AppResult<()> {
     let current = current.trim();
     let is_renamed = previous.is_some_and(|previous| previous.trim() != current);
-    if !is_renamed || current.is_empty() || is_name_pending(&context.db, &resource.id).await? {
+    if !settings.pull_status
+        || !is_renamed
+        || current.is_empty()
+        || is_name_pending(&context.db, &resource.id).await?
+    {
         return Ok(());
     }
     let Ok(task) = get_task(&context.db, &resource.task_id).await else {

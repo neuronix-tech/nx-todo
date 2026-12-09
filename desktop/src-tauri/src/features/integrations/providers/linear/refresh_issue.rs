@@ -49,6 +49,7 @@ pub async fn refresh_issue(
     follow_title(
         context,
         Provider::Linear,
+        settings,
         resource,
         resource.metadata.name.as_deref(),
         &issue.title,

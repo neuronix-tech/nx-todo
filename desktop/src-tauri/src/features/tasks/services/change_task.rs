@@ -32,7 +32,8 @@ pub async fn change_task(
         TaskChange::Title(title) => {
             set_title(&context.db, task_id, title).await?;
             if task.title != title.trim() {
-                record_activity(&context.db, task_id, actor, "renamed the task").await?;
+                let message = format!("renamed the task to “{}”", title.trim());
+                record_activity(&context.db, task_id, actor, &message).await?;
                 queue_name_push(context, task_id, title.trim(), actor).await?;
             }
         }

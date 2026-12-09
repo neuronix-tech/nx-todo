@@ -273,6 +273,7 @@ async fn update_known(
     follow_title(
         context,
         PROVIDER,
+        settings,
         resource,
         Some(&resource.title),
         worktree.title(),

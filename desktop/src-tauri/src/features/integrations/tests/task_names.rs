@@ -7,7 +7,8 @@ use crate::{
         integrations::{
             models::provider::Provider,
             providers::orca::{attach_worktree::attach_worktree, worktree::Worktree},
-            services::push_pending_names::push_pending_names,
+            repository::integrations::save_integration,
+            services::{push_pending_names::push_pending_names, registry::find_integration},
         },
         resources::{
             models::{detected_link::DetectedLink, resource_metadata::ResourceMetadata},
@@ -259,4 +260,49 @@ async fn a_task_from_linear_passes_the_name_of_its_issue_to_its_worktree() {
     workspace.sync(Provider::Orca).await;
     assert_eq!(title_of(&workspace, &task.id).await, "Export as PDF");
     assert_eq!(workspace.calls("worktree set").len(), 1);
+}
+
+#[tokio::test]
+async fn a_rename_in_orca_waits_for_the_direction_to_nx_todo() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Orca, true).await;
+    let integration = find_integration(Provider::Orca.key()).expect("Orca");
+    let mut settings = integration.default_settings();
+    settings.create_tasks = true;
+    settings.pull_status = false;
+    save_integration(&workspace.context.db, Provider::Orca, true, &settings)
+        .await
+        .expect("it is saved");
+    workspace.reply(
+        "worktrees.json",
+        &json!({ "worktrees": [worktree("login", "todo", None)] }),
+    );
+    let task_id = add_with_worktree(&workspace, &[]).await;
+
+    workspace.reply("worktrees.json", &renamed_worktree("Sign in with Google"));
+    workspace.sync(Provider::Orca).await;
+
+    assert_eq!(title_of(&workspace, &task_id).await, "Login");
+}
+
+#[tokio::test]
+async fn the_activity_names_the_new_name() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Orca, true).await;
+    workspace.reply(
+        "worktrees.json",
+        &json!({ "worktrees": [worktree("login", "todo", None)] }),
+    );
+    let task_id = add_with_worktree(&workspace, &[]).await;
+
+    workspace.reply("worktrees.json", &renamed_worktree("Sign in with Google"));
+    workspace.sync(Provider::Orca).await;
+
+    let messages: Vec<String> =
+        sqlx::query_scalar("SELECT actor || ' ' || message FROM activity WHERE task_id = ?")
+            .bind(&task_id)
+            .fetch_all(&workspace.context.db)
+            .await
+            .expect("the activity");
+    assert!(messages.contains(&"Orca renamed the task to “Sign in with Google”".to_owned()));
 }

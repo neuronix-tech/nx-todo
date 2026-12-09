@@ -42,12 +42,12 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
       {
         key: "pullStatus",
         label: "Update nx-todo from Orca",
-        hint: "When you move a worktree in Orca, its task moves in nx-todo.",
+        hint: "When you move or rename a worktree in Orca, its task does the same in nx-todo.",
       },
       {
         key: "pushStatus",
         label: "Update Orca from nx-todo",
-        hint: "When you move a task in nx-todo, its worktree moves in Orca.",
+        hint: "When you move or rename a task in nx-todo, its worktree does the same in Orca.",
       },
     ],
   },
@@ -74,7 +74,7 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
       {
         key: "pullStatus",
         label: "Update nx-todo from Linear",
-        hint: "When an issue's status changes in Linear, its task moves in nx-todo.",
+        hint: "When an issue's status or name changes in Linear, its task takes it in nx-todo.",
       },
       {
         key: "pushStatus",
@@ -101,7 +101,7 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
       {
         key: "pullStatus",
         label: "Update nx-todo from GitHub",
-        hint: "When a pull request is merged or closed, its task moves in nx-todo.",
+        hint: "When a pull request is merged, closed or renamed, its task follows in nx-todo.",
       },
     ],
   },
