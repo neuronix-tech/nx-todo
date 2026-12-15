@@ -1,3 +1,4 @@
+mod changing_branch;
 mod connections;
 mod control;
 mod deleting_tasks;
