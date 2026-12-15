@@ -89,17 +89,26 @@ GitHub is asked every 2 minutes, or with `⌘R`, for the newest pull request of 
   actions, details and comments work, and the task moves when it is merged or closed.
 - It needs GitHub connected and the "Same branch" rule on. Shared branches, like `main`, are never
   followed.
-- A pull request that is already in another task stays there. One removed from a task does not
-  come back.
+- A pull request that is already in another task stays there. One removed from a task by hand
+  does not come back.
 - While its pull request is open, a branch is not asked again. After it closes, a newer pull
   request of the same branch is attached too.
+- A worktree that changes branch starts new work. The pull request of its previous branch, in the
+  same repository, and the Linear issue that branch named leave the task, and the activity says
+  so. The new branch's pull request and issue are attached as usual. Going back to the previous
+  branch brings its items back.
+- When the task was imported from that pull request or issue, the task keeps it, and the worktree
+  moves to a task of its own.
+- Items attached by hand stay. A worktree without a branch, during a rebase for example, keeps
+  everything.
 
 A pull request shows the icon GitHub uses for its stage, green when open, violet when merged and
 red when closed, and a mark for what needs attention: failing checks, conflicts, a review. Orca
 worktrees show the Orca logo and what their agent does. Every icon and when it shows is in
 `resources/docs/status-marks.md`.
 
-Why it works this way is in `decisions/0002-a-task-follows-its-branch.md`.
+Why it works this way is in `decisions/0002-a-task-follows-its-branch.md` and
+`decisions/0003-a-new-branch-is-new-work.md`.
 
 ## Syncing now
 
@@ -131,6 +140,7 @@ the tasks and says that there was nothing to sync.
 | The task is renamed                               | The worktrees of the main work take the name, when that direction is on  |
 | A pull request is merged or closed                | The task moves                                                           |
 | A pull request is opened for the branch of a task | It is attached to that task                                              |
+| A worktree changes branch                         | The items of its previous branch leave the task                          |
 | A worktree is deleted                             | Its task is deleted, unless it has its own text, subtasks or other links |
 
 ### Names

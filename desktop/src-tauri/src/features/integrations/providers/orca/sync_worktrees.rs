@@ -26,6 +26,7 @@ use crate::{
                 follow_title::follow_title,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
+                leave_previous_work::{CurrentWork, leave_previous_work},
                 list_here::list_here,
                 list_known::list_known,
                 pull_status::pull_status,
@@ -69,6 +70,16 @@ pub async fn sync_worktrees(context: &AppContext, settings: &SyncSettings) -> Ap
             .and_then(Option::as_deref);
         match known.remove(&worktree.worktree_id) {
             Some(resource) => {
+                let current = CurrentWork {
+                    title: worktree.title(),
+                    metadata: &worktree.metadata(),
+                    status_id,
+                };
+                let task_id = leave_previous_work(context, PROVIDER, &resource, &current).await?;
+                let resource = Resource {
+                    task_id,
+                    ..resource
+                };
                 update_known(context, settings, &resource, worktree, status_id).await?;
                 link_worktree_issue(context, &resource.task_id, worktree).await?;
             }
