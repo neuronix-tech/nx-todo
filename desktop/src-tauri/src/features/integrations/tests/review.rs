@@ -227,3 +227,56 @@ async fn removing_a_project_deletes_what_it_leaves_empty() {
     let projects = list_projects(&context.db).await;
     assert!(projects.expect("the projects").is_empty());
 }
+
+#[tokio::test]
+async fn importing_keeps_the_order_of_each_app() {
+    let workspace = Workspace::new().await;
+    reply_worktrees(&workspace, &["login", "search"]);
+    workspace.reply(
+        "issues.json",
+        &json!({ "issues": [
+            issue("ENG-1", "Todo", "unstarted", "none"),
+            issue("ENG-2", "Todo", "unstarted", "none"),
+        ]}),
+    );
+    workspace.reply_github(
+        &[
+            pull_request(7, "fix", "OPEN"),
+            pull_request(8, "docs", "OPEN"),
+        ],
+        &[],
+        &json!({}),
+    );
+
+    for provider in PROVIDERS {
+        connect(&workspace, provider, false).await;
+        let ids: Vec<String> = list_new(&workspace, provider)
+            .await
+            .items
+            .into_iter()
+            .map(|item| item.external_id)
+            .collect();
+        let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+        import(&workspace, provider, &ids).await;
+    }
+
+    let titles: Vec<String> = workspace
+        .tasks()
+        .await
+        .into_iter()
+        .map(|task| task.title)
+        .collect();
+    for pair in [
+        ["login", "search"],
+        ["Issue ENG-1", "Issue ENG-2"],
+        ["Change 7", "Change 8"],
+    ] {
+        let places = pair.map(|title| {
+            titles
+                .iter()
+                .position(|found| found == title)
+                .expect("the task is imported")
+        });
+        assert!(places[0] < places[1], "{pair:?} in {titles:?}");
+    }
+}

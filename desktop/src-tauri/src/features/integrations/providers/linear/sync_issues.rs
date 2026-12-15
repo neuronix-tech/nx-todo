@@ -67,6 +67,7 @@ pub async fn sync_issues(context: &AppContext, settings: &SyncSettings) -> AppRe
 
     for issue in issues
         .iter()
+        .rev()
         .filter(|issue| !refreshed.contains(&issue.identifier))
     {
         let status_id = mappings.get(&issue.state.name).and_then(Option::as_deref);
@@ -153,6 +154,7 @@ pub async fn import_issues(
     let known = list_known(context, PROVIDER).await?;
     for issue in issues
         .iter()
+        .rev()
         .filter(|issue| ids.contains(&issue.identifier) && !known.contains(&issue.identifier))
     {
         if let Some(Some(status_id)) = mappings.get(&issue.state.name) {

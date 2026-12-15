@@ -65,7 +65,7 @@ pub async fn sync_pull_requests(context: &AppContext, settings: &SyncSettings) -
         .filter_map(|resource| Some((resource.external_id.clone()?, resource)))
         .collect();
 
-    for pull_request in &open {
+    for pull_request in open.iter().rev() {
         let id = pull_request.id();
         if let Some(resource) = known.remove(&id) {
             refresh(context, settings, &mappings, &resource, pull_request).await?;
@@ -156,7 +156,7 @@ pub async fn import_pull_requests(context: &AppContext, ids: &[String]) -> AppRe
     let open = PullRequest::list_mine(context).await?;
     let mappings = read_mappings(context).await?;
     let mut known = list_known(context, PROVIDER).await?;
-    for pull_request in &open {
+    for pull_request in open.iter().rev() {
         let id = pull_request.id();
         if let Some(Some(status_id)) = mappings.get(pull_request.status())
             && ids.contains(&id)

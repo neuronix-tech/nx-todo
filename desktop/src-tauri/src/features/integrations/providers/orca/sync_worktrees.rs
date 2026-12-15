@@ -63,7 +63,7 @@ pub async fn sync_worktrees(context: &AppContext, settings: &SyncSettings) -> Ap
         .filter_map(|resource| Some((resource.external_id.clone()?, resource)))
         .collect();
 
-    for worktree in &worktrees {
+    for worktree in worktrees.iter().rev() {
         let status_id = mappings
             .get(&worktree.workspace_status)
             .and_then(Option::as_deref);
@@ -150,7 +150,7 @@ pub async fn import_worktrees(context: &AppContext, ids: &[String]) -> AppResult
     let worktrees = Worktree::list(context).await?;
     let mappings = read_mappings(context, &worktrees).await?;
     let known = list_known(context, PROVIDER).await?;
-    for worktree in worktrees.iter().filter(|worktree| {
+    for worktree in worktrees.iter().rev().filter(|worktree| {
         ids.contains(&worktree.worktree_id) && !known.contains(&worktree.worktree_id)
     }) {
         if let Some(Some(status_id)) = mappings.get(&worktree.workspace_status) {
