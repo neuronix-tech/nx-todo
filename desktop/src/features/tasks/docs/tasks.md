@@ -15,6 +15,10 @@ is never reused.
 
 While a task is dragged, the column or the group where it will land is highlighted.
 
+A new task goes to the top of its status, whether it was created here or came from a
+connected app. Several tasks that come from an app at once keep the order that app lists
+them in. Sorting by priority, due date or newest still applies on top of that.
+
 `⇧V` changes between them. Statuses with the meaning "Hidden" only show when they are
 selected in the filter.
 

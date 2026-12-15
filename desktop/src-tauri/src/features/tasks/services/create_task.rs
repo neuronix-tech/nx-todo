@@ -12,9 +12,7 @@ use crate::{
         tasks::{
             models::{new_task::NewTask, priority::Priority, task_source::TaskSource},
             repository::{
-                activity::record_activity,
-                task_positions::{bottom_position, top_position},
-                task_tags::replace_tags,
+                activity::record_activity, task_positions::top_position, task_tags::replace_tags,
             },
         },
         workflow::repository::read_statuses::get_status,
@@ -35,10 +33,7 @@ pub async fn create_task(
         detect_link(link)?;
     }
     let status = get_status(&context.db, &input.status_id).await?;
-    let position = match actor {
-        Actor::User => top_position(&context.db, &status.id).await?,
-        _ => bottom_position(&context.db, &status.id).await?,
-    };
+    let position = top_position(&context.db, &status.id).await?;
     let has_own_project = input.project_id.is_some() && !matches!(actor, Actor::Integration(_));
     let id = new_id();
     let created_at = now();

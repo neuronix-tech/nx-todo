@@ -115,3 +115,31 @@ async fn renames_the_task_when_its_worktree_is_renamed() {
     assert_eq!(task.title, "Sign in with Google");
     assert_eq!(task.resources[0].title, "Sign in with Google");
 }
+
+#[tokio::test]
+async fn puts_new_worktrees_at_the_top_in_the_order_orca_lists_them() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Orca, true).await;
+    workspace.reply(
+        "worktrees.json",
+        &json!({ "worktrees": [worktree("first", "todo", None)] }),
+    );
+    workspace.sync(Provider::Orca).await;
+    workspace.reply(
+        "worktrees.json",
+        &json!({ "worktrees": [
+            worktree("second", "todo", None),
+            worktree("third", "todo", None),
+            worktree("first", "todo", None),
+        ]}),
+    );
+    workspace.sync(Provider::Orca).await;
+
+    let titles: Vec<String> = workspace
+        .tasks()
+        .await
+        .into_iter()
+        .map(|task| task.title)
+        .collect();
+    assert_eq!(titles, ["second", "third", "first"]);
+}
