@@ -55,7 +55,7 @@ export const TaskCard = memo(function TaskCard({
         <span className="shrink-0 font-mono">{taskCode(task)}</span>
         {project && (
           <>
-            <ProjectIcon icon={project.icon} className="size-3" />
+            <ProjectIcon icon={project.icon} className="size-4.5" />
             <TruncatedText text={project.name} />
           </>
         )}
