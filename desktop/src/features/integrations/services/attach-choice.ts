@@ -4,15 +4,20 @@ import { createTaskWorktree } from "@/features/integrations/services/create-task
 import type { AppChoice } from "@/features/integrations/types/app-choice"
 import { attachLink } from "@/features/resources/services/attach-link"
 
-export function attachChoice(taskId: string, choice: AppChoice): Promise<void> {
+export async function attachChoice(
+  taskId: string,
+  choice: AppChoice
+): Promise<string | null> {
   switch (choice.kind) {
     case "item":
-      return attachItem(taskId, choice.provider, choice.externalId)
+      await attachItem(taskId, choice.provider, choice.externalId)
+      return null
     case "worktree":
       return createTaskWorktree(taskId, choice.repositoryId)
     case "issue":
       return createTaskIssue(taskId, choice.team)
     case "link":
-      return attachLink(taskId, choice.link)
+      await attachLink(taskId, choice.link)
+      return null
   }
 }

@@ -32,14 +32,42 @@ test("creates a task with a worktree", async ({ app }) => {
   await app.getByLabel("Apps", { exact: true }).click()
   await app.keyboard.type("orca")
   await app.keyboard.press("Enter")
-  await app.getByRole("option", { name: "New worktree in Website" }).waitFor()
+  const website = app.getByRole("option", { name: "New worktree in Website" })
+  await expect(website).toContainText("🌐")
   await app.keyboard.press("Enter")
   await expect(app.getByLabel("Apps", { exact: true })).toContainText(
     "New worktree in Website"
   )
   await app.keyboard.press("Meta+Enter")
   await expect(card(app, "Plan launch")).toBeVisible()
-  await expect(app.getByText("Worktree created.")).toBeVisible()
+  await expect(app.getByText("Worktree created in Website.")).toBeVisible()
+  await app.getByRole("button", { name: "Open", exact: true }).click()
+  expect(await app.evaluate("window.board.opened")).toEqual(["new-worktree"])
+})
+
+test("creates the next worktree where the last one went with two keys", async ({
+  app,
+}) => {
+  await app.keyboard.press("c")
+  await app.keyboard.type("Plan launch")
+  await app.keyboard.press("Meta+Shift+A")
+  await app.keyboard.type("new worktree in website")
+  await app.keyboard.press("Enter")
+  await app.keyboard.press("Meta+Enter")
+  await expect(app.getByText("Worktree created in Website.")).toBeVisible()
+
+  await app.keyboard.press("c")
+  await app.keyboard.type("Write the release notes")
+  await app.keyboard.press("Meta+Shift+A")
+  await expect(
+    app.getByRole("option", { name: "New worktree in Website" })
+  ).toHaveAttribute("aria-selected", "true")
+  await app.keyboard.press("Enter")
+  await expect(app.getByLabel("Apps", { exact: true })).toContainText(
+    "New worktree in Website"
+  )
+  await app.keyboard.press("Meta+Enter")
+  await expect(card(app, "Write the release notes")).toBeVisible()
 })
 
 test("keeps the colour of an icon while it is chosen", async ({ app }) => {

@@ -44,11 +44,15 @@ pub async fn run_action(
         }
         Action::CreateWorktree(repository_id) => {
             require_connection(context, Provider::Orca).await?;
-            return create_worktree(context, &task.id, repository_id, actor).await;
+            return create_worktree(context, &task.id, repository_id, actor)
+                .await
+                .map(drop);
         }
         Action::CreateIssue(team_key) => {
             require_connection(context, Provider::Linear).await?;
-            return create_issue(context, &task.id, team_key, actor).await;
+            return create_issue(context, &task.id, team_key, actor)
+                .await
+                .map(drop);
         }
         Action::ChangeItem(change) => return change_items(context, task, change, actor).await,
         Action::RunScript(script) => return run_script(script, task).await,

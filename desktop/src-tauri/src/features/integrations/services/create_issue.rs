@@ -1,5 +1,9 @@
 use crate::{
-    core::{context::app_context::AppContext, errors::app_error::AppResult, events::actor::Actor},
+    core::{
+        context::app_context::AppContext,
+        errors::app_error::{AppError, AppResult},
+        events::actor::Actor,
+    },
     features::{
         images::services::remove_local_images::remove_local_images,
         integrations::{
@@ -8,7 +12,9 @@ use crate::{
             services::{claim_resource::claim_resource, follow_description::follow_description},
         },
         projects::services::place_tasks::place_tasks,
-        resources::repository::insert_resource::insert_resource,
+        resources::repository::{
+            find_resource::find_by_external_id, insert_resource::insert_resource,
+        },
         tasks::{
             models::task_change::TaskChange,
             repository::{activity::record_activity, read_tasks::get_task},
@@ -22,7 +28,7 @@ pub async fn create_issue(
     task_id: &str,
     team_key: &str,
     actor: &Actor,
-) -> AppResult<()> {
+) -> AppResult<String> {
     let _lock = context.sync_lock.lock().await;
     let task = get_task(&context.db, task_id).await?;
     let issue = Issue::create(context, &task, team_key).await?;
@@ -52,5 +58,12 @@ pub async fn create_issue(
     .await?;
     place_tasks(context).await?;
     context.notify_data_changed();
-    Ok(())
+    let resource = find_by_external_id(&context.db, provider, &issue.identifier)
+        .await?
+        .ok_or_else(|| {
+            AppError::External(
+                "The issue was created, but it couldn't be linked to the task. Sync your apps with ⌘R.".into(),
+            )
+        })?;
+    Ok(resource.id)
 }

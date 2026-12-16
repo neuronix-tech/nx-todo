@@ -13,6 +13,7 @@ use crate::{
             repository::status_mappings::list_mappings,
         },
         projects::services::place_tasks::place_tasks,
+        resources::repository::find_resource::find_by_external_id,
         tasks::{
             models::{task::Task, task_change::TaskChange},
             repository::{activity::record_activity, read_tasks::get_task},
@@ -28,7 +29,7 @@ pub async fn create_worktree(
     task_id: &str,
     repository_id: &str,
     actor: &Actor,
-) -> AppResult<()> {
+) -> AppResult<String> {
     let task = get_task(&context.db, task_id).await?;
     let repository = format!("id:{repository_id}");
     let name: String = task.title.chars().take(NAME_LIMIT).collect();
@@ -79,7 +80,14 @@ pub async fn create_worktree(
     .await?;
     place_tasks(context).await?;
     context.notify_data_changed();
-    Ok(())
+    let resource = find_by_external_id(&context.db, Provider::Orca.key(), &worktree.worktree_id)
+        .await?
+        .ok_or_else(|| {
+            AppError::External(
+                "The worktree was created, but it couldn't be linked to the task. Sync your apps with ⌘R.".into(),
+            )
+        })?;
+    Ok(resource.id)
 }
 
 fn linked_issue(task: &Task) -> Option<&str> {

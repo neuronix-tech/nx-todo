@@ -9,21 +9,31 @@ import { IconPlugConnected } from "@tabler/icons-react"
 
 interface AppPickerProps {
   value: AppChoice[]
+  projectId: string | null
+  onTrigger?: (trigger: HTMLButtonElement | null) => void
   onChange: (value: AppChoice[]) => void
   onConnect?: () => void
 }
 
-export function AppPicker({ value, onChange, onConnect }: AppPickerProps) {
+export function AppPicker({
+  value,
+  projectId,
+  onTrigger,
+  onChange,
+  onConnect,
+}: AppPickerProps) {
   const attached = value.map(attachedChoice)
 
   return (
     <PickerPopover
       label="Apps"
+      onTrigger={onTrigger}
       className={cn(value.length === 0 && "text-muted-foreground")}
       contentClassName="w-96"
       renderContent={({ initialSearch, close }) => (
         <AttachSteps
           attached={attached}
+          projectId={projectId}
           initialSearch={initialSearch}
           onChoose={(choice) => {
             onChange([...value, choice])

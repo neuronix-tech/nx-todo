@@ -8,8 +8,7 @@ import type { Task } from "@/types/bindings/tasks"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import { TaskDuplicates } from "@/features/duplicates/components/list/task-duplicates"
-import { IssuePicker } from "@/features/integrations/components/selectors/issue-picker"
-import { WorktreePicker } from "@/features/integrations/components/selectors/worktree-picker"
+import { CreationPicker } from "@/features/integrations/components/selectors/creation-picker"
 import { ResourceRow } from "@/features/resources/components/list/resource-row"
 import { TaskSection } from "@/features/tasks/components/detail/task-section"
 import { IconPlugConnected } from "@tabler/icons-react"
@@ -25,8 +24,8 @@ export function TaskLinks({ task }: { task: Task }) {
       title="Apps"
       actions={
         <div className="flex items-center gap-1">
-          <IssuePicker taskId={task.id} />
-          <WorktreePicker taskId={task.id} />
+          <CreationPicker task={task} kind="issue" />
+          <CreationPicker task={task} kind="worktree" />
           {apps.length > 1 && (
             <Button
               variant="ghost"

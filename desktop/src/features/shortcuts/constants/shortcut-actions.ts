@@ -62,4 +62,9 @@ export const FIXED_SHORTCUTS = [
     keys: "Mod+Shift+Enter",
   },
   { label: "Expand or shrink", group: "newTask", keys: "Mod+Shift+E" },
+  {
+    label: "Link to an app",
+    group: "newTask",
+    keys: "Mod+Shift+A",
+  },
 ] as const

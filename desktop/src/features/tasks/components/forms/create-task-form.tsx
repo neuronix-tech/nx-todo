@@ -6,7 +6,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 
 import type { MarkdownFieldHandle } from "@/features/editor/types/markdown-field-handle"
 import { useAttachChoice } from "@/features/integrations/hooks/use-attach-choice"
@@ -80,9 +80,11 @@ export function CreateTaskForm({
     setValue,
     setFocus,
   } = form
+  const projectId = useWatch({ control, name: "projectId" })
   const [apps, setApps] = useState<AppChoice[]>([])
   const [editorKey, setEditorKey] = useState(0)
   const description = useRef<MarkdownFieldHandle>(null)
+  const [appsTrigger, setAppsTrigger] = useState<HTMLButtonElement | null>(null)
   const startAnother = useRef(false)
   const isExpanded = useCreateTaskStore(
     (state) => state.isExpanded && canExpand
@@ -130,6 +132,7 @@ export function CreateTaskForm({
   const handleKeyDownCapture = useCreateTaskKeys({
     onCreate: create,
     onToggleExpanded: canExpand ? toggleExpanded : undefined,
+    onChooseApps: () => appsTrigger?.click(),
   })
 
   function handleTitleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -225,7 +228,13 @@ export function CreateTaskForm({
               <DueDatePicker value={field.value} onChange={field.onChange} />
             )}
           />
-          <AppPicker value={apps} onChange={setApps} onConnect={onConnect} />
+          <AppPicker
+            value={apps}
+            projectId={projectId}
+            onTrigger={setAppsTrigger}
+            onChange={setApps}
+            onConnect={onConnect}
+          />
         </div>
       </div>
       <CreateTaskFooter isCreating={isPending} />

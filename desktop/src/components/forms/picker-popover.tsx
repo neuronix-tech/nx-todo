@@ -20,6 +20,7 @@ interface PickerPopoverProps {
   className?: string
   contentClassName?: string
   children: ReactNode
+  onTrigger?: (trigger: HTMLButtonElement | null) => void
   renderContent: (props: PickerContentProps) => ReactNode
 }
 
@@ -29,6 +30,7 @@ export function PickerPopover({
   className,
   contentClassName,
   children,
+  onTrigger,
   renderContent,
 }: PickerPopoverProps) {
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)
@@ -42,6 +44,11 @@ export function PickerPopover({
     else setInitialSearch("")
   }
 
+  function keepTrigger(node: HTMLButtonElement | null) {
+    setTrigger(node)
+    onTrigger?.(node)
+  }
+
   function close() {
     handleOpenChange(false)
     trigger?.focus()
@@ -49,6 +56,7 @@ export function PickerPopover({
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (isOpen || event.metaKey || event.ctrlKey || event.altKey) return
+    if (event.currentTarget.closest("[data-closed]")) return
     if (event.key === "ArrowDown") {
       event.preventDefault()
       handleOpenChange(true)
@@ -64,7 +72,7 @@ export function PickerPopover({
       <PopoverTrigger
         render={
           <Button
-            ref={setTrigger}
+            ref={keepTrigger}
             type="button"
             variant={variant}
             size="sm"

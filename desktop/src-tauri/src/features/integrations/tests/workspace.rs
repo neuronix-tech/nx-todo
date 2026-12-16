@@ -81,6 +81,7 @@ case "$1" in
 esac
 case "$1 $2" in
   "worktree ps") cat worktrees.json ;;
+  "worktree create") cat created-worktree.json ;;
   "repo list") cat repos.json ;;
   "linear list-issues") cat issues.json ;;
   "linear team") cat states.json ;;

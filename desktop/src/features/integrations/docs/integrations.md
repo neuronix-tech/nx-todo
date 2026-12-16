@@ -184,7 +184,25 @@ shows the details and comments of the item, updated every 30 seconds.
 
 ## Creating
 
-"New worktree" and "New issue" in a task create them in Orca and Linear, already linked.
+A worktree in Orca and an issue in Linear can be created from a task, already linked:
+
+- in the new task form, with "Apps" or `⌘⇧A`, together with the task,
+- in "Apps" on a task (`A`), and with "New worktree" and "New issue" on its page,
+- with `OR01` and `LI01` in `⌘K`, and as automation steps.
+
+The first screen of "Apps" lists the likely places under "Create a new one", and typing finds any
+of them. Each repository shows its logo from Orca, the same one its projects show, or a folder in
+its colour when it has none. The likely place is the repository or team that is a source of the
+task's project, then the last three places used, the most recent first. `OR01`, `LI01` and the
+buttons on the task page list them in that order, so `Enter` picks the likely one.
+
+A worktree is created as Orca creates it: its name is the task's title, its branch follows Orca's
+settings, and the repository's setup script runs as that repository says. When the task has a
+Linear issue, the worktree is linked to it. The task moves to the status of the worktree's column.
+
+A message says what is being created. When it is ready, "Open" in the message opens the new item:
+the worktree in Orca, or the issue in Linear. A refusal from the application is an error message,
+and the task stays without the item.
 
 ## Google Calendar
 

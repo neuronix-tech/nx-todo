@@ -7,7 +7,10 @@ use crate::{
         integrations::{
             models::provider::Provider,
             repository::ignored_items::ignore_item,
-            services::{attach_item::attach_item, create_issue::create_issue},
+            services::{
+                attach_item::attach_item, create_issue::create_issue,
+                create_worktree::create_worktree,
+            },
         },
         resources::repository::delete_resource::delete_resource,
         tags::repository::list_tags::list_tags,
@@ -145,6 +148,28 @@ async fn creates_one_issue_and_links_it() {
     assert_eq!(
         workspace.calls("linear create"),
         ["linear create --title Export invoices --team ENG --assignee me --priority none --json"]
+    );
+}
+
+#[tokio::test]
+async fn creates_one_worktree_with_the_setup_of_its_repository() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Orca, false).await;
+    let created = worktree("export", "todo", None);
+    workspace.reply("created-worktree.json", &json!({ "worktree": created }));
+    workspace.reply("worktrees.json", &json!({ "worktrees": [created] }));
+    let task_id = add_task(&workspace, "Export invoices").await;
+    let resource_id = create_worktree(&workspace.context, &task_id, "repo", &Actor::User)
+        .await
+        .expect("the worktree is created");
+    workspace.sync(Provider::Orca).await;
+
+    let task = workspace.only_task().await;
+    assert_eq!(task.resources.len(), 1);
+    assert_eq!(task.resources[0].id, resource_id);
+    assert_eq!(
+        workspace.calls("worktree create"),
+        ["worktree create --repo id:repo --name Export invoices --no-parent --json"]
     );
 }
 

@@ -49,6 +49,7 @@ export function AttachDialog() {
         <AttachSteps
           key={opening}
           attached={appResources(task.resources)}
+          projectId={task.projectId}
           onChoose={handleChoose}
           onRemove={handleRemove}
           onConnect={handleConnect}

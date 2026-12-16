@@ -1,5 +1,6 @@
 import { useState } from "react"
 
+import { useCreationChoices } from "@/features/integrations/hooks/use-creation-choices"
 import { INTEGRATION_DETAILS } from "@/features/integrations/constants/integration-details"
 import { useIntegrations } from "@/features/integrations/queries/use-integrations"
 import type {
@@ -17,11 +18,13 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
+import { CreationIcon } from "@/features/integrations/components/badges/creation-icon"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
 import { IconLink, IconPlugConnected, IconX } from "@tabler/icons-react"
 
 interface IntegrationChoiceProps {
   attached: AttachedApp[]
+  projectId: string | null
   initialSearch: string
   onEnter: (provider: Provider) => void
   onChoose: (choice: AppChoice) => void
@@ -31,6 +34,7 @@ interface IntegrationChoiceProps {
 
 export function IntegrationChoice({
   attached,
+  projectId,
   initialSearch,
   onEnter,
   onChoose,
@@ -44,6 +48,8 @@ export function IntegrationChoice({
       integration.isEnabled && integration.kinds.includes("items")
   )
   const link = search.trim()
+  const { ranked, suggested } = useCreationChoices().rankFor(projectId)
+  const creations = search.trim() ? ranked : suggested
   const canPaste =
     looksLikeLink(search) && active.some(({ provider }) => provider === "link")
 
@@ -57,7 +63,7 @@ export function IntegrationChoice({
         onValueChange={setSearch}
         placeholder="Choose an app, or paste a link..."
       />
-      <CommandList className="max-h-[min(24rem,calc(var(--available-height,100vh)-5rem))]">
+      <CommandList className="max-h-[min(24rem,max(12rem,calc(var(--available-height,100vh)-5rem)))]">
         {canPaste && (
           <CommandGroup forceMount>
             <CommandItem
@@ -68,6 +74,20 @@ export function IntegrationChoice({
               <IconLink />
               <span className="truncate">Add the link “{link}”</span>
             </CommandItem>
+          </CommandGroup>
+        )}
+        {creations.length > 0 && (
+          <CommandGroup heading="Create a new one">
+            {creations.map((choice) => (
+              <CommandItem
+                key={choice.title}
+                value={choice.title}
+                onSelect={() => onChoose(choice)}
+              >
+                <CreationIcon choice={choice} />
+                <span className="truncate">{choice.title}</span>
+              </CommandItem>
+            ))}
           </CommandGroup>
         )}
         <CommandGroup heading="Link to">

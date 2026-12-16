@@ -7,6 +7,7 @@ import type {
   AppChoice,
   AttachedApp,
 } from "@/features/integrations/types/app-choice"
+import { attachedChoice } from "@/features/integrations/utils/attached-choice"
 import { matchScore } from "@/lib/search/match-score"
 import type { Provider } from "@/types/bindings/integrations"
 
@@ -18,11 +19,12 @@ import {
 } from "@/components/ui/command"
 import { Spinner } from "@/components/ui/spinner"
 import { AttachInput } from "@/features/integrations/components/attach/attach-input"
+import { CreationIcon } from "@/features/integrations/components/badges/creation-icon"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
-import { IconPlus } from "@tabler/icons-react"
 
 interface ItemSearchProps {
   attached: AttachedApp[]
+  projectId: string | null
   provider: Provider
   onBack: () => void
   onChoose: (choice: AppChoice) => void
@@ -30,13 +32,16 @@ interface ItemSearchProps {
 
 export function ItemSearch({
   attached,
+  projectId,
   provider,
   onBack,
   onChoose,
 }: ItemSearchProps) {
   const [search, setSearch] = useState("")
   const { items, isSearching, error } = useItemSearch(provider, search)
-  const creations = useCreationChoices(provider)
+  const creations = useCreationChoices()
+    .rankFor(projectId)
+    .ranked.filter((choice) => attachedChoice(choice).provider === provider)
   const { label, itemsLabel } = INTEGRATION_DETAILS[provider]
   const available = items.filter(
     (item) =>
@@ -56,7 +61,7 @@ export function ItemSearch({
         onChange={setSearch}
         onBack={onBack}
       />
-      <CommandList className="max-h-[min(24rem,calc(var(--available-height,100vh)-5rem))]">
+      <CommandList className="max-h-[min(24rem,max(12rem,calc(var(--available-height,100vh)-5rem)))]">
         {available.length > 0 && (
           <CommandGroup heading={`Your ${itemsLabel}`}>
             {available.map((item) => (
@@ -101,7 +106,7 @@ export function ItemSearch({
                 value={choice.title}
                 onSelect={() => onChoose(choice)}
               >
-                <IconPlus />
+                <CreationIcon choice={choice} />
                 <span className="truncate">{choice.title}</span>
               </CommandItem>
             ))}

@@ -12,6 +12,7 @@ import { LinkInput } from "@/features/integrations/components/attach/link-input"
 
 interface AttachStepsProps {
   attached: AttachedApp[]
+  projectId: string | null
   initialSearch?: string
   onChoose: (choice: AppChoice) => void
   onRemove: (app: AttachedApp) => void
@@ -20,6 +21,7 @@ interface AttachStepsProps {
 
 export function AttachSteps({
   attached,
+  projectId,
   initialSearch = "",
   onChoose,
   onRemove,
@@ -35,6 +37,7 @@ export function AttachSteps({
     return (
       <IntegrationChoice
         attached={attached}
+        projectId={projectId}
         initialSearch={initialSearch}
         onEnter={setProvider}
         onChoose={onChoose}
@@ -49,6 +52,7 @@ export function AttachSteps({
   return (
     <ItemSearch
       attached={attached}
+      projectId={projectId}
       provider={provider}
       onBack={goBack}
       onChoose={onChoose}
