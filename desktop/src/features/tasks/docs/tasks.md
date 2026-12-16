@@ -39,14 +39,20 @@ anywhere. A linked worktree shows its comment, branch and the last message of it
 the properties in one row. `Enter` in the title goes to the description, which works like the one on
 the task page: markdown, `/` for blocks and images. `Tab` moves between properties, `Enter` or any
 letter opens the one in focus, and `⌘Enter` creates the task. Links and items of your apps are added
-with "Apps". The quick capture shortcut opens the same form above any application.
+with "Apps" or `⌘⇧A`. The quick capture shortcut opens the same form above any application.
 
-| Action                      | How                     |
-| --------------------------- | ----------------------- |
-| Create the task             | `⌘Enter`                |
-| Create it and start another | `⌘⇧Enter`               |
-| Add images                  | Drop, paste or `/image` |
-| Expand or shrink the form   | `⌘⇧E`                   |
+"Apps" also creates a new item with the task, such as a worktree in Orca or an issue in Linear. Its
+first choices are the likely ones, so `Enter` is often enough. A worktree for a task is `C`, the
+title, `⌘⇧A`, `Enter` and `⌘Enter`. How the likely place is chosen is in
+`features/integrations/docs/integrations.md`.
+
+| Action                          | How                     |
+| ------------------------------- | ----------------------- |
+| Create the task                 | `⌘Enter`                |
+| Create it and start another     | `⌘⇧Enter`               |
+| Add images                      | Drop, paste or `/image` |
+| Expand or shrink the form       | `⌘⇧E`                   |
+| Link to an app or create in one | `⌘⇧A`                   |
 
 With "Create more" on, creating a task keeps the form open: the title and the description are cleared,
 and the status, priority, project, tags, due date and new issues or worktrees stay for the next task.

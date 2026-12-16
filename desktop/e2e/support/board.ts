@@ -419,7 +419,7 @@ export function installBackend(tasks: Task[]) {
           Object.assign(project, { icon, hasOwnIcon: true })
       }
     },
-    create_task_worktree: () => null,
+    create_task_worktree: () => "new-worktree",
     add_image: () => "nx-image:dropped",
     set_integration_enabled: ({ provider, isEnabled }) => {
       for (const integration of integrations) {
@@ -490,7 +490,15 @@ export function installBackend(tasks: Task[]) {
         projects.push(project)
       }
     },
-    list_source_icons: () => [],
+    list_source_icons: ({ provider }) =>
+      provider === "orca"
+        ? [
+            {
+              externalId: "site",
+              icon: { kind: "emoji", value: "🌐", tone: "blue" },
+            },
+          ]
+        : [],
     list_added_groups: () => [{ id: "app", tasks: 2 }],
     preview_removal: () => ({ tasks: 2, projects: ["app"] }),
     read_page_settings: () => localStorage.getItem("settings"),

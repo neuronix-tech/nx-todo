@@ -1,11 +1,10 @@
 import { useAlarmActions } from "@/features/alarms/hooks/use-alarm-actions"
 import { useAlarms } from "@/features/alarms/queries/use-alarms"
 import { useSchedule } from "@/features/integrations/hooks/use-schedule"
-import { useIsIntegrationEnabled } from "@/features/integrations/hooks/use-is-integration-enabled"
-import { useLinearTeams } from "@/features/integrations/queries/use-linear-teams"
-import { useWorktreeRepositories } from "@/features/integrations/queries/use-worktree-repositories"
-import { createTaskIssue } from "@/features/integrations/services/create-task-issue"
-import { createTaskWorktree } from "@/features/integrations/services/create-task-worktree"
+import { useAttachChoice } from "@/features/integrations/hooks/use-attach-choice"
+import { useCreationChoices } from "@/features/integrations/hooks/use-creation-choices"
+import type { Creation } from "@/features/integrations/types/app-choice"
+import { attachedChoice } from "@/features/integrations/utils/attached-choice"
 import { useAttachStore } from "@/features/integrations/store/attach-store"
 import type { TaskTransaction } from "@/features/navigation/types/transaction"
 import { useOpenResource } from "@/features/resources/queries/use-open-resource"
@@ -21,7 +20,7 @@ import {
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import type { Task } from "@/types/bindings/tasks"
 
-import { successToast } from "@/components/feedback/form-toast"
+import { CreationIcon } from "@/features/integrations/components/badges/creation-icon"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
 import {
   IconAlarmOff,
@@ -113,20 +112,8 @@ export function useTaskTransactions(): TaskTransaction[] {
   const { openTask } = useOpenTask()
   const askToDelete = useConfirmDeleteTask()
   const { mutate: openResource } = useOpenResource()
-  const { data: teams = [] } = useLinearTeams(useIsIntegrationEnabled("linear"))
-  const { data: repositories = [] } = useWorktreeRepositories(
-    useIsIntegrationEnabled("orca")
-  )
-  const { mutate: createIssue } = useDesktopMutation(
-    ({ taskId, team }: { taskId: string; team: string }) =>
-      createTaskIssue(taskId, team),
-    { onSuccess: () => successToast("Issue created.") }
-  )
-  const { mutate: createWorktree } = useDesktopMutation(
-    ({ taskId, repository }: { taskId: string; repository: string }) =>
-      createTaskWorktree(taskId, repository),
-    { onSuccess: () => successToast("Worktree created.") }
-  )
+  const { choices, rankFor } = useCreationChoices()
+  const { mutate: attach } = useAttachChoice()
   const { mutate: openAll } = useDesktopMutation(openTaskResources)
   const { data: alarms = [] } = useAlarms()
   const { remove: removeAlarms } = useAlarmActions()
@@ -136,6 +123,28 @@ export function useTaskTransactions(): TaskTransaction[] {
     if (ofTask.length > 0) removeAlarms(ofTask)
   }
   const schedule = useSchedule()
+
+  function hasCreations(kind: Creation["kind"]) {
+    return choices.some((choice) => choice.kind === kind)
+  }
+
+  function askWhere(kind: Creation["kind"], placeholder: string) {
+    return (task: Task) => ({
+      placeholder,
+      options: rankFor(task.projectId)
+        .ranked.filter((choice) => choice.kind === kind)
+        .map((choice) => ({
+          value: attachedChoice(choice).id,
+          label: choice.place,
+          icon: <CreationIcon choice={choice} />,
+        })),
+    })
+  }
+
+  function createIn(task: Task, id: string) {
+    const choice = choices.find((one) => attachedChoice(one).id === id)
+    if (choice) attach({ taskId: task.id, choice })
+  }
 
   const creations: TaskTransaction[] = [
     ...(schedule.isConnected
@@ -152,41 +161,28 @@ export function useTaskTransactions(): TaskTransaction[] {
           },
         ]
       : []),
-    ...(teams.length > 0
+    ...(hasCreations("issue")
       ? [
           {
             code: "LI01",
             title: "Create an issue from the task",
             area: "Linear",
             icon: <ResourceIcon provider="linear" />,
-            ask: {
-              placeholder: "Choose a team...",
-              options: teams.map(({ key, name }) => ({
-                value: key,
-                label: name,
-              })),
-            },
-            runOn: (task: Task, team: string) =>
-              createIssue({ taskId: task.id, team }),
+            ask: askWhere("issue", "Choose a team..."),
+            runOn: createIn,
           },
         ]
       : []),
-    ...(repositories.length > 0
+    ...(hasCreations("worktree")
       ? [
           {
             code: "OR01",
             title: "Create a worktree from the task",
             area: "Orca",
             icon: <ResourceIcon provider="orca" />,
-            ask: {
-              placeholder: "Choose a repository...",
-              options: repositories.map(({ id, displayName }) => ({
-                value: id,
-                label: displayName,
-              })),
-            },
-            runOn: (task: Task, repository: string) =>
-              createWorktree({ taskId: task.id, repository }),
+            keywords: "new branch checkout agent",
+            ask: askWhere("worktree", "Choose a repository..."),
+            runOn: createIn,
           },
         ]
       : []),

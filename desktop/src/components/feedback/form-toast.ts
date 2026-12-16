@@ -47,3 +47,7 @@ export function waitingToast(
 export function closeToast(id: string) {
   toast.close(id)
 }
+
+export function loadingToast(message: string): string {
+  return toast.add({ title: message, type: "loading", timeout: 0 })
+}

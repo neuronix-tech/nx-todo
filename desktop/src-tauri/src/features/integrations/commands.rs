@@ -222,7 +222,7 @@ pub async fn create_task_worktree(
     context: State<'_, SharedContext>,
     task_id: String,
     repository_id: String,
-) -> AppResult<()> {
+) -> AppResult<String> {
     create_worktree(&context, &task_id, &repository_id, &Actor::User).await
 }
 
@@ -252,7 +252,7 @@ pub async fn create_task_issue(
     context: State<'_, SharedContext>,
     task_id: String,
     team_key: String,
-) -> AppResult<()> {
+) -> AppResult<String> {
     services::create_issue::create_issue(&context, &task_id, &team_key, &Actor::User).await
 }
 
