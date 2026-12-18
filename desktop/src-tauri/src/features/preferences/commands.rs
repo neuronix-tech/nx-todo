@@ -1,10 +1,10 @@
 use tauri::{AppHandle, State};
 
 use crate::{
-    app::shortcut::register_capture_shortcut,
+    app::shortcuts::{GlobalShortcuts, assign_shortcut},
     core::{context::app_context::SharedContext, errors::app_error::AppResult},
     features::preferences::{
-        models::preferences::Preferences,
+        models::{global_shortcut::GlobalShortcut, preferences::Preferences},
         repository::{self, preferences::PAGE_SETTINGS_KEY},
     },
 };
@@ -15,15 +15,21 @@ pub async fn get_preferences(context: State<'_, SharedContext>) -> AppResult<Pre
 }
 
 #[tauri::command]
-pub async fn save_capture_shortcut(
+pub async fn save_global_shortcut(
     app: AppHandle,
     context: State<'_, SharedContext>,
-    shortcut: String,
+    shortcut: GlobalShortcut,
+    keys: String,
 ) -> AppResult<()> {
-    register_capture_shortcut(&app, &shortcut)?;
-    repository::preferences::save_capture_shortcut(&context.db, &shortcut).await?;
+    assign_shortcut(&app, shortcut, &keys)?;
+    repository::preferences::save_shortcut(&context.db, shortcut, &keys).await?;
     context.notify_data_changed();
     Ok(())
+}
+
+#[tauri::command]
+pub fn record_global_shortcut(shortcuts: State<'_, GlobalShortcuts>, is_recording: bool) {
+    shortcuts.set_recording(is_recording);
 }
 
 #[tauri::command]

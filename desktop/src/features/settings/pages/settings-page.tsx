@@ -16,7 +16,9 @@ export function SettingsPage() {
   return (
     <Page name="Settings" search={search}>
       <PageContent>
-        {matches("General theme dark light quick capture notifications") && (
+        {matches(
+          "General theme dark light quick capture open nx-todo shortcut notifications"
+        ) && (
           <PageSection title="General">
             <PreferencesCard />
           </PageSection>

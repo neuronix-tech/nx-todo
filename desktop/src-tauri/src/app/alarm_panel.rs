@@ -37,6 +37,7 @@ pub fn create_alarm_panel(app: &AppHandle) -> AppResult<()> {
             .full_screen_auxiliary()
             .value(),
     );
+    panel.as_panel().setCanHide(false);
     Ok(())
 }
 

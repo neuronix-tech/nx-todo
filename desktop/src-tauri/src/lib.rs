@@ -8,7 +8,12 @@ use tauri_plugin_window_state::StateFlags;
 
 use crate::{
     app::{
-        capture_panel::hide_capture_panel,
+        capture_panel::{CaptureOrigin, hide_capture_panel_without_keyboard},
+        main_panel::{
+            FullScreenExit, close_main_window, float_when_full_screen_ends,
+            leave_keyboard_to_active_application,
+        },
+        previous_application::PreviousApplication,
         setup::setup,
         windows::{ALARM_WINDOW, CAPTURE_WINDOW, MAIN_WINDOW, show_main_window},
     },
@@ -22,6 +27,9 @@ use crate::{
 
 pub fn run() {
     let application = tauri::Builder::default()
+        .manage(FullScreenExit::default())
+        .manage(CaptureOrigin::default())
+        .manage(PreviousApplication::default())
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Err(error) = show_main_window(app) {
                 log::error!("{error}");
@@ -38,7 +46,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_window_state::Builder::new()
-                .with_state_flags(StateFlags::all() - StateFlags::VISIBLE)
+                .with_state_flags(StateFlags::FULLSCREEN | StateFlags::MAXIMIZED)
                 .with_denylist(&[CAPTURE_WINDOW, ALARM_WINDOW])
                 .build(),
         )
@@ -113,7 +121,8 @@ pub fn run() {
             notifications::commands::request_notification_access,
             preferences::commands::get_preferences,
             preferences::commands::read_page_settings,
-            preferences::commands::save_capture_shortcut,
+            preferences::commands::record_global_shortcut,
+            preferences::commands::save_global_shortcut,
             preferences::commands::save_page_settings,
             integrations::commands::list_sources,
             projects::commands::create_project,
@@ -166,12 +175,22 @@ pub fn run() {
         .on_window_event(|window, event| match event {
             WindowEvent::CloseRequested { api, .. } if window.label() == MAIN_WINDOW => {
                 api.prevent_close();
-                if let Err(error) = window.hide() {
+                if let Err(error) = close_main_window(window.app_handle()) {
+                    log::error!("{error}");
+                }
+            }
+            WindowEvent::Resized(_) if window.label() == MAIN_WINDOW => {
+                if let Err(error) = float_when_full_screen_ends(window.app_handle()) {
+                    log::error!("{error}");
+                }
+            }
+            WindowEvent::Focused(false) if window.label() != CAPTURE_WINDOW => {
+                if let Err(error) = leave_keyboard_to_active_application(window.app_handle()) {
                     log::error!("{error}");
                 }
             }
             WindowEvent::Focused(false) if window.label() == CAPTURE_WINDOW => {
-                if let Err(error) = hide_capture_panel(window.app_handle()) {
+                if let Err(error) = hide_capture_panel_without_keyboard(window.app_handle()) {
                     log::error!("{error}");
                 }
             }

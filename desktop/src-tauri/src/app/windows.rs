@@ -2,7 +2,7 @@ use dispatch2::DispatchQueue;
 use tauri::{AppHandle, Manager};
 
 use crate::{
-    app::alarm_panel::keep_alarm_panel_in_front,
+    app::{alarm_panel::keep_alarm_panel_in_front, main_panel::dock_main_window},
     core::errors::app_error::{AppError, AppResult},
 };
 
@@ -14,6 +14,8 @@ pub fn show_main_window(app: &AppHandle) -> AppResult<()> {
     let window = app
         .get_webview_window(MAIN_WINDOW)
         .ok_or(AppError::NotFound("The window"))?;
+    dock_main_window(app)?;
+    app.show()?;
     window.unminimize()?;
     window.show()?;
     window.set_focus()?;
