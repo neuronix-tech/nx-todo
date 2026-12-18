@@ -5,16 +5,13 @@ use crate::{
     core::errors::app_error::AppResult,
     features::{
         duplicates::models::joining_rule::JoiningRule,
-        preferences::models::preferences::Preferences,
+        preferences::models::{global_shortcut::GlobalShortcut, preferences::Preferences},
     },
 };
 
-const CAPTURE_SHORTCUT_KEY: &str = "capture_shortcut";
 pub const PAGE_SETTINGS_KEY: &str = "page_settings";
-pub const DEFAULT_CAPTURE_SHORTCUT: &str = "CmdOrCtrl+Shift+Space";
 
 pub async fn read_preferences(db: &SqlitePool) -> AppResult<Preferences> {
-    let stored = read_preference(db, CAPTURE_SHORTCUT_KEY).await?;
     let mut joining_rules = Vec::new();
     for rule in [JoiningRule::Issue, JoiningRule::Branch] {
         if is_rule_enabled(db, rule).await? {
@@ -23,12 +20,18 @@ pub async fn read_preferences(db: &SqlitePool) -> AppResult<Preferences> {
     }
     Ok(Preferences {
         joining_rules,
-        capture_shortcut: stored.unwrap_or_else(|| DEFAULT_CAPTURE_SHORTCUT.to_owned()),
+        capture_shortcut: read_shortcut(db, GlobalShortcut::Capture).await?,
+        open_shortcut: read_shortcut(db, GlobalShortcut::Open).await?,
     })
 }
 
-pub async fn save_capture_shortcut(db: &SqlitePool, shortcut: &str) -> AppResult<()> {
-    save_preference(db, CAPTURE_SHORTCUT_KEY, shortcut).await
+async fn read_shortcut(db: &SqlitePool, shortcut: GlobalShortcut) -> AppResult<String> {
+    let stored = read_preference(db, shortcut.preference_key()).await?;
+    Ok(stored.unwrap_or_else(|| shortcut.default_keys().to_owned()))
+}
+
+pub async fn save_shortcut(db: &SqlitePool, shortcut: GlobalShortcut, keys: &str) -> AppResult<()> {
+    save_preference(db, shortcut.preference_key(), keys).await
 }
 
 pub async fn read_preference(db: &SqlitePool, key: &str) -> AppResult<Option<String>> {

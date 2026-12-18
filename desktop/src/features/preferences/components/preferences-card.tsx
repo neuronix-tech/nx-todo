@@ -1,5 +1,6 @@
 import { usePreferences } from "@/features/preferences/queries/use-preferences"
-import { saveCaptureShortcut } from "@/features/preferences/services/save-capture-shortcut"
+import { recordGlobalShortcut } from "@/features/preferences/services/record-global-shortcut"
+import { saveGlobalShortcut } from "@/features/preferences/services/save-global-shortcut"
 import { readShortcut } from "@/features/preferences/utils/read-shortcut"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { useThemeStore, type Theme } from "@/store/theme/theme-store"
@@ -20,13 +21,21 @@ const THEMES: { value: Theme; label: string }[] = [
 export function PreferencesCard() {
   const { theme, setTheme } = useThemeStore()
   const { data: preferences } = usePreferences()
-  const { mutate: saveShortcut } = useDesktopMutation(saveCaptureShortcut, {
+  const { mutate: saveShortcut } = useDesktopMutation(saveGlobalShortcut, {
     onSuccess: () => successToast("Shortcut saved."),
   })
 
   function handleThemeChange([value]: string[]) {
     const option = THEMES.find((current) => current.value === value)
     if (option) setTheme(option.value)
+  }
+
+  function handleCaptureRecord(keys: string) {
+    saveShortcut({ shortcut: "capture", keys })
+  }
+
+  function handleOpenRecord(keys: string) {
+    saveShortcut({ shortcut: "open", keys })
   }
 
   return (
@@ -51,13 +60,27 @@ export function PreferencesCard() {
       />
       <SettingRow
         label="Quick capture"
-        hint="Press this shortcut in any application to create a task."
+        hint="Press this shortcut in any application to create a task on the display where the mouse is. Press it again there to hide the form."
         control={
           <ShortcutRecorder
             label="Quick capture"
             keys={preferences?.captureShortcut ?? ""}
             readKeys={readShortcut}
-            onRecord={saveShortcut}
+            onRecord={handleCaptureRecord}
+            listenOutside={recordGlobalShortcut}
+          />
+        }
+      />
+      <SettingRow
+        label="Open nx-todo"
+        hint="Press this shortcut in any application to open nx-todo on the display where the mouse is. Press it again there to hide nx-todo."
+        control={
+          <ShortcutRecorder
+            label="Open nx-todo"
+            keys={preferences?.openShortcut ?? ""}
+            readKeys={readShortcut}
+            onRecord={handleOpenRecord}
+            listenOutside={recordGlobalShortcut}
           />
         }
       />

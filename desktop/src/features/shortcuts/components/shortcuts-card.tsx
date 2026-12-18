@@ -1,3 +1,5 @@
+import { usePreferences } from "@/features/preferences/queries/use-preferences"
+import { recordGlobalShortcut } from "@/features/preferences/services/record-global-shortcut"
 import {
   SHORTCUT_ACTION_IDS,
   SHORTCUT_ACTIONS,
@@ -14,15 +16,21 @@ import { ShortcutRecorder } from "@/features/shortcuts/components/shortcut-recor
 
 export function ShortcutsCard() {
   const { custom, setShortcut } = useShortcutStore()
+  const { data: preferences } = usePreferences()
 
-  function handleRecord(action: ShortcutAction, keys: string) {
+  function findOwner(action: ShortcutAction, keys: string) {
+    if (keys === preferences?.captureShortcut) return "Quick capture"
+    if (keys === preferences?.openShortcut) return "Open nx-todo"
     const owner = SHORTCUT_ACTION_IDS.find(
       (other) => other !== action && shortcutKeys(custom, other) === keys
     )
+    return owner && SHORTCUT_ACTIONS[owner].label
+  }
+
+  function handleRecord(action: ShortcutAction, keys: string) {
+    const owner = findOwner(action, keys)
     if (owner) {
-      errorToast(
-        `“${SHORTCUT_ACTIONS[owner].label}” already uses this shortcut. Choose another one.`
-      )
+      errorToast(`“${owner}” already uses this shortcut. Choose another one.`)
       return
     }
     setShortcut(action, keys)
@@ -41,6 +49,7 @@ export function ShortcutsCard() {
             keys={shortcutKeys(custom, action)}
             readKeys={eventKeys}
             onRecord={(keys) => handleRecord(action, keys)}
+            listenOutside={recordGlobalShortcut}
           />
         </li>
       ))}

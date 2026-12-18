@@ -1,7 +1,14 @@
 pub mod alarm_panel;
 pub mod capture_panel;
+pub mod display_with_mouse;
+pub mod main_panel;
+pub mod native_window;
+pub mod place_window;
+pub mod previous_application;
+pub mod run_on_main_thread;
 pub mod setup;
-pub mod shortcut;
+pub mod shortcuts;
 pub mod tray;
+pub mod window_frame;
 pub mod windows;
 pub mod workers;

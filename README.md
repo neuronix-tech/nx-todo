@@ -17,6 +17,7 @@ action has a code, like `TA05`, that you can type in `⌘K`.
 | Keys | What they do |
 | --- | --- |
 | `⌘⇧Space` | Create a task from any application |
+| `⌥⇧Space` | Open nx-todo from any application, on the display where the mouse is. Again to hide it. |
 | `⌘K` | Find anything, or run any action. Type "urgent" and the task becomes urgent. |
 | `⌘1` to `⌘6` | Go to a page. `Esc` goes up one level. |
 | `C` | Create a task |

@@ -39,7 +39,8 @@ anywhere. A linked worktree shows its comment, branch and the last message of it
 the properties in one row. `Enter` in the title goes to the description, which works like the one on
 the task page: markdown, `/` for blocks and images. `Tab` moves between properties, `Enter` or any
 letter opens the one in focus, and `⌘Enter` creates the task. Links and items of your apps are added
-with "Apps" or `⌘⇧A`. The quick capture shortcut opens the same form above any application.
+with "Apps" or `⌘⇧A`. The quick capture shortcut opens the same form above any application. See
+`features/preferences/docs/global-shortcuts.md`.
 
 "Apps" also creates a new item with the task, such as a worktree in Orca or an issue in Linear. Its
 first choices are the likely ones, so `Enter` is often enough. A worktree for a task is `C`, the

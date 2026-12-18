@@ -1,10 +1,22 @@
-use tauri::{AppHandle, Emitter, Manager};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use tauri::{AppHandle, Emitter, Manager, WebviewWindow, Wry};
 use tauri_nspanel::{
-    CollectionBehavior, ManagerExt, PanelLevel, StyleMask, WebviewWindowExt, tauri_panel,
+    CollectionBehavior, ManagerExt, PanelHandle, PanelLevel, StyleMask, WebviewWindowExt,
+    tauri_panel,
 };
 
 use crate::{
-    app::windows::CAPTURE_WINDOW,
+    app::{
+        display_with_mouse::{display_with_mouse, is_on_display_with_mouse},
+        main_panel::{keep_main_window_hidden, leave_keyboard_to_active_application},
+        place_window::place_window,
+        previous_application::{
+            is_active, remember_previous_application, return_to_previous_application,
+        },
+        run_on_main_thread::run_on_main_thread,
+        windows::CAPTURE_WINDOW,
+    },
     core::errors::app_error::{AppError, AppResult},
 };
 
@@ -19,10 +31,13 @@ tauri_panel! {
     })
 }
 
+#[derive(Default)]
+pub struct CaptureOrigin {
+    is_nx_todo: AtomicBool,
+}
+
 pub fn create_capture_panel(app: &AppHandle) -> AppResult<()> {
-    let window = app
-        .get_webview_window(CAPTURE_WINDOW)
-        .ok_or(AppError::NotFound("The window"))?;
+    let window = capture_window(app)?;
     let panel = window.to_panel::<CapturePanel>()?;
     panel
         .add_style_mask(StyleMask::empty().nonactivating_panel().value())
@@ -34,37 +49,81 @@ pub fn create_capture_panel(app: &AppHandle) -> AppResult<()> {
             .full_screen_auxiliary()
             .value(),
     );
+    panel.as_panel().setCanHide(false);
     Ok(())
 }
 
 pub fn toggle_capture_panel(app: &AppHandle) -> AppResult<()> {
-    let handle = app.clone();
-    app.run_on_main_thread(move || {
-        let Ok(panel) = handle.get_webview_panel(CAPTURE_WINDOW) else {
-            return;
+    run_on_main_thread(app, |app| {
+        let (Ok(panel), Some(main_thread)) = (
+            app.get_webview_panel(CAPTURE_WINDOW),
+            MainThreadMarker::new(),
+        ) else {
+            return Ok(());
         };
-        if panel.is_visible() {
-            panel.hide();
-            return;
-        }
-        if let Some(window) = handle.get_webview_window(CAPTURE_WINDOW)
-            && let Err(error) = window
-                .center()
-                .and_then(|()| window.emit(CAPTURE_OPENED_EVENT, ()))
+        let window = panel.as_panel();
+        let is_open = panel.is_visible();
+        if is_open
+            && window.isKeyWindow()
+            && is_active(main_thread)
+            && is_on_display_with_mouse(window, main_thread)
         {
-            log::error!("{error}");
+            return close_panel(app, &panel);
         }
-        panel.show_and_make_key();
-    })?;
+        if let Some(display) = display_with_mouse(main_thread) {
+            let frame = place_window(window.frame(), None, display.visibleFrame());
+            window.setFrame_display(frame, true);
+        }
+        if !is_open {
+            app.state::<CaptureOrigin>()
+                .is_nx_todo
+                .store(is_active(main_thread), Ordering::Relaxed);
+            remember_previous_application(app, main_thread);
+            keep_main_window_hidden(app, main_thread)?;
+            app.emit_to(CAPTURE_WINDOW, CAPTURE_OPENED_EVENT, ())?;
+            panel.show_and_make_key();
+        }
+        capture_window(app)?.set_focus()?;
+        Ok(())
+    })
+}
+
+pub fn close_capture_panel(app: &AppHandle) -> AppResult<()> {
+    run_on_main_thread(app, |app| {
+        if let Ok(panel) = app.get_webview_panel(CAPTURE_WINDOW) {
+            close_panel(app, &panel)?;
+        }
+        Ok(())
+    })
+}
+
+pub fn hide_capture_panel_without_keyboard(app: &AppHandle) -> AppResult<()> {
+    run_on_main_thread(app, |app| {
+        if let Ok(panel) = app.get_webview_panel(CAPTURE_WINDOW)
+            && !panel.as_panel().isKeyWindow()
+        {
+            leave_keyboard_to_active_application(app)?;
+            panel.hide();
+        }
+        Ok(())
+    })
+}
+
+fn close_panel(app: &AppHandle, panel: &PanelHandle<Wry>) -> AppResult<()> {
+    let has_keyboard = panel.as_panel().isKeyWindow();
+    panel.hide();
+    if has_keyboard
+        && !app
+            .state::<CaptureOrigin>()
+            .is_nx_todo
+            .load(Ordering::Relaxed)
+    {
+        return_to_previous_application(app)?;
+    }
     Ok(())
 }
 
-pub fn hide_capture_panel(app: &AppHandle) -> AppResult<()> {
-    let handle = app.clone();
-    app.run_on_main_thread(move || {
-        if let Ok(panel) = handle.get_webview_panel(CAPTURE_WINDOW) {
-            panel.hide();
-        }
-    })?;
-    Ok(())
+fn capture_window(app: &AppHandle) -> AppResult<WebviewWindow> {
+    app.get_webview_window(CAPTURE_WINDOW)
+        .ok_or(AppError::NotFound("The window"))
 }

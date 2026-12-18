@@ -12,6 +12,7 @@ import type {
   ProjectIcon,
   ProjectSource,
 } from "@/types/bindings/projects"
+import type { GlobalShortcut, Preferences } from "@/types/bindings/preferences"
 import type { NewTask, Task, TaskText } from "@/types/bindings/tasks"
 
 interface Board {
@@ -23,6 +24,7 @@ interface Board {
   alarms: Alarm[]
   sound: AlarmSound
   previews: { tone: string; volume: number }[]
+  pressGlobalShortcut: (keys: string) => void
 }
 
 interface CommandArgs {
@@ -59,12 +61,14 @@ interface CommandArgs {
   change: { field: string; value: unknown }
   event: string
   handler: number
+  shortcut: GlobalShortcut
+  keys: string
 }
 
 type EventCallback = (event: {
   event: string
   id: number
-  payload: null
+  payload: string | null
 }) => void
 
 export function seedTask(values: Partial<Task>): Task {
@@ -90,6 +94,12 @@ export function seedTask(values: Partial<Task>): Task {
 export function installBackend(tasks: Task[]) {
   const callbacks: EventCallback[] = []
   const listeners: number[] = []
+  const shortcutListeners: number[] = []
+  const preferences: Preferences = {
+    captureShortcut: "CmdOrCtrl+Shift+Space",
+    openShortcut: "Alt+Shift+Space",
+    joiningRules: ["issue", "branch"],
+  }
   const board: Board = {
     tasks,
     texts: {},
@@ -99,6 +109,11 @@ export function installBackend(tasks: Task[]) {
     alarms: JSON.parse(localStorage.getItem("alarms") ?? "[]") as Alarm[],
     sound: { tone: "ringtone/Radar", volume: 50, startsQuietly: true },
     previews: [],
+    pressGlobalShortcut: (keys) => {
+      for (const id of shortcutListeners) {
+        callbacks[id]?.({ event: "global-shortcut-pressed", id, payload: keys })
+      }
+    },
   }
   const statuses = [
     ["todo", "To do", "slate", "open"],
@@ -598,10 +613,20 @@ export function installBackend(tasks: Task[]) {
     },
     list_worktree_repositories: () => [{ id: "site", displayName: "Website" }],
     list_activity: () => [],
-    get_preferences: () => ({
-      captureShortcut: "CmdOrCtrl+Shift+Space",
-      joiningRules: ["issue", "branch"],
-    }),
+    get_preferences: () => preferences,
+    save_global_shortcut: ({ shortcut, keys }) => {
+      const [field, other, owner] =
+        shortcut === "open"
+          ? (["openShortcut", "captureShortcut", "Quick capture"] as const)
+          : (["captureShortcut", "openShortcut", "Open nx-todo"] as const)
+      if (preferences[other] === keys) {
+        throw {
+          code: "invalid",
+          message: `“${owner}” already uses this shortcut. Choose another one.`,
+        }
+      }
+      preferences[field] = keys
+    },
     list_duplicates: () =>
       board.tasks.some(({ id }) => id === "b") &&
       board.tasks.some(({ id }) => id === "c") &&
@@ -781,6 +806,9 @@ export function installBackend(tasks: Task[]) {
         board.commands.push(command)
         if (command === "plugin:event|listen") {
           if (args.event === "data-changed") listeners.push(args.handler)
+          if (args.event === "global-shortcut-pressed") {
+            shortcutListeners.push(args.handler)
+          }
           return args.handler
         }
         const handler = handlers[command]
