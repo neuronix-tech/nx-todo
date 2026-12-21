@@ -12,7 +12,7 @@ use crate::{
     },
     features::{
         integrations::{
-            models::provider::Provider,
+            models::{provider::Provider, sync_settings::SyncSettings},
             repository::{
                 chosen_items::{save_groups, save_waiting},
                 integrations::save_integration,
@@ -185,7 +185,11 @@ impl Workspace {
         let mut settings = integration.default_settings();
         settings.create_tasks = true;
         settings.push_status = push_status;
-        save_integration(&self.context.db, provider, true, &settings)
+        self.enable_with(provider, &settings).await;
+    }
+
+    pub async fn enable_with(&self, provider: Provider, settings: &SyncSettings) {
+        save_integration(&self.context.db, provider, true, settings)
             .await
             .expect("it is enabled");
         let groups = ["repo", "ENG", "acme/app"].map(str::to_owned);

@@ -1,8 +1,8 @@
 import type { NewItem } from "@/types/bindings/integrations"
 import type { Status } from "@/types/bindings/workflow"
 
-import { ToneDot } from "@/components/data-display/tone-dot"
 import { ChoiceRow } from "@/features/integrations/components/review/choice-row"
+import { StatusIcon } from "@/features/workflow/components/badges/status-icon"
 
 interface NewItemRowProps {
   item: NewItem
@@ -33,7 +33,7 @@ export function NewItemRow({
       <span className="ml-auto flex max-w-40 shrink-0 items-center gap-1.5 text-muted-foreground">
         {item.joins === null ? (
           <>
-            <ToneDot color={status?.color ?? "zinc"} />
+            <StatusIcon status={status} />
             {status?.name}
           </>
         ) : (

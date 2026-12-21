@@ -8,8 +8,10 @@ use tauri_nspanel::{
 
 use crate::{
     app::{
-        display_with_mouse::{display_with_mouse, is_on_display_with_mouse},
-        main_panel::{keep_main_window_hidden, leave_keyboard_to_active_application},
+        capture_clicks::{follow_mouse, stop_following_mouse},
+        display_with_mouse::display_with_mouse,
+        fixed_layer::keep_in_place_across_spaces,
+        main_panel::keep_main_window_hidden,
         place_window::place_window,
         previous_application::{
             is_active, remember_previous_application, return_to_previous_application,
@@ -21,6 +23,7 @@ use crate::{
 };
 
 const CAPTURE_OPENED_EVENT: &str = "capture-opened";
+const HEIGHT: f64 = 700.0;
 
 tauri_panel! {
     panel!(CapturePanel {
@@ -46,9 +49,11 @@ pub fn create_capture_panel(app: &AppHandle) -> AppResult<()> {
     panel.set_collection_behavior(
         CollectionBehavior::new()
             .can_join_all_spaces()
+            .stationary()
             .full_screen_auxiliary()
             .value(),
     );
+    panel.set_hides_on_deactivate(false);
     panel.as_panel().setCanHide(false);
     Ok(())
 }
@@ -61,28 +66,26 @@ pub fn toggle_capture_panel(app: &AppHandle) -> AppResult<()> {
         ) else {
             return Ok(());
         };
-        let window = panel.as_panel();
-        let is_open = panel.is_visible();
-        if is_open
-            && window.isKeyWindow()
-            && is_active(main_thread)
-            && is_on_display_with_mouse(window, main_thread)
-        {
+        if panel.is_visible() {
             return close_panel(app, &panel);
         }
+        let window = panel.as_panel();
         if let Some(display) = display_with_mouse(main_thread) {
-            let frame = place_window(window.frame(), None, display.visibleFrame());
-            window.setFrame_display(frame, true);
+            let frame = window.frame();
+            let size = NSSize::new(frame.size.width, HEIGHT);
+            let full = NSRect::new(frame.origin, size);
+            window.setFrame_display(place_window(full, None, display.visibleFrame()), true);
         }
-        if !is_open {
-            app.state::<CaptureOrigin>()
-                .is_nx_todo
-                .store(is_active(main_thread), Ordering::Relaxed);
-            remember_previous_application(app, main_thread);
-            keep_main_window_hidden(app, main_thread)?;
-            app.emit_to(CAPTURE_WINDOW, CAPTURE_OPENED_EVENT, ())?;
-            panel.show_and_make_key();
-        }
+        app.state::<CaptureOrigin>()
+            .is_nx_todo
+            .store(is_active(main_thread), Ordering::Relaxed);
+        remember_previous_application(app, main_thread);
+        keep_main_window_hidden(app, main_thread)?;
+        app.emit_to(CAPTURE_WINDOW, CAPTURE_OPENED_EVENT, ())?;
+        panel.order_front_regardless();
+        panel.make_key_window();
+        keep_in_place_across_spaces(window);
+        follow_mouse(app);
         capture_window(app)?.set_focus()?;
         Ok(())
     })
@@ -97,21 +100,10 @@ pub fn close_capture_panel(app: &AppHandle) -> AppResult<()> {
     })
 }
 
-pub fn hide_capture_panel_without_keyboard(app: &AppHandle) -> AppResult<()> {
-    run_on_main_thread(app, |app| {
-        if let Ok(panel) = app.get_webview_panel(CAPTURE_WINDOW)
-            && !panel.as_panel().isKeyWindow()
-        {
-            leave_keyboard_to_active_application(app)?;
-            panel.hide();
-        }
-        Ok(())
-    })
-}
-
 fn close_panel(app: &AppHandle, panel: &PanelHandle<Wry>) -> AppResult<()> {
     let has_keyboard = panel.as_panel().isKeyWindow();
     panel.hide();
+    stop_following_mouse(app);
     if has_keyboard
         && !app
             .state::<CaptureOrigin>()

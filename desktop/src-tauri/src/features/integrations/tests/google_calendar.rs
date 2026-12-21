@@ -20,7 +20,7 @@ use crate::{
             models::{new_task::NewTask, task::Task, task_source::TaskSource},
             services::{
                 check_deletion::check_deletion, create_task::create_task,
-                delete_task_and_items::delete_task_and_items,
+                delete_tasks_and_items::delete_tasks_and_items,
             },
         },
     },
@@ -181,7 +181,9 @@ async fn follows_an_event_moved_in_google_and_removes_one_deleted_twice() {
     workspace.sync(Provider::GoogleCalendar).await;
     assert_eq!(workspace.only_task().await.resources.len(), 1);
     workspace.sync(Provider::GoogleCalendar).await;
-    assert!(workspace.only_task().await.resources.is_empty());
+    let deleted = workspace.only_task().await.resources.remove(0);
+    assert!(deleted.ended_at.is_some());
+    assert!(!deleted.is_property);
 }
 
 #[tokio::test]
@@ -209,13 +211,13 @@ async fn moves_the_event_from_its_task() {
 async fn deleting_the_task_deletes_an_upcoming_event() {
     let workspace = connected().await;
     let task = task_with_event(&workspace).await;
-    let checks = check_deletion(&workspace.context, &task.id)
+    let checks = check_deletion(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect("the check");
     assert_eq!(checks[0].outcome, ItemOutcome::Close);
 
     answer(&workspace, "google-deleted", 204, &json!({}));
-    delete_task_and_items(&workspace.context, &task.id)
+    delete_tasks_and_items(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect("both are deleted");
     assert_eq!(
@@ -240,7 +242,7 @@ async fn keeps_past_events_and_events_of_other_people() {
             &(yesterday + Duration::hours(1)).to_rfc3339(),
         ),
     );
-    let checks = check_deletion(&workspace.context, &task.id)
+    let checks = check_deletion(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect("the check");
     assert_eq!(checks[0].outcome, ItemOutcome::Unlink);
@@ -248,7 +250,7 @@ async fn keeps_past_events_and_events_of_other_people() {
     let mut invitation = upcoming("evt1");
     invitation["organizer"] = json!({ "email": "ana@example.com", "displayName": "Ana" });
     answer(&workspace, "google-event", 200, &invitation);
-    let checks = check_deletion(&workspace.context, &task.id)
+    let checks = check_deletion(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect("the check");
     assert_eq!(checks[0].outcome, ItemOutcome::Blocked);

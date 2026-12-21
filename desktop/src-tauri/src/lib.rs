@@ -8,7 +8,8 @@ use tauri_plugin_window_state::StateFlags;
 
 use crate::{
     app::{
-        capture_panel::{CaptureOrigin, hide_capture_panel_without_keyboard},
+        capture_clicks::CaptureClicks,
+        capture_panel::CaptureOrigin,
         main_panel::{
             FullScreenExit, close_main_window, float_when_full_screen_ends,
             leave_keyboard_to_active_application,
@@ -28,6 +29,7 @@ use crate::{
 pub fn run() {
     let application = tauri::Builder::default()
         .manage(FullScreenExit::default())
+        .manage(CaptureClicks::default())
         .manage(CaptureOrigin::default())
         .manage(PreviousApplication::default())
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -79,6 +81,7 @@ pub fn run() {
             backups::commands::open_backups_folder,
             backups::commands::restore_backup,
             capture::commands::close_capture,
+            capture::commands::set_capture_clickable_height,
             images::commands::add_image,
             integrations::commands::attach_item,
             integrations::commands::create_task_issue,
@@ -122,6 +125,8 @@ pub fn run() {
             preferences::commands::get_preferences,
             preferences::commands::read_page_settings,
             preferences::commands::record_global_shortcut,
+            preferences::commands::close_finished_review,
+            preferences::commands::save_finished_limit,
             preferences::commands::save_global_shortcut,
             preferences::commands::save_page_settings,
             integrations::commands::list_sources,
@@ -148,19 +153,20 @@ pub fn run() {
             tags::commands::create_tag,
             tags::commands::delete_tag,
             tags::commands::list_tags,
-            tags::commands::rename_tag,
+            tags::commands::update_tag,
             tasks::commands::add_subtask,
-            tasks::commands::change_task,
+            tasks::commands::change_tasks,
             tasks::commands::create_task,
             tasks::commands::delete_subtask,
-            tasks::commands::delete_task,
-            tasks::commands::check_task_deletion,
+            tasks::commands::delete_tasks,
+            tasks::commands::check_tasks_deletion,
             tasks::commands::get_task_text,
             tasks::commands::list_activity,
             tasks::commands::list_deleted_tasks,
             tasks::commands::list_tasks,
-            tasks::commands::move_task,
-            tasks::commands::restore_task,
+            tasks::commands::move_tasks,
+            tasks::commands::restore_tasks,
+            tasks::commands::undo_task_change,
             tasks::commands::update_subtask,
             updates::commands::restart_after_update,
             views::commands::delete_view,
@@ -184,13 +190,8 @@ pub fn run() {
                     log::error!("{error}");
                 }
             }
-            WindowEvent::Focused(false) if window.label() != CAPTURE_WINDOW => {
+            WindowEvent::Focused(false) => {
                 if let Err(error) = leave_keyboard_to_active_application(window.app_handle()) {
-                    log::error!("{error}");
-                }
-            }
-            WindowEvent::Focused(false) if window.label() == CAPTURE_WINDOW => {
-                if let Err(error) = hide_capture_panel_without_keyboard(window.app_handle()) {
                     log::error!("{error}");
                 }
             }

@@ -6,7 +6,7 @@ use super::{
     action_outcome::ActionOutcome, available_item::AvailableItem,
     available_source::AvailableSource, integration_kind::IntegrationKind, item_action::ItemAction,
     item_details::ItemDetails, item_snapshot::ItemSnapshot, item_state::ItemState,
-    new_items::NewItems, provider::Provider, sync_settings::SyncSettings,
+    new_items::NewItems, provider::Provider, sync_settings::SyncSettings, work_state::WorkState,
 };
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
@@ -31,6 +31,10 @@ pub trait Integration: Send + Sync {
 
     fn is_property(&self, resource: &Resource) -> bool {
         resource.external_id.is_some() && self.kinds() == [IntegrationKind::Property]
+    }
+
+    fn work_state(&self, _resource: &Resource) -> Option<WorkState> {
+        None
     }
 
     async fn check_connection(&self, context: &AppContext) -> AppResult<()>;

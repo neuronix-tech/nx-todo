@@ -40,6 +40,11 @@ export const INTEGRATION_DETAILS: Record<Provider, IntegrationDetail> = {
         hint: "When a worktree is deleted in Orca, its task is deleted too, unless you added something to it.",
       },
       {
+        key: "finishTasks",
+        label: "Move finished tasks to Done",
+        hint: "A task is finished when all its worktrees are deleted, a pull request is merged and nothing else is open. If you turn this off, the task stays where it is.",
+      },
+      {
         key: "pullStatus",
         label: "Update nx-todo from Orca",
         hint: "When you move or rename a worktree in Orca, its task does the same in nx-todo.",

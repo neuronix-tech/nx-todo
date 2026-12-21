@@ -1,4 +1,4 @@
-import { useTaskOptions } from "@/features/tasks/hooks/use-task-options"
+import { useTaskOptions } from "@/features/tasks/hooks/reading/use-task-options"
 import { cn } from "@/lib/utils"
 import type { Task } from "@/types/bindings/tasks"
 
@@ -11,7 +11,7 @@ interface BlockerPickerProps {
 }
 
 export function BlockerPicker({ task, onChange }: BlockerPickerProps) {
-  const options = useTaskOptions(task.id)
+  const options = useTaskOptions([task.id])
   const selected = options.filter((option) =>
     task.blockerIds.includes(option.value)
   )

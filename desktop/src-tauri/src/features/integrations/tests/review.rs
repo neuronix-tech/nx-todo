@@ -85,7 +85,7 @@ async fn connecting_adds_nothing_until_it_is_accepted() {
         "issues.json",
         &json!({ "issues": [
             issue("ENG-1", "Todo", "unstarted", "none"),
-            issue("ENG-2", "Backlog", "backlog", "none"),
+            issue("ENG-2", "Triage", "triage", "none"),
         ]}),
     );
     workspace.reply_github(&[pull_request(7, "fix", "OPEN")], &[], &json!({}));
@@ -98,7 +98,7 @@ async fn connecting_adds_nothing_until_it_is_accepted() {
         assert_eq!(list_new(&workspace, provider).await.items.len(), expected);
     }
     let skipped = list_new(&workspace, Provider::Linear).await.skipped;
-    assert_eq!(skipped[0].status, "Backlog");
+    assert_eq!(skipped[0].status, "Triage");
 
     import(&workspace, Provider::Orca, &["repo::login"]).await;
     import(&workspace, Provider::Linear, &["ENG-1", "ENG-2"]).await;

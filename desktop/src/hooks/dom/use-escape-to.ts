@@ -22,7 +22,7 @@ export function useEscapeTo(
       if (page.current?.closest("[inert]")) return
       if (isTypingTarget(event.target) && event.target instanceof HTMLElement) {
         event.target.blur()
-      } else if (href) {
+      } else if (href && !event.defaultPrevented) {
         event.preventDefault()
         void navigate(href)
       }

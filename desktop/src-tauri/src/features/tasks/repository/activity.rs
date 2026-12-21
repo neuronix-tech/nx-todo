@@ -1,4 +1,4 @@
-use sqlx::SqlitePool;
+use sqlx::{SqliteExecutor, SqlitePool};
 
 use crate::{
     core::{
@@ -9,7 +9,7 @@ use crate::{
 };
 
 pub async fn record_activity(
-    db: &SqlitePool,
+    db: impl SqliteExecutor<'_>,
     task_id: &str,
     actor: &Actor,
     message: &str,

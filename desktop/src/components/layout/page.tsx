@@ -27,6 +27,7 @@ interface PageProps {
   search?: PageSearchProps
   detail?: ReactNode
   actions?: ReactNode
+  toolbar?: ReactNode
   children: ReactNode
 }
 
@@ -36,6 +37,7 @@ export function Page({
   search,
   detail,
   actions,
+  toolbar,
   children,
 }: PageProps) {
   const page = useRef<HTMLDivElement>(null)
@@ -79,6 +81,15 @@ export function Page({
           {actions}
         </div>
       </div>
+      {toolbar && (
+        <div
+          role="toolbar"
+          aria-label="View"
+          className="flex h-10 shrink-0 items-center gap-2 border-y px-3"
+        >
+          {toolbar}
+        </div>
+      )}
       {children}
     </div>
   )

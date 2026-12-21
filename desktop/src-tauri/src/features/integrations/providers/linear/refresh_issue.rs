@@ -11,7 +11,7 @@ use crate::{
             models::{provider::Provider, sync_settings::SyncSettings},
             services::{
                 follow_description::follow_description, follow_title::follow_title,
-                pull_status::pull_status,
+                pull_status::pull_status, settle_task::settle_task,
             },
         },
         resources::{models::resource::Resource, repository::update_resource::refresh_resource},
@@ -104,6 +104,9 @@ pub async fn refresh_issue(
         &metadata,
     )
     .await?;
+    if resource.metadata.status_kind != metadata.status_kind {
+        settle_task(context, &resource.task_id).await?;
+    }
     context.notify_data_changed();
     Ok(())
 }
@@ -125,7 +128,7 @@ async fn update_labels(
     let task = get_task(&context.db, &resource.task_id).await?;
     let mut tag_ids = task.tag_ids;
     for label in resource.metadata.labels.iter().chain(labels) {
-        let tag = find_or_create_tag(&context.db, label).await?;
+        let tag = find_or_create_tag(&context.db, label, None).await?;
         tag_ids.retain(|id| *id != tag.id);
         if labels.contains(label) {
             tag_ids.push(tag.id);

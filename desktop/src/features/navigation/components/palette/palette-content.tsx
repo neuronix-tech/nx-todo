@@ -1,18 +1,18 @@
 import { useState, type KeyboardEvent } from "react"
 
-import { useAllTaskEntries } from "@/features/navigation/hooks/use-all-task-entries"
-import { useAnswerEntries } from "@/features/navigation/hooks/use-answer-entries"
-import { useCurrentTask } from "@/features/navigation/hooks/use-current-task"
-import { useItemEntries } from "@/features/navigation/hooks/use-item-entries"
-import { useQuickListEntries } from "@/features/navigation/hooks/use-quick-list-entries"
-import { useRootEntries } from "@/features/navigation/hooks/use-root-entries"
-import { useTaskEntries } from "@/features/navigation/hooks/use-task-entries"
+import { useAllTaskEntries } from "@/features/navigation/hooks/entries/use-all-task-entries"
+import { useAnswerEntries } from "@/features/navigation/hooks/entries/use-answer-entries"
+import { useItemEntries } from "@/features/navigation/hooks/entries/use-item-entries"
+import { useQuickListEntries } from "@/features/navigation/hooks/entries/use-quick-list-entries"
+import { useRootEntries } from "@/features/navigation/hooks/entries/use-root-entries"
+import { useTaskEntries } from "@/features/navigation/hooks/entries/use-task-entries"
 import type { PaletteScope } from "@/features/navigation/types/palette-scope"
 import { askTaskScope } from "@/features/navigation/utils/ask-task-scope"
 import { rankEntries } from "@/features/navigation/utils/rank-entries"
 import { scopePlaceholder } from "@/features/navigation/utils/scope-placeholder"
 import { useCommandPaletteStore } from "@/features/navigation/store/command-palette-store"
-import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
+import { useReadTasks } from "@/features/tasks/hooks/reading/use-read-tasks"
+import { useOpenTask } from "@/features/tasks/hooks/actions/use-open-task"
 import type { Task } from "@/types/bindings/tasks"
 
 import {
@@ -36,20 +36,21 @@ export function PaletteContent({ onClose }: { onClose: () => void }) {
   const scope = scopes.at(-1) ?? null
   const isOnlyTransactions = !scope && search.startsWith(ONLY_TRANSACTIONS)
   const query = isOnlyTransactions ? search.slice(1) : search
-  const currentTask = useCurrentTask()
+  const { readTargets } = useReadTasks()
+  const [currentTasks] = useState(readTargets)
   const { openTask } = useOpenTask()
   const options = { onEnter: enter, onRun: run }
 
-  const task = scope?.kind === "task" ? scope.task : currentTask
-  const taskEntries = useTaskEntries({ task, ...options })
+  const tasks = scope?.kind === "tasks" ? scope.tasks : currentTasks
+  const taskEntries = useTaskEntries({ tasks, ...options })
   const { transactions, places } = useRootEntries({
-    hasTask: currentTask !== null,
+    hasTask: currentTasks.length > 0,
     ...options,
   })
   const lists = useQuickListEntries(scope ? "" : query, run)
   const allTasks = useAllTaskEntries(chooseTask)
   const itemEntries = useItemEntries(
-    scope?.kind === "item" ? scope : null,
+    scope?.kind === "items" ? scope : null,
     search,
     onClose
   )
@@ -61,16 +62,16 @@ export function PaletteContent({ onClose }: { onClose: () => void }) {
   )
 
   const isText =
-    (scope?.kind === "item" &&
+    (scope?.kind === "items" &&
       (scope.action.input === "text" || scope.action.input === "time")) ||
     (scope?.kind === "ask" && !scope.question.options)
   const entries = {
     root: isOnlyTransactions
       ? [...taskEntries.filter((entry) => entry.code), ...transactions]
       : [...taskEntries, ...lists, ...transactions, ...places, ...allTasks],
-    task: taskEntries,
+    tasks: taskEntries,
     pickTask: allTasks,
-    item: itemEntries,
+    items: itemEntries,
     ask: answers,
   }[scope?.kind ?? "root"]
   const groups = rankEntries(entries, isText ? "" : query)
@@ -99,9 +100,9 @@ export function PaletteContent({ onClose }: { onClose: () => void }) {
       run(() => openTask(chosen.id))
       return
     }
-    const ask = askTaskScope(scope.transaction, chosen)
+    const ask = askTaskScope(scope.transaction, [chosen])
     if (ask) enter(ask)
-    else run(() => scope.transaction.runOn(chosen, ""))
+    else run(() => scope.transaction.runOn([chosen], ""))
   }
 
   function handleKeyDown(event: KeyboardEvent) {
@@ -112,7 +113,7 @@ export function PaletteContent({ onClose }: { onClose: () => void }) {
     if (event.key === "Tab") {
       event.preventDefault()
       const chosen = shown.find((entry) => entry.id === active)?.task
-      if (chosen && !scope) enter({ kind: "task", task: chosen })
+      if (chosen && !scope) enter({ kind: "tasks", tasks: [chosen] })
     }
   }
 

@@ -1,4 +1,8 @@
+import { useState } from "react"
 import { useDroppable } from "@dnd-kit/core"
+
+import { useViewKey } from "@/features/views/hooks/use-view-key"
+import { useRememberedScroll } from "@/hooks/dom/use-remembered-scroll"
 
 import { cn } from "@/lib/utils"
 import type { Task } from "@/types/bindings/tasks"
@@ -9,6 +13,8 @@ export const UNSCHEDULED_ID = "unscheduled"
 
 export function UnscheduledTasks({ tasks }: { tasks: Task[] }) {
   const { setNodeRef, isOver } = useDroppable({ id: UNSCHEDULED_ID })
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+  useRememberedScroll(scroller, `${useViewKey()}:calendar:${UNSCHEDULED_ID}`)
 
   return (
     <section
@@ -25,7 +31,10 @@ export function UnscheduledTasks({ tasks }: { tasks: Task[] }) {
           {tasks.length}
         </span>
       </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2">
+      <div
+        ref={setScroller}
+        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2"
+      >
         {tasks.map((task) => (
           <CalendarTask key={task.id} task={task} />
         ))}

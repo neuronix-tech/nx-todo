@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { cn } from "@/lib/utils"
 
 import { Button } from "@/components/ui/button"
@@ -15,6 +17,7 @@ interface EmptyFilterStateProps {
   title?: string
   description: string
   onClearFilters: () => void
+  extra?: ReactNode
   className?: string
 }
 
@@ -22,6 +25,7 @@ export function EmptyFilterState({
   title = "No tasks match",
   description,
   onClearFilters,
+  extra,
   className,
 }: EmptyFilterStateProps) {
   return (
@@ -37,6 +41,7 @@ export function EmptyFilterState({
         <Button variant="outline" size="sm" onClick={onClearFilters}>
           Clear filters
         </Button>
+        {extra}
       </EmptyContent>
     </Empty>
   )

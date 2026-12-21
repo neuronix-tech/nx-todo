@@ -7,9 +7,9 @@ import type { Resource } from "@/types/bindings/resources"
 import type { Task } from "@/types/bindings/tasks"
 
 export type PaletteScope =
-  | { kind: "task"; task: Task }
+  | { kind: "tasks"; tasks: Task[] }
   | { kind: "pickTask"; transaction: TaskTransaction }
-  | { kind: "item"; resource: Resource; action: ItemAction }
+  | { kind: "items"; resources: Resource[]; action: ItemAction }
   | {
       kind: "ask"
       title: string

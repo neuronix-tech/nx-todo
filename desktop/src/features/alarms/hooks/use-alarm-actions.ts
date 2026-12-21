@@ -11,15 +11,22 @@ import type { AlarmPlan } from "@/features/alarms/types/alarm-plan"
 import { describePlan } from "@/features/alarms/utils/describe-plan"
 import { timeLeft } from "@/features/alarms/utils/time-left"
 import { offerUndo } from "@/features/tasks/utils/offer-undo"
+import { pairedEntry } from "@/features/tasks/utils/paired-entry"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { countOf } from "@/lib/format/count-of"
 import type { Alarm } from "@/types/bindings/alarms"
+import type { Task } from "@/types/bindings/tasks"
 
 import { successToast } from "@/components/feedback/form-toast"
 
 interface SaveVariables {
   id: string | null
   taskId: string
+  plan: AlarmPlan
+}
+
+interface SaveForTasksVariables {
+  tasks: Task[]
   plan: AlarmPlan
 }
 
@@ -53,10 +60,41 @@ export function useAlarmActions({ isQuiet = false } = {}) {
           successToast("Alarm saved.", whenItRings(alarm))
           return
         }
-        offerUndo("Alarm set.", {
-          title: whenItRings(alarm),
-          revert: () => deleteAlarms([alarm.id]).then(() => undefined),
-        })
+        offerUndo(
+          "Alarm set.",
+          pairedEntry(
+            whenItRings(alarm),
+            () => deleteAlarms([alarm.id]),
+            () => restoreAlarms([alarm])
+          )
+        )
+      },
+    }
+  )
+
+  const { mutate: saveForTasks } = useDesktopMutation(
+    async ({ tasks, plan }: SaveForTasksVariables) => {
+      const saved: Alarm[] = []
+      for (const { id } of tasks) {
+        saved.push(await saveAlarm(null, { ...plan, taskId: id }))
+      }
+      return saved
+    },
+    {
+      onSuccess: (alarms) => {
+        for (const alarm of alarms) patch(alarm)
+        const [first] = alarms
+        if (!first) return
+        offerUndo(
+          alarms.length === 1
+            ? "Alarm set."
+            : `${countOf(alarms.length, "alarms")} set.`,
+          pairedEntry(
+            whenItRings(first),
+            () => deleteAlarms(alarms.map(({ id }) => id)),
+            () => restoreAlarms(alarms)
+          )
+        )
       },
     }
   )
@@ -99,11 +137,11 @@ export function useAlarmActions({ isQuiet = false } = {}) {
           deleted.length === 1
             ? "Alarm deleted."
             : `${countOf(deleted.length, "alarms")} deleted.`,
-          {
-            title:
-              deleted.length === 1 && deleted[0] ? whenItRings(deleted[0]) : "",
-            revert: () => restoreAlarms(deleted),
-          }
+          pairedEntry(
+            deleted.length === 1 && deleted[0] ? whenItRings(deleted[0]) : "",
+            () => restoreAlarms(deleted),
+            () => deleteAlarms(deleted.map(({ id }) => id))
+          )
         )
       },
     }
@@ -114,5 +152,5 @@ export function useAlarmActions({ isQuiet = false } = {}) {
     turn({ alarm, isOn })
   }
 
-  return { save, isSaving, toggle, stop, snooze, remove }
+  return { save, isSaving, saveForTasks, toggle, stop, snooze, remove }
 }

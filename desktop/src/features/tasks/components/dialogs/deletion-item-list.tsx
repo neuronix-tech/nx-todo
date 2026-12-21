@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
 
 interface DeletionItemListProps {
+  label: string
   checks: ItemCheck[]
   runningId: string | null
   onClose: (check: ItemCheck) => void
@@ -17,6 +18,7 @@ function buttonLabel({ action, fix }: ItemCheck): string | null {
 }
 
 export function DeletionItemList({
+  label,
   checks,
   runningId,
   onClose,
@@ -24,7 +26,7 @@ export function DeletionItemList({
 }: DeletionItemListProps) {
   return (
     <ul
-      aria-label="Its linked items"
+      aria-label={label}
       className="flex max-h-72 min-w-0 flex-col gap-3 overflow-y-auto rounded-md border bg-muted/30 p-3 text-xs/relaxed"
     >
       {checks.map((check) => (

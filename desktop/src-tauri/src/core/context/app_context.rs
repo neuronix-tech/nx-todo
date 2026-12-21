@@ -8,11 +8,15 @@ use tokio::{
 
 use crate::{
     core::{events::domain_event::DomainEvent, secrets::keychain::Keychain},
-    features::integrations::{
-        models::provider::Provider,
-        transport::{
-            github_cli::GithubCli, google_api::GoogleApi, linear_api::LinearApi, orca_cli::OrcaCli,
+    features::{
+        integrations::{
+            models::provider::Provider,
+            transport::{
+                github_cli::GithubCli, google_api::GoogleApi, linear_api::LinearApi,
+                orca_cli::OrcaCli,
+            },
         },
+        tasks::models::finished_task::FinishedTask,
     },
 };
 
@@ -27,6 +31,7 @@ pub struct Connections {
 pub struct ContextReceivers {
     pub events: mpsc::UnboundedReceiver<DomainEvent>,
     pub opened_tasks: mpsc::UnboundedReceiver<String>,
+    pub finished_tasks: mpsc::UnboundedReceiver<FinishedTask>,
     pub sync_requests: mpsc::UnboundedReceiver<Provider>,
 }
 
@@ -46,6 +51,7 @@ pub struct AppContext {
     pub alarm_preview: Mutex<Option<Child>>,
     pub sync_lock: Mutex<()>,
     pub opened_tasks: mpsc::UnboundedSender<String>,
+    finished_tasks: mpsc::UnboundedSender<FinishedTask>,
     events: mpsc::UnboundedSender<DomainEvent>,
     sync_requests: mpsc::UnboundedSender<Provider>,
 }
@@ -67,6 +73,7 @@ impl AppContext {
         } = connections;
         let (events, event_receiver) = mpsc::unbounded_channel();
         let (opened_tasks, opened_task_receiver) = mpsc::unbounded_channel();
+        let (finished_tasks, finished_task_receiver) = mpsc::unbounded_channel();
         let (sync_requests, sync_request_receiver) = mpsc::unbounded_channel();
         let context = Arc::new(Self {
             db,
@@ -84,12 +91,14 @@ impl AppContext {
             alarm_preview: Mutex::new(None),
             sync_lock: Mutex::new(()),
             opened_tasks,
+            finished_tasks,
             events,
             sync_requests,
         });
         let receivers = ContextReceivers {
             events: event_receiver,
             opened_tasks: opened_task_receiver,
+            finished_tasks: finished_task_receiver,
             sync_requests: sync_request_receiver,
         };
         (context, receivers)
@@ -98,6 +107,12 @@ impl AppContext {
     pub fn publish(&self, event: DomainEvent) {
         if self.events.send(event).is_err() {
             log::warn!("The automation worker is not running.");
+        }
+    }
+
+    pub fn announce_finished(&self, task: FinishedTask) {
+        if self.finished_tasks.send(task).is_err() {
+            log::warn!("The window is not listening.");
         }
     }
 

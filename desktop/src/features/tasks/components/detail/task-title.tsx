@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from "react"
 
-import { useChangeTask } from "@/features/tasks/queries/use-change-task"
+import { useChangeTasks } from "@/features/tasks/queries/use-change-tasks"
 import { useDraftValue } from "@/hooks/forms/use-draft-value"
 import type { Task } from "@/types/bindings/tasks"
 
@@ -12,9 +12,10 @@ interface TaskTitleProps {
 }
 
 export function TaskTitle({ task, onSubmit }: TaskTitleProps) {
-  const { mutate } = useChangeTask()
+  const { mutate } = useChangeTasks()
   const title = useDraftValue(task.title, (value) => {
-    if (value.trim()) mutate({ task, change: { field: "title", value } })
+    if (value.trim())
+      mutate({ tasks: [task], change: { field: "title", value } })
   })
 
   function handleKeyDown(event: KeyboardEvent) {

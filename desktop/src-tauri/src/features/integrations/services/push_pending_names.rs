@@ -28,6 +28,9 @@ pub async fn push_pending_names(context: &AppContext) -> AppResult<()> {
 
 async fn push_entry(context: &AppContext, entry: &NameEntry) -> AppResult<()> {
     let resource = get_resource(&context.db, &entry.resource_id).await?;
+    if resource.ended_at.is_some() {
+        return Ok(());
+    }
     let Some(integration) = find_integration(&resource.provider) else {
         return Ok(());
     };

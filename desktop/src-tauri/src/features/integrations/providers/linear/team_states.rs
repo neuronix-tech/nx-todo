@@ -64,6 +64,7 @@ pub async fn read_team_states(
 
 pub fn default_status(kind: &str, name: &str) -> Option<&'static str> {
     match kind {
+        "backlog" => Some("backlog"),
         "unstarted" => Some("todo"),
         "started" if name.to_lowercase().contains("review") => Some("needs-review"),
         "started" => Some("in-progress"),

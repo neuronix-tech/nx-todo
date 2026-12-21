@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { listen } from "@tauri-apps/api/event"
 
-import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
+import { useOpenTask } from "@/features/tasks/hooks/actions/use-open-task"
 
 const OPEN_TASK_EVENT = "open-task"
 

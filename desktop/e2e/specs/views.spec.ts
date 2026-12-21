@@ -73,6 +73,6 @@ test("keeps every key of someone who never waits for a menu to close", async ({
     app.getByRole("button", { name: /Clear priority/ })
   ).toBeVisible()
   await expect(
-    app.getByRole("button", { name: "List", exact: true })
+    app.getByRole("button", { name: "Table", exact: true })
   ).toHaveAttribute("aria-pressed", "true")
 })

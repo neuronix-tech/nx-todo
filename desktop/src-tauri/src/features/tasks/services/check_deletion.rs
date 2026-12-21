@@ -2,11 +2,17 @@ use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
     features::{
         integrations::{models::item_check::ItemCheck, services::check_items::check_items},
-        tasks::repository::read_tasks::get_task,
+        resources::models::resource::Resource,
+        tasks::repository::read_tasks::get_tasks,
     },
 };
 
-pub async fn check_deletion(context: &AppContext, id: &str) -> AppResult<Vec<ItemCheck>> {
-    let task = get_task(&context.db, id).await?;
-    Ok(check_items(context, &task.resources).await)
+pub async fn check_deletion(context: &AppContext, ids: &[String]) -> AppResult<Vec<ItemCheck>> {
+    let resources: Vec<Resource> = get_tasks(&context.db, ids)
+        .await?
+        .into_iter()
+        .flat_map(|task| task.resources)
+        .filter(|resource| resource.ended_at.is_none())
+        .collect();
+    Ok(check_items(context, &resources).await)
 }

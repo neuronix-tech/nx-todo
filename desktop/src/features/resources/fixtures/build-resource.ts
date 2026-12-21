@@ -32,6 +32,7 @@ export function buildResource(provider: string): Resource {
       labels: [],
       timeRange: null,
     },
+    endedAt: null,
     isProperty: false,
   }
 }

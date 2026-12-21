@@ -3,7 +3,7 @@ import { create } from "zustand"
 import type { Task } from "@/types/bindings/tasks"
 
 export interface DeleteRequest {
-  task: Task
+  tasks: Task[]
   beforeDelete?: () => void
 }
 

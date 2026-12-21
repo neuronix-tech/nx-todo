@@ -13,7 +13,7 @@ use crate::{
 };
 
 #[tokio::test]
-async fn imports_open_work_and_skips_the_backlog() {
+async fn imports_open_work_and_puts_the_backlog_in_its_place() {
     let workspace = Workspace::new().await;
     workspace.enable(Provider::Linear, false).await;
     workspace.reply(
@@ -25,9 +25,11 @@ async fn imports_open_work_and_skips_the_backlog() {
     );
     workspace.sync(Provider::Linear).await;
 
-    let task = workspace.only_task().await;
-    assert_eq!(task.status_id, "in-progress");
-    assert_eq!(task.priority, Priority::High);
+    let mut tasks = workspace.tasks().await;
+    tasks.sort_by(|one, other| one.title.cmp(&other.title));
+    let statuses: Vec<&str> = tasks.iter().map(|task| task.status_id.as_str()).collect();
+    assert_eq!(statuses, ["in-progress", "backlog"]);
+    assert_eq!(tasks[0].priority, Priority::High);
 }
 
 #[tokio::test]

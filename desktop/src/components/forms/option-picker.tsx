@@ -47,6 +47,7 @@ export function OptionPicker({
         <OptionList
           options={options}
           selected={selected}
+          isMultiple={isMultiple}
           placeholder={placeholder}
           initialSearch={initialSearch}
           createLabel={createLabel}

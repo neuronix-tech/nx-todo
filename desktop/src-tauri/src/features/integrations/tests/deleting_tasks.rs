@@ -14,8 +14,8 @@ use crate::features::{
     tasks::{
         models::task::Task,
         services::{
-            check_deletion::check_deletion, delete_task::delete_task,
-            delete_task_and_items::delete_task_and_items,
+            check_deletion::check_deletion, delete_tasks::delete_task,
+            delete_tasks_and_items::delete_tasks_and_items,
         },
     },
 };
@@ -51,7 +51,7 @@ async fn save_key(workspace: &Workspace) {
 }
 
 async fn fixes(workspace: &Workspace, task: &Task) -> Vec<Option<(FixKind, String)>> {
-    check_deletion(&workspace.context, &task.id)
+    check_deletion(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect("the check")
         .into_iter()
@@ -60,7 +60,7 @@ async fn fixes(workspace: &Workspace, task: &Task) -> Vec<Option<(FixKind, Strin
 }
 
 async fn outcomes(workspace: &Workspace, task: &Task) -> Vec<(ItemOutcome, String)> {
-    check_deletion(&workspace.context, &task.id)
+    check_deletion(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect("the check")
         .into_iter()
@@ -80,7 +80,7 @@ async fn deletes_the_task_and_its_worktree_with_one_press() {
         )]
     );
 
-    delete_task_and_items(&workspace.context, &task.id)
+    delete_tasks_and_items(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect("both are deleted");
     assert_eq!(
@@ -116,7 +116,7 @@ async fn never_deletes_a_worktree_with_changes_that_are_not_committed() {
         fixes(&workspace, &task).await,
         [Some((FixKind::Open, "Open".to_owned()))]
     );
-    let error = delete_task_and_items(&workspace.context, &task.id)
+    let error = delete_tasks_and_items(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect_err("the change would be lost");
     assert!(error.to_string().contains("The task was not deleted."));
@@ -132,7 +132,7 @@ async fn only_unlinks_the_main_folder_of_a_repository() {
     let task = synced_worktree(&workspace, main).await;
 
     assert_eq!(outcomes(&workspace, &task).await[0].0, ItemOutcome::Unlink);
-    delete_task_and_items(&workspace.context, &task.id)
+    delete_tasks_and_items(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect("the task is deleted");
     assert!(workspace.calls("worktree rm").is_empty());
@@ -155,7 +155,7 @@ async fn keeps_the_task_when_orca_cannot_be_checked() {
         )]
     );
     assert!(
-        delete_task_and_items(&workspace.context, &task.id)
+        delete_tasks_and_items(&workspace.context, std::slice::from_ref(&task.id))
             .await
             .is_err()
     );
@@ -183,7 +183,7 @@ async fn only_unlinks_items_of_a_disconnected_app() {
             "Orca is disconnected, so only the link is removed.".to_owned()
         )]
     );
-    delete_task_and_items(&workspace.context, &task.id)
+    delete_tasks_and_items(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect("the task is deleted");
     assert!(workspace.calls("worktree rm").is_empty());
@@ -199,7 +199,7 @@ async fn deletes_the_worktree_of_a_project_that_is_no_longer_chosen() {
     workspace.sync(Provider::Orca).await;
     assert_eq!(workspace.tasks().await.len(), 1);
 
-    delete_task_and_items(&workspace.context, &task.id)
+    delete_tasks_and_items(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect("both are deleted");
     assert_eq!(workspace.calls("worktree rm").len(), 1);
@@ -222,7 +222,7 @@ async fn needs_a_key_to_delete_an_open_issue() {
         [Some((FixKind::Settings, "Add key".to_owned()))]
     );
     assert!(
-        delete_task_and_items(&workspace.context, &task.id)
+        delete_tasks_and_items(&workspace.context, std::slice::from_ref(&task.id))
             .await
             .is_err()
     );
@@ -231,7 +231,7 @@ async fn needs_a_key_to_delete_an_open_issue() {
     let done = issue("ENG-1", "Done", "completed", "none");
     workspace.reply("issue.json", &json!({ "issue": done }));
     assert_eq!(outcomes(&workspace, &task).await[0].0, ItemOutcome::Unlink);
-    delete_task_and_items(&workspace.context, &task.id)
+    delete_tasks_and_items(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect("a closed issue does not stop it");
     assert!(workspace.tasks().await.is_empty());
@@ -244,7 +244,7 @@ async fn deletes_the_task_and_its_issue_with_a_key() {
     save_key(&workspace).await;
     assert_eq!(outcomes(&workspace, &task).await[0].0, ItemOutcome::Close);
 
-    delete_task_and_items(&workspace.context, &task.id)
+    delete_tasks_and_items(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect("both are deleted");
     let calls = workspace.calls("linear-api");
@@ -291,7 +291,7 @@ async fn keeps_what_is_still_open_when_an_app_fails_midway() {
         &json!({ "errors": [{ "message": "Linear is down" }] }),
     );
 
-    let error = delete_task_and_items(&workspace.context, &task.id)
+    let error = delete_tasks_and_items(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect_err("Linear fails");
     assert_eq!(
@@ -302,6 +302,7 @@ async fn keeps_what_is_still_open_when_an_app_fails_midway() {
     let titles: Vec<&str> = kept
         .resources
         .iter()
+        .filter(|resource| resource.ended_at.is_none())
         .map(|resource| resource.title.as_str())
         .collect();
     assert_eq!(titles, ["ENG-1"]);
@@ -366,7 +367,7 @@ async fn closes_your_own_pull_request_and_explains_the_others() {
 
     workspace.reply_github(&[], &[], &read(1, "me"));
     assert_eq!(outcomes(&workspace, mine).await[0].0, ItemOutcome::Close);
-    delete_task_and_items(&workspace.context, &mine.id)
+    delete_tasks_and_items(&workspace.context, std::slice::from_ref(&mine.id))
         .await
         .expect("both are done");
     assert!(
@@ -384,7 +385,7 @@ async fn accepts_deleting_a_task_that_is_already_gone() {
     delete_task(&workspace.context, &task.id)
         .await
         .expect("the sync deleted it");
-    delete_task_and_items(&workspace.context, &task.id)
+    delete_tasks_and_items(&workspace.context, std::slice::from_ref(&task.id))
         .await
         .expect("nothing to do");
 }

@@ -23,6 +23,7 @@ use crate::{
             },
             repository::status_mappings::{add_default_mapping, list_mappings, save_examples},
             services::{
+                end_item::end_item,
                 follow_title::follow_title,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
@@ -30,7 +31,6 @@ use crate::{
                 list_here::list_here,
                 list_known::list_known,
                 pull_status::pull_status,
-                release_resource::release_resource,
             },
         },
         preferences::repository::joining_rules::is_rule_enabled,
@@ -38,11 +38,12 @@ use crate::{
         resources::{
             models::resource::Resource,
             repository::{
+                end_resource::forget_external_id,
                 find_resource::{find_by_external_id, list_by_provider},
                 update_resource::count_missed_poll,
             },
         },
-        tasks::{models::priority::Priority, services::restore_task::restore_task},
+        tasks::{models::priority::Priority, services::restore_tasks::restore_task},
     },
 };
 
@@ -68,7 +69,7 @@ pub async fn sync_worktrees(context: &AppContext, settings: &SyncSettings) -> Ap
         let status_id = mappings
             .get(&worktree.workspace_status)
             .and_then(Option::as_deref);
-        match known.remove(&worktree.worktree_id) {
+        match take_same_work(context, &mut known, worktree).await? {
             Some(resource) => {
                 let current = CurrentWork {
                     title: worktree.title(),
@@ -93,13 +94,30 @@ pub async fn sync_worktrees(context: &AppContext, settings: &SyncSettings) -> Ap
             }
         }
     }
-    for resource in known.into_values() {
+    for resource in known.into_values().filter(|item| item.ended_at.is_none()) {
         if count_missed_poll(&context.db, &resource.id).await? >= POLLS_BEFORE_REMOVAL {
-            release_resource(context, PROVIDER, &resource, settings.remove_tasks).await?;
+            end_item(context, PROVIDER, &resource, settings.remove_tasks).await?;
         }
     }
     intake.close(context).await?;
     Ok(())
+}
+
+async fn take_same_work(
+    context: &AppContext,
+    known: &mut HashMap<String, Resource>,
+    worktree: &Worktree,
+) -> AppResult<Option<Resource>> {
+    let Some(resource) = known.remove(&worktree.worktree_id) else {
+        return Ok(None);
+    };
+    let is_other_work = resource.ended_at.is_some()
+        && resource.metadata.branch.as_deref() != Some(worktree.branch_name());
+    if is_other_work {
+        forget_external_id(&context.db, &resource.id).await?;
+        return Ok(None);
+    }
+    Ok(Some(resource))
 }
 
 pub async fn list_new_worktrees(context: &AppContext) -> AppResult<NewItems> {
@@ -293,6 +311,7 @@ async fn update_known(
     if has_new_status
         || resource.metadata.0 != metadata
         || resource.missed_polls > 0
+        || resource.ended_at.is_some()
         || resource.title != worktree.title()
     {
         refresh_worktree(context, &resource.id, worktree).await?;

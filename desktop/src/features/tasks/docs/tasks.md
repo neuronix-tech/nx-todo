@@ -6,21 +6,114 @@ is never reused.
 
 ## Layouts
 
-| Layout   | What it is for                                                           |
-| -------- | ------------------------------------------------------------------------ |
-| Board    | One column per status. Drag a task to move or order it.                  |
-| List     | The same tasks in rows, grouped by status. Drag works here too.          |
-| Table    | One column per property. Click a header to sort and a cell to change it. |
-| Calendar | Tasks on their due date. Drag one to another day, or to "No due date".   |
+| Layout   | What it is for                                                                                                         |
+| -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Board    | One column per status. Drag a task to move or order it.                                                                |
+| List     | The same tasks in rows, grouped by status. Drag works here too.                                                        |
+| Table    | The groups of the list with one column per property. Click a cell to change it and a header to sort inside each group. |
+| Calendar | Tasks on their due date. Drag one to another day, or to "No due date".                                                 |
 
-While a task is dragged, the column or the group where it will land is highlighted.
+The board needs at least two statuses. When a tab or the filters leave only one, like the Backlog tab,
+the board is not offered, and a page that was on it shows the list.
+
+The board goes from left to right as work advances: Backlog, Not started, In progress, Done and
+Canceled. The list and the table start with what matters most: In progress, Not started, Backlog,
+Done and Canceled. Inside a category, statuses follow the order chosen in the settings. Groups of
+the list and the table collapse, and each page remembers which ones.
+
+While tasks are dragged, a line shows where they will land. Statuses that are not on screen appear
+at the right edge, so a task can go to Done without leaving the Active tab.
 
 A new task goes to the top of its status, whether it was created here or came from a
 connected app. Several tasks that come from an app at once keep the order that app lists
 them in. Sorting by priority, due date or newest still applies on top of that.
 
-`⇧V` changes between them. Statuses with the meaning "Hidden" only show when they are
-selected in the filter.
+`⇧V` changes between them. Statuses and their categories are in `features/workflow/docs/statuses.md`.
+
+## Finished tasks
+
+A task is finished in a status of Done or Canceled. It keeps the moment it was finished: moving it
+between two finished statuses keeps that moment, reopening it clears it, and undo brings back the one
+it had. Finished groups show the most recent first, whatever the order of the page, and say so in
+their header. Dragging inside them does not order them. Only a column header of the table sorts them.
+
+"Show finished tasks", in the settings, says how long they stay: a day, a week, a month, always or
+never. It starts with a week. Days are calendar days, so tasks leave at midnight.
+
+- The limit applies to every page, tab, layout and saved view. Counts follow it.
+- The page of a finished status, like Done, shows everything.
+- A group that hides tasks ends with their number, like "43 older tasks", which opens that page with
+  the same search.
+- `⌘K` finds every task.
+
+## Selecting several
+
+The highlight is one task: the one under the pointer or reached with the arrows. The selection is any
+number of tasks. They work the same in the board, the list and the table. The calendar has no selection.
+
+| Input                    | Result                                                             |
+| ------------------------ | ------------------------------------------------------------------ |
+| `↑` `↓` `←` `→`, `J` `K` | Move the highlight. The selection stays                            |
+| `X`, or the checkbox     | Select or deselect the highlighted task                            |
+| `⇧↓` `⇧↑`                | Select the next task too, or deselect the one left behind          |
+| `⇧` click                | Select everything from the starting task to that one               |
+| `⌘` click                | Add or remove that task                                            |
+| `⌘A`                     | Select every task shown, also out of sight. Again clears it        |
+| `Space`                  | Open or close the quick view, which follows the highlight          |
+| `Esc`                    | Close the quick view, then clear the selection, then go up a level |
+| `Enter`, or a click      | Open that task. The selection stays                                |
+| `⌥↑` `⌥↓`                | Move the tasks one place, in the manual order                      |
+| `⌥⇧↑` `⌥⇧↓`              | Move them to the top or the bottom, in the manual order            |
+
+In the list and the table, `↑` and `↓` also stop on the header of each group. There, `X`, `Space` and
+`Enter` collapse or expand the group, and `VI60` in `⌘K` does the same. The highlight stays on the
+header, so the same key opens it again. Collapsing the group of the highlighted task moves the
+highlight to its header. `⇧↓` and `⇧↑` skip headers, because only tasks can be selected.
+
+`⇧↓` and `⇧↑` follow three rules, the same as Linear:
+
+1. With nothing selected, the first press selects the highlighted task and does not move.
+2. When the next task is already selected, the highlight moves there and the task it leaves is
+   deselected. Going back over a run of selected tasks shrinks it.
+3. Otherwise the highlighted task and the next one are both selected, and the highlight moves.
+
+On the board, `←` and `→` go to the task beside the highlighted one on screen, not to the one in the
+same place in the list. Columns scroll on their own and cards have different heights, so the same place
+can be far away. Pressing `←` and `→` again keeps the same height, so crossing a short column and
+coming back lands on the task where it started.
+
+A `⇧` click selects from the starting task to the clicked one. The starting task is the last one
+toggled with `X`, the checkbox or `⌘` click, or the one where `⇧↓` or `⇧↑` first selected. What was
+selected in another way stays selected: a second `⇧` click only replaces the range of the first.
+
+An action applies to the open task. Without one, it applies to the selection, and without a selection
+to the highlighted task. A right click or a drag on a selected task acts on all of them. On a task
+outside the selection, it acts on that task only and the selection stays.
+
+- Status, priority, project, tags, due date, blockers, alarm and delete work on many tasks. A tag or
+  a blocker that only some tasks have shows a dash, and choosing it adds it to all.
+- The actions of an app run on every selected task with an item of that app. When the app refuses
+  one, the message names it and the others continue.
+- Actions for one task, like scheduling or merging, say so.
+- One change is one undo, with the values and the places of every task.
+- Opening the items of more than 10 tasks asks first.
+
+The bar at the bottom shows how many are selected, one suggested action and "Actions", a menu
+with the same actions as a right click, for the selected tasks only. `⌘K` still acts on them too. It suggests "Mark done" when all are merged with a deleted worktree, the first status of Not started when
+all are in the backlog, and the backlog otherwise. `⌘Enter` runs "Mark done" when it is suggested.
+
+When tasks appear, leave or change place, the rows and cards around them slide to their new place
+in 160 ms, a new task fades in and a deleted one fades out. A task that crosses to another board
+column, or travels far, fades out and in instead of sliding. Nothing moves when more than 20 tasks
+change at once, while the task page covers the list, or when macOS asks to reduce motion. The
+motion never delays a key: the data is already changed when it starts.
+
+Changing the layout keeps the selection. Changing the page or the tab clears it. A selected task that
+stops being shown leaves it, so nothing out of reach is changed. When the highlighted task leaves the
+page, the next one takes the highlight.
+
+The quick view is for reading. It shows the code, title, properties, apps and description, and does
+not take the focus, so every shortcut still works.
 
 ## Task page
 
@@ -34,6 +127,9 @@ here. After that, the page offers the other version when they differ. Notes are 
 anywhere. A linked worktree shows its comment, branch and the last message of its agent.
 
 ## Creating
+
+A task starts in the first status of Not started, "To do" at first. In the Backlog tab it starts in
+the backlog, and from the `+` of a column it starts there.
 
 `C` opens the form with the filters already applied as values. It has the title, the description and
 the properties in one row. `Enter` in the title goes to the description, which works like the one on
@@ -55,12 +151,23 @@ title, `⌘⇧A`, `Enter` and `⌘Enter`. How the likely place is chosen is in
 | Expand or shrink the form       | `⌘⇧E`                   |
 | Link to an app or create in one | `⌘⇧A`                   |
 
+"Alarm" sets an alarm with the task, with the same typed times, choices and editor as the alarm
+picker. It is saved once the task exists.
+
 With "Create more" on, creating a task keeps the form open: the title and the description are cleared,
-and the status, priority, project, tags, due date and new issues or worktrees stay for the next task.
+and the status, priority, project, tags, due date, alarm and new issues or worktrees stay for the next
+task.
 A message offers to open the task that was created. The switch and the size of the form are
 remembered.
 
 ## Due dates
+
+The due date picker, in the form, on the task page and with `D`, lists Today, Tomorrow, Friday, Next
+week, In two weeks, Next month (the first day of the month) and In a month, by date and without
+repeating a day. Typing filters them, the arrows move and `Enter` chooses. The calendar is next to the
+list: `→`, `Tab` or `↓` on the last choice go to it. There the arrows move by day (by month with
+`Shift`) and `Enter` chooses. `←` on the first column, `↑` on the first week and `Shift Tab` go back to
+the list.
 
 | Level | When                   | Shown as                          |
 | ----- | ---------------------- | --------------------------------- |
@@ -69,7 +176,7 @@ remembered.
 | Soon  | In the next three days | Yellow, "Tomorrow" or "In 3 days" |
 | Later | After that             | The date                          |
 
-Finished and hidden tasks only show the date and never count as late. Next to the
+Finished tasks only show the date and never count as late. Next to the
 search, small numbers say how many are late, due today, due soon and due in
 the next 7 days. Clicking one shows only
 those, and a zero does not show. Each board column has the same counts. `⌘K` finds them by name.
@@ -80,6 +187,9 @@ A task shows "Blocked" while any of the tasks it waits for is unfinished. Two ta
 wait for each other, directly or through others.
 
 ## Deleting
+
+Deleting several tasks asks once, with the items of all of them. If one item blocks, nothing is
+deleted.
 
 Deleting a task also deletes its linked items in their applications, so nothing stays open there
 and missing here. The warning lists each item and what happens to it:
@@ -102,10 +212,15 @@ Detaching an item, deleting a view and disconnecting an application also ask fir
 
 ## Unfinished tasks
 
-What was typed in a new task stays there until the task is created, also after closing the form.
+A new task stays as it was left until it is created: title, description, status, priority, project,
+tags, due date, alarm and apps. `Esc`, the ×, a click outside and the shortcut only hide the form. It
+stays until nx-todo quits. The main window and quick capture each keep their own.
 
 ## Undo
 
-`⌘Z` reverts the latest changes, moves and deletions, up to 30, until the application
-closes. Deleted tasks stay in the database: `TA16` restores
+`⌘Z` (`TA29`) reverts the latest changes, moves and deletions, up to 30, until the application
+closes. `⌘⇧Z` (`TA30`) does again what was undone, step by step. A new change clears what can be
+redone. Inside a text field both keys act on the text. Redoing a deletion deletes the task again only
+when it has no open items, so nothing is closed in another application without asking. Removing a
+calendar event cannot be redone. Deleted tasks stay in the database: `TA16` restores
 any of the last 100, at any time. Undo restores the task, not its deleted items.

@@ -29,6 +29,7 @@ use crate::{
                 list_here::list_here,
                 list_known::list_known,
                 pull_status::pull_status,
+                settle_task::settle_task,
             },
         },
         projects::models::project_source::SourceKind,
@@ -278,6 +279,9 @@ async fn refresh(
         &metadata,
     )
     .await?;
+    if has_new_status {
+        settle_task(context, &resource.task_id).await?;
+    }
     context.notify_data_changed();
     Ok(())
 }

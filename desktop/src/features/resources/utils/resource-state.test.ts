@@ -24,4 +24,16 @@ describe("resourceState", () => {
     })
     expect(resourceState(worktree(null))).toBeNull()
   })
+
+  it("says that an item was deleted, whatever its last state was", () => {
+    const endedAt = "2026-01-01T00:00:00.000Z"
+    expect(resourceState({ ...worktree("working"), endedAt })).toEqual({
+      label: "Worktree deleted",
+      tone: "red",
+      mark: { kind: "none" },
+    })
+    expect(resourceState({ ...buildResource("linear"), endedAt })?.label).toBe(
+      "Issue deleted"
+    )
+  })
 })

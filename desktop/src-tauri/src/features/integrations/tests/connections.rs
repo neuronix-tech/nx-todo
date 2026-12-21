@@ -100,7 +100,7 @@ async fn labels_follow_linear_and_keep_your_own_tags() {
     let task = workspace.only_task().await;
     let db = &workspace.context.db;
     let mine =
-        crate::features::tags::repository::find_or_create_tag::find_or_create_tag(db, "mine")
+        crate::features::tags::repository::find_or_create_tag::find_or_create_tag(db, "mine", None)
             .await
             .expect("a tag");
     let mut tag_ids = task.tag_ids.clone();

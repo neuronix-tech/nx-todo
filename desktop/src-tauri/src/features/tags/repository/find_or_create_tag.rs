@@ -13,7 +13,11 @@ const TAG_COLORS: [&str; 8] = [
     "violet", "amber", "blue", "emerald", "pink", "cyan", "orange", "indigo",
 ];
 
-pub async fn find_or_create_tag(db: &SqlitePool, name: &str) -> AppResult<Tag> {
+pub async fn find_or_create_tag(
+    db: &SqlitePool,
+    name: &str,
+    color: Option<&str>,
+) -> AppResult<Tag> {
     let name = name.trim().trim_start_matches('#');
     if name.is_empty() {
         return Err(AppError::Invalid("Write a name for the tag.".into()));
@@ -23,7 +27,7 @@ pub async fn find_or_create_tag(db: &SqlitePool, name: &str) -> AppResult<Tag> {
     )
     .bind(new_id())
     .bind(name)
-    .bind(color_for(name))
+    .bind(color.unwrap_or_else(|| color_for(name)))
     .bind(now())
     .execute(db)
     .await?;

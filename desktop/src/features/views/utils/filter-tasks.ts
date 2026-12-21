@@ -36,6 +36,7 @@ const MATCHERS: {
   projectIds: (task, values) =>
     task.projectId !== null && values.includes(task.projectId),
   apps: (task, values) => taskApps(task).some((app) => values.includes(app)),
+  work: (task) => task.finishedWork !== null,
 }
 
 function matches<Key extends keyof typeof MATCHERS>(
@@ -53,6 +54,7 @@ const FILTER_KEYS = [
   "tagIds",
   "projectIds",
   "apps",
+  "work",
 ] as const
 
 export function filterTasks(

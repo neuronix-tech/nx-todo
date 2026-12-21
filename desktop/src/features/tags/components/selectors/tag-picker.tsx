@@ -1,10 +1,17 @@
+import { useTaskTags } from "@/features/tags/hooks/use-task-tags"
 import { useTagOptions } from "@/features/tags/hooks/use-tag-options"
 import { createTag } from "@/features/tags/services/create-tag"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { cn } from "@/lib/utils"
 
 import { OptionPicker } from "@/components/forms/option-picker"
-import { IconTag } from "@tabler/icons-react"
+import { TagList } from "@/features/tags/components/badges/tag-list"
+import { TagSummary } from "@/features/tags/components/badges/tag-summary"
+
+interface NewTag {
+  name: string
+  picked: string[]
+}
 
 interface TagPickerProps {
   value: string[]
@@ -14,12 +21,12 @@ interface TagPickerProps {
 
 export function TagPicker({ value, variant, onChange }: TagPickerProps) {
   const options = useTagOptions()
-  const selected = options.filter((option) => value.includes(option.value))
-  const { mutate: create } = useDesktopMutation(createTag, {
-    onSuccess: (tag) => onChange([...value, tag.id]),
-  })
-
-  const emptyLabel = variant === "ghost" ? "Add tags" : "Tags"
+  const tags = useTaskTags(value)
+  const { mutate: create } = useDesktopMutation(
+    ({ name }: NewTag) => createTag(name),
+    { onSuccess: (tag, { picked }) => onChange([...picked, tag.id]) }
+  )
+  const isGhost = variant === "ghost"
 
   return (
     <OptionPicker
@@ -32,12 +39,13 @@ export function TagPicker({ value, variant, onChange }: TagPickerProps) {
       options={options}
       selected={value}
       onChange={onChange}
-      onCreate={create}
+      onCreate={(name) => create({ name, picked: value })}
     >
-      <IconTag />
-      <span className="truncate">
-        {selected.map((option) => option.label).join(", ") || emptyLabel}
-      </span>
+      {isGhost && tags.length > 0 ? (
+        <TagList tags={tags} />
+      ) : (
+        <TagSummary tags={tags} emptyLabel={isGhost ? "Add tags" : "Tags"} />
+      )}
     </OptionPicker>
   )
 }

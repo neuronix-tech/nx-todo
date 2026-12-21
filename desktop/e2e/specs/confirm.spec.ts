@@ -59,7 +59,7 @@ test("deletes the task and its worktree with one press", async ({ app }) => {
   await app.keyboard.press("Meta+z")
   await expect
     .poll(() => app.evaluate("window.board.commands"))
-    .toContain("restore_task")
+    .toContain("restore_tasks")
 })
 
 test("deletes one item from the question and keeps the task", async ({
@@ -155,7 +155,7 @@ test("deletes from search with keys pressed before the check ends", async ({
   await expect(card(app, "Send proposal")).toHaveCount(0)
   await expect
     .poll(() => app.evaluate("window.board.commands"))
-    .toContain("delete_task")
+    .toContain("delete_tasks")
 })
 
 test("deletes a project from search", async ({ app }) => {

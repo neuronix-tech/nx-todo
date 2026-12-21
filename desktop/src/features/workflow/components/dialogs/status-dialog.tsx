@@ -4,7 +4,7 @@ import { AppDialog } from "@/components/dialogs/app-dialog"
 import { StatusForm } from "@/features/workflow/components/forms/status-form"
 
 export function StatusDialog() {
-  const { isFormOpen, editing, closeForm } = useStatusDialogStore()
+  const { isFormOpen, editing, category, closeForm } = useStatusDialogStore()
 
   return (
     <AppDialog
@@ -13,7 +13,7 @@ export function StatusDialog() {
       title={editing ? "Edit status" : "New status"}
       size="sm"
     >
-      <StatusForm status={editing} />
+      <StatusForm status={editing} category={category} />
     </AppDialog>
   )
 }

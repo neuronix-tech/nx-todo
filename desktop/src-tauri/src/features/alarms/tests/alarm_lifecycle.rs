@@ -33,8 +33,8 @@ use crate::{
             orca_cli::OrcaCli,
         },
         tasks::{
-            models::{new_task::NewTask, task_source::TaskSource},
-            services::create_task::create_task,
+            models::{new_task::NewTask, task_change::TaskChange, task_source::TaskSource},
+            services::{change_task::change_task, create_task::create_task},
         },
         workflow::repository::read_statuses::list_statuses,
     },
@@ -224,19 +224,14 @@ async fn alarms_of_finished_tasks_stay_silent() {
     let alarm = save_alarm(&board.context, None, &input)
         .await
         .expect("an alarm");
-    let statuses = list_statuses(&board.context.db).await.expect("statuses");
-    let done = statuses
-        .iter()
-        .find(|status| {
-            status.category == crate::features::workflow::models::status::StatusCategory::Done
-        })
-        .expect("a done status");
-    sqlx::query("UPDATE tasks SET status_id = ? WHERE id = ?")
-        .bind(&done.id)
-        .bind(&board.task_id)
-        .execute(&board.context.db)
-        .await
-        .expect("moved");
+    change_task(
+        &board.context,
+        &board.task_id,
+        &TaskChange::StatusId("done".into()),
+        &Actor::User,
+    )
+    .await
+    .expect("moved");
     make_due(&board, &alarm).await;
 
     assert!(!ring_due_alarms(&board.context).await.expect("checked"));

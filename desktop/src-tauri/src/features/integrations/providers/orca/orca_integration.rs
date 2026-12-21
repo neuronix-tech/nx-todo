@@ -20,7 +20,7 @@ use crate::{
                 available_source::AvailableSource, integration::Integration,
                 item_action::ItemAction, item_details::ItemDetails, item_snapshot::ItemSnapshot,
                 item_state::ItemState, new_items::NewItems, provider::Provider,
-                status_mapping::StatusMapping, sync_settings::SyncSettings,
+                status_mapping::StatusMapping, sync_settings::SyncSettings, work_state::WorkState,
             },
             repository::status_mappings::list_mappings,
         },
@@ -47,7 +47,12 @@ impl Integration for OrcaIntegration {
             import_labels: false,
             pull_status: true,
             push_status: true,
+            ..SyncSettings::default()
         }
+    }
+
+    fn work_state(&self, _resource: &Resource) -> Option<WorkState> {
+        Some(WorkState::Working)
     }
 
     async fn check_connection(&self, context: &AppContext) -> AppResult<()> {

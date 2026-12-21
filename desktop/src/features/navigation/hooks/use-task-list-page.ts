@@ -5,6 +5,7 @@ import { taskListPath } from "@/features/navigation/utils/page-paths"
 import { useProjects } from "@/features/projects/queries/use-projects"
 import { useTags } from "@/features/tags/queries/use-tags"
 import { PRIORITIES } from "@/features/tasks/constants/priorities"
+import { MERGED_WORK } from "@/features/tasks/constants/merged-work"
 import { appLabel } from "@/features/tasks/utils/app-label"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
 import { buildFilters } from "@/features/views/utils/build-filters"
@@ -72,6 +73,8 @@ export function useTaskListPage() {
         )
       case "apps":
         return { name: appLabel(id), scope: { apps: [id] } }
+      case "work":
+        return { name: MERGED_WORK, scope: { work: ["finished"] } }
       case "show":
         return {
           name: "Filtered tasks",
@@ -90,7 +93,7 @@ export function useTaskListPage() {
           ({ name }) => ({ name })
         )
       default:
-        return { name: "All tasks" }
+        return { name: "Tasks" }
     }
   }, [section, id, statuses, tags, projects, views])
 

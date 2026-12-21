@@ -3,15 +3,15 @@ import type { TaskTransaction } from "@/features/navigation/types/transaction"
 import type { Task } from "@/types/bindings/tasks"
 
 export function askTaskScope(
-  transaction: TaskTransaction,
-  task: Task
+  { ask, title, onlyOne, runOn }: TaskTransaction,
+  tasks: Task[]
 ): PaletteScope | null {
-  const { ask, title, runOn } = transaction
-  if (!ask) return null
+  const [first] = tasks
+  if (!ask || !first || (onlyOne && tasks.length > 1)) return null
   return {
     kind: "ask",
     title,
-    question: typeof ask === "function" ? ask(task) : ask,
-    answer: (value) => runOn(task, value),
+    question: typeof ask === "function" ? ask(first) : ask,
+    answer: (value) => runOn(tasks, value),
   }
 }

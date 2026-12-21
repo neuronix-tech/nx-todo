@@ -27,7 +27,9 @@ pub async fn load_image(context: &AppContext, task_id: &str, source: &str) -> Ap
     let issues = task
         .resources
         .iter()
-        .filter(|resource| resource.provider == Provider::Linear.key())
+        .filter(|resource| {
+            resource.ended_at.is_none() && resource.provider == Provider::Linear.key()
+        })
         .filter_map(|resource| resource.external_id.as_deref());
     for issue in issues {
         if let Some(address) = Issue::image_address(context, issue, source).await? {

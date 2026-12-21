@@ -1,40 +1,31 @@
-import { DndContext, DragOverlay } from "@dnd-kit/core"
+import { useState } from "react"
 
-import { useStatusDrag } from "@/features/tasks/hooks/use-status-drag"
-import { useTaskNavigation } from "@/features/tasks/hooks/use-task-navigation"
-import type { Task } from "@/types/bindings/tasks"
-import type { Status } from "@/types/bindings/workflow"
+import type { TaskGroup } from "@/features/tasks/types/task-group"
+import { useViewKey } from "@/features/views/hooks/use-view-key"
+import { useRememberedScroll } from "@/hooks/dom/use-remembered-scroll"
 
 import { BoardColumn } from "@/features/tasks/components/board/board-column"
-import { TaskCard } from "@/features/tasks/components/cards/task-card"
+import { TaskDragArea } from "@/features/tasks/components/drag/task-drag-area"
+import { TaskSurface } from "@/features/tasks/components/surface/task-surface"
 
-interface TaskBoardProps {
-  tasks: Task[]
-  statuses: Status[]
-}
-
-export function TaskBoard({ tasks, statuses }: TaskBoardProps) {
-  const { groups, draggedTask, dragProps } = useStatusDrag(tasks, statuses)
-  useTaskNavigation(groups.map((group) => group.tasks))
+export function TaskBoard({ groups }: { groups: TaskGroup[] }) {
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+  useRememberedScroll(scroller, `${useViewKey()}:board`)
 
   return (
-    <DndContext {...dragProps}>
-      <div className="flex min-h-0 flex-1 gap-2 overflow-x-auto px-3 pt-1">
+    <TaskDragArea groups={groups}>
+      <TaskSurface
+        ref={setScroller}
+        className="flex min-h-0 flex-1 gap-2 overflow-x-auto px-3 pt-1"
+      >
         {groups.map((group) => (
           <BoardColumn
             key={group.status.id}
-            status={group.status}
-            tasks={group.tasks}
+            group={group}
             isAlone={groups.length === 1}
-            isTarget={group.isTarget}
           />
         ))}
-      </div>
-      <DragOverlay dropAnimation={null}>
-        {draggedTask && (
-          <TaskCard task={draggedTask} isDone={false} isDragging />
-        )}
-      </DragOverlay>
-    </DndContext>
+      </TaskSurface>
+    </TaskDragArea>
   )
 }

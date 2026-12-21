@@ -7,9 +7,7 @@ Two shortcuts work in any application while nx-todo is running:
 | Quick capture | `⌘⇧Space` | Opens the form for a new task on the display with the mouse |
 | Open nx-todo  | `⌥⇧Space` | Opens nx-todo on the display with the mouse                 |
 
-Both are changed in Settings, General, and both follow one rule. The shortcut hides its window
-only when the window has the keyboard on the display with the mouse. In any other case it brings
-the window to that display, in front.
+Both are changed in Settings, General.
 
 The window that opens makes nx-todo the active application, so `⌘Q`, `⌘H` and the menu bar are
 the ones of nx-todo. When it hides, the application that was active before becomes active again.
@@ -17,12 +15,28 @@ Quick capture opened from nx-todo returns to nx-todo.
 
 ## Quick capture
 
-The form opens above every application, in the center of the display. When it is open on another
-display, it moves with its text and the cursor where they were. A click outside the form hides
-it. What was written stays for the next time. The main window stays where it is: behind the other
-applications, or hidden.
+The form opens above every application, in the center of the display. The shortcut opens it when
+it is closed and closes it when it is open, with one press, in any Space, on any display and
+with any application in front.
+
+It stays until the person closes it with `Esc`, the ×, the shortcut, or by creating the task.
+Changing Space, opening Mission Control or using another application leaves it where it is, in
+front. It does not slide with the desktop, because its window is in a layer above the Spaces.
+macOS has no public way to do this, so `fixed_layer.rs` looks for the private functions when the
+form opens. Without them, the form still opens and slides with the desktop.
+
+After a change of Space, macOS gives the keyboard to the application of that Space. A click on
+the form gives it back. The form stays as it was left for the next time.
+
+The window always has the same size, with room for the lists below the form, so nothing moves
+when a list opens. The application behind takes the clicks around the form. While a list is
+open, the whole window takes them, so a click outside closes the list. The main window stays
+where it is: behind the other applications, or hidden.
 
 ## Opening nx-todo
+
+The shortcut hides nx-todo only when it has the keyboard on the display with the mouse. In any
+other case it brings nx-todo to that display, in front.
 
 The window comes back as it was left: the same page, the same task, the same text. It has the
 keyboard at once. It opens when it was closed, minimized, behind other windows or on another

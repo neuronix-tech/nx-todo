@@ -7,8 +7,10 @@ export type SavedView = { id: string, name: string, config: ViewConfig, };
 
 export type ViewConfig = { filters: ViewFilters, layout: ViewLayout, sort: ViewSort, };
 
-export type ViewFilters = { statusIds: Array<string>, priorities: Array<Priority>, tagIds: Array<string>, projectIds: Array<string>, apps: Array<string>, due: Array<DueFilter>, };
+export type ViewFilters = { statusIds: Array<string>, priorities: Array<Priority>, tagIds: Array<string>, projectIds: Array<string>, apps: Array<string>, due: Array<DueFilter>, work: Array<WorkFilter>, };
 
 export type ViewLayout = "board" | "list" | "table" | "calendar";
 
 export type ViewSort = "manual" | "priority" | "dueDate" | "newest";
+
+export type WorkFilter = "finished";

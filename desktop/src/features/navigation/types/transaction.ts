@@ -26,5 +26,6 @@ export interface GlobalTransaction extends TransactionBase {
 
 export interface TaskTransaction extends TransactionBase {
   ask?: Question | ((task: Task) => Question)
-  runOn: (task: Task, answer: string) => void
+  onlyOne?: string
+  runOn: (tasks: Task[], answer: string) => void
 }

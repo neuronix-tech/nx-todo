@@ -3,7 +3,7 @@ import { useProjects } from "@/features/projects/queries/use-projects"
 import { useTags } from "@/features/tags/queries/use-tags"
 import { DUE_LEVELS } from "@/features/tasks/constants/due-levels"
 import { PRIORITIES } from "@/features/tasks/constants/priorities"
-import { useAppOptions } from "@/features/tasks/hooks/use-app-options"
+import { useAppOptions } from "@/features/tasks/hooks/reading/use-app-options"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { toneClasses } from "@/lib/colors/tones"
@@ -14,6 +14,7 @@ import { SidebarSection } from "@/features/navigation/components/sidebar/sidebar
 import { ViewsSection } from "@/features/navigation/components/sidebar/views-section"
 import { DueLevelIcon } from "@/features/tasks/components/badges/due-level-icon"
 import { ProjectIcon } from "@/features/projects/components/badges/project-icon"
+import { StatusIcon } from "@/features/workflow/components/badges/status-icon"
 import { IconHash, IconInbox } from "@tabler/icons-react"
 
 export function PageSections() {
@@ -35,14 +36,14 @@ export function PageSections() {
         <SidebarPage
           href="/"
           icon={<IconInbox />}
-          label="All tasks"
+          label="Tasks"
           count={countOf("/")}
         />
         {statuses.map((status) => (
           <SidebarPage
             key={status.id}
             href={`/status/${status.id}`}
-            icon={<ToneDot color={status.color} />}
+            icon={<StatusIcon status={status} />}
             label={status.name}
             count={countOf(`/status/${status.id}`)}
           />

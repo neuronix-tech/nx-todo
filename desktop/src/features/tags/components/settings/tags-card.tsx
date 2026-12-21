@@ -2,7 +2,7 @@ import { useState } from "react"
 
 import { useTags } from "@/features/tags/queries/use-tags"
 import { deleteTag } from "@/features/tags/services/delete-tag"
-import { renameTag } from "@/features/tags/services/rename-tag"
+import { useTagDialogStore } from "@/features/tags/store/tag-dialog-store"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { useLastPresent } from "@/hooks/dom/use-last-present"
 import type { Tag } from "@/types/bindings/tags"
@@ -14,19 +14,13 @@ import {
 import { NoDataEmptyState } from "@/components/data-display/no-data-empty-state"
 import { ToneDot } from "@/components/data-display/tone-dot"
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog"
-import { NameDialog } from "@/components/dialogs/name-dialog"
 import { IconTag } from "@tabler/icons-react"
 
 export function TagsCard() {
   const { data: tags = [] } = useTags()
-  const [editing, setEditing] = useState<Tag | null>(null)
+  const openEdit = useTagDialogStore((state) => state.openEdit)
   const [deleting, setDeleting] = useState<Tag | null>(null)
-  const edited = useLastPresent(editing)
   const deleted = useLastPresent(deleting)
-  const { mutate: rename, isPending } = useDesktopMutation(
-    (name: string) => renameTag(edited?.id ?? "", name),
-    { onSuccess: () => setEditing(null) }
-  )
   const { mutate: remove } = useDesktopMutation(deleteTag, {
     onSuccess: () => setDeleting(null),
   })
@@ -36,7 +30,7 @@ export function TagsCard() {
       <NoDataEmptyState
         icon={<IconTag />}
         title="No tags yet"
-        description="You can create tags when you edit a task."
+        description="Create one here, or while you edit a task."
       />
     )
   }
@@ -49,18 +43,10 @@ export function TagsCard() {
           icon={<ToneDot color={tag.color} />}
           name={tag.name}
           itemLabel="tag"
-          onRename={() => setEditing(tag)}
+          onEdit={() => openEdit(tag)}
           onDelete={() => setDeleting(tag)}
         />
       ))}
-      <NameDialog
-        isOpen={editing !== null}
-        onOpenChange={() => setEditing(null)}
-        title="Rename tag"
-        initialName={edited?.name ?? ""}
-        isPending={isPending}
-        onSave={rename}
-      />
       <ConfirmDialog
         isOpen={deleting !== null}
         onOpenChange={() => setDeleting(null)}

@@ -3,18 +3,30 @@ import type { Resource } from "./resources";
 
 export type ActivityEntry = { id: string, actor: string, message: string, createdAt: string, };
 
+export type ChangeRecord = { previous: Array<PreviousValue>, };
+
 export type DeletedTask = { id: string, number: number, title: string, deletedAt: string, };
+
+export type FinishedTask = { title: string, status: string, record: ChangeRecord, };
+
+export type FinishedWork = { openItem: string | null, };
 
 export type LinkedDescription = { linkTitle: string, description: string, };
 
 export type NewTask = { title: string, description: string, statusId: string, priority: Priority, projectId: string | null, dueDate: string | null, tagIds: Array<string>, links: Array<string>, };
 
+export type PreviousValue = { taskId: string, value: TaskValue, };
+
 export type Priority = "urgent" | "high" | "medium" | "low" | "none";
 
 export type Subtask = { id: string, title: string, isDone: boolean, };
 
-export type Task = { id: string, number: number, title: string, statusId: string, priority: Priority, projectId: string | null, dueDate: string | null, position: number, createdAt: string, updatedAt: string, tagIds: Array<string>, blockerIds: Array<string>, subtasks: Array<Subtask>, resources: Array<Resource>, };
+export type Task = { id: string, number: number, title: string, statusId: string, priority: Priority, projectId: string | null, dueDate: string | null, position: number, createdAt: string, updatedAt: string, completedAt: string | null, tagIds: Array<string>, blockerIds: Array<string>, subtasks: Array<Subtask>, resources: Array<Resource>, finishedWork: FinishedWork | null, };
 
-export type TaskChange = { "field": "title", "value": string } | { "field": "description", "value": string } | { "field": "notes", "value": string } | { "field": "statusId", "value": string } | { "field": "priority", "value": Priority } | { "field": "projectId", "value": string | null } | { "field": "dueDate", "value": string | null } | { "field": "tagIds", "value": Array<string> } | { "field": "blockerIds", "value": Array<string> };
+export type TaskChange = { "field": "title", "value": string } | { "field": "description", "value": string } | { "field": "notes", "value": string } | { "field": "statusId", "value": string } | { "field": "priority", "value": Priority } | { "field": "projectId", "value": string | null } | { "field": "dueDate", "value": string | null } | { "field": "tagIds", "value": Array<string> } | { "field": "blockerIds", "value": Array<string> } | { "field": "addTag", "value": string } | { "field": "removeTag", "value": string } | { "field": "addBlocker", "value": string } | { "field": "removeBlocker", "value": string };
+
+export type TaskPlace = { statusId: string, position: number, completedAt: string | null, };
 
 export type TaskText = { description: string, notes: string, otherDescription: LinkedDescription | null, };
+
+export type TaskValue = { "kind": "place", "value": TaskPlace } | { "kind": "change", "value": TaskChange };

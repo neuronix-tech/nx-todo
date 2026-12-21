@@ -4,6 +4,6 @@ pub mod providers;
 pub mod repository;
 pub mod services;
 #[cfg(test)]
-mod tests;
+pub mod tests;
 pub mod transport;
 pub mod workers;

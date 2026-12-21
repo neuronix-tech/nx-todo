@@ -8,19 +8,25 @@ import {
 } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 
+import { useAlarmActions } from "@/features/alarms/hooks/use-alarm-actions"
+import type { AlarmPlan } from "@/features/alarms/types/alarm-plan"
 import type { MarkdownFieldHandle } from "@/features/editor/types/markdown-field-handle"
 import { useAttachChoice } from "@/features/integrations/hooks/use-attach-choice"
 import type { AppChoice } from "@/features/integrations/types/app-choice"
-import { useCreateTaskKeys } from "@/features/tasks/hooks/use-create-task-keys"
+import { useCreateTaskKeys } from "@/features/tasks/hooks/actions/use-create-task-keys"
 import { newTaskSchema } from "@/features/tasks/schemas/new-task-schema"
 import { createTask } from "@/features/tasks/services/create-task"
 import { useCreateTaskStore } from "@/features/tasks/store/create-task-store"
+import type { TaskDraft } from "@/features/tasks/types/task-draft"
+import { hasChanges } from "@/features/tasks/utils/has-changes"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
+import { firstStatus } from "@/features/workflow/utils/first-status"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { handleFormKeys } from "@/lib/keyboard/handle-form-keys"
 import { cn } from "@/lib/utils"
 import type { NewTask } from "@/types/bindings/tasks"
 
+import { AlarmPlanPicker } from "@/features/alarms/components/selectors/alarm-plan-picker"
 import { MarkdownField } from "@/features/editor/components/markdown-field"
 import { AppPicker } from "@/features/integrations/components/selectors/app-picker"
 import { ProjectPicker } from "@/features/projects/components/selectors/project-picker"
@@ -32,10 +38,11 @@ import { PriorityPicker } from "@/features/tasks/components/selectors/priority-p
 import { StatusPicker } from "@/features/workflow/components/selectors/status-picker"
 
 interface CreateTaskFormProps {
-  draft: Partial<NewTask>
+  defaults?: Partial<NewTask>
+  draft: TaskDraft | null
   canExpand?: boolean
   onCreated: (taskId: string, keepOpen: boolean) => void
-  onDraftChange: (draft: Partial<NewTask>) => void
+  onDraftChange: (draft: TaskDraft | null) => void
   onClose: () => void
   onConnect?: () => void
 }
@@ -49,6 +56,7 @@ function keepsForNext(choice: AppChoice): boolean {
 }
 
 export function CreateTaskForm({
+  defaults,
   draft,
   canExpand = false,
   onCreated,
@@ -57,19 +65,24 @@ export function CreateTaskForm({
   onConnect,
 }: CreateTaskFormProps) {
   const { data: statuses = [] } = useStatuses()
-  const form = useForm<NewTask>({
-    resolver: zodResolver(newTaskSchema),
-    defaultValues: {
+  const [start] = useState<TaskDraft>(() => ({
+    values: {
       title: "",
       description: "",
-      statusId: statuses[0]?.id ?? "",
+      statusId: firstStatus(statuses, "open")?.id ?? "",
       priority: "none",
       projectId: null,
       dueDate: null,
       tagIds: [],
       links: [],
-      ...draft,
+      ...defaults,
     },
+    apps: [],
+    alarm: null,
+  }))
+  const form = useForm<NewTask>({
+    resolver: zodResolver(newTaskSchema),
+    defaultValues: draft?.values ?? start.values,
   })
   const {
     control,
@@ -77,11 +90,15 @@ export function CreateTaskForm({
     handleSubmit,
     formState,
     subscribe,
+    getValues,
     setValue,
     setFocus,
   } = form
   const projectId = useWatch({ control, name: "projectId" })
-  const [apps, setApps] = useState<AppChoice[]>([])
+  const dueDate = useWatch({ control, name: "dueDate" })
+  const [apps, setApps] = useState<AppChoice[]>(draft?.apps ?? [])
+  const [alarm, setAlarm] = useState<AlarmPlan | null>(draft?.alarm ?? null)
+  const { save: saveAlarm } = useAlarmActions()
   const [editorKey, setEditorKey] = useState(0)
   const description = useRef<MarkdownFieldHandle>(null)
   const [appsTrigger, setAppsTrigger] = useState<HTMLButtonElement | null>(null)
@@ -94,6 +111,7 @@ export function CreateTaskForm({
   const { mutate, isPending } = useDesktopMutation(createTask, {
     onSuccess: (taskId) => {
       for (const choice of apps) attach({ taskId, choice })
+      if (alarm) saveAlarm({ id: null, taskId, plan: alarm })
       const keepOpen =
         startAnother.current || useCreateTaskStore.getState().createMore
       if (keepOpen) startNext()
@@ -103,14 +121,16 @@ export function CreateTaskForm({
   const titleError = formState.errors.title?.message
 
   useEffect(() => {
+    const keep = (values: NewTask) => {
+      const current = { values: { ...values }, apps, alarm }
+      onDraftChange(hasChanges(current, start) ? current : null)
+    }
+    keep(getValues())
     return subscribe({
       formState: { values: true },
-      callback: ({ values }) => {
-        const hasText = Boolean(values.title || values.description)
-        onDraftChange(hasText ? values : {})
-      },
+      callback: ({ values }) => keep(values),
     })
-  }, [subscribe, onDraftChange])
+  }, [subscribe, getValues, onDraftChange, start, apps, alarm])
 
   function startNext() {
     setValue("title", "")
@@ -227,6 +247,11 @@ export function CreateTaskForm({
             render={({ field }) => (
               <DueDatePicker value={field.value} onChange={field.onChange} />
             )}
+          />
+          <AlarmPlanPicker
+            value={alarm}
+            dueDate={dueDate}
+            onChange={setAlarm}
           />
           <AppPicker
             value={apps}

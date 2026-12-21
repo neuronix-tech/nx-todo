@@ -2,7 +2,9 @@ use serde::Serialize;
 use sqlx::FromRow;
 use ts_rs::TS;
 
-use super::{priority::Priority, subtask::Subtask, task_source::TaskSource};
+use super::{
+    finished_work::FinishedWork, priority::Priority, subtask::Subtask, task_source::TaskSource,
+};
 use crate::features::{
     integrations::services::is_property::is_property, resources::models::resource::Resource,
 };
@@ -35,6 +37,7 @@ pub struct Task {
     pub source: TaskSource,
     pub created_at: String,
     pub updated_at: String,
+    pub completed_at: Option<String>,
     #[sqlx(skip)]
     pub tag_ids: Vec<String>,
     #[sqlx(skip)]
@@ -43,6 +46,8 @@ pub struct Task {
     pub subtasks: Vec<Subtask>,
     #[sqlx(skip)]
     pub resources: Vec<Resource>,
+    #[sqlx(skip)]
+    pub finished_work: Option<FinishedWork>,
 }
 
 impl Task {
@@ -50,7 +55,7 @@ impl Task {
         let mut apps = self
             .resources
             .iter()
-            .filter(|resource| !is_property(resource));
+            .filter(|resource| resource.ended_at.is_none() && !is_property(resource));
         if app == NO_APP {
             return apps.next().is_none();
         }

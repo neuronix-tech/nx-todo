@@ -1,9 +1,9 @@
-use sqlx::SqlitePool;
+use sqlx::{Acquire, Sqlite};
 
 use crate::core::errors::app_error::{AppError, AppResult};
 
 pub async fn replace_blockers(
-    db: &SqlitePool,
+    db: impl Acquire<'_, Database = Sqlite>,
     task_id: &str,
     blocker_ids: &[String],
 ) -> AppResult<()> {

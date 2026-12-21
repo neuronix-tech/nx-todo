@@ -113,3 +113,145 @@ test("expands and shrinks the form, and remembers it", async ({ app }) => {
   await app.keyboard.press("Meta+Shift+E")
   await expect(app.getByRole("button", { name: "Expand form" })).toBeVisible()
 })
+
+function dayKey(date: Date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+test("picks a due date on the calendar with the keyboard", async ({ app }) => {
+  await app.keyboard.press("c")
+  await app.keyboard.type("Pay the rent")
+  await app.getByRole("button", { name: "Due date" }).focus()
+  await app.keyboard.press("ArrowDown")
+  await expect(app.getByPlaceholder("Choose a day...")).toBeFocused()
+  await app.keyboard.press("Tab")
+  await app.keyboard.press("ArrowRight")
+  await app.keyboard.press("ArrowRight")
+  await app.keyboard.press("ArrowDown")
+  await app.keyboard.press("Enter")
+  await expect(app.getByRole("button", { name: "Due date" })).toBeFocused()
+  await app.keyboard.press("Meta+Enter")
+  await expect(title(app)).toHaveCount(0)
+  const expected = new Date()
+  expected.setDate(expected.getDate() + 9)
+  expect((await readCreated(app, "Pay the rent"))?.dueDate).toBe(
+    dayKey(expected)
+  )
+})
+
+test("walks from the list into the calendar with the arrows", async ({
+  app,
+}) => {
+  await app.keyboard.press("c")
+  await app.keyboard.type("Renew the passport")
+  const picker = app.getByRole("button", { name: "Due date" })
+  const search = app.getByPlaceholder("Choose a day...")
+  await picker.focus()
+  await app.keyboard.press("ArrowDown")
+  await app.keyboard.press("End")
+  await app.keyboard.press("ArrowDown")
+  await expect(app.locator("[data-day][tabindex='0']")).toBeFocused()
+  await app.keyboard.press("ArrowRight")
+  await app.keyboard.press("Enter")
+  await expect(picker).toBeFocused()
+  await app.keyboard.press("ArrowDown")
+  await app.keyboard.press("Tab")
+  for (let step = 0; step < 6; step += 1) {
+    if (await search.evaluate((input) => input === document.activeElement)) {
+      break
+    }
+    await app.keyboard.press("ArrowUp")
+  }
+  await expect(search).toBeFocused()
+  await app.keyboard.press("Escape")
+  await app.keyboard.press("Meta+Enter")
+  await expect(title(app)).toHaveCount(0)
+  const expected = new Date()
+  expected.setDate(expected.getDate() + 1)
+  expect((await readCreated(app, "Renew the passport"))?.dueDate).toBe(
+    dayKey(expected)
+  )
+})
+
+test("sets an alarm while creating the task", async ({ app }) => {
+  await app.keyboard.press("c")
+  await app.keyboard.type("Call the bank")
+  await app.getByRole("button", { name: "Alarm" }).focus()
+  await app.keyboard.press("ArrowDown")
+  await app.keyboard.type("tomorrow 7am")
+  await app.keyboard.press("Enter")
+  await expect(app.getByRole("button", { name: "Alarm" })).toContainText(
+    "7:00 AM"
+  )
+  await app.keyboard.press("Meta+Enter")
+  await expect(app.getByText("Alarm set.")).toBeVisible()
+  const created = await readCreated(app, "Call the bank")
+  const alarms = await app.evaluate<{ taskId: string; time: string }[]>(
+    "window.board.alarms"
+  )
+  expect(alarms).toContainEqual(
+    expect.objectContaining({ taskId: created?.id, time: "07:00" })
+  )
+})
+
+test("moves a due date to next month from the quick picker", async ({
+  app,
+}) => {
+  await card(app, "Review design").hover()
+  await app.keyboard.press("d")
+  const calendar = app.locator("[data-slot='calendar']")
+  await expect(calendar).toBeVisible()
+  const isWhole = await calendar.evaluate((element) => {
+    const dialog = element.closest("[role='dialog']")?.getBoundingClientRect()
+    return element.getBoundingClientRect().right <= (dialog?.right ?? 0) + 1
+  })
+  expect(isWhole).toBe(true)
+  await app.keyboard.type("next month")
+  await app.keyboard.press("Enter")
+  const today = new Date()
+  const expected = dayKey(
+    new Date(today.getFullYear(), today.getMonth() + 1, 1)
+  )
+  await expect
+    .poll(() =>
+      app.evaluate<string | null>(
+        "window.board.tasks.find((task) => task.title.startsWith('Review design')).dueDate"
+      )
+    )
+    .toBe(expected)
+})
+
+test("chooses a custom alarm while creating the task", async ({ app }) => {
+  await app.keyboard.press("c")
+  await app.keyboard.type("Water the plants")
+  const picker = app.getByRole("button", { name: "Alarm" })
+  await picker.focus()
+  await app.keyboard.press("ArrowDown")
+  await app.keyboard.type("choose")
+  await app.keyboard.press("Enter")
+  await expect(app.locator("[data-day][tabindex='0']")).toBeFocused()
+  await app.keyboard.press("Enter")
+  await expect(app.getByLabel("Time")).toBeFocused()
+  await app.getByLabel("Time").fill("08:30")
+  await app.getByRole("button", { name: "Weekdays" }).click()
+  await app.keyboard.press("Meta+Enter")
+  await expect(app.getByLabel("Time")).toHaveCount(0)
+  await expect(picker).toContainText("8:30 AM")
+  await expect(title(app)).toHaveValue("Water the plants")
+  await expect(picker).toBeFocused()
+  await app.keyboard.press("Meta+Enter")
+  await expect(title(app)).toHaveCount(0)
+  const created = await readCreated(app, "Water the plants")
+  const alarms = await app.evaluate<
+    { taskId: string; time: string; repeatDays: number }[]
+  >("window.board.alarms")
+  expect(alarms).toContainEqual(
+    expect.objectContaining({
+      taskId: created?.id,
+      time: "08:30",
+      repeatDays: 62,
+    })
+  )
+})

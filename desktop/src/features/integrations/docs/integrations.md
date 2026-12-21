@@ -129,19 +129,56 @@ the tasks and says that there was nothing to sync.
 
 ## Changes
 
-| Change                                            | Result                                                                   |
-| ------------------------------------------------- | ------------------------------------------------------------------------ |
-| The item moves in its application                 | The task moves                                                           |
-| The task moves                                    | The worktree or issue moves, when that direction is on                   |
-| The priority, due date or labels change in Linear | The task takes them                                                      |
-| The description changes in Linear or GitHub       | The task takes it, unless it was edited here                             |
-| The main item of the task is renamed              | The task takes the new name, when that direction is on                   |
-| A worktree of the main work is renamed            | The task takes the new name, when that direction is on                   |
-| The task is renamed                               | The worktrees of the main work take the name, when that direction is on  |
-| A pull request is merged or closed                | The task moves                                                           |
-| A pull request is opened for the branch of a task | It is attached to that task                                              |
-| A worktree changes branch                         | The items of its previous branch leave the task                          |
-| A worktree is deleted                             | Its task is deleted, unless it has its own text, subtasks or other links |
+| Change                                            | Result                                                                  |
+| ------------------------------------------------- | ----------------------------------------------------------------------- |
+| The item moves in its application                 | The task moves                                                          |
+| The task moves                                    | The worktree or issue moves, when that direction is on                  |
+| The priority, due date or labels change in Linear | The task takes them                                                     |
+| The description changes in Linear or GitHub       | The task takes it, unless it was edited here                            |
+| The main item of the task is renamed              | The task takes the new name, when that direction is on                  |
+| A worktree of the main work is renamed            | The task takes the new name, when that direction is on                  |
+| The task is renamed                               | The worktrees of the main work take the name, when that direction is on |
+| A pull request is merged or closed                | The task moves                                                          |
+| A pull request is opened for the branch of a task | It is attached to that task                                             |
+| A worktree changes branch                         | The items of its previous branch leave the task                         |
+| A worktree is deleted                             | It stays as "Worktree deleted". See below                               |
+
+### Items that disappear
+
+An item that its app stops listing is checked twice before nx-todo believes it. Then it stays on the
+task as a mark, like "Worktree deleted", without actions. It no longer counts as an app of
+the task. If it comes back with the same branch, it is live again. An empty answer from an app
+removes nothing.
+
+A deleted worktree also says something about the work:
+
+| What the task has                                                          | Result                                                 |
+| -------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Every worktree deleted, a merged pull request, none open and no open issue | Finished. The task moves to Done                       |
+| The same, with a linked issue still open                                   | It stays, with the mark                                |
+| Every worktree deleted, with a pull request open                           | It stays. Review is still going on                     |
+| Every worktree deleted, with its pull requests closed and none merged      | It stays, with the mark                                |
+| Every worktree deleted, without a pull request, with text or other links   | It stays, with the mark                                |
+| Every worktree deleted and nothing else                                    | It is deleted, when "Delete tasks automatically" is on |
+| A worktree is still there                                                  | Nothing changes                                        |
+
+- A merge alone never finishes a task. Deleting the worktree is what people do when they are done, so
+  both together are enough.
+- "Move finished tasks to Done", in the Orca settings, starts on. When it is off, the task stays where it is.
+- The move shows a message with Undo, and the activity says why. The task counts as finished since the
+  worktree was deleted.
+- An issue counts only while its app is connected.
+- Reopening the task wins. The rule waits for something new to happen.
+- Deleting a worktree from nx-todo follows the same rule.
+
+nx-todo never writes its own conclusion on a task. The card shows the facts, a merged pull request and
+a deleted worktree, and the person decides.
+
+Tasks whose worktree was deleted before this rule existed are never moved by it. The top bar says how
+many are merged with a deleted worktree. "Review", or `TA24`, opens them all selected, and `⌘Enter` marks them done.
+
+Each integration says with `work_state` what an item means for the work. The rule is in
+`services/judge_work.rs` and knows no app by name.
 
 ### Names
 
@@ -230,7 +267,7 @@ afternoon. Free hours come from the busy times of the main calendar, read every 
 The event goes to the main calendar with the title of the task. The × next to the time removes it
 from the calendar at once and offers Undo, which creates it again at the same time. `GC04` and
 `GC05` do the same from `⌘K`. Moving it in Google Calendar shows here at the next sync. An event
-deleted there is removed from the task after two syncs, and the task stays.
+deleted there leaves the mark "Event deleted" after two syncs, and the task stays.
 
 ### The Google client ID
 

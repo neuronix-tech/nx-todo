@@ -20,6 +20,7 @@ export function buildFilters(pairs: FilterPair[]): ViewFilters {
     due: DUE_FILTERS.map(({ value }) => value).filter((value) =>
       read("due").includes(value)
     ),
+    work: read("work").filter((value) => value === "finished"),
   }
 }
 

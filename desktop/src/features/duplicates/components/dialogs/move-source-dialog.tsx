@@ -1,7 +1,7 @@
 import { useMoveSource } from "@/features/duplicates/hooks/use-move-source"
 import { useMoveSourceStore } from "@/features/duplicates/store/move-source-store"
-import { useTaskOptions } from "@/features/tasks/hooks/use-task-options"
-import { useTask } from "@/features/tasks/hooks/use-task"
+import { useTaskOptions } from "@/features/tasks/hooks/reading/use-task-options"
+import { useTask } from "@/features/tasks/hooks/reading/use-task"
 import { useLastPresent } from "@/hooks/dom/use-last-present"
 
 import { OptionList } from "@/components/forms/option-list"
@@ -15,7 +15,7 @@ export function MoveSourceDialog() {
   const shown = useLastPresent(source)
   const title = shown?.title ?? ""
   const task = useTask(shown?.taskId ?? null)
-  const tasks = useTaskOptions(shown?.taskId ?? null)
+  const tasks = useTaskOptions(shown ? [shown.taskId] : [])
   const { mutate: move } = useMoveSource()
   const ownTask = {
     value: OWN_TASK,

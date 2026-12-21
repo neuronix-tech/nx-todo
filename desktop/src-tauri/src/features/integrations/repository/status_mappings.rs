@@ -7,9 +7,9 @@ use crate::{
 
 pub async fn list_mappings(db: &SqlitePool, provider: Provider) -> AppResult<Vec<StatusMapping>> {
     Ok(sqlx::query_as(
-        "SELECT external_status, label, examples, status_id FROM status_mappings
-         LEFT JOIN statuses ON statuses.id = status_mappings.status_id
-         WHERE provider = ? ORDER BY statuses.position IS NULL, statuses.position, external_status",
+        "SELECT external_status, label, examples, status_mappings.status_id FROM status_mappings
+         LEFT JOIN status_order ON status_order.status_id = status_mappings.status_id
+         WHERE provider = ? ORDER BY place IS NULL, place, external_status",
     )
     .bind(provider.key())
     .fetch_all(db)

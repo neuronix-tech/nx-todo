@@ -6,12 +6,12 @@ import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { isFinished } from "@/features/workflow/utils/finished-status-ids"
 import type { Task } from "@/types/bindings/tasks"
 
-import { ToneDot } from "@/components/data-display/tone-dot"
 import { TruncatedText } from "@/components/data-display/truncated-text"
-import { TagBadge } from "@/features/tags/components/badges/tag-badge"
+import { TagList } from "@/features/tags/components/badges/tag-list"
 import { DueDateBadge } from "@/features/tasks/components/badges/due-date-badge"
 import { PriorityIcon } from "@/features/tasks/components/badges/priority-icon"
 import { TaskProjectIcon } from "@/features/tasks/components/badges/task-project-icon"
+import { StatusIcon } from "@/features/workflow/components/badges/status-icon"
 
 interface TaskCellProps {
   task: Task
@@ -39,7 +39,7 @@ export function TaskCell({ task, columnId }: TaskCellProps) {
     case "status":
       return (
         <>
-          <ToneDot color={status?.color ?? "zinc"} />
+          <StatusIcon status={status} />
           <TruncatedText text={status?.name ?? ""} />
         </>
       )
@@ -58,9 +58,9 @@ export function TaskCell({ task, columnId }: TaskCellProps) {
         </>
       )
     case "tags":
-      return tags
-        .filter((tag) => task.tagIds.includes(tag.id))
-        .map((tag) => <TagBadge key={tag.id} tag={tag} />)
+      return (
+        <TagList tags={tags.filter((tag) => task.tagIds.includes(tag.id))} />
+      )
     default:
       return (
         task.dueDate && <DueDateBadge dueDate={task.dueDate} isDone={isDone} />

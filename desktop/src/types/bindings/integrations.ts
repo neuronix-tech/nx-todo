@@ -49,6 +49,6 @@ export type SourceIcon = { externalId: string, icon: ProjectIcon, };
 
 export type StatusMapping = { externalStatus: string, label: string, examples: string, statusId: string | null, };
 
-export type SyncSettings = { createTasks: boolean, removeTasks: boolean, importLabels: boolean, pullStatus: boolean, pushStatus: boolean, };
+export type SyncSettings = { createTasks: boolean, removeTasks: boolean, importLabels: boolean, pullStatus: boolean, pushStatus: boolean, finishTasks: boolean, };
 
 export type WorktreeRepository = { id: string, displayName: string, };

@@ -36,6 +36,7 @@ function worktree(taskId: string, agentState: string) {
       timeRange: null,
     },
     isProperty: false,
+    endedAt: null,
   }
 }
 

@@ -19,7 +19,23 @@ const AGENT_NEEDS_YOU: ResourceState = {
   mark: { kind: "icon", icon: IconAlertCircle },
 }
 
+const ENDED_LABELS: Record<string, string> = {
+  orca: "Worktree deleted",
+  linear: "Issue deleted",
+  github: "Pull request deleted",
+  "google-calendar": "Event deleted",
+}
+
+function endedState(provider: string): ResourceState {
+  return {
+    label: ENDED_LABELS[provider] ?? "Deleted",
+    tone: "red",
+    mark: { kind: "none" },
+  }
+}
+
 export function resourceState(resource: Resource): ResourceState | null {
+  if (resource.endedAt !== null) return endedState(resource.provider)
   const { agentState, statusLabel } = resource.metadata
   if (resource.provider === "orca") {
     if (!agentState) return null

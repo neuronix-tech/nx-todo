@@ -25,6 +25,7 @@ const TASK_LISTS = [
   "projects",
   "views",
   "show",
+  "work",
 ]
 
 const router = createBrowserRouter([

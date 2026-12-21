@@ -1,11 +1,6 @@
 import type { ShortcutAction } from "@/features/shortcuts/constants/shortcut-actions"
-import {
-  shortcutKeys,
-  useShortcutStore,
-} from "@/features/shortcuts/store/shortcut-store"
-import { keySymbols } from "@/features/shortcuts/utils/key-symbols"
+import { useShortcutLabels } from "@/features/shortcuts/hooks/use-shortcut-labels"
 
 export function useShortcutLabel(action: ShortcutAction): string {
-  const custom = useShortcutStore((state) => state.custom)
-  return keySymbols(shortcutKeys(custom, action)).join("")
+  return useShortcutLabels()(action)
 }

@@ -1,32 +1,47 @@
 import { create } from "zustand"
 
+import type { UndoDirection } from "@/features/tasks/types/undo-direction"
+
 const HISTORY_LIMIT = 30
 
 export interface UndoEntry {
   title: string
-  revert: () => Promise<void>
+  revert: () => Promise<UndoEntry | null>
 }
 
 interface UndoState {
-  entries: UndoEntry[]
+  undo: UndoEntry[]
+  redo: UndoEntry[]
   remember: (entry: UndoEntry) => void
+  keep: (entry: UndoEntry, direction: UndoDirection) => void
   forget: (entry: UndoEntry) => void
-  takeLast: () => UndoEntry | undefined
+  takeLast: (direction: UndoDirection) => UndoEntry | undefined
+}
+
+function without(entries: UndoEntry[], entry: UndoEntry): UndoEntry[] {
+  return entries.filter((current) => current !== entry)
 }
 
 export const useUndoStore = create<UndoState>((set, get) => ({
-  entries: [],
+  undo: [],
+  redo: [],
   remember: (entry) =>
     set((state) => ({
-      entries: [...state.entries, entry].slice(-HISTORY_LIMIT),
+      undo: [...state.undo, entry].slice(-HISTORY_LIMIT),
+      redo: [],
+    })),
+  keep: (entry, direction) =>
+    set((state) => ({
+      [direction]: [...state[direction], entry].slice(-HISTORY_LIMIT),
     })),
   forget: (entry) =>
     set((state) => ({
-      entries: state.entries.filter((current) => current !== entry),
+      undo: without(state.undo, entry),
+      redo: without(state.redo, entry),
     })),
-  takeLast: () => {
-    const entries = get().entries
-    set({ entries: entries.slice(0, -1) })
+  takeLast: (direction) => {
+    const entries = get()[direction]
+    set({ [direction]: entries.slice(0, -1) })
     return entries.at(-1)
   },
 }))

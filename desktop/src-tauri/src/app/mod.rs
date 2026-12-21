@@ -1,6 +1,8 @@
 pub mod alarm_panel;
+pub mod capture_clicks;
 pub mod capture_panel;
 pub mod display_with_mouse;
+mod fixed_layer;
 pub mod main_panel;
 pub mod native_window;
 pub mod place_window;

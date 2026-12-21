@@ -6,7 +6,8 @@ import { useOpenTaskRequests } from "@/features/navigation/hooks/use-open-task-r
 import { useSidebarKeyGuard } from "@/features/navigation/hooks/use-sidebar-key-guard"
 import { useUpdateChecks } from "@/features/updates/hooks/use-update-checks"
 import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
-import { useOpenedTask } from "@/features/tasks/hooks/use-opened-task"
+import { useOpenedTask } from "@/features/tasks/hooks/reading/use-opened-task"
+import { useTaskFinishedNotices } from "@/features/tasks/hooks/selection/use-task-finished-notices"
 import { cn } from "@/lib/utils"
 
 import { CurrentConfirmDialog } from "@/components/dialogs/current-confirm-dialog"
@@ -25,6 +26,10 @@ import { CreateTaskDialog } from "@/features/tasks/components/dialogs/create-tas
 import { DeleteTaskDialog } from "@/features/tasks/components/dialogs/delete-task-dialog"
 import { TaskQuickPicker } from "@/features/tasks/components/dialogs/task-quick-picker"
 import { TaskPage } from "@/features/tasks/pages/task-page"
+import { FinishedReviewNotice } from "@/features/tasks/components/review/finished-review-notice"
+import { DeleteStatusDialog } from "@/features/workflow/components/dialogs/delete-status-dialog"
+import { StatusDialog } from "@/features/workflow/components/dialogs/status-dialog"
+import { TagDialog } from "@/features/tags/components/dialogs/tag-dialog"
 import { SyncStatus } from "@/features/integrations/components/status/sync-status"
 import { UpdateNotice } from "@/features/updates/components/update-notice"
 
@@ -35,6 +40,7 @@ export function MainLayout() {
   useOpenTaskRequests()
   useSidebarKeyGuard()
   useUpdateChecks()
+  useTaskFinishedNotices()
 
   return (
     <SidebarProvider
@@ -58,6 +64,7 @@ export function MainLayout() {
             className="flex min-w-0 flex-1 overflow-x-auto"
           />
           <SyncStatus />
+          <FinishedReviewNotice />
           <UpdateNotice />
         </div>
         <div className="relative flex min-h-0 flex-1 flex-col">
@@ -72,6 +79,9 @@ export function MainLayout() {
       <AlarmDialog />
       <AttachDialog />
       <MoveSourceDialog />
+      <StatusDialog />
+      <TagDialog />
+      <DeleteStatusDialog />
       <ProjectIconDialog />
       <ProjectSourcesDialog />
       <DeleteProjectDialog />

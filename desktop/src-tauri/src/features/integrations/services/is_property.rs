@@ -3,7 +3,7 @@ use crate::features::{
 };
 
 pub fn is_property(resource: &Resource) -> bool {
-    integration_for(&resource.provider).is_property(resource)
+    resource.ended_at.is_none() && integration_for(&resource.provider).is_property(resource)
 }
 
 pub fn mark_properties(resources: &mut [Resource]) {

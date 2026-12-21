@@ -4,7 +4,7 @@ use crate::{
         duplicates::models::merge_record::MergeRecord,
         tasks::{
             repository::{dependencies::replace_blockers, task_tags::replace_tags},
-            services::restore_task::restore_task,
+            services::restore_tasks::restore_task,
         },
     },
 };

@@ -1,8 +1,12 @@
-use sqlx::SqlitePool;
+use sqlx::{Acquire, Sqlite};
 
 use crate::core::errors::app_error::AppResult;
 
-pub async fn replace_tags(db: &SqlitePool, task_id: &str, tag_ids: &[String]) -> AppResult<()> {
+pub async fn replace_tags(
+    db: impl Acquire<'_, Database = Sqlite>,
+    task_id: &str,
+    tag_ids: &[String],
+) -> AppResult<()> {
     let mut transaction = db.begin().await?;
     sqlx::query("DELETE FROM task_tags WHERE task_id = ?")
         .bind(task_id)

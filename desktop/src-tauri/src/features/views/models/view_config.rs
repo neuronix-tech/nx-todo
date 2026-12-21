@@ -33,6 +33,13 @@ pub enum DueFilter {
     Week,
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "views.ts")]
+pub enum WorkFilter {
+    Finished,
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "views.ts")]
@@ -43,6 +50,9 @@ pub struct ViewFilters {
     pub project_ids: Vec<String>,
     pub apps: Vec<String>,
     pub due: Vec<DueFilter>,
+    #[serde(default)]
+    #[ts(as = "Vec<WorkFilter>")]
+    pub work: Vec<WorkFilter>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]

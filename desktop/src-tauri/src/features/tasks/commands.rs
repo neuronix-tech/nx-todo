@@ -8,8 +8,9 @@ use crate::{
         integrations::models::item_check::ItemCheck,
         tasks::{
             models::{
-                activity_entry::ActivityEntry, deleted_task::DeletedTask, new_task::NewTask,
-                task::Task, task_change::TaskChange, task_source::TaskSource, task_text::TaskText,
+                activity_entry::ActivityEntry, change_record::ChangeRecord,
+                deleted_task::DeletedTask, new_task::NewTask, task::Task, task_change::TaskChange,
+                task_source::TaskSource, task_text::TaskText,
             },
             repository, services,
         },
@@ -32,24 +33,24 @@ pub async fn create_task(context: State<'_, SharedContext>, input: NewTask) -> A
 }
 
 #[tauri::command]
-pub async fn change_task(
+pub async fn change_tasks(
     context: State<'_, SharedContext>,
-    id: String,
+    ids: Vec<String>,
     change: TaskChange,
-) -> AppResult<()> {
-    services::change_task::change_task(&context, &id, &change, &Actor::User).await
+) -> AppResult<ChangeRecord> {
+    services::change_tasks::change_tasks(&context, &ids, &change, &Actor::User).await
 }
 
 #[tauri::command]
-pub async fn move_task(
+pub async fn move_tasks(
     context: State<'_, SharedContext>,
-    id: String,
+    ids: Vec<String>,
     status_id: String,
     next_task_id: Option<String>,
-) -> AppResult<()> {
-    services::move_task::move_task(
+) -> AppResult<ChangeRecord> {
+    services::move_tasks::move_tasks(
         &context,
-        &id,
+        &ids,
         &status_id,
         next_task_id.as_deref(),
         &Actor::User,
@@ -58,16 +59,24 @@ pub async fn move_task(
 }
 
 #[tauri::command]
-pub async fn delete_task(context: State<'_, SharedContext>, id: String) -> AppResult<()> {
-    services::delete_task_and_items::delete_task_and_items(&context, &id).await
+pub async fn undo_task_change(
+    context: State<'_, SharedContext>,
+    record: ChangeRecord,
+) -> AppResult<ChangeRecord> {
+    services::undo_change::undo_change(&context, &record).await
 }
 
 #[tauri::command]
-pub async fn check_task_deletion(
+pub async fn delete_tasks(context: State<'_, SharedContext>, ids: Vec<String>) -> AppResult<()> {
+    services::delete_tasks_and_items::delete_tasks_and_items(&context, &ids).await
+}
+
+#[tauri::command]
+pub async fn check_tasks_deletion(
     context: State<'_, SharedContext>,
-    id: String,
+    ids: Vec<String>,
 ) -> AppResult<Vec<ItemCheck>> {
-    services::check_deletion::check_deletion(&context, &id).await
+    services::check_deletion::check_deletion(&context, &ids).await
 }
 
 #[tauri::command]
@@ -76,8 +85,8 @@ pub async fn list_deleted_tasks(context: State<'_, SharedContext>) -> AppResult<
 }
 
 #[tauri::command]
-pub async fn restore_task(context: State<'_, SharedContext>, id: String) -> AppResult<()> {
-    services::restore_task::restore_task(&context, &id).await
+pub async fn restore_tasks(context: State<'_, SharedContext>, ids: Vec<String>) -> AppResult<()> {
+    services::restore_tasks::restore_tasks(&context, &ids).await
 }
 
 #[tauri::command]

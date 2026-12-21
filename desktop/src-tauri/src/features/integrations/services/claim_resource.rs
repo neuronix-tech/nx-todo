@@ -7,7 +7,7 @@ use crate::{
         },
         tasks::{
             repository::{activity::record_activity, read_tasks::get_task},
-            services::delete_task::delete_task,
+            services::delete_tasks::delete_task,
         },
     },
 };

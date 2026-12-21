@@ -2,8 +2,12 @@ import { useEffect, type ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { listen } from "@tauri-apps/api/event"
 
+import { WRITE_TASKS_KEY } from "@/features/tasks/queries/use-write-tasks"
+
 const EXTERNAL_KEY = "external"
 const DATA_CHANGED_EVENT = "data-changed"
+
+const TASKS_KEY = "tasks"
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -19,8 +23,11 @@ const queryClient = new QueryClient({
 export function DataProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const subscription = listen(DATA_CHANGED_EVENT, () => {
+      const isWriting =
+        queryClient.isMutating({ mutationKey: WRITE_TASKS_KEY }) > 0
       void queryClient.invalidateQueries({
-        predicate: (query) => query.queryKey[0] !== EXTERNAL_KEY,
+        predicate: ({ queryKey: [key] }) =>
+          key !== EXTERNAL_KEY && !(isWriting && key === TASKS_KEY),
       })
     })
     return () => {

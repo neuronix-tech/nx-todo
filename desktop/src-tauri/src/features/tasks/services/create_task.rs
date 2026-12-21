@@ -39,8 +39,9 @@ pub async fn create_task(
     let created_at = now();
     sqlx::query(
         "INSERT INTO tasks (id, number, title, description, status_id, priority, project_id,
-                            has_own_project, due_date, position, source, created_at, updated_at)
-         SELECT ?, COALESCE(MAX(number), 0) + 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM tasks",
+                            has_own_project, due_date, position, source, created_at, updated_at,
+                            completed_at)
+         SELECT ?, COALESCE(MAX(number), 0) + 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM tasks",
     )
     .bind(&id)
     .bind(title)
@@ -54,6 +55,7 @@ pub async fn create_task(
     .bind(source)
     .bind(&created_at)
     .bind(&created_at)
+    .bind(status.category.is_finished().then_some(&created_at))
     .execute(&context.db)
     .await?;
     replace_tags(&context.db, &id, &input.tag_ids).await?;

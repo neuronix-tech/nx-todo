@@ -123,7 +123,7 @@ test("opening and leaving a task never rewrites its text", async ({ app }) => {
   await app.keyboard.press("Escape")
   await expect(description(app)).toHaveCount(0)
   expect(await app.evaluate("window.board.commands")).not.toContain(
-    "change_task"
+    "change_tasks"
   )
 })
 

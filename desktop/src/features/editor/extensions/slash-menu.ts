@@ -40,7 +40,10 @@ export const SlashMenu = Extension.create({
               unmount = props.mount(list.element)
             },
             onUpdate: (props) => list?.updateProps(props),
-            onKeyDown: ({ event }) => list?.ref?.handleKey(event.key) ?? false,
+            onKeyDown: ({ event }) => {
+              if (event.key === "Escape") event.stopPropagation()
+              return list?.ref?.handleKey(event.key) ?? false
+            },
             onExit: () => {
               unmount?.()
               list?.destroy()

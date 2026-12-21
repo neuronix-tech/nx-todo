@@ -34,7 +34,7 @@
         "url": "/capture",
         "title": "New task",
         "width": 640,
-        "height": 460,
+        "height": 700,
         "visible": false,
         "decorations": false,
         "transparent": true,

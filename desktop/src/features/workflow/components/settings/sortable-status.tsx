@@ -2,45 +2,117 @@ import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 
 import { useStatusDialogStore } from "@/features/workflow/store/status-dialog-store"
+import { lastStatusReason } from "@/features/workflow/utils/last-status-reason"
+import { countOf } from "@/lib/format/count-of"
+import { cn } from "@/lib/utils"
 import type { Status } from "@/types/bindings/workflow"
 
-import { EditableListItem } from "@/components/data-display/editable-list"
-import { ToneDot } from "@/components/data-display/tone-dot"
-import { IconGripVertical } from "@tabler/icons-react"
+import { TruncatedText } from "@/components/data-display/truncated-text"
+import { Hint } from "@/components/feedback/hint"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { StatusIcon } from "@/features/workflow/components/badges/status-icon"
+import {
+  IconDots,
+  IconGripVertical,
+  IconPencil,
+  IconTrash,
+} from "@tabler/icons-react"
 
 interface SortableStatusProps {
   status: Status
-  canDelete: boolean
+  taskCount: number
+  isLast: boolean
 }
 
-export function SortableStatus({ status, canDelete }: SortableStatusProps) {
+const REVEALED =
+  "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100"
+
+export function SortableStatus({
+  status,
+  taskCount,
+  isLast,
+}: SortableStatusProps) {
   const { openEdit, openDelete } = useStatusDialogStore()
-  const { setNodeRef, attributes, listeners, transform, transition } =
-    useSortable({ id: status.id })
+  const {
+    setNodeRef,
+    attributes,
+    listeners,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: status.id })
 
   return (
-    <div
+    <li
       ref={setNodeRef}
+      aria-label={status.name}
       style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={cn(
+        "group relative flex h-10 items-center gap-2.5 bg-card pr-2 pl-1.5 text-xs",
+        isDragging && "z-10 shadow-md"
+      )}
     >
-      <EditableListItem
-        leading={
-          <button
-            type="button"
-            aria-label={`Move ${status.name}`}
-            className="text-muted-foreground"
-            {...attributes}
-            {...listeners}
+      <Hint label={isLast ? "It is the only status here" : "Drag to reorder"}>
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          aria-label={`Move ${status.name}`}
+          aria-disabled={isLast}
+          className={cn(
+            "flex h-6 w-4 items-center justify-center rounded text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
+            REVEALED
+          )}
+        >
+          <IconGripVertical className="size-3.5" />
+        </button>
+      </Hint>
+      <StatusIcon status={status} className="size-4" />
+      <TruncatedText text={status.name} className="font-medium" />
+      <span className="ml-auto shrink-0 text-muted-foreground tabular-nums">
+        {countOf(taskCount, "tasks")}
+      </span>
+      <DropdownMenu>
+        <Hint label="Status options">
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Options of ${status.name}`}
+                className={REVEALED}
+              />
+            }
           >
-            <IconGripVertical className="size-3.5" />
-          </button>
-        }
-        icon={<ToneDot color={status.color} />}
-        name={status.name}
-        itemLabel="status"
-        onEdit={() => openEdit(status)}
-        onDelete={canDelete ? () => openDelete(status) : undefined}
-      />
-    </div>
+            <IconDots />
+          </DropdownMenuTrigger>
+        </Hint>
+        <DropdownMenuContent align="end" className="w-64">
+          <DropdownMenuItem onClick={() => openEdit(status)}>
+            <IconPencil />
+            Edit status
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            variant="destructive"
+            disabled={isLast}
+            onClick={() => openDelete(status)}
+          >
+            <IconTrash />
+            Delete status
+          </DropdownMenuItem>
+          {isLast && (
+            <p className="px-2 pt-1 pb-1.5 text-[0.6875rem]/relaxed text-muted-foreground">
+              {lastStatusReason(status.category)}
+            </p>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </li>
   )
 }

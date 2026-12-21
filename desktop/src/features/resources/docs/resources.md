@@ -3,6 +3,9 @@
 A task can have any number of items from your applications. Clicking one opens the real thing: a worktree in
 Orca, an issue in Linear, a pull request, a chat in WhatsApp, a folder in Finder.
 
+One that was deleted in its application stays with a dashed red outline and does not open, so the task keeps
+saying that it existed. "Remove from task" takes it away.
+
 Each one shows its app, or its stage, and what is happening with it. Every icon, colour and mark
 is in `status-marks.md`.
 

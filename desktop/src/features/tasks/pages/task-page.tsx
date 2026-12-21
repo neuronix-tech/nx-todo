@@ -1,6 +1,6 @@
 import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
-import { useStepKeys } from "@/features/tasks/hooks/use-step-keys"
-import { useTaskPage } from "@/features/tasks/hooks/use-task-page"
+import { useStepKeys } from "@/features/tasks/hooks/layout/use-step-keys"
+import { useTaskPage } from "@/features/tasks/hooks/reading/use-task-page"
 import { taskCode } from "@/features/tasks/utils/task-code"
 
 import { Page } from "@/components/layout/page"

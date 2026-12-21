@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { useTaskText } from "@/features/tasks/queries/use-task-text"
+import { useRememberedScroll } from "@/hooks/dom/use-remembered-scroll"
 import type { Task } from "@/types/bindings/tasks"
 
 import { TaskAlarms } from "@/features/alarms/components/detail/task-alarms"
@@ -16,12 +17,13 @@ import { TaskTitle } from "@/features/tasks/components/detail/task-title"
 
 export function TaskContent({ task }: { task: Task }) {
   const { data: text } = useTaskText(task.id)
-  const page = useRef<HTMLDivElement>(null)
+  const [page, setPage] = useState<HTMLDivElement | null>(null)
   const description = useRef<HTMLDivElement>(null)
+  useRememberedScroll(page, `task:${task.id}`)
 
   useEffect(() => {
-    page.current?.focus()
-  }, [])
+    page?.focus()
+  }, [page])
 
   function focusDescription() {
     description.current
@@ -31,7 +33,7 @@ export function TaskContent({ task }: { task: Task }) {
 
   return (
     <div
-      ref={page}
+      ref={setPage}
       tabIndex={-1}
       className="min-h-0 flex-1 overflow-y-auto outline-none"
     >

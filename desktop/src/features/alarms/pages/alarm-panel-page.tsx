@@ -11,7 +11,7 @@ import { useAlarms } from "@/features/alarms/queries/use-alarms"
 import { closeAlarmPanel } from "@/features/alarms/services/close-alarm-panel"
 import { openAlarmTask } from "@/features/alarms/services/open-alarm-task"
 import { snoozeUntil } from "@/features/alarms/utils/snooze-until"
-import { useChangeTask } from "@/features/tasks/queries/use-change-task"
+import { useChangeTasks } from "@/features/tasks/queries/use-change-tasks"
 import { useTasks } from "@/features/tasks/queries/use-tasks"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids"
@@ -30,7 +30,7 @@ export function AlarmPanelPage() {
   const { data: alarms } = useAlarms()
   const { data: tasks = [] } = useTasks()
   const { data: statuses = [] } = useStatuses()
-  const { mutate: changeTask } = useChangeTask()
+  const { mutate: changeTasks } = useChangeTasks()
   const { stop, snooze } = useAlarmActions({ isQuiet: true })
   const card = useRef<HTMLDivElement>(null)
   const armedAt = useRef(0)
@@ -78,7 +78,10 @@ export function AlarmPanelPage() {
   function markDone(alarm: Alarm) {
     const task = taskOf(alarm)
     if (!task || !doneStatus) return
-    changeTask({ task, change: { field: "statusId", value: doneStatus.id } })
+    changeTasks({
+      tasks: [task],
+      change: { field: "statusId", value: doneStatus.id },
+    })
     stop(alarm)
   }
 

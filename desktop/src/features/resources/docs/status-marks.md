@@ -33,15 +33,15 @@ On the task page, the state is written next to the mark.
 
 The colour says how urgent a mark is. Every colour comes from `lib/colors/tones.ts`.
 
-| Colour | Means                                      | Examples                                   |
-| ------ | ------------------------------------------ | ------------------------------------------ |
-| Red    | Something failed or blocks the work        | Checks failing, conflicts, agent needs you |
-| Orange | Someone asked for a change                 | Changes requested                          |
-| Amber  | Something runs                             | Agent working, checks running              |
-| Blue   | Someone asks you for something             | Review requested                           |
-| Green  | Done well, or ready                        | Open, approved, agent finished             |
-| Violet | Merged                                     | A merged pull request                      |
-| Grey   | Neutral: not started, closed or no meaning | Draft, a Linear status                     |
+| Colour | Means                                        | Examples                                      |
+| ------ | -------------------------------------------- | --------------------------------------------- |
+| Red    | Something failed, blocks the work or is gone | Checks failing, conflicts, a deleted worktree |
+| Orange | Someone asked for a change                   | Changes requested                             |
+| Amber  | Something runs                               | Agent working, checks running                 |
+| Blue   | Someone asks you for something               | Review requested                              |
+| Green  | Done well, or ready                          | Open, approved, agent finished                |
+| Violet | Merged                                       | A merged pull request                         |
+| Grey   | Neutral: not started, closed or no meaning   | Draft, a Linear status                        |
 
 ## Orca worktree
 
@@ -87,6 +87,14 @@ A merged or closed pull request has no mark: what happened before it ended no lo
 
 The agent uses circled icons and the review uses plain ones, so a finished agent never looks like
 an approved pull request on the same card.
+
+## Deleted items
+
+An item that no longer exists in its app has a dashed outline and a soft tint in red, and its icon
+faded. It has no mark and cannot be opened: an icon there would look like a button. The hint
+and the task page say it in words: "Worktree deleted", "Issue deleted", "Pull request deleted" or
+"Event deleted". When the item has the name of its task, the card says it too. This takes the place of
+any other state. The classes are in `constants/ended-item.ts`.
 
 ## Linear issue
 

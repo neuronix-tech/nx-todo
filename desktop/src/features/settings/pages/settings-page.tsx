@@ -6,7 +6,7 @@ import { AlarmSoundCard } from "@/features/alarms/components/settings/alarm-soun
 import { BackupsCard } from "@/features/backups/components/backups-card"
 import { PreferencesCard } from "@/features/preferences/components/preferences-card"
 import { ShortcutsSection } from "@/features/shortcuts/components/shortcuts-section"
-import { TagsCard } from "@/features/tags/components/settings/tags-card"
+import { TagsSection } from "@/features/tags/components/settings/tags-section"
 import { UpdatesCard } from "@/features/updates/components/updates-card"
 import { StatusesSection } from "@/features/workflow/components/settings/statuses-section"
 
@@ -29,12 +29,10 @@ export function SettingsPage() {
           </PageSection>
         )}
         {matches("Keyboard shortcuts keys") && <ShortcutsSection />}
-        {matches("Statuses columns board colors") && <StatusesSection />}
-        {matches("Tags labels") && (
-          <PageSection title="Tags">
-            <TagsCard />
-          </PageSection>
-        )}
+        {matches(
+          "Statuses columns board colors categories backlog finished tasks done canceled"
+        ) && <StatusesSection />}
+        {matches("Tags labels colors") && <TagsSection />}
         {matches("Updates version new") && (
           <PageSection title="Updates">
             <UpdatesCard />
