@@ -139,4 +139,11 @@ test("shows every tag in full on the task page", async ({ page }) => {
       )
     ).toBe(true)
   }
+  const label = await page
+    .locator("[data-slot='task-page']")
+    .getByText("Tags", { exact: true })
+    .boundingBox()
+  const first = await tags.getByText("sales", { exact: true }).boundingBox()
+  const middle = (box: typeof label) => (box ? box.y + box.height / 2 : NaN)
+  expect(Math.abs(middle(label) - middle(first))).toBeLessThan(3)
 })

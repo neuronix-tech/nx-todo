@@ -227,3 +227,32 @@ for (const width of [900, 1280, 1440]) {
     await expect(bar).toHaveCount(0)
   })
 }
+
+for (const layout of ["Board", "List", "Table"]) {
+  test(`an open task covers everything in the ${layout.toLowerCase()}`, async ({
+    page,
+  }) => {
+    await openBoard(page, rows(6), layout)
+    await selectThree(page)
+    await page.keyboard.press("Enter")
+    const taskPage = page.locator("[data-slot='task-page']")
+    await expect(taskPage).toBeVisible()
+    await expect(
+      page.locator("[inert] [data-slot='selection-bar']")
+    ).toHaveCount(1)
+    const uncovered = await taskPage.evaluate((element) => {
+      document.querySelector("main [inert]")?.removeAttribute("inert")
+      const { left, top, width, height } = element.getBoundingClientRect()
+      const steps = Array.from({ length: 40 }, (_, step) => (step + 0.5) / 40)
+      return steps.flatMap((x) =>
+        steps.filter(
+          (y) =>
+            !element.contains(
+              document.elementFromPoint(left + x * width, top + y * height)
+            )
+        )
+      ).length
+    })
+    expect(uncovered).toBe(0)
+  })
+}

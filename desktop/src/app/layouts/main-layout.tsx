@@ -68,7 +68,10 @@ export function MainLayout() {
           <UpdateNotice />
         </div>
         <div className="relative flex min-h-0 flex-1 flex-col">
-          <div inert={isTaskOpen} className="flex min-h-0 flex-1 flex-col">
+          <div
+            inert={isTaskOpen}
+            className="isolate flex min-h-0 flex-1 flex-col"
+          >
             <Outlet />
           </div>
           <TaskPage />

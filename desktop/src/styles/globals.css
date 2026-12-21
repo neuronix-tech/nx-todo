@@ -172,7 +172,8 @@ div[data-slot="toast-viewport"] {
   transition: bottom 150ms ease-out;
 }
 
-body:has([data-slot="selection-bar"]) div[data-slot="toast-viewport"] {
+body:has([data-slot="selection-bar"]:not([inert] *))
+  div[data-slot="toast-viewport"] {
   bottom: 4.5rem;
 }
 
