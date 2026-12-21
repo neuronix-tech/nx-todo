@@ -6,7 +6,7 @@ import { useWorktreeRepositories } from "@/features/integrations/queries/use-wor
 import { useProjectOptions } from "@/features/projects/hooks/use-project-options"
 import { useTagOptions } from "@/features/tags/hooks/use-tag-options"
 import { PRIORITY_OPTIONS } from "@/features/tasks/constants/priority-options"
-import { useAppOptions } from "@/features/tasks/hooks/use-app-options"
+import { useAppOptions } from "@/features/tasks/hooks/reading/use-app-options"
 import { useStatusOptions } from "@/features/workflow/hooks/use-status-options"
 
 import type { PickerOption } from "@/components/forms/option-list"

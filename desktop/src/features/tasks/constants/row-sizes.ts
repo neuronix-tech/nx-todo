@@ -1,0 +1,9 @@
+export const ROW_HEIGHT = 36
+export const GROUP_HEADER_HEIGHT = 32
+export const OLDER_ROW_HEIGHT = 32
+export const TABLE_HEADER_HEIGHT = 32
+export const CARD_HEIGHT = 96
+export const CARD_GAP = 6
+export const CARD_MIN_WIDTH = 240
+export const BAR_SPACE = 72
+export const LIST_TOP_SPACE = 8

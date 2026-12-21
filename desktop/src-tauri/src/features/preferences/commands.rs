@@ -4,8 +4,14 @@ use crate::{
     app::shortcuts::{GlobalShortcuts, assign_shortcut},
     core::{context::app_context::SharedContext, errors::app_error::AppResult},
     features::preferences::{
-        models::{global_shortcut::GlobalShortcut, preferences::Preferences},
-        repository::{self, preferences::PAGE_SETTINGS_KEY},
+        models::{
+            finished_limit::FinishedLimit, global_shortcut::GlobalShortcut,
+            preferences::Preferences,
+        },
+        repository::{
+            self,
+            preferences::{FINISHED_LIMIT_KEY, FINISHED_REVIEW_KEY, PAGE_SETTINGS_KEY},
+        },
     },
 };
 
@@ -43,4 +49,21 @@ pub async fn save_page_settings(
     settings: String,
 ) -> AppResult<()> {
     repository::preferences::save_preference(&context.db, PAGE_SETTINGS_KEY, &settings).await
+}
+
+#[tauri::command]
+pub async fn save_finished_limit(
+    context: State<'_, SharedContext>,
+    limit: FinishedLimit,
+) -> AppResult<()> {
+    repository::preferences::save_preference(&context.db, FINISHED_LIMIT_KEY, limit.key()).await?;
+    context.notify_data_changed();
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn close_finished_review(context: State<'_, SharedContext>) -> AppResult<()> {
+    repository::preferences::delete_preference(&context.db, FINISHED_REVIEW_KEY).await?;
+    context.notify_data_changed();
+    Ok(())
 }

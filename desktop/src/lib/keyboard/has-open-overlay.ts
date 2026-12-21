@@ -1,6 +1,8 @@
-const OVERLAYS = ["dialog", "alertdialog", "menu", "listbox"]
-  .map((role) => `[role=${role}]:not([data-slot=toast])`)
-  .join(", ")
+const ROLES = ["dialog", "alertdialog", "menu", "listbox"]
+const OVERLAYS = [
+  ...ROLES.map((role) => `[role=${role}]:not([data-slot=toast])`),
+  "[data-drag-stack]",
+].join(", ")
 
 export function hasOpenOverlay(): boolean {
   return [...document.querySelectorAll(OVERLAYS)].some(

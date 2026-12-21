@@ -6,8 +6,9 @@ use crate::{
     features::{
         duplicates::{models::joining_rule::JoiningRule, services::same_work::SHARED_BRANCHES},
         integrations::{
-            models::provider::Provider, repository::ignored_items::list_ignored,
-            services::follow_description::follow_description,
+            models::provider::Provider,
+            repository::ignored_items::list_ignored,
+            services::{follow_description::follow_description, settle_task::settle_task},
         },
         preferences::repository::joining_rules::is_rule_enabled,
         resources::{
@@ -61,6 +62,7 @@ pub async fn follow_branches(context: &AppContext) -> AppResult<()> {
             &pull_request.body,
         )
         .await?;
+        settle_task(context, &one.task_id).await?;
         has_changed = true;
     }
     if has_changed {
@@ -77,7 +79,13 @@ fn list_followed(tasks: &[Task]) -> Vec<Followed> {
             let Some(branch) = branch_of(resource) else {
                 continue;
             };
-            if has_open_pull_request(task, &branch.name) {
+            let is_settled = match resource.ended_at {
+                Some(_) => {
+                    task.completed_at.is_some() || has_pull_request(task, &branch.name, |_| true)
+                }
+                None => has_pull_request(task, &branch.name, |kind| !is_closed(kind)),
+            };
+            if is_settled {
                 continue;
             }
             if seen.insert((branch.repository.clone(), branch.name.clone())) {
@@ -108,12 +116,12 @@ fn branch_of(resource: &Resource) -> Option<Branch> {
     })
 }
 
-fn has_open_pull_request(task: &Task, branch: &str) -> bool {
+fn has_pull_request(task: &Task, branch: &str, counts: impl Fn(&str) -> bool) -> bool {
     task.resources.iter().any(|resource| {
         let metadata = &resource.metadata;
         resource.provider == PROVIDER.key()
             && metadata.branch.as_deref() == Some(branch)
-            && !is_closed(metadata.status_kind.as_deref().unwrap_or_default())
+            && counts(metadata.status_kind.as_deref().unwrap_or_default())
     })
 }
 

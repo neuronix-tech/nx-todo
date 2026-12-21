@@ -7,9 +7,10 @@ import { runItemAction } from "@/features/integrations/services/run-item-action"
 import { deleteResource } from "@/features/resources/services/delete-resource"
 import { openResource } from "@/features/resources/services/open-resource"
 import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
-import { useDeleteTask } from "@/features/tasks/queries/use-delete-task"
-import { useTaskDeletionCheck } from "@/features/tasks/queries/use-task-deletion-check"
+import { useDeleteTasks } from "@/features/tasks/queries/use-delete-tasks"
+import { useTasksDeletionCheck } from "@/features/tasks/queries/use-tasks-deletion-check"
 import { useDeleteTaskStore } from "@/features/tasks/store/delete-task-store"
+import { describeTasks } from "@/features/tasks/utils/describe-tasks"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { useLastPresent } from "@/hooks/dom/use-last-present"
 import { countOf } from "@/lib/format/count-of"
@@ -29,7 +30,8 @@ function focusCancel() {
     ?.focus()
 }
 
-function listSubtasks({ subtasks }: Task): Consequence[] {
+function listSubtasks(tasks: Task[]): Consequence[] {
+  const subtasks = tasks.flatMap((task) => task.subtasks)
   if (subtasks.length === 0) return []
   return [
     {
@@ -44,9 +46,11 @@ function listSubtasks({ subtasks }: Task): Consequence[] {
 export function DeleteTaskDialog() {
   const { request, isQueued, queue, unqueue, close } = useDeleteTaskStore()
   const shown = useLastPresent(request)
-  const check = useTaskDeletionCheck(request?.task.id ?? null)
+  const check = useTasksDeletionCheck(
+    request?.tasks.map(({ id }) => id) ?? null
+  )
   const lastChecks = useLastPresent(check.data)
-  const { mutate: remove } = useDeleteTask()
+  const { mutate: remove } = useDeleteTasks()
   const navigate = useNavigate()
   const {
     mutate: runAction,
@@ -66,7 +70,7 @@ export function DeleteTaskDialog() {
       : null
 
   const undo = useShortcutLabel("undo")
-  const resources = shown?.task.resources ?? []
+  const resources = shown?.tasks.flatMap((task) => task.resources) ?? []
   const isChecking = check.isFetching
   const isKnown = check.data !== undefined || check.isError || !request
   const checks: ItemCheck[] = isKnown
@@ -89,7 +93,7 @@ export function DeleteTaskDialog() {
     if (!request) return
     close()
     request.beforeDelete?.()
-    remove(request.task)
+    remove(request.tasks)
   }
 
   function refreshChecks() {
@@ -123,30 +127,42 @@ export function DeleteTaskDialog() {
 
   if (!shown) return null
 
+  const isSingle = shown.tasks.length === 1
+  const owner = isSingle ? "its" : "their"
+  const noun = isSingle ? "task" : "tasks"
+  const blocked = isSingle
+    ? "nx-todo can't close the item marked in red. Resolve it first, then delete the task."
+    : "nx-todo can't close the items marked in red. Resolve them first, then delete the tasks. Until then, no task is deleted."
+
   const description = !isKnown
-    ? "Checking what happens to its linked items..."
+    ? `Checking what happens to ${owner} linked items...`
     : check.isError
-      ? `nx-todo couldn't check its linked items. ${check.error.message}`
+      ? `nx-todo couldn't check ${owner} linked items. ${check.error.message}`
       : isBlocked
-        ? "nx-todo can't close the item marked in red. Resolve it first, then delete the task."
+        ? blocked
         : closesItems
-          ? `Its items are deleted in their apps too. ${undo} brings back only the task.`
+          ? `${isSingle ? "Its" : "Their"} items are deleted in their apps too. ${undo} brings back only the ${noun}.`
           : `You can undo this with ${undo}.`
 
   return (
     <ConfirmDialog
       isOpen={request !== null}
       onOpenChange={close}
-      title={`Delete the task “${shown.task.title}”?`}
+      title={
+        isSingle
+          ? `Delete the task “${describeTasks(shown.tasks)}”?`
+          : `Delete ${describeTasks(shown.tasks)}?`
+      }
       description={description}
-      consequences={listSubtasks(shown.task)}
-      confirmLabel={closesItems ? "Delete all" : "Delete task"}
+      consequences={listSubtasks(shown.tasks)}
+      confirmLabel={closesItems ? "Delete all" : `Delete ${noun}`}
       isPending={isQueued}
       isConfirmDisabled={(isKnown && isBlocked) || busyId !== null}
       onConfirm={handleConfirm}
     >
       {checks.length > 0 && (
         <DeletionItemList
+          label={isSingle ? "Its linked items" : "Their linked items"}
           checks={checks}
           runningId={busyId}
           onClose={closeItem}

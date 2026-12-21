@@ -1,9 +1,12 @@
 pub mod change_task;
+pub mod change_tasks;
 pub mod check_deletion;
 pub mod create_task;
-pub mod delete_task;
-pub mod delete_task_and_items;
-pub mod move_task;
+pub mod delete_tasks;
+pub mod delete_tasks_and_items;
+pub mod move_tasks;
 pub mod read_text;
-pub mod restore_task;
-pub mod set_status;
+pub mod restore_tasks;
+pub mod task_writer;
+pub mod undo_change;
+pub mod write_change;

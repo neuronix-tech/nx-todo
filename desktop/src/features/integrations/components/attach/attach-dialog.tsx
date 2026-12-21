@@ -8,7 +8,7 @@ import type {
 } from "@/features/integrations/types/app-choice"
 import { appResources } from "@/features/resources/utils/app-resources"
 import { useDetachResource } from "@/features/resources/hooks/use-detach-resource"
-import { useTask } from "@/features/tasks/hooks/use-task"
+import { useTask } from "@/features/tasks/hooks/reading/use-task"
 import { useLastPresent } from "@/hooks/dom/use-last-present"
 
 import { CommandDialog } from "@/components/ui/command"

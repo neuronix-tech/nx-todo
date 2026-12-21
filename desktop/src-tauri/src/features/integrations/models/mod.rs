@@ -20,4 +20,5 @@ pub mod removal;
 pub mod source_icon;
 pub mod status_mapping;
 pub mod sync_settings;
+pub mod work_state;
 pub mod worktree_repository;

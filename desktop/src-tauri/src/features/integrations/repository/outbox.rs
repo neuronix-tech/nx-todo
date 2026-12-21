@@ -1,4 +1,4 @@
-use sqlx::{FromRow, SqlitePool};
+use sqlx::{FromRow, SqliteExecutor, SqlitePool};
 
 use crate::core::{
     clock::timestamps::{now, seconds_from_now},
@@ -14,7 +14,11 @@ pub struct OutboxEntry {
     pub attempts: i32,
 }
 
-pub async fn enqueue(db: &SqlitePool, resource_id: &str, target_status: &str) -> AppResult<()> {
+pub async fn enqueue(
+    db: impl SqliteExecutor<'_>,
+    resource_id: &str,
+    target_status: &str,
+) -> AppResult<()> {
     sqlx::query(
         "INSERT INTO outbox (resource_id, target_status, next_attempt_at) VALUES (?, ?, ?)
          ON CONFLICT (resource_id) DO UPDATE SET target_status = excluded.target_status,

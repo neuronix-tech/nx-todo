@@ -49,6 +49,7 @@ impl Integration for GoogleCalendarIntegration {
             import_labels: false,
             pull_status: false,
             push_status: false,
+            ..SyncSettings::default()
         }
     }
 

@@ -22,7 +22,9 @@ use crate::{
         tasks::{
             models::{new_task::NewTask, task_change::TaskChange, task_source::TaskSource},
             repository::read_tasks::get_task,
-            services::{change_task::change_task, create_task::create_task, delete_task},
+            services::{
+                change_task::change_task, create_task::create_task, delete_tasks::delete_task,
+            },
         },
     },
 };
@@ -86,7 +88,7 @@ async fn merging_ignores_deleted_tasks_and_undo_restores_what_waited() {
     change(&workspace, &waiting, TaskChange::BlockerIds(both)).await;
     let one = vec![joined.clone()];
     change(&workspace, &deleted, TaskChange::BlockerIds(one)).await;
-    delete_task::delete_task(&workspace.context, &deleted)
+    delete_task(&workspace.context, &deleted)
         .await
         .expect("it is deleted");
 

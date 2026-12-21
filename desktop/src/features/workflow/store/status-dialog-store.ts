@@ -1,12 +1,13 @@
 import { create } from "zustand"
 
-import type { Status } from "@/types/bindings/workflow"
+import type { Status, StatusCategory } from "@/types/bindings/workflow"
 
 interface StatusDialogState {
   isFormOpen: boolean
   editing: Status | null
+  category: StatusCategory
   deleting: Status | null
-  openCreate: () => void
+  openCreate: (category: StatusCategory) => void
   openEdit: (status: Status) => void
   closeForm: () => void
   openDelete: (status: Status) => void
@@ -16,9 +17,11 @@ interface StatusDialogState {
 export const useStatusDialogStore = create<StatusDialogState>((set) => ({
   isFormOpen: false,
   editing: null,
+  category: "active",
   deleting: null,
-  openCreate: () => set({ isFormOpen: true, editing: null }),
-  openEdit: (editing) => set({ isFormOpen: true, editing }),
+  openCreate: (category) => set({ isFormOpen: true, editing: null, category }),
+  openEdit: (editing) =>
+    set({ isFormOpen: true, editing, category: editing.category }),
   closeForm: () => set({ isFormOpen: false }),
   openDelete: (deleting) => set({ deleting }),
   closeDelete: () => set({ deleting: null }),

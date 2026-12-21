@@ -5,11 +5,19 @@ import { OptionPicker } from "@/components/forms/option-picker"
 interface StatusPickerProps {
   value: string
   variant?: "outline" | "ghost"
+  excludedId?: string
   onChange: (statusId: string) => void
 }
 
-export function StatusPicker({ value, variant, onChange }: StatusPickerProps) {
-  const options = useStatusOptions()
+export function StatusPicker({
+  value,
+  variant,
+  excludedId,
+  onChange,
+}: StatusPickerProps) {
+  const options = useStatusOptions().filter(
+    (option) => option.value !== excludedId
+  )
   const selected = options.find((option) => option.value === value)
 
   return (

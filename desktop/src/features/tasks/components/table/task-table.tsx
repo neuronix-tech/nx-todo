@@ -1,56 +1,42 @@
-import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
-import { useTaskColumns } from "@/features/tasks/hooks/use-task-columns"
-import { useTaskNavigation } from "@/features/tasks/hooks/use-task-navigation"
-import { sortByColumn } from "@/features/tasks/utils/sort-by-column"
-import { useViewStore } from "@/features/views/store/view-store"
-import type { Task } from "@/types/bindings/tasks"
+import { useState } from "react"
 
-import { Table, TableBody, TableHeader, TableRow } from "@/components/ui/table"
-import { TableHeaderCell } from "@/features/tasks/components/table/table-header-cell"
-import { TaskTableRow } from "@/features/tasks/components/table/task-table-row"
+import { TABLE_HEADER_HEIGHT } from "@/features/tasks/constants/row-sizes"
+import type { TaskGroup } from "@/features/tasks/types/task-group"
+import { groupOffsets } from "@/features/tasks/utils/group-offsets"
+import { useViewKey } from "@/features/views/hooks/use-view-key"
+import { useRememberedScroll } from "@/hooks/dom/use-remembered-scroll"
 
-export function TaskTable({ tasks }: { tasks: Task[] }) {
-  const { path } = useTaskListPage()
-  const sort = useViewStore((state) => state.tableSorts[path] ?? null)
-  const changeTableSort = useViewStore((state) => state.changeTableSort)
-  const columns = useTaskColumns()
-  const rows = sortByColumn(tasks, columns, sort)
-  useTaskNavigation([rows])
+import { TaskDragArea } from "@/features/tasks/components/drag/task-drag-area"
+import { TaskGroupSection } from "@/features/tasks/components/groups/task-group-section"
+import { TaskSurface } from "@/features/tasks/components/surface/task-surface"
+import { TableHeader } from "@/features/tasks/components/table/table-header"
+import { TaskTableCells } from "@/features/tasks/components/table/task-table-cells"
 
-  function toggleSort(columnId: string) {
-    if (sort?.columnId !== columnId) {
-      changeTableSort(path, { columnId, direction: "ascending" })
-    } else {
-      changeTableSort(
-        path,
-        sort.direction === "ascending"
-          ? { columnId, direction: "descending" }
-          : null
-      )
-    }
-  }
+export function TaskTable({ groups }: { groups: TaskGroup[] }) {
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+  const offsets = groupOffsets(groups, TABLE_HEADER_HEIGHT)
+  useRememberedScroll(scroller, `${useViewKey()}:table`)
 
   return (
-    <div className="min-h-0 flex-1 overflow-auto pb-8">
-      <Table>
-        <TableHeader className="sticky top-0 z-10 bg-muted">
-          <TableRow className="hover:bg-transparent">
-            {columns.map((column) => (
-              <TableHeaderCell
-                key={column.id}
-                column={column}
-                sort={sort}
-                onSort={() => toggleSort(column.id)}
-              />
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((task) => (
-            <TaskTableRow key={task.id} task={task} columns={columns} />
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <TaskDragArea groups={groups}>
+      <TaskSurface
+        ref={setScroller}
+        role="table"
+        className="min-h-0 flex-1 overflow-auto px-2 pb-18"
+      >
+        <TableHeader />
+        {groups.map((group, index) => (
+          <TaskGroupSection
+            key={group.status.id}
+            group={group}
+            scroller={scroller}
+            offset={offsets[index] ?? 0}
+            top={TABLE_HEADER_HEIGHT}
+            rowRole="row"
+            Content={TaskTableCells}
+          />
+        ))}
+      </TaskSurface>
+    </TaskDragArea>
   )
 }

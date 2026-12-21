@@ -1,0 +1,60 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+
+import { useUndoStore } from "@/features/tasks/store/undo-store"
+import { changeEntry } from "@/features/tasks/utils/change-entry"
+import { describeTasks } from "@/features/tasks/utils/describe-tasks"
+import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids"
+import type { ChangeRecord, Task } from "@/types/bindings/tasks"
+import type { Status } from "@/types/bindings/workflow"
+
+import { errorToast } from "@/components/feedback/form-toast"
+
+export const WRITE_TASKS_KEY = ["write-tasks"]
+
+interface TaskWrite<Variables> {
+  save: (variables: Variables) => Promise<ChangeRecord>
+  preview: (
+    tasks: Task[],
+    variables: Variables,
+    finishedIds: Set<string>
+  ) => Task[]
+}
+
+export function useWriteTasks<Variables extends { tasks: Task[] }>({
+  save,
+  preview,
+}: TaskWrite<Variables>) {
+  const queryClient = useQueryClient()
+  const { remember, forget } = useUndoStore.getState()
+
+  return useMutation({
+    mutationKey: WRITE_TASKS_KEY,
+    mutationFn: async (variables: Variables) => {
+      const saving = save(variables)
+      const entry = changeEntry(describeTasks(variables.tasks), saving)
+      remember(entry)
+      try {
+        const record = await saving
+        if (record.previous.length === 0) forget(entry)
+        return record
+      } catch (error) {
+        forget(entry)
+        throw error
+      }
+    },
+    onMutate: (variables) => {
+      void queryClient.cancelQueries({ queryKey: ["tasks"] })
+      const statuses = queryClient.getQueryData<Status[]>(["statuses"]) ?? []
+      queryClient.setQueryData<Task[]>(
+        ["tasks"],
+        (tasks) =>
+          tasks && preview(tasks, variables, finishedStatusIds(statuses))
+      )
+    },
+    onError: (error) => errorToast(error.message),
+    onSettled: () => {
+      if (queryClient.isMutating({ mutationKey: WRITE_TASKS_KEY }) > 1) return
+      return queryClient.invalidateQueries({ queryKey: ["tasks"] })
+    },
+  })
+}

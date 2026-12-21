@@ -1,5 +1,5 @@
 import { mergeTasks } from "@/features/duplicates/services/merge-tasks"
-import { undoMerge } from "@/features/duplicates/services/undo-merge"
+import { mergeEntry } from "@/features/duplicates/utils/merge-entry"
 import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
 import { offerUndo } from "@/features/tasks/utils/offer-undo"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
@@ -20,11 +20,8 @@ export function useMergeTasks() {
   const { mutate: merge } = useDesktopMutation(
     ({ kept, joined }: Merge) => mergeTasks(kept.id, joined.id),
     {
-      onSuccess: (record, { kept }) => {
-        offerUndo("Tasks merged.", {
-          title: kept.title,
-          revert: () => undoMerge(record),
-        })
+      onSuccess: (record, { kept, joined }) => {
+        offerUndo("Tasks merged.", mergeEntry(kept, joined, record))
       },
     }
   )

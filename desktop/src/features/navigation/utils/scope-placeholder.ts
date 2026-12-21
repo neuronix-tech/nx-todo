@@ -6,7 +6,9 @@ export function scopePlaceholder(scope: PaletteScope | null): string {
   if (scope.kind === "pickTask") {
     return `${scope.transaction.title}: choose a task...`
   }
-  if (scope.kind === "task") return "What do you want to do with it?"
+  if (scope.kind === "tasks") {
+    return `What do you want to do with ${scope.tasks.length === 1 ? "it" : "them"}?`
+  }
   if (scope.kind === "ask") return scope.question.placeholder
   if (scope.action.input === "time") return EVENT_TIME_PLACEHOLDER
   return scope.action.input === "text"

@@ -8,7 +8,7 @@ use super::{
     issue_actions::{check_issue, list_issue_actions, read_issue_details, run_issue_action},
     list_teams::list_teams,
     sync_issues::{import_issues, list_new_issues, sync_issues},
-    team_states::{default_status, read_team_states},
+    team_states::{default_status, is_closed, read_team_states},
 };
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult},
@@ -19,7 +19,7 @@ use crate::{
                 available_source::AvailableSource, external_status::ExternalStatus,
                 integration::Integration, item_action::ItemAction, item_details::ItemDetails,
                 item_snapshot::ItemSnapshot, item_state::ItemState, new_items::NewItems,
-                provider::Provider, sync_settings::SyncSettings,
+                provider::Provider, sync_settings::SyncSettings, work_state::WorkState,
             },
             repository::status_mappings::list_mappings,
         },
@@ -46,7 +46,16 @@ impl Integration for LinearIntegration {
             import_labels: true,
             pull_status: true,
             push_status: false,
+            ..SyncSettings::default()
         }
+    }
+
+    fn work_state(&self, resource: &Resource) -> Option<WorkState> {
+        Some(if is_closed(resource.metadata.status_kind.as_deref()?) {
+            WorkState::Answered
+        } else {
+            WorkState::Requested
+        })
     }
 
     async fn check_connection(&self, context: &AppContext) -> AppResult<()> {
@@ -198,7 +207,15 @@ fn choose_target<'a>(
 }
 
 fn is_standard_name(name: &str) -> bool {
-    ["Todo", "In Progress", "In Review", "Done", "Canceled"].contains(&name)
+    [
+        "Backlog",
+        "Todo",
+        "In Progress",
+        "In Review",
+        "Done",
+        "Canceled",
+    ]
+    .contains(&name)
 }
 
 #[cfg(test)]

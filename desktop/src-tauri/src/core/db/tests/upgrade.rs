@@ -91,3 +91,148 @@ async fn projects_keep_their_tasks_when_sources_are_linked() {
         .expect("the project");
     assert!(keeps_name);
 }
+
+async fn upgrade_with_statuses(changes: &'static str) -> (TempDir, SqlitePool) {
+    let directory = TempDir::new().expect("a temporary folder");
+    let path = directory.path().join("old.db");
+    let address = format!("sqlite://{}?mode=rwc", path.display());
+    let old = SqlitePool::connect(&address).await.expect("a database");
+    let earlier = sqlx::migrate!().iter().take(11).cloned().collect();
+    let migrator = sqlx::migrate::Migrator::with_migrations(earlier);
+    migrator.run(&old).await.expect("the earlier version");
+    old.execute(changes).await.expect("the old data");
+    old.close().await;
+    let db = connect(&path).await.expect("the upgrade");
+    (directory, db)
+}
+
+async fn list_names(db: &SqlitePool) -> Vec<(String, String, String)> {
+    sqlx::query_as(
+        "SELECT id, name, category FROM statuses
+         JOIN status_order ON status_id = id ORDER BY place",
+    )
+    .fetch_all(db)
+    .await
+    .expect("the statuses")
+}
+
+#[tokio::test]
+async fn statuses_gain_a_backlog_and_keep_what_points_at_them() {
+    let (_directory, db) = upgrade_with_statuses(
+        "INSERT INTO statuses VALUES ('focus', 'Focus', 'rose', 'active', 2.5);
+         INSERT INTO status_mappings (provider, external_status, status_id)
+           VALUES ('linear', 'Done', 'done'), ('linear', 'Canceled', 'archived'),
+                  ('linear', 'Backlog', NULL), ('orca', 'in-progress', 'in-progress');
+         INSERT INTO tasks (id, number, title, status_id, position, source, created_at, updated_at)
+           VALUES ('a', 1, 'Working', 'focus', 1, 'manual', '2026-01', '2026-01'),
+                  ('b', 2, 'Moved twice', 'done', 1, 'manual', '2026-01', '2026-09'),
+                  ('c', 3, 'Never moved', 'archived', 1, 'manual', '2026-01', '2026-08');
+         INSERT INTO activity VALUES
+           ('1', 'b', 'You', 'moved the task to Done', '2026-02'),
+           ('2', 'b', 'You', 'moved the task to To do', '2026-03'),
+           ('3', 'b', 'You', 'moved the task to Done', '2026-04'),
+           ('4', 'b', 'You', 'changed the project', '2026-09');",
+    )
+    .await;
+
+    let expected = [
+        ("backlog", "Backlog", "backlog"),
+        ("todo", "To do", "open"),
+        ("in-progress", "In progress", "active"),
+        ("focus", "Focus", "active"),
+        ("needs-review", "Needs review", "active"),
+        ("waiting", "Waiting", "active"),
+        ("done", "Done", "done"),
+        ("archived", "Canceled", "canceled"),
+    ]
+    .map(|(id, name, category)| (id.to_owned(), name.to_owned(), category.to_owned()));
+    assert_eq!(list_names(&db).await, expected);
+
+    let mappings: Vec<(String, Option<String>)> = sqlx::query_as(
+        "SELECT external_status, status_id FROM status_mappings ORDER BY provider, external_status",
+    )
+    .fetch_all(&db)
+    .await
+    .expect("the mappings");
+    let expected = [
+        ("Backlog", None),
+        ("Canceled", Some("archived")),
+        ("Done", Some("done")),
+        ("in-progress", Some("in-progress")),
+    ]
+    .map(|(name, id)| (name.to_owned(), id.map(str::to_owned)));
+    assert_eq!(mappings, expected);
+
+    let dates: Vec<(String, Option<String>)> =
+        sqlx::query_as("SELECT status_id, completed_at FROM tasks ORDER BY number")
+            .fetch_all(&db)
+            .await
+            .expect("the tasks");
+    let expected = [
+        ("focus", None),
+        ("done", Some("2026-04")),
+        ("archived", Some("2026-08")),
+    ]
+    .map(|(id, date)| (id.to_owned(), date.map(str::to_owned)));
+    assert_eq!(dates, expected);
+}
+
+#[tokio::test]
+async fn every_category_has_a_status_after_the_upgrade() {
+    let (_directory, db) = upgrade_with_statuses(
+        "DELETE FROM statuses WHERE id IN ('archived', 'needs-review', 'waiting', 'in-progress');
+         UPDATE statuses SET category = 'active' WHERE id = 'todo';
+         INSERT INTO statuses VALUES ('someday', 'backlog', 'rose', 'open', 0);",
+    )
+    .await;
+
+    let expected = [
+        ("someday", "backlog", "backlog"),
+        ("default-todo", "To do", "open"),
+        ("todo", "To do", "active"),
+        ("done", "Done", "done"),
+        ("archived", "Canceled", "canceled"),
+    ]
+    .map(|(id, name, category)| (id.to_owned(), name.to_owned(), category.to_owned()));
+    assert_eq!(list_names(&db).await, expected);
+}
+
+#[tokio::test]
+async fn a_renamed_hidden_status_keeps_its_name() {
+    let (_directory, db) =
+        upgrade_with_statuses("UPDATE statuses SET name = 'Dropped' WHERE id = 'archived';").await;
+    let names = list_names(&db).await;
+    let last = names.last().expect("a status");
+    assert_eq!((last.1.as_str(), last.2.as_str()), ("Dropped", "canceled"));
+}
+
+#[tokio::test]
+async fn deleted_worktrees_of_open_tasks_are_remembered() {
+    let (_directory, db) = upgrade_with_statuses(
+        "INSERT INTO tasks (id, number, title, status_id, position, source, created_at, updated_at)
+           VALUES ('a', 1, 'Stuck', 'in-progress', 1, 'orca', '2026-01', '2026-01'),
+                  ('b', 2, 'New branch', 'in-progress', 2, 'orca', '2026-01', '2026-01'),
+                  ('c', 3, 'Finished', 'done', 1, 'orca', '2026-01', '2026-01'),
+                  ('d', 4, 'By hand', 'todo', 1, 'manual', '2026-01', '2026-01');
+         INSERT INTO activity VALUES
+           ('1', 'a', 'Orca', 'removed old', '2026-02'),
+           ('2', 'a', 'Orca', 'removed login', '2026-03'),
+           ('3', 'b', 'Orca', 'removed app#4, which belongs to the previous branch of login', '2026-03'),
+           ('4', 'c', 'Orca', 'removed signup', '2026-03'),
+           ('5', 'd', 'You', 'removed the link', '2026-03');",
+    )
+    .await;
+    let ended: Vec<(String, String, String, String)> =
+        sqlx::query_as("SELECT task_id, provider, title, ended_at FROM resources")
+            .fetch_all(&db)
+            .await
+            .expect("the resources");
+    let expected = ["a", "orca", "login", "2026-03"].map(str::to_owned);
+    assert_eq!(ended, [expected.into()]);
+    let review: Option<String> =
+        sqlx::query_scalar("SELECT value FROM preferences WHERE key = 'finished_review'")
+            .fetch_optional(&db)
+            .await
+            .expect("the preference");
+    assert_eq!(review.as_deref(), Some("pending"));
+}

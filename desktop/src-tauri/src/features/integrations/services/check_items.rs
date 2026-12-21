@@ -12,18 +12,21 @@ use crate::{
     },
 };
 
+const CHECKED_AT_ONCE: usize = 8;
+
 pub async fn check_items(context: &AppContext, resources: &[Resource]) -> Vec<ItemCheck> {
-    join_all(resources.iter().map(|resource| async move {
-        let state =
-            check_item(context, resource)
-                .await
-                .unwrap_or_else(|error| ItemState::Blocked {
-                    text: format!("nx-todo couldn't check it. {error}"),
-                    fix: None,
-                });
-        ItemCheck::new(resource, state)
-    }))
-    .await
+    let mut checks = Vec::with_capacity(resources.len());
+    for group in resources.chunks(CHECKED_AT_ONCE) {
+        let states = join_all(group.iter().map(|resource| check_item(context, resource))).await;
+        for (resource, state) in group.iter().zip(states) {
+            let state = state.unwrap_or_else(|error| ItemState::Blocked {
+                text: format!("nx-todo couldn't check it. {error}"),
+                fix: None,
+            });
+            checks.push(ItemCheck::new(resource, state));
+        }
+    }
+    checks
 }
 
 async fn check_item(context: &AppContext, resource: &Resource) -> AppResult<ItemState> {

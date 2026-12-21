@@ -1,91 +1,84 @@
+import { useState } from "react"
 import { useDroppable } from "@dnd-kit/core"
-import {
-  rectSortingStrategy,
-  SortableContext,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable"
 
-import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
-import { keepOrder } from "@/features/tasks/utils/keep-order"
-import { usePageView } from "@/features/views/hooks/use-page-view"
-import { useNewTaskDefaults } from "@/features/views/hooks/use-new-task-defaults"
-import { cn } from "@/lib/utils"
+import { CARD_GAP, CARD_HEIGHT } from "@/features/tasks/constants/row-sizes"
+import { useLanes } from "@/features/tasks/hooks/layout/use-lanes"
+import { useTaskWindow } from "@/features/tasks/hooks/layout/use-task-window"
+import { useTaskDragStore } from "@/features/tasks/store/task-drag-store"
+import type { TaskGroup } from "@/features/tasks/types/task-group"
+import { useViewKey } from "@/features/views/hooks/use-view-key"
 import { isFinished } from "@/features/workflow/utils/finished-status-ids"
-import type { Task } from "@/types/bindings/tasks"
-import type { Status } from "@/types/bindings/workflow"
+import { useRememberedScroll } from "@/hooks/dom/use-remembered-scroll"
 
-import { ToneDot } from "@/components/data-display/tone-dot"
-import { TruncatedText } from "@/components/data-display/truncated-text"
-import { Hint } from "@/components/feedback/hint"
-import { Button } from "@/components/ui/button"
-import { DueCounts } from "@/features/tasks/components/badges/due-counts"
-import { BoardCard } from "@/features/tasks/components/board/board-card"
-import { IconPlus } from "@tabler/icons-react"
+import { BoardColumnHeader } from "@/features/tasks/components/board/board-column-header"
+import { BoardTask } from "@/features/tasks/components/board/board-task"
+import { OlderTasksLink } from "@/features/tasks/components/groups/older-tasks-link"
 
 interface BoardColumnProps {
-  status: Status
-  tasks: Task[]
+  group: TaskGroup
   isAlone: boolean
-  isTarget: boolean
 }
 
-export function BoardColumn({
-  status,
-  tasks,
-  isAlone,
-  isTarget,
-}: BoardColumnProps) {
-  const openCreate = useTaskDialogStore((state) => state.openCreate)
-  const defaults = useNewTaskDefaults()
+export function BoardColumn({ group, isAlone }: BoardColumnProps) {
+  const { status, tasks, olderCount } = group
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+  const lanes = useLanes(scroller, isAlone)
+  useRememberedScroll(scroller, `${useViewKey()}:board:${status.id}`)
   const { setNodeRef } = useDroppable({ id: status.id })
-  const isDone = isFinished(status)
-  const { sort } = usePageView()
-  const ordered = isAlone ? rectSortingStrategy : verticalListSortingStrategy
+  const isTarget = useTaskDragStore(({ drop }) => drop?.statusId === status.id)
+  const { rows, measure, before, after } = useTaskWindow({
+    scroller,
+    count: Math.ceil(tasks.length / lanes),
+    rowSize: CARD_HEIGHT,
+    gap: CARD_GAP,
+    findRow: (taskId) => {
+      const index = tasks.findIndex(({ id }) => id === taskId)
+      return index === -1 ? -1 : Math.floor(index / lanes)
+    },
+  })
 
   return (
     <section
       ref={setNodeRef}
       aria-label={status.name}
+      data-status-id={status.id}
       data-drop-target={isTarget || undefined}
-      className="flex h-full min-w-56 flex-1 flex-col"
+      className="group/column flex h-full min-w-56 flex-1 flex-col"
     >
-      <header className="flex h-9 shrink-0 items-center gap-2 px-1.5">
-        <ToneDot color={status.color} />
-        <TruncatedText text={status.name} className="text-xs font-medium" />
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {tasks.length}
-        </span>
-        {!isDone && <DueCounts tasks={tasks} />}
-        <Hint label={`New task in ${status.name}`}>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`New task in ${status.name}`}
-            className="ml-auto text-muted-foreground"
-            onClick={() => openCreate({ ...defaults, statusId: status.id })}
-          >
-            <IconPlus />
-          </Button>
-        </Hint>
-      </header>
-      <SortableContext
-        items={tasks}
-        strategy={sort === "manual" ? ordered : keepOrder}
+      <BoardColumnHeader group={group} />
+      <div
+        ref={setScroller}
+        data-grid={isAlone || undefined}
+        className="no-scrollbar min-h-0 flex-1 overflow-y-auto rounded-lg p-1 pb-18 transition-colors group-data-drop-target/column:bg-row-selected/40"
       >
-        <div
-          className={cn(
-            "no-scrollbar min-h-0 flex-1 gap-1.5 overflow-y-auto rounded-lg p-0.5 pb-8 transition-colors",
-            isAlone
-              ? "grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] content-start items-start"
-              : "flex flex-col",
-            isTarget && "bg-muted/40"
-          )}
-        >
-          {tasks.map((task) => (
-            <BoardCard key={task.id} task={task} isDone={isDone} />
+        <div style={{ paddingTop: before, paddingBottom: after }}>
+          {rows.map(({ index, key }) => (
+            <div
+              key={key}
+              ref={measure}
+              data-index={index}
+              className="grid items-start gap-1.5 not-last:mb-1.5"
+              style={{
+                gridTemplateColumns: `repeat(${lanes}, minmax(0, 1fr))`,
+              }}
+            >
+              {tasks.slice(index * lanes, (index + 1) * lanes).map((task) => (
+                <BoardTask
+                  key={task.id}
+                  task={task}
+                  isDone={isFinished(status)}
+                  isInGrid={isAlone}
+                />
+              ))}
+            </div>
           ))}
         </div>
-      </SortableContext>
+        {olderCount > 0 && (
+          <div data-motion-key={`older-${status.id}`} className="mt-1">
+            <OlderTasksLink status={status} count={olderCount} />
+          </div>
+        )}
+      </div>
     </section>
   )
 }

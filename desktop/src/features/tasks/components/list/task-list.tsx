@@ -1,41 +1,39 @@
-import { DndContext, DragOverlay } from "@dnd-kit/core"
+import { useState } from "react"
 
-import { useStatusDrag } from "@/features/tasks/hooks/use-status-drag"
-import { useTaskNavigation } from "@/features/tasks/hooks/use-task-navigation"
-import type { Task } from "@/types/bindings/tasks"
-import type { Status } from "@/types/bindings/workflow"
+import { LIST_TOP_SPACE } from "@/features/tasks/constants/row-sizes"
+import type { TaskGroup } from "@/features/tasks/types/task-group"
+import { groupOffsets } from "@/features/tasks/utils/group-offsets"
+import { useViewKey } from "@/features/views/hooks/use-view-key"
+import { useRememberedScroll } from "@/hooks/dom/use-remembered-scroll"
 
-import { TaskListGroup } from "@/features/tasks/components/list/task-list-group"
+import { TaskDragArea } from "@/features/tasks/components/drag/task-drag-area"
+import { TaskGroupSection } from "@/features/tasks/components/groups/task-group-section"
 import { TaskRow } from "@/features/tasks/components/list/task-row"
+import { TaskSurface } from "@/features/tasks/components/surface/task-surface"
 
-interface TaskListProps {
-  tasks: Task[]
-  statuses: Status[]
-}
-
-export function TaskList({ tasks, statuses }: TaskListProps) {
-  const { groups, draggedTask, dragProps } = useStatusDrag(tasks, statuses)
-  useTaskNavigation([groups.flatMap((group) => group.tasks)])
+export function TaskList({ groups }: { groups: TaskGroup[] }) {
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+  const offsets = groupOffsets(groups, LIST_TOP_SPACE)
+  useRememberedScroll(scroller, `${useViewKey()}:list`)
 
   return (
-    <DndContext {...dragProps}>
-      <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-8">
-        {groups.map((group) => (
-          <TaskListGroup
+    <TaskDragArea groups={groups}>
+      <TaskSurface
+        ref={setScroller}
+        className="min-h-0 flex-1 overflow-y-auto px-2 pb-18"
+      >
+        <div style={{ height: LIST_TOP_SPACE }} />
+        {groups.map((group, index) => (
+          <TaskGroupSection
             key={group.status.id}
-            status={group.status}
-            tasks={group.tasks}
-            isTarget={group.isTarget}
+            group={group}
+            scroller={scroller}
+            offset={offsets[index] ?? 0}
+            rowRole="button"
+            Content={TaskRow}
           />
         ))}
-      </div>
-      <DragOverlay dropAnimation={null}>
-        {draggedTask && (
-          <div className="rounded-lg border bg-card shadow-lg">
-            <TaskRow task={draggedTask} isDone={false} isFocused={false} />
-          </div>
-        )}
-      </DragOverlay>
-    </DndContext>
+      </TaskSurface>
+    </TaskDragArea>
   )
 }

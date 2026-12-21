@@ -31,6 +31,7 @@ test("asks for the task when none is open", async ({ app }) => {
   await app.keyboard.type("done")
   await app.keyboard.press("Enter")
   await app.keyboard.press("Meta+1")
+  await app.keyboard.press("3")
   await expect(column(app, "Done")).toContainText("Fix login")
 })
 

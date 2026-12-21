@@ -65,10 +65,9 @@ pub async fn delete_alarm(db: &SqlitePool, id: &str) -> AppResult<()> {
 
 pub async fn due_alarms(db: &SqlitePool, now: &str) -> AppResult<Vec<DueAlarm>> {
     Ok(sqlx::query_as(
-        "SELECT alarms.*, statuses.category IN ('done', 'archived') AS is_finished
+        "SELECT alarms.*, tasks.completed_at IS NOT NULL AS is_finished
          FROM alarms
          JOIN tasks ON tasks.id = alarms.task_id AND tasks.deleted_at IS NULL
-         JOIN statuses ON statuses.id = tasks.status_id
          WHERE alarms.is_on = 1 AND alarms.ringing_since IS NULL AND alarms.rings_at <= ?
          ORDER BY alarms.rings_at",
     )

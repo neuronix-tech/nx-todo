@@ -57,7 +57,10 @@ async fn keeps_a_task_with_notes_when_its_worktree_is_deleted() {
     workspace.sync(Provider::Orca).await;
     workspace.sync(Provider::Orca).await;
 
-    assert!(workspace.only_task().await.resources.is_empty());
+    let task = workspace.only_task().await;
+    assert!(task.resources[0].ended_at.is_some());
+    assert!(task.has_app("none"));
+    assert_eq!(task.finished_work, None);
 }
 
 #[tokio::test]

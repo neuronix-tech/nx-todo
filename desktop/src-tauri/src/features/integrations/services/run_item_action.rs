@@ -1,10 +1,15 @@
 use crate::{
-    core::{context::app_context::AppContext, errors::app_error::AppResult, events::actor::Actor},
+    core::{
+        clock::timestamps::now,
+        context::app_context::AppContext,
+        errors::app_error::{AppError, AppResult},
+        events::actor::Actor,
+    },
     features::{
-        integrations::services::registry::integration_for,
+        integrations::services::{registry::integration_for, settle_task::settle_task},
         resources::{
             models::resource::Resource,
-            repository::{delete_resource::delete_resource, update_resource::set_external_status},
+            repository::{end_resource::end_resource, update_resource::set_external_status},
         },
         tasks::repository::activity::record_activity,
     },
@@ -19,6 +24,23 @@ pub async fn run_item_action(
     value: &str,
     actor: &Actor,
 ) -> AppResult<()> {
+    let is_gone = apply_item_action(context, resource, key, value, actor).await?;
+    if is_gone {
+        settle_task(context, &resource.task_id).await?;
+    }
+    Ok(())
+}
+
+pub async fn apply_item_action(
+    context: &AppContext,
+    resource: &Resource,
+    key: &str,
+    value: &str,
+    actor: &Actor,
+) -> AppResult<bool> {
+    if resource.ended_at.is_some() {
+        return Err(AppError::NotFound("The item"));
+    }
     let integration = integration_for(&resource.provider);
     let outcome = integration
         .run_action(context, resource, key, value)
@@ -28,9 +50,9 @@ pub async fn run_item_action(
     }
     record_activity(&context.db, &resource.task_id, actor, &outcome.message).await?;
     if outcome.is_gone {
-        delete_resource(&context.db, &resource.id).await?;
+        end_resource(&context.db, &resource.id, &now()).await?;
     }
     context.request_sync(integration.provider());
     context.notify_data_changed();
-    Ok(())
+    Ok(outcome.is_gone)
 }

@@ -11,11 +11,13 @@ use crate::{
         automations::workers::automation_worker::run_automation_worker,
         backups::workers::backup_worker::run_backup_worker,
         integrations::workers::{outbox_worker::run_outbox_worker, sync_worker::run_sync_worker},
+        tasks::models::finished_task::FinishedTask,
     },
 };
 
 const DATA_CHANGED_EVENT: &str = "data-changed";
 const OPEN_TASK_EVENT: &str = "open-task";
+const TASK_FINISHED_EVENT: &str = "task-finished";
 const DATA_CHANGED_PAUSE: Duration = Duration::from_millis(30);
 
 pub fn start_workers(app: &AppHandle, context: &SharedContext, receivers: ContextReceivers) {
@@ -27,6 +29,10 @@ pub fn start_workers(app: &AppHandle, context: &SharedContext, receivers: Contex
     spawn(show_ringing_alarms(app.clone(), context.clone()));
     spawn(forward_data_changes(app.clone(), context.clone()));
     spawn(show_opened_tasks(app.clone(), receivers.opened_tasks));
+    spawn(announce_finished_tasks(
+        app.clone(),
+        receivers.finished_tasks,
+    ));
 }
 
 async fn forward_data_changes(app: AppHandle, context: SharedContext) {
@@ -45,6 +51,14 @@ async fn show_opened_tasks(app: AppHandle, mut opened_tasks: UnboundedReceiver<S
             log::error!("{error}");
         }
         if let Err(error) = app.emit(OPEN_TASK_EVENT, task_id) {
+            log::error!("{error}");
+        }
+    }
+}
+
+async fn announce_finished_tasks(app: AppHandle, mut tasks: UnboundedReceiver<FinishedTask>) {
+    while let Some(task) = tasks.recv().await {
+        if let Err(error) = app.emit(TASK_FINISHED_EVENT, task) {
             log::error!("{error}");
         }
     }

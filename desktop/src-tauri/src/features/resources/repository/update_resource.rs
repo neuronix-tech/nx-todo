@@ -28,7 +28,7 @@ pub async fn refresh_resource(
 ) -> AppResult<()> {
     sqlx::query(
         "UPDATE resources SET title = ?, uri = ?, external_status = ?, metadata = ?,
-                              missed_polls = 0 WHERE id = ?",
+                              missed_polls = 0, ended_at = NULL WHERE id = ?",
     )
     .bind(title)
     .bind(uri)

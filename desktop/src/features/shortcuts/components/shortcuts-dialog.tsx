@@ -14,7 +14,7 @@ import { ShortcutKeys } from "@/features/shortcuts/components/shortcut-keys"
 
 const GROUPS = [
   { id: "anywhere", title: "Anywhere" },
-  { id: "task", title: "Selected task" },
+  { id: "task", title: "Tasks" },
   { id: "pages", title: "Pages" },
   { id: "newTask", title: "New task" },
 ]

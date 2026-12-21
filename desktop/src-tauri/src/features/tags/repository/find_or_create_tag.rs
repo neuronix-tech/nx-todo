@@ -13,20 +13,29 @@ const TAG_COLORS: [&str; 8] = [
     "violet", "amber", "blue", "emerald", "pink", "cyan", "orange", "indigo",
 ];
 
-pub async fn find_or_create_tag(db: &SqlitePool, name: &str) -> AppResult<Tag> {
+pub async fn find_or_create_tag(
+    db: &SqlitePool,
+    name: &str,
+    color: Option<&str>,
+) -> AppResult<Tag> {
     let name = name.trim().trim_start_matches('#');
     if name.is_empty() {
         return Err(AppError::Invalid("Write a name for the tag.".into()));
     }
-    sqlx::query(
+    let added = sqlx::query(
         "INSERT INTO tags (id, name, color, created_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
     )
     .bind(new_id())
     .bind(name)
-    .bind(color_for(name))
+    .bind(color.unwrap_or_else(|| color_for(name)))
     .bind(now())
     .execute(db)
     .await?;
+    if added.rows_affected() == 0 && color.is_some() {
+        return Err(AppError::Invalid(format!(
+            "A tag named {name} already exists. Choose another name."
+        )));
+    }
     Ok(
         sqlx::query_as("SELECT id, name, color FROM tags WHERE name = ?")
             .bind(name)

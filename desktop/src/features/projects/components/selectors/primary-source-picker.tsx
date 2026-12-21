@@ -5,7 +5,7 @@ import type { Project, ProjectSource } from "@/types/bindings/projects"
 
 import { OptionPicker } from "@/components/forms/option-picker"
 import { ResourceIcon } from "@/features/resources/components/badges/resource-icon"
-import { IconChevronDown, IconPencil } from "@tabler/icons-react"
+import { IconPencil } from "@tabler/icons-react"
 
 const OWN = "own"
 
@@ -65,7 +65,6 @@ export function PrimarySourcePicker({
         <span className="truncate">
           {primary ? `From ${describeSource(primary)}` : "Set by me"}
         </span>
-        <IconChevronDown className="text-muted-foreground" />
       </OptionPicker>
     </div>
   )

@@ -17,4 +17,23 @@ describe("findNeighbor", () => {
     expect(findNeighbor(columns, "c", "ArrowDown")).toBe("c")
     expect(findNeighbor(columns, "a", "ArrowLeft")).toBe("a")
   })
+
+  it("moves to the task beside it when the next column can tell", () => {
+    expect(findNeighbor(columns, "b", "ArrowRight", () => "d")).toBe("d")
+    expect(findNeighbor(columns, "a", "ArrowDown", () => "d")).toBe("b")
+  })
+
+  it("keeps the same row when nothing is beside it", () => {
+    expect(
+      findNeighbor(
+        [
+          ["a", "b"],
+          ["c", "d"],
+        ],
+        "b",
+        "ArrowRight",
+        () => null
+      )
+    ).toBe("d")
+  })
 })

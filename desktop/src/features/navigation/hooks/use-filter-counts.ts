@@ -1,15 +1,14 @@
 import { useMemo } from "react"
 
-import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
 import { taskApps } from "@/features/tasks/utils/task-apps"
+import { DUE_FILTERS } from "@/features/views/constants/due-filters"
 import { usePageTasks } from "@/features/views/hooks/use-page-tasks"
 import { usePageView } from "@/features/views/hooks/use-page-view"
-import { DUE_FILTERS } from "@/features/views/constants/due-filters"
 import { filterTasks, matchesDue } from "@/features/views/utils/filter-tasks"
-import { useStatuses } from "@/features/workflow/queries/use-statuses"
-import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids"
+import { isOlderTask } from "@/features/views/utils/is-older-task"
 import { useToday } from "@/hooks/dates/use-today"
 import type { Task } from "@/types/bindings/tasks"
+import type { ViewFilters } from "@/types/bindings/views"
 
 function countBy(tasks: Task[], read: (task: Task) => (string | null)[]) {
   const counts = new Map<string, number>()
@@ -19,53 +18,38 @@ function countBy(tasks: Task[], read: (task: Task) => (string | null)[]) {
   return counts
 }
 
-export function useFilterCounts() {
-  const { scope } = useTaskListPage()
-  const tasks = usePageTasks()
-  const { data: statuses } = useStatuses()
+export function useFilterCounts(): Record<
+  keyof ViewFilters,
+  Map<string, number>
+> {
+  const { tasks, rule } = usePageTasks()
   const { filters } = usePageView()
-
   const today = useToday()
 
   return useMemo(() => {
-    const all = tasks ?? []
-    const archived = new Set(
-      (statuses ?? [])
-        .filter((status) => status.category === "archived")
-        .map((status) => status.id)
-    )
-    const active = all.filter((task) => !archived.has(task.statusId))
-    const context = { today, finishedIds: finishedStatusIds(statuses ?? []) }
-    const statusIds = scope?.statusIds ?? filters.statusIds
-    const pool = statusIds.length > 0 ? all : active
+    const { finishedIds } = rule
+    const shown = (tasks ?? []).filter((task) => !isOlderTask(task, rule))
+
+    function without(key: keyof ViewFilters) {
+      return filterTasks(shown, filters, { today, finishedIds }, key)
+    }
 
     return {
-      statusIds: countBy(
-        filterTasks(all, filters, context, "statusIds"),
-        (task) => [task.statusId]
-      ),
-      priorities: countBy(
-        filterTasks(pool, filters, context, "priorities"),
-        (task) => [task.priority]
-      ),
-      tagIds: countBy(
-        filterTasks(pool, filters, context, "tagIds"),
-        (task) => task.tagIds
-      ),
-      apps: countBy(filterTasks(pool, filters, context, "apps"), taskApps),
-      projectIds: countBy(
-        filterTasks(pool, filters, context, "projectIds"),
-        (task) => [task.projectId]
+      statusIds: countBy(without("statusIds"), (task) => [task.statusId]),
+      priorities: countBy(without("priorities"), (task) => [task.priority]),
+      tagIds: countBy(without("tagIds"), (task) => task.tagIds),
+      apps: countBy(without("apps"), taskApps),
+      projectIds: countBy(without("projectIds"), (task) => [task.projectId]),
+      work: countBy(without("work"), (task) =>
+        task.finishedWork ? ["finished"] : []
       ),
       due: countBy(
-        filterTasks(pool, filters, context, "due").filter(
-          (task) => !context.finishedIds.has(task.statusId)
-        ),
+        without("due").filter((task) => !finishedIds.has(task.statusId)),
         (task) =>
           DUE_FILTERS.map(({ value }) => value).filter((due) =>
             matchesDue(task.dueDate, due, today)
           )
       ),
     }
-  }, [tasks, statuses, filters, scope, today])
+  }, [tasks, rule, filters, today])
 }

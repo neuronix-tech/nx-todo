@@ -28,6 +28,7 @@ export function DueDatePicker({
   return (
     <DatePicker
       label="Due date"
+      noneLabel="No due date"
       variant={variant}
       className={cn(
         value === null && "text-muted-foreground",

@@ -1,6 +1,6 @@
 import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
-import { useStepKeys } from "@/features/tasks/hooks/use-step-keys"
-import { useTaskPage } from "@/features/tasks/hooks/use-task-page"
+import { useStepKeys } from "@/features/tasks/hooks/layout/use-step-keys"
+import { useTaskPage } from "@/features/tasks/hooks/reading/use-task-page"
 import { taskCode } from "@/features/tasks/utils/task-code"
 
 import { Page } from "@/components/layout/page"
@@ -17,7 +17,10 @@ export function TaskPage() {
   if (!task) return null
 
   return (
-    <div className="absolute inset-0 z-10 flex flex-col bg-background">
+    <div
+      data-slot="task-page"
+      className="absolute inset-0 z-10 flex flex-col bg-background"
+    >
       <Page
         name={taskCode(task)}
         breadcrumbs={[...parents, { label: title, href: path }]}

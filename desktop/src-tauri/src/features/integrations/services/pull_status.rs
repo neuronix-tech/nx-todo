@@ -3,7 +3,7 @@ use crate::{
     features::{
         integrations::{models::provider::Provider, repository::outbox::is_pending},
         resources::models::resource::Resource,
-        tasks::{repository::task_positions::top_position, services::set_status::set_status},
+        tasks::{models::task_change::TaskChange, services::change_task::change_task},
     },
 };
 
@@ -24,12 +24,10 @@ pub async fn pull_status(
     if current.is_none_or(|current| current == status_id) {
         return Ok(());
     }
-    let position = top_position(&context.db, status_id).await?;
-    set_status(
+    change_task(
         context,
         &resource.task_id,
-        status_id,
-        position,
+        &TaskChange::StatusId(status_id.to_owned()),
         &Actor::Integration(provider),
     )
     .await

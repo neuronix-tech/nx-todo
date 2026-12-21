@@ -9,12 +9,12 @@ pub struct MainWork<'a> {
     pub items: Vec<&'a Resource>,
 }
 
-impl MainWork<'_> {
+impl<'a> MainWork<'a> {
     pub fn follows(&self, resource: &Resource) -> bool {
         self.primary.id == resource.id || self.renamed_items().any(|item| item.id == resource.id)
     }
 
-    pub fn renamed_items(&self) -> impl Iterator<Item = &Resource> {
+    pub fn renamed_items(&self) -> impl Iterator<Item = &'a Resource> + use<'_, 'a> {
         self.items
             .iter()
             .copied()
@@ -26,7 +26,7 @@ pub fn main_work(task: &Task) -> Option<MainWork<'_>> {
     let items: Vec<&Resource> = task
         .resources
         .iter()
-        .filter(|resource| !is_property(resource))
+        .filter(|resource| resource.ended_at.is_none() && !is_property(resource))
         .collect();
     let works = group_works(&items);
     let source = task.source.key();

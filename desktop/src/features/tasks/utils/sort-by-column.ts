@@ -8,11 +8,12 @@ export function sortByColumn(
   sort: TableSort | null
 ): Task[] {
   const column = columns.find((current) => current.id === sort?.columnId)
-  if (!column || !sort) return tasks
+  const sortValue = column?.sortValue
+  if (!sortValue || !sort) return tasks
   const sign = sort.direction === "ascending" ? 1 : -1
   return tasks.toSorted((first, second) => {
-    const a = column.sortValue(first)
-    const b = column.sortValue(second)
+    const a = sortValue(first)
+    const b = sortValue(second)
     if (a === b) return 0
     return a < b ? -sign : sign
   })

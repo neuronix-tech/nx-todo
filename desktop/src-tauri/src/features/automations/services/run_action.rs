@@ -57,7 +57,7 @@ pub async fn run_action(
         Action::ChangeItem(change) => return change_items(context, task, change, actor).await,
         Action::RunScript(script) => return run_script(script, task).await,
         Action::OpenLinks => {
-            for resource in &task.resources {
+            for resource in task.resources.iter().filter(|item| item.ended_at.is_none()) {
                 open_resource(context, resource).await?;
             }
             return Ok(());
@@ -78,7 +78,9 @@ async fn change_items(
     let items: Vec<_> = task
         .resources
         .iter()
-        .filter(|resource| resource.provider == change.provider.key())
+        .filter(|resource| {
+            resource.ended_at.is_none() && resource.provider == change.provider.key()
+        })
         .collect();
     if items.is_empty() {
         return Err(AppError::Invalid(format!(

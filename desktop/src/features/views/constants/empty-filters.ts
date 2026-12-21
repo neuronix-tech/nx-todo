@@ -7,4 +7,5 @@ export const EMPTY_FILTERS: ViewFilters = {
   projectIds: [],
   apps: [],
   due: [],
+  work: [],
 }

@@ -1,6 +1,6 @@
 import { useMergeTasks } from "@/features/duplicates/hooks/use-merge-tasks"
 import { keepApart } from "@/features/duplicates/services/keep-apart"
-import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
+import { useOpenTask } from "@/features/tasks/hooks/actions/use-open-task"
 import { taskCode } from "@/features/tasks/utils/task-code"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import type { PossibleDuplicate } from "@/types/bindings/duplicates"

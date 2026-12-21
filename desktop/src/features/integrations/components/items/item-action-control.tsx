@@ -48,6 +48,7 @@ export function ItemActionControl({
       <DatePicker
         label={label}
         value={action.value}
+        noneLabel="No date"
         onChange={(value) => run(value ?? "")}
       >
         <IconCalendar />

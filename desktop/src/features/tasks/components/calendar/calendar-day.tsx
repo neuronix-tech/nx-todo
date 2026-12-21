@@ -1,8 +1,11 @@
+import { useState } from "react"
 import { useDroppable } from "@dnd-kit/core"
 import { isSameMonth, isToday } from "date-fns"
 
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useNewTaskDefaults } from "@/features/views/hooks/use-new-task-defaults"
+import { useViewKey } from "@/features/views/hooks/use-view-key"
+import { useRememberedScroll } from "@/hooks/dom/use-remembered-scroll"
 import { toDateKey } from "@/lib/format/dates"
 import { cn } from "@/lib/utils"
 import type { Task } from "@/types/bindings/tasks"
@@ -23,6 +26,8 @@ export function CalendarDay({ date, month, tasks }: CalendarDayProps) {
   const openCreate = useTaskDialogStore((state) => state.openCreate)
   const defaults = useNewTaskDefaults()
   const { setNodeRef, isOver } = useDroppable({ id: dueDate })
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+  useRememberedScroll(scroller, `${useViewKey()}:calendar:${dueDate}`)
 
   return (
     <div
@@ -55,7 +60,10 @@ export function CalendarDay({ date, month, tasks }: CalendarDayProps) {
           </Button>
         </Hint>
       </div>
-      <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
+      <div
+        ref={setScroller}
+        className="no-scrollbar flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto"
+      >
         {tasks.map((task) => (
           <CalendarTask key={task.id} task={task} />
         ))}

@@ -15,7 +15,7 @@ use crate::{
             models::{new_task::NewTask, task::Task, task_source::TaskSource},
             repository::{activity::record_activity, read_tasks::get_task},
             services::{
-                create_task::create_task, delete_task::delete_task, restore_task::restore_task,
+                create_task::create_task, delete_tasks::delete_task, restore_tasks::restore_task,
             },
         },
     },

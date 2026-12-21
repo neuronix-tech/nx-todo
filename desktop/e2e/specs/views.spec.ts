@@ -73,6 +73,36 @@ test("keeps every key of someone who never waits for a menu to close", async ({
     app.getByRole("button", { name: /Clear priority/ })
   ).toBeVisible()
   await expect(
-    app.getByRole("button", { name: "List", exact: true })
+    app.getByRole("button", { name: "Table", exact: true })
   ).toHaveAttribute("aria-pressed", "true")
+})
+
+test("returns to the board when a filter for one status is cleared", async ({
+  app,
+}) => {
+  const board = app.getByRole("button", { name: "Board", exact: true })
+  await expect(board).toHaveAttribute("aria-pressed", "true")
+  await app.keyboard.press("f")
+  await app.keyboard.type("in progress")
+  await app.keyboard.press("Enter")
+  await expect(board).toHaveCount(0)
+  await app.getByRole("button", { name: /Clear status/ }).click()
+  await expect(board).toHaveAttribute("aria-pressed", "true")
+})
+
+test("offers to collapse groups only where groups can collapse", async ({
+  app,
+}) => {
+  const collapse = app.getByRole("option", { name: /Collapse or expand/ })
+  await app.keyboard.press("ArrowDown")
+  await app.keyboard.press("Meta+k")
+  await app.keyboard.type("collapse or expand")
+  await expect(collapse).toHaveCount(0)
+  await app.keyboard.press("Escape")
+  await app.keyboard.press("Escape")
+  await app.keyboard.press("Shift+V")
+  await app.keyboard.press("ArrowDown")
+  await app.keyboard.press("Meta+k")
+  await app.keyboard.type("collapse or expand")
+  await expect(collapse).toBeVisible()
 })

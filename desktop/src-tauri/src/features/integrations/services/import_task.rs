@@ -28,7 +28,7 @@ pub async fn import_task(
     let project_id = find_linked_project(&context.db, provider, &imported.containers).await?;
     let mut tag_ids = Vec::new();
     for label in &imported.labels {
-        tag_ids.push(find_or_create_tag(&context.db, label).await?.id);
+        tag_ids.push(find_or_create_tag(&context.db, label, None).await?.id);
     }
     let input = NewTask {
         tag_ids,

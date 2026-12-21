@@ -99,7 +99,7 @@ export function useSchedule() {
         if (!interval) return
         offerUndo("Removed from your calendar.", {
           title: describe(interval) ?? task.title,
-          revert: () => createTaskEvent(task.id, interval),
+          revert: () => createTaskEvent(task.id, interval).then(() => null),
         })
       },
     }
@@ -107,7 +107,7 @@ export function useSchedule() {
 
   function eventOf(task: Task): Resource | undefined {
     return propertyResources(task.resources).find(
-      ({ provider }) => provider === PROVIDER
+      ({ provider, endedAt }) => provider === PROVIDER && endedAt === null
     )
   }
 

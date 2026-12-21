@@ -28,6 +28,7 @@ export function useMarkdownEditor({
         "aria-label": label,
         "aria-multiline": "true",
         role: "textbox",
+        autocorrect: "off",
         class: "markdown",
       },
     },

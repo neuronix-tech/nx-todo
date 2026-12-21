@@ -44,6 +44,7 @@ const DEFAULT_TASKS = [
           timeRange: null,
         },
         isProperty: false,
+        endedAt: null,
       },
     ],
   }),
@@ -80,6 +81,12 @@ export async function dragTo(page: Page, source: Locator, target: Locator) {
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {
     steps: 12,
   })
+  await page.evaluate(
+    () =>
+      new Promise((drawn) =>
+        requestAnimationFrame(() => requestAnimationFrame(drawn))
+      )
+  )
   await page.mouse.up()
 }
 

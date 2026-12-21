@@ -11,19 +11,26 @@ pub async fn list_tags(context: State<'_, SharedContext>) -> AppResult<Vec<Tag>>
 }
 
 #[tauri::command]
-pub async fn create_tag(context: State<'_, SharedContext>, name: String) -> AppResult<Tag> {
-    let tag = repository::find_or_create_tag::find_or_create_tag(&context.db, &name).await?;
+pub async fn create_tag(
+    context: State<'_, SharedContext>,
+    name: String,
+    color: Option<String>,
+) -> AppResult<Tag> {
+    let tag =
+        repository::find_or_create_tag::find_or_create_tag(&context.db, &name, color.as_deref())
+            .await?;
     context.notify_data_changed();
     Ok(tag)
 }
 
 #[tauri::command]
-pub async fn rename_tag(
+pub async fn update_tag(
     context: State<'_, SharedContext>,
     id: String,
     name: String,
+    color: String,
 ) -> AppResult<()> {
-    repository::rename_tag::rename_tag(&context.db, &id, &name).await?;
+    repository::update_tag::update_tag(&context.db, &id, &name, &color).await?;
     context.notify_data_changed();
     Ok(())
 }

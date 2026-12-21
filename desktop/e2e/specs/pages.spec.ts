@@ -14,7 +14,7 @@ const PAGES = ["Projects", "Views", "Automations", "Integrations", "Settings"]
 
 test("every page has its own search", async ({ app }) => {
   const sidebar = app.locator("[data-slot=sidebar-container]")
-  for (const name of ["All tasks", "In progress", "Late", "Client", ...PAGES]) {
+  for (const name of ["Tasks", "In progress", "Late", "Client", ...PAGES]) {
     await sidebar.getByRole("link", { name }).last().click()
     await expect(page(app, name)).toBeVisible()
     await app.keyboard.press("Meta+f")
@@ -25,7 +25,7 @@ test("every page has its own search", async ({ app }) => {
 })
 
 test("goes to every main page from the keyboard", async ({ app }) => {
-  for (const [index, name] of ["All tasks", ...PAGES].entries()) {
+  for (const [index, name] of ["Tasks", ...PAGES].entries()) {
     await app.keyboard.press(`Meta+${index + 1}`)
     await expect(page(app, name)).toBeVisible()
   }
@@ -48,9 +48,10 @@ test("every page keeps its own layout, filters and order", async ({ app }) => {
   await app.keyboard.press("f")
   await app.keyboard.type("in progress")
   await app.keyboard.press("Enter")
-  await expect(layout("Board")).toHaveAttribute("aria-pressed", "true")
-  await app.keyboard.press("Shift+V")
+  await expect(layout("Board")).toHaveCount(0)
   await expect(layout("List")).toHaveAttribute("aria-pressed", "true")
+  await app.keyboard.press("Shift+V")
+  await expect(layout("Table")).toHaveAttribute("aria-pressed", "true")
 
   await sidebar.getByRole("link", { name: /^High/ }).click()
   await expect(layout("Board")).toHaveAttribute("aria-pressed", "true")
@@ -68,7 +69,7 @@ test("every page keeps its own layout, filters and order", async ({ app }) => {
     app.getByRole("columnheader", { name: "Priority" })
   ).toHaveAttribute("aria-sort", "ascending")
   await app.keyboard.press("Meta+1")
-  await expect(layout("List")).toHaveAttribute("aria-pressed", "true")
+  await expect(layout("Table")).toHaveAttribute("aria-pressed", "true")
   await expect(chip).toContainText("In progress")
 })
 
@@ -123,7 +124,7 @@ test("goes back and forward from the window bar", async ({ app }) => {
   await expect(back).toHaveAttribute("aria-disabled", "true")
   await app.keyboard.press("Meta+2")
   await back.click()
-  await expect(page(app, "All tasks")).toBeVisible()
+  await expect(page(app, "Tasks")).toBeVisible()
   await expect(back).toHaveAttribute("aria-disabled", "true")
   await forward.click()
   await expect(page(app, "Projects")).toBeVisible()
@@ -204,4 +205,26 @@ test("edits an automation on its own page", async ({ app }) => {
   await app.getByRole("button", { name: "New automation" }).click()
   await expect(crumbs(app)).toHaveText("AutomationsNew automation")
   await expect(app.getByRole("textbox", { name: "Name" })).toBeFocused()
+})
+
+test("goes back and forward with ⌘ and the arrows", async ({ app }) => {
+  await app.keyboard.press("Meta+2")
+  await expect(app).toHaveURL(/projects/)
+  await app.keyboard.press("Meta+ArrowLeft")
+  await expect(app).not.toHaveURL(/projects/)
+  await app.keyboard.press("Meta+ArrowRight")
+  await expect(app).toHaveURL(/projects/)
+  await app.getByRole("button", { name: "Go back" }).hover()
+  await expect(app.locator("[data-slot=tooltip-content]")).toContainText(
+    "Go back"
+  )
+  await expect(app.locator("[data-slot=tooltip-content]")).toContainText("←")
+})
+
+test("⌘ and the arrows move the cursor while typing", async ({ app }) => {
+  await app.keyboard.press("Meta+2")
+  await app.keyboard.press("Meta+f")
+  await app.keyboard.type("abc")
+  await app.keyboard.press("Meta+ArrowLeft")
+  await expect(app).toHaveURL(/projects/)
 })

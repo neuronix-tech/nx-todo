@@ -1,0 +1,107 @@
+use sqlx::{Sqlite, SqliteConnection, Transaction};
+
+use crate::{
+    core::{
+        context::app_context::AppContext,
+        errors::app_error::AppResult,
+        events::{actor::Actor, domain_event::DomainEvent},
+    },
+    features::{
+        automations::models::trigger_kind::TriggerKind,
+        integrations::{
+            repository::{name_outbox::enqueue_name, outbox::enqueue},
+            services::apps_to_push::AppsToPush,
+        },
+        tasks::{
+            models::{
+                change_record::{ChangeRecord, PreviousValue, TaskPlace, TaskValue},
+                task::Task,
+                task_change::TaskChange,
+            },
+            repository::{activity::record_activity, save_task::save_place},
+        },
+        workflow::models::status::Status,
+    },
+};
+
+pub struct TaskWriter<'a> {
+    transaction: Transaction<'static, Sqlite>,
+    actor: &'a Actor,
+    apps: AppsToPush,
+    events: Vec<DomainEvent>,
+    record: ChangeRecord,
+}
+
+impl<'a> TaskWriter<'a> {
+    pub async fn begin(context: &AppContext, actor: &'a Actor) -> AppResult<Self> {
+        Ok(Self {
+            apps: AppsToPush::read(context, actor).await?,
+            transaction: context.db.begin_with("BEGIN IMMEDIATE").await?,
+            actor,
+            events: Vec::new(),
+            record: ChangeRecord::default(),
+        })
+    }
+
+    pub fn db(&mut self) -> &mut SqliteConnection {
+        &mut self.transaction
+    }
+
+    pub async fn finish(self, context: &AppContext) -> AppResult<ChangeRecord> {
+        self.transaction.commit().await?;
+        for event in self.events {
+            context.publish(event);
+        }
+        context.outbox_changed.notify_one();
+        context.notify_data_changed();
+        Ok(self.record)
+    }
+
+    pub async fn record(&mut self, task: &Task, message: &str) -> AppResult<()> {
+        record_activity(&mut *self.transaction, &task.id, self.actor, message).await
+    }
+
+    pub fn remember(&mut self, task: &Task, previous: TaskChange) {
+        self.record.previous.push(PreviousValue {
+            task_id: task.id.clone(),
+            value: TaskValue::Change(previous),
+        });
+    }
+
+    pub fn publish(&mut self, trigger: TriggerKind, task: &Task, value: &str) {
+        let event = DomainEvent::new(trigger, &task.id, Some(value.to_owned()), self.actor);
+        self.events.push(event);
+    }
+
+    pub async fn rename_items(&mut self, task: &Task, name: &str) -> AppResult<()> {
+        for resource in self.apps.items_to_rename(task, name) {
+            enqueue_name(&mut *self.transaction, &resource.id, name).await?;
+        }
+        Ok(())
+    }
+
+    pub async fn place(
+        &mut self,
+        task: &Task,
+        status: &Status,
+        place: TaskPlace,
+        reason: Option<&str>,
+    ) -> AppResult<()> {
+        save_place(&mut self.transaction, &task.id, &place).await?;
+        self.record.previous.push(PreviousValue {
+            task_id: task.id.clone(),
+            value: TaskValue::Place(TaskPlace::of(task)),
+        });
+        if task.status_id == status.id {
+            return Ok(());
+        }
+        let reason = reason.map_or_else(String::new, |reason| format!(", {reason}"));
+        self.record(task, &format!("moved the task to {}{reason}", status.name))
+            .await?;
+        for resource in self.apps.items_to_move(task) {
+            enqueue(&mut *self.transaction, &resource.id, &status.id).await?;
+        }
+        self.publish(TriggerKind::TaskStatusChanged, task, &status.id);
+        Ok(())
+    }
+}

@@ -6,5 +6,5 @@ export interface TaskColumn {
   label: string
   className: string
   field?: QuickPickerField
-  sortValue: (task: Task) => string | number
+  sortValue?: (task: Task) => string | number
 }

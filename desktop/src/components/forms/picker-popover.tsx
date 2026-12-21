@@ -1,7 +1,9 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react"
+import type { PopoverRootChangeEventDetails } from "@base-ui/react/popover"
 
 import { cn } from "@/lib/utils"
 
+import { DropdownChevron } from "@/components/forms/dropdown-chevron"
 import { Button } from "@/components/ui/button"
 import {
   Popover,
@@ -44,6 +46,17 @@ export function PickerPopover({
     else setInitialSearch("")
   }
 
+  function handleRootChange(
+    next: boolean,
+    { reason }: PopoverRootChangeEventDetails
+  ) {
+    handleOpenChange(next)
+    if (!next && reason === "escape-key") {
+      trigger?.focus()
+      requestAnimationFrame(() => trigger?.focus())
+    }
+  }
+
   function keepTrigger(node: HTMLButtonElement | null) {
     setTrigger(node)
     onTrigger?.(node)
@@ -68,7 +81,7 @@ export function PickerPopover({
   }
 
   return (
-    <Popover open={isOpen} onOpenChange={handleOpenChange}>
+    <Popover open={isOpen} onOpenChange={handleRootChange}>
       <PopoverTrigger
         render={
           <Button
@@ -77,12 +90,17 @@ export function PickerPopover({
             variant={variant}
             size="sm"
             aria-label={label}
-            className={cn("max-w-full min-w-0", className)}
+            className={cn(
+              "max-w-full min-w-0",
+              variant === "outline" && "justify-start",
+              className
+            )}
             onKeyDown={handleKeyDown}
           />
         }
       >
         {children}
+        {variant === "outline" && <DropdownChevron />}
       </PopoverTrigger>
       <PopoverContent
         align="start"

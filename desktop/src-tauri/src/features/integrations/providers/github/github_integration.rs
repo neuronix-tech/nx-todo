@@ -19,6 +19,7 @@ use crate::{
             available_source::AvailableSource, integration::Integration, item_action::ItemAction,
             item_details::ItemDetails, item_snapshot::ItemSnapshot, item_state::ItemState,
             new_items::NewItems, provider::Provider, sync_settings::SyncSettings,
+            work_state::WorkState,
         },
         resources::{models::resource::Resource, services::open_uri::open_uri},
     },
@@ -43,7 +44,16 @@ impl Integration for GithubIntegration {
             import_labels: false,
             pull_status: true,
             push_status: false,
+            ..SyncSettings::default()
         }
+    }
+
+    fn work_state(&self, resource: &Resource) -> Option<WorkState> {
+        Some(match resource.metadata.status_kind.as_deref()? {
+            "merged" => WorkState::Delivered,
+            "closed" => WorkState::Dropped,
+            _ => WorkState::Reviewing,
+        })
     }
 
     async fn check_connection(&self, context: &AppContext) -> AppResult<()> {

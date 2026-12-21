@@ -5,11 +5,16 @@ use crate::{
     core::errors::app_error::AppResult,
     features::{
         duplicates::models::joining_rule::JoiningRule,
-        preferences::models::{global_shortcut::GlobalShortcut, preferences::Preferences},
+        preferences::models::{
+            finished_limit::FinishedLimit, global_shortcut::GlobalShortcut,
+            preferences::Preferences,
+        },
     },
 };
 
 pub const PAGE_SETTINGS_KEY: &str = "page_settings";
+pub const FINISHED_LIMIT_KEY: &str = "finished_limit";
+pub const FINISHED_REVIEW_KEY: &str = "finished_review";
 
 pub async fn read_preferences(db: &SqlitePool) -> AppResult<Preferences> {
     let mut joining_rules = Vec::new();
@@ -18,8 +23,13 @@ pub async fn read_preferences(db: &SqlitePool) -> AppResult<Preferences> {
             joining_rules.push(rule);
         }
     }
+    let finished_limit = read_preference(db, FINISHED_LIMIT_KEY)
+        .await?
+        .map_or_else(FinishedLimit::default, |key| FinishedLimit::from_key(&key));
     Ok(Preferences {
         joining_rules,
+        finished_limit,
+        has_finished_review: read_preference(db, FINISHED_REVIEW_KEY).await?.is_some(),
         capture_shortcut: read_shortcut(db, GlobalShortcut::Capture).await?,
         open_shortcut: read_shortcut(db, GlobalShortcut::Open).await?,
     })

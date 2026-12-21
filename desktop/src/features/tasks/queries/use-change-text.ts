@@ -1,8 +1,9 @@
 import { useRef } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-import { changeTask } from "@/features/tasks/services/change-task"
+import { changeTasks } from "@/features/tasks/services/change-tasks"
 import { useUndoStore } from "@/features/tasks/store/undo-store"
+import { changeEntry } from "@/features/tasks/utils/change-entry"
 import type { TextField } from "@/features/tasks/types/text-field"
 import type { Task, TaskText } from "@/types/bindings/tasks"
 
@@ -16,25 +17,21 @@ export function useChangeText(task: Task, field: TextField) {
   const queryKey = ["task-text", task.id]
 
   const mutation = useMutation({
-    mutationFn: (value: string) => changeTask(task.id, { field, value }),
+    mutationFn: (value: string) => changeTasks([task.id], { field, value }),
     scope: { id: `${task.id}-${field}` },
     onMutate: async (value) => {
       await queryClient.cancelQueries({ queryKey })
-      const previous = queryClient.getQueryData<TaskText>(queryKey)
       queryClient.setQueryData<TaskText>(
         queryKey,
         (text) => text && { ...text, [field]: value }
       )
-      return { previous: previous?.[field], session: session.current }
+      return { session: session.current }
     },
-    onSuccess: (_data, _value, { previous, session: edited }) => {
+    onSuccess: (record, _value, { session: edited }) => {
       const isRemembered = rememberedSession.current === edited
-      if (isRemembered || previous === undefined) return
+      if (isRemembered || record.previous.length === 0) return
       rememberedSession.current = edited
-      remember({
-        title: task.title,
-        revert: () => changeTask(task.id, { field, value: previous }),
-      })
+      remember(changeEntry(task.title, record))
     },
     onError: (error) => errorToast(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey }),

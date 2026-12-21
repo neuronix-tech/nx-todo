@@ -1,61 +1,35 @@
-import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core"
-import {
-  SortableContext,
-  arrayMove,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable"
-
-import { useReorderStatuses } from "@/features/workflow/queries/use-reorder-statuses"
+import { STATUS_CATEGORIES } from "@/features/workflow/constants/status-categories"
+import { useStatusTaskCounts } from "@/features/workflow/hooks/use-status-task-counts"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
-import { useStatusDialogStore } from "@/features/workflow/store/status-dialog-store"
 
-import { EditableList } from "@/components/data-display/editable-list"
 import { PageSection } from "@/components/layout/page-section"
-import { Button } from "@/components/ui/button"
-import { DeleteStatusDialog } from "@/features/workflow/components/dialogs/delete-status-dialog"
-import { StatusDialog } from "@/features/workflow/components/dialogs/status-dialog"
-import { SortableStatus } from "@/features/workflow/components/settings/sortable-status"
-import { IconPlus } from "@tabler/icons-react"
+import { SettingsCard } from "@/components/layout/settings-card"
+import { FinishedLimitRow } from "@/features/preferences/components/finished-limit-row"
+import { StatusCategoryList } from "@/features/workflow/components/settings/status-category-list"
 
 export function StatusesSection() {
   const { data: statuses = [] } = useStatuses()
-  const { mutate: reorder } = useReorderStatuses()
-  const openCreate = useStatusDialogStore((state) => state.openCreate)
-
-  function handleDragEnd({ active, over }: DragEndEvent) {
-    const from = statuses.findIndex((status) => status.id === active.id)
-    const to = statuses.findIndex((status) => status.id === over?.id)
-    if (to !== -1 && from !== to) reorder(arrayMove(statuses, from, to))
-  }
+  const taskCounts = useStatusTaskCounts()
 
   return (
     <PageSection
       title="Statuses"
-      actions={
-        <Button variant="outline" size="sm" onClick={openCreate}>
-          <IconPlus />
-          Status
-        </Button>
-      }
+      description="Every status belongs to one of five categories. Drag a status to change its order inside its category."
     >
-      <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext
-          items={statuses}
-          strategy={verticalListSortingStrategy}
-        >
-          <EditableList>
-            {statuses.map((status) => (
-              <SortableStatus
-                key={status.id}
-                status={status}
-                canDelete={statuses.length > 1}
-              />
-            ))}
-          </EditableList>
-        </SortableContext>
-      </DndContext>
-      <StatusDialog />
-      <DeleteStatusDialog />
+      <div className="divide-y overflow-hidden rounded-lg border bg-card">
+        {STATUS_CATEGORIES.map(({ value, label }) => (
+          <StatusCategoryList
+            key={value}
+            category={value}
+            label={label}
+            statuses={statuses.filter((status) => status.category === value)}
+            taskCounts={taskCounts}
+          />
+        ))}
+      </div>
+      <SettingsCard>
+        <FinishedLimitRow />
+      </SettingsCard>
     </PageSection>
   )
 }

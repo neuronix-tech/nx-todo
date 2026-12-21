@@ -1,4 +1,4 @@
-import { useChangeTask } from "@/features/tasks/queries/use-change-task"
+import { useChangeTasks } from "@/features/tasks/queries/use-change-tasks"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids"
 import type { PropertyChange } from "@/features/tasks/types/property-change"
@@ -15,12 +15,12 @@ import { PriorityPicker } from "@/features/tasks/components/selectors/priority-p
 import { StatusPicker } from "@/features/workflow/components/selectors/status-picker"
 
 export function TaskProperties({ task }: { task: Task }) {
-  const { mutate } = useChangeTask()
+  const { mutate } = useChangeTasks()
   const { data: statuses = [] } = useStatuses()
   const isDone = finishedStatusIds(statuses).has(task.statusId)
 
   function apply(change: PropertyChange) {
-    mutate({ task, change })
+    mutate({ tasks: [task], change })
   }
 
   return (

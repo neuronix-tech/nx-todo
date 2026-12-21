@@ -22,7 +22,7 @@ use crate::{
                 read_tasks::{get_task, list_tasks},
                 task_tags::replace_tags,
             },
-            services::delete_task::delete_task,
+            services::delete_tasks::delete_task,
         },
     },
 };

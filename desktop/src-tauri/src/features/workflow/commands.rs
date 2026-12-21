@@ -4,7 +4,7 @@ use crate::{
     core::{context::app_context::SharedContext, errors::app_error::AppResult},
     features::workflow::{
         models::status::{Status, StatusInput},
-        repository,
+        repository, services,
     },
 };
 
@@ -15,9 +15,7 @@ pub async fn list_statuses(context: State<'_, SharedContext>) -> AppResult<Vec<S
 
 #[tauri::command]
 pub async fn create_status(context: State<'_, SharedContext>, input: StatusInput) -> AppResult<()> {
-    repository::save_status::create_status(&context.db, &input).await?;
-    context.notify_data_changed();
-    Ok(())
+    services::create_status::create_status(&context, input).await
 }
 
 #[tauri::command]
@@ -26,9 +24,7 @@ pub async fn update_status(
     id: String,
     input: StatusInput,
 ) -> AppResult<()> {
-    repository::save_status::update_status(&context.db, &id, &input).await?;
-    context.notify_data_changed();
-    Ok(())
+    services::update_status::update_status(&context, &id, input).await
 }
 
 #[tauri::command]
@@ -47,7 +43,5 @@ pub async fn delete_status(
     id: String,
     replacement_id: String,
 ) -> AppResult<()> {
-    repository::delete_status::delete_status(&context.db, &id, &replacement_id).await?;
-    context.notify_data_changed();
-    Ok(())
+    services::delete_status::delete_status(&context, &id, &replacement_id).await
 }

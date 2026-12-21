@@ -48,6 +48,7 @@ function pullRequest(
       timeRange: null,
     },
     isProperty: false,
+    endedAt: null,
   }
 }
 

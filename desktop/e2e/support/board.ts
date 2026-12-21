@@ -1,4 +1,6 @@
 import type { Alarm, AlarmInput, AlarmSound } from "@/types/bindings/alarms"
+import type { Status, StatusInput } from "@/types/bindings/workflow"
+import type { Tag } from "@/types/bindings/tags"
 import type { SavedView, ViewConfig } from "@/types/bindings/views"
 import type {
   ItemAction,
@@ -12,8 +14,20 @@ import type {
   ProjectIcon,
   ProjectSource,
 } from "@/types/bindings/projects"
-import type { GlobalShortcut, Preferences } from "@/types/bindings/preferences"
-import type { NewTask, Task, TaskText } from "@/types/bindings/tasks"
+import type {
+  FinishedLimit,
+  GlobalShortcut,
+  Preferences,
+} from "@/types/bindings/preferences"
+import type {
+  ChangeRecord,
+  FinishedTask,
+  NewTask,
+  PreviousValue,
+  Task,
+  TaskChange,
+  TaskText,
+} from "@/types/bindings/tasks"
 
 interface Board {
   tasks: Task[]
@@ -25,9 +39,20 @@ interface Board {
   sound: AlarmSound
   previews: { tone: string; volume: number }[]
   pressGlobalShortcut: (keys: string) => void
+  finishTask: (id: string) => void
+}
+
+declare global {
+  interface Window {
+    clickableHeight?: number
+    closings?: number
+    openCapture?: () => void
+  }
 }
 
 interface CommandArgs {
+  link: string
+  height: number
   taskId: string
   provider: Provider
   externalId: string
@@ -48,7 +73,8 @@ interface CommandArgs {
   id: string
   statusId: string
   nextTaskId: string | null
-  input: NewTask & AlarmInput
+  replacementId: string
+  input: NewTask & AlarmInput & StatusInput
   ids: string[]
   alarms: Alarm[]
   until: string
@@ -57,8 +83,11 @@ interface CommandArgs {
   tone: string
   volume: number
   name: string
+  color: string
   config: ViewConfig
-  change: { field: string; value: unknown }
+  change: TaskChange
+  record: ChangeRecord
+  limit: FinishedLimit
   event: string
   handler: number
   shortcut: GlobalShortcut
@@ -68,7 +97,7 @@ interface CommandArgs {
 type EventCallback = (event: {
   event: string
   id: number
-  payload: string | null
+  payload: string | FinishedTask | null
 }) => void
 
 export function seedTask(values: Partial<Task>): Task {
@@ -83,6 +112,8 @@ export function seedTask(values: Partial<Task>): Task {
     position: 1,
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
+    completedAt: null,
+    finishedWork: null,
     tagIds: [],
     blockerIds: [],
     subtasks: [],
@@ -94,11 +125,15 @@ export function seedTask(values: Partial<Task>): Task {
 export function installBackend(tasks: Task[]) {
   const callbacks: EventCallback[] = []
   const listeners: number[] = []
+  const openers: number[] = []
   const shortcutListeners: number[] = []
+  const finishListeners: number[] = []
   const preferences: Preferences = {
     captureShortcut: "CmdOrCtrl+Shift+Space",
     openShortcut: "Alt+Shift+Space",
     joiningRules: ["issue", "branch"],
+    finishedLimit: "week",
+    hasFinishedReview: false,
   }
   const board: Board = {
     tasks,
@@ -114,15 +149,28 @@ export function installBackend(tasks: Task[]) {
         callbacks[id]?.({ event: "global-shortcut-pressed", id, payload: keys })
       }
     },
+    finishTask: (id) => {
+      const task = find(id)
+      const record = { previous: [placeOf(task)] }
+      putInStatus(task, "done")
+      const payload = { title: task.title, status: "Done", record }
+      for (const id of finishListeners) {
+        callbacks[id]?.({ event: "task-finished", id, payload })
+      }
+      tellDataChanged()
+    },
   }
-  const statuses = [
-    ["todo", "To do", "slate", "open"],
-    ["in-progress", "In progress", "amber", "active"],
-    ["needs-review", "Needs review", "violet", "active"],
-    ["waiting", "Waiting", "sky", "active"],
-    ["done", "Done", "emerald", "done"],
-    ["archived", "Archived", "zinc", "archived"],
-  ].map(([id, name, color, category], position) => ({
+  const statuses: Status[] = (
+    [
+      ["backlog", "Backlog", "zinc", "backlog"],
+      ["todo", "To do", "slate", "open"],
+      ["in-progress", "In progress", "amber", "active"],
+      ["needs-review", "Needs review", "violet", "active"],
+      ["waiting", "Waiting", "sky", "active"],
+      ["done", "Done", "emerald", "done"],
+      ["canceled", "Canceled", "zinc", "canceled"],
+    ] as const
+  ).map(([id, name, color, category], position) => ({
     id,
     name,
     color,
@@ -186,6 +234,7 @@ export function installBackend(tasks: Task[]) {
       importLabels: true,
       pullStatus: true,
       pushStatus: provider === "orca",
+      finishTasks: false,
     },
     mappings: [
       { externalStatus: "todo", label: "", examples: "", statusId: "todo" },
@@ -276,6 +325,101 @@ export function installBackend(tasks: Task[]) {
     return task
   }
 
+  function isFinished(statusId: string) {
+    const status = statuses.find(({ id }) => id === statusId)
+    return status?.category === "done" || status?.category === "canceled"
+  }
+
+  function putInStatus(task: Task, statusId: string) {
+    const wasFinished = isFinished(task.statusId)
+    task.statusId = statusId
+    if (!isFinished(statusId)) task.completedAt = null
+    else if (!wasFinished) task.completedAt = new Date().toISOString()
+  }
+
+  function renumber() {
+    board.tasks.forEach((task, index) => {
+      task.position = index
+    })
+  }
+
+  function placeOf({ id, statusId, position, completedAt }: Task) {
+    return {
+      taskId: id,
+      value: {
+        kind: "place" as const,
+        value: { statusId, position, completedAt },
+      },
+    }
+  }
+
+  function previousValue(task: Task, change: TaskChange): PreviousValue | null {
+    const keep = (value: TaskChange): PreviousValue => ({
+      taskId: task.id,
+      value: { kind: "change", value },
+    })
+    switch (change.field) {
+      case "statusId":
+        return task.statusId === change.value ? null : placeOf(task)
+      case "description":
+      case "notes":
+        return keep({
+          field: change.field,
+          value: readText(task.id)[change.field],
+        })
+      case "addTag":
+      case "removeTag":
+        return keep({ field: "tagIds", value: [...task.tagIds] })
+      case "addBlocker":
+      case "removeBlocker":
+        return keep({ field: "blockerIds", value: [...task.blockerIds] })
+      default:
+        return keep({
+          field: change.field,
+          value: structuredClone(task[change.field]),
+        } as TaskChange)
+    }
+  }
+
+  function applyChange(task: Task, { field, value }: TaskChange) {
+    switch (field) {
+      case "statusId":
+        putInStatus(task, value)
+        board.tasks = [task, ...board.tasks.filter((one) => one !== task)]
+        break
+      case "description":
+      case "notes":
+        Object.assign(readText(task.id), { [field]: value })
+        break
+      case "addTag":
+        task.tagIds = [...new Set([...task.tagIds, value])]
+        break
+      case "removeTag":
+        task.tagIds = task.tagIds.filter((id) => id !== value)
+        break
+      case "addBlocker":
+        task.blockerIds = [...new Set([...task.blockerIds, value])]
+        break
+      case "removeBlocker":
+        task.blockerIds = task.blockerIds.filter((id) => id !== value)
+        break
+      default:
+        Object.assign(task, { [field]: value })
+    }
+  }
+
+  function tellDataChanged() {
+    for (const id of listeners) {
+      callbacks[id]?.({ event: "data-changed", id, payload: null })
+    }
+  }
+
+  window.openCapture = () => {
+    for (const id of openers) {
+      callbacks[id]?.({ event: "capture-opened", id, payload: null })
+    }
+  }
+
   function nextRingAt(time: string, date: string | null, repeatDays: number) {
     const [hours = 0, minutes = 0] = time.split(":").map(Number)
     const ring = date ? new Date(`${date}T00:00:00`) : new Date()
@@ -309,6 +453,7 @@ export function installBackend(tasks: Task[]) {
   }
 
   const CHECK_DELAY = 300
+  let tags: Tag[] = [{ id: "sales", name: "sales", color: "violet" }]
   let linearKey: string | null = null
   const CLOSED = ["Done", "Canceled"]
   const handlers: Record<string, (args: CommandArgs) => unknown> = {
@@ -320,8 +465,18 @@ export function installBackend(tasks: Task[]) {
         version: localStorage.getItem("update"),
         rawJson: {},
       },
-    list_tasks: () => board.tasks,
+    list_tasks: () =>
+      board.tasks.map((task) => ({
+        ...task,
+        finishedWork: isFinished(task.statusId) ? null : task.finishedWork,
+      })),
     list_alarms: () => board.alarms,
+    close_capture: () => {
+      window.closings = (window.closings ?? 0) + 1
+    },
+    set_capture_clickable_height: ({ height }) => {
+      window.clickableHeight = height
+    },
     get_alarm_sound: () => board.sound,
     save_alarm_sound: ({ sound }) => {
       board.sound = sound
@@ -525,7 +680,29 @@ export function installBackend(tasks: Task[]) {
       views.splice(0, views.length, view)
       return view.id
     },
-    list_tags: () => [{ id: "sales", name: "sales", color: "violet" }],
+    list_tags: () => tags.map((tag) => ({ ...tag })),
+    create_tag: ({ name, color }) => {
+      const tag = {
+        id: `tag-${tags.length + 1}`,
+        name,
+        color: color ?? "amber",
+      }
+      tags.push(tag)
+      tellDataChanged()
+      return tag
+    },
+    update_tag: ({ id, name, color }) => {
+      const tag = tags.find((current) => current.id === id)
+      if (tag) Object.assign(tag, { name, color })
+      tellDataChanged()
+    },
+    delete_tag: ({ id }) => {
+      tags = tags.filter((tag) => tag.id !== id)
+      for (const task of board.tasks) {
+        task.tagIds = task.tagIds.filter((tagId) => tagId !== id)
+      }
+      tellDataChanged()
+    },
     list_integrations: () => integrations,
     sync_now: () => {
       for (const integration of integrations) {
@@ -605,6 +782,21 @@ export function installBackend(tasks: Task[]) {
         externalStatus: "Todo",
         metadata: { ...emptyMetadata, statusLabel: "Todo" },
         isProperty: false,
+        endedAt: null,
+      })
+    },
+    attach_link: ({ taskId, link }) => {
+      find(taskId).resources.push({
+        id: link,
+        taskId,
+        provider: "link",
+        externalId: null,
+        title: link,
+        uri: link,
+        externalStatus: null,
+        metadata: emptyMetadata,
+        isProperty: false,
+        endedAt: null,
       })
     },
     save_automation: ({ input }) => {
@@ -666,6 +858,8 @@ export function installBackend(tasks: Task[]) {
           position: 0,
           createdAt: "2026-01-01T00:00:00.000Z",
           updatedAt: "2026-01-01T00:00:00.000Z",
+          completedAt: null,
+          finishedWork: null,
           blockerIds: [],
           subtasks: [],
           resources: [],
@@ -677,20 +871,73 @@ export function installBackend(tasks: Task[]) {
       ]
       return id
     },
-    change_task: ({ id, change: { field, value } }) => {
-      if (field === "description" || field === "notes") {
-        Object.assign(readText(id), { [field]: value })
-        return
+    change_tasks: ({ ids, change }) => {
+      const tasks = board.tasks.filter(({ id }) => ids.includes(id))
+      const previous = tasks.flatMap(
+        (task) => previousValue(task, change) ?? []
+      )
+      for (const task of tasks.toReversed()) {
+        if (previous.some(({ taskId }) => taskId === task.id))
+          applyChange(task, change)
       }
-      Object.assign(find(id), { [field]: value })
+      renumber()
+      return { previous }
     },
-    move_task: ({ id, statusId, nextTaskId }) => {
-      const task = find(id)
-      const others = board.tasks.filter((current) => current !== task)
-      const next = others.findIndex((current) => current.id === nextTaskId)
-      others.splice(next === -1 ? others.length : next, 0, task)
-      task.statusId = statusId
+    move_tasks: ({ ids, statusId, nextTaskId }) => {
+      const moved = ids.map(find)
+      const previous = moved.map(placeOf)
+      const others = board.tasks.filter(({ id }) => !ids.includes(id))
+      const next = others.findIndex(({ id }) => id === nextTaskId)
+      others.splice(next === -1 ? others.length : next, 0, ...moved)
+      for (const task of moved) putInStatus(task, statusId)
       board.tasks = others
+      renumber()
+      return { previous }
+    },
+    undo_task_change: ({ record }) => {
+      const reverted: PreviousValue[] = []
+      for (const { taskId, value } of record.previous) {
+        const task = find(taskId)
+        if (value.kind === "place") {
+          reverted.push(placeOf(task))
+          Object.assign(task, value.value)
+        } else {
+          const current = previousValue(task, value.value)
+          if (current) reverted.push(current)
+          applyChange(task, value.value)
+        }
+      }
+      board.tasks.sort((a, b) => a.position - b.position)
+      return { previous: reverted.toReversed() }
+    },
+    save_finished_limit: ({ limit }) => {
+      preferences.finishedLimit = limit
+    },
+    close_finished_review: () => {
+      preferences.hasFinishedReview = false
+    },
+    create_status: ({ input }) => {
+      const { name, color, category } = input
+      const id = name.toLowerCase().replaceAll(" ", "-")
+      statuses.push({ id, name, color, category, position: statuses.length })
+      return id
+    },
+    update_status: ({ id, input: { name, color, category } }) => {
+      const status = statuses.find((one) => one.id === id)
+      if (status) Object.assign(status, { name, color, category })
+    },
+    reorder_statuses: ({ ids }) => {
+      statuses.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+      statuses.forEach((status, index) => {
+        status.position = index
+      })
+    },
+    delete_status: ({ id, replacementId }) => {
+      for (const task of board.tasks) {
+        if (task.statusId === id) putInStatus(task, replacementId)
+      }
+      const index = statuses.findIndex((status) => status.id === id)
+      if (index !== -1) statuses.splice(index, 1)
     },
     list_deleted_tasks: () =>
       deleted.map(({ id, number, title }) => ({
@@ -699,13 +946,14 @@ export function installBackend(tasks: Task[]) {
         title,
         deletedAt: "2026-01-01T00:00:00.000Z",
       })),
-    restore_task: ({ id }) => {
-      board.tasks.push(...deleted.filter((task) => task.id === id))
-      deleted = deleted.filter((task) => task.id !== id)
+    restore_tasks: ({ ids }) => {
+      board.tasks.push(...deleted.filter(({ id }) => ids.includes(id)))
+      board.tasks.sort((a, b) => a.position - b.position)
+      deleted = deleted.filter(({ id }) => !ids.includes(id))
     },
-    delete_task: ({ id }) => {
-      deleted.push(find(id))
-      board.tasks = board.tasks.filter((task) => task.id !== id)
+    delete_tasks: ({ ids }) => {
+      deleted.push(...ids.map(find))
+      board.tasks = board.tasks.filter(({ id }) => !ids.includes(id))
     },
     open_resource: ({ id }) => {
       board.opened.push(id)
@@ -725,9 +973,9 @@ export function installBackend(tasks: Task[]) {
     remove_linear_key: () => {
       linearKey = null
     },
-    check_task_deletion: async ({ id }) => {
+    check_tasks_deletion: async ({ ids }) => {
       await new Promise((resolve) => setTimeout(resolve, CHECK_DELAY))
-      return checkDeletion(id)
+      return ids.flatMap(checkDeletion)
     },
   }
 
@@ -806,8 +1054,12 @@ export function installBackend(tasks: Task[]) {
         board.commands.push(command)
         if (command === "plugin:event|listen") {
           if (args.event === "data-changed") listeners.push(args.handler)
+          if (args.event === "capture-opened") openers.push(args.handler)
           if (args.event === "global-shortcut-pressed") {
             shortcutListeners.push(args.handler)
+          }
+          if (args.event === "task-finished") {
+            finishListeners.push(args.handler)
           }
           return args.handler
         }
@@ -818,11 +1070,7 @@ export function installBackend(tasks: Task[]) {
             ? []
             : null)
         if (handler && !/^(list|get|plan)_/.test(command)) {
-          setTimeout(() => {
-            for (const id of listeners) {
-              callbacks[id]?.({ event: "data-changed", id, payload: null })
-            }
-          })
+          setTimeout(tellDataChanged)
         }
         return structuredClone(reply ?? null)
       },

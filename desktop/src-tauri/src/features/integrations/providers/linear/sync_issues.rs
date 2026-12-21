@@ -6,10 +6,11 @@ use super::{
     issue::Issue,
     link_issue::link_issue,
     refresh_issue::refresh_issue,
-    team_states::{default_status, is_closed, read_team_states},
+    team_states::{find_default_status, is_closed, read_team_states},
 };
 use crate::{
     core::{
+        clock::timestamps::now,
         context::app_context::AppContext,
         errors::app_error::AppResult,
         events::{actor::Actor, domain_event::DomainEvent},
@@ -47,6 +48,7 @@ use crate::{
 const PROVIDER: Provider = Provider::Linear;
 
 pub async fn sync_issues(context: &AppContext, settings: &SyncSettings) -> AppResult<()> {
+    let asked_at = now();
     let issues = Issue::list_assigned(context).await?;
     let mut intake = Intake::open(context, PROVIDER).await?;
     let mappings = read_mappings(context, &issues).await?;
@@ -72,6 +74,13 @@ pub async fn sync_issues(context: &AppContext, settings: &SyncSettings) -> AppRe
     {
         let status_id = mappings.get(&issue.state.name).and_then(Option::as_deref);
         if let Some(resource) = known.remove(&issue.identifier) {
+            let is_older_than_deletion = resource
+                .ended_at
+                .as_ref()
+                .is_some_and(|ended_at| *ended_at >= asked_at);
+            if is_older_than_deletion {
+                continue;
+            }
             refresh_issue(context, settings, &resource, issue, status_id).await?;
         } else if let Some(status_id) = status_id
             && !is_closed(&issue.state.kind)
@@ -173,14 +182,18 @@ async fn refresh_unlisted(
     let mut refreshed = HashSet::new();
     for (identifier, resource) in resources {
         let kind = resource.metadata.status_kind.as_deref().unwrap_or_default();
-        if is_closed(kind) {
+        if is_closed(kind) || resource.ended_at.is_some() {
             continue;
         }
         match Issue::get(context, &identifier).await {
             Ok(issue) => {
-                let status_id = mappings.get(&issue.state.name).cloned().unwrap_or_else(|| {
-                    default_status(&issue.state.kind, &issue.state.name).map(str::to_owned)
-                });
+                let status_id = match mappings.get(&issue.state.name) {
+                    Some(status_id) => status_id.clone(),
+                    None => {
+                        find_default_status(&context.db, &issue.state.kind, &issue.state.name)
+                            .await?
+                    }
+                };
                 refresh_issue(context, settings, &resource, &issue, status_id.as_deref()).await?;
                 refreshed.insert(issue.identifier);
             }
@@ -199,7 +212,8 @@ async fn read_mappings(
         .map(|issue| (issue.state.name.as_str(), issue.state.kind.as_str()))
         .collect();
     for (name, kind) in states {
-        add_default_mapping(&context.db, PROVIDER, name, default_status(kind, name)).await?;
+        let status_id = find_default_status(&context.db, kind, name).await?;
+        add_default_mapping(&context.db, PROVIDER, name, status_id.as_deref()).await?;
     }
     Ok(list_mappings(&context.db, PROVIDER)
         .await?

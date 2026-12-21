@@ -93,6 +93,6 @@ pub async fn create_worktree(
 fn linked_issue(task: &Task) -> Option<&str> {
     task.resources
         .iter()
-        .find(|resource| resource.provider == Provider::Linear.key())
+        .find(|resource| resource.ended_at.is_none() && resource.provider == Provider::Linear.key())
         .and_then(|resource| resource.external_id.as_deref())
 }

@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router"
 
-import { useOpenTask } from "@/features/tasks/hooks/use-open-task"
-import { useResizeAnimation } from "@/features/tasks/hooks/use-resize-animation"
+import { useOpenTask } from "@/features/tasks/hooks/actions/use-open-task"
+import { useResizeAnimation } from "@/features/tasks/hooks/layout/use-resize-animation"
 import { useCreateTaskStore } from "@/features/tasks/store/create-task-store"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
@@ -18,15 +18,16 @@ import {
 } from "@/components/ui/dialog"
 
 export function CreateTaskDialog() {
-  const draft = useTaskDialogStore((state) => state.draft)
+  const defaults = useTaskDialogStore((state) => state.defaults)
+  const unsaved = useTaskDialogStore((state) => state.unsaved)
   const opening = useTaskDialogStore((state) => state.opening)
   const closeCreate = useTaskDialogStore((state) => state.closeCreate)
   const keepUnsaved = useTaskDialogStore((state) => state.keepUnsaved)
   const isExpanded = useCreateTaskStore((state) => state.isExpanded)
-  const focusTask = useTaskFocusStore((state) => state.focusTask)
+  const focusTask = useTaskFocusStore((state) => state.focusFromKeyboard)
   const { openTask } = useOpenTask()
   const navigate = useNavigate()
-  const shownDraft = useLastPresent(draft)
+  const shownDefaults = useLastPresent(defaults)
   const content = useResizeAnimation(isExpanded)
 
   function handleCreated(taskId: string, keepOpen: boolean) {
@@ -40,7 +41,7 @@ export function CreateTaskDialog() {
       })
       return
     }
-    keepUnsaved({})
+    keepUnsaved(null)
     closeCreate()
     focusTask(taskId)
   }
@@ -51,7 +52,7 @@ export function CreateTaskDialog() {
   }
 
   return (
-    <Dialog open={draft !== null} onOpenChange={closeCreate}>
+    <Dialog open={defaults !== null} onOpenChange={closeCreate}>
       <DialogContent
         ref={content}
         showCloseButton={false}
@@ -65,10 +66,11 @@ export function CreateTaskDialog() {
         <DialogHeader className="sr-only">
           <DialogTitle>New task</DialogTitle>
         </DialogHeader>
-        {shownDraft && (
+        {shownDefaults && (
           <CreateTaskForm
             key={opening}
-            draft={shownDraft}
+            defaults={shownDefaults}
+            draft={unsaved}
             canExpand
             onCreated={handleCreated}
             onDraftChange={keepUnsaved}

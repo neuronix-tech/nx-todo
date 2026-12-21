@@ -6,6 +6,7 @@ import { unlinkSource } from "@/features/projects/services/unlink-source"
 import { describeSource } from "@/features/projects/utils/describe-source"
 import { findSourceOwner } from "@/features/projects/utils/find-source-owner"
 import { offerUndo } from "@/features/tasks/utils/offer-undo"
+import { pairedEntry } from "@/features/tasks/utils/paired-entry"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import type { Project, ProjectSource } from "@/types/bindings/projects"
 
@@ -19,11 +20,11 @@ interface SourceChange {
 export function useChangeSources() {
   const { data: projects = [] } = useProjects()
   const { mutate } = useDesktopMutation(({ save }: SourceChange) => save(), {
-    onSuccess: (_, { before, message, detail }) => {
-      offerUndo(message, {
-        title: detail,
-        revert: () => restoreProjects(before),
-      })
+    onSuccess: (_, { before, message, detail, save }) => {
+      offerUndo(
+        message,
+        pairedEntry(detail, () => restoreProjects(before), save)
+      )
     },
   })
 

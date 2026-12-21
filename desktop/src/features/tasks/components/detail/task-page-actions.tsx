@@ -1,5 +1,5 @@
-import type { useTaskPage } from "@/features/tasks/hooks/use-task-page"
-import { useConfirmDeleteTask } from "@/features/tasks/hooks/use-confirm-delete-task"
+import type { useTaskPage } from "@/features/tasks/hooks/reading/use-task-page"
+import { useConfirmDeleteTask } from "@/features/tasks/hooks/actions/use-confirm-delete-task"
 import type { Task } from "@/types/bindings/tasks"
 
 import { Hint } from "@/components/feedback/hint"
@@ -65,7 +65,7 @@ export function TaskPageActions({ task, page }: TaskPageActionsProps) {
           variant="ghost"
           size="icon-sm"
           aria-label="Delete task"
-          onClick={() => askToDelete(task, page.closeTask)}
+          onClick={() => askToDelete([task], page.closeTask)}
         >
           <IconTrash />
         </Button>

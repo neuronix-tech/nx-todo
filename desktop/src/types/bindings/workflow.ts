@@ -2,6 +2,6 @@
 
 export type Status = { id: string, name: string, color: string, category: StatusCategory, position: number, };
 
-export type StatusCategory = "open" | "active" | "done" | "archived";
+export type StatusCategory = "backlog" | "open" | "active" | "done" | "canceled";
 
 export type StatusInput = { name: string, color: string, category: StatusCategory, };

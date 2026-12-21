@@ -1,5 +1,8 @@
 import { useAttachStore } from "@/features/integrations/store/attach-store"
-import { appResources } from "@/features/resources/utils/app-resources"
+import {
+  appResources,
+  openableResources,
+} from "@/features/resources/utils/app-resources"
 import { openTaskResources } from "@/features/resources/services/open-task-resources"
 import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
@@ -26,7 +29,7 @@ export function TaskLinks({ task }: { task: Task }) {
         <div className="flex items-center gap-1">
           <CreationPicker task={task} kind="issue" />
           <CreationPicker task={task} kind="worktree" />
-          {apps.length > 1 && (
+          {openableResources(task.resources).length > 1 && (
             <Button
               variant="ghost"
               size="sm"

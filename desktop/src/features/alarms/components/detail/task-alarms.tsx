@@ -27,7 +27,7 @@ export function TaskAlarms({ task }: { task: Task }) {
       <Button
         variant="outline"
         className="w-full justify-start text-muted-foreground"
-        onClick={() => openQuickPicker(task.id, "alarm")}
+        onClick={() => openQuickPicker([task.id], "alarm")}
       >
         <IconAlarmPlus />
         {alarms.length > 0 ? "Add alarm" : "Set alarm"}

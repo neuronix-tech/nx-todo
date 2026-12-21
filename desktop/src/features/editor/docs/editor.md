@@ -2,6 +2,9 @@
 
 The description and the notes of a task are markdown, edited as they look.
 
+macOS marks spelling mistakes but does not correct them: its corrections change names and code, and
+take the first `Esc`. With the `/` menu open, `Esc` closes only the menu.
+
 | Action               | How                                                         |
 | -------------------- | ----------------------------------------------------------- |
 | Insert a block       | `/`, then type its name                                     |

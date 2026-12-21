@@ -37,7 +37,7 @@ export function MergeProjectForm({ project, onClose }: MergeProjectFormProps) {
         <OptionPicker
           label="Merge into"
           placeholder="Search projects..."
-          className="justify-start"
+          className="w-full"
           options={projects
             .filter((current) => current.id !== project.id)
             .map((current) => ({

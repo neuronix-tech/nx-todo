@@ -135,7 +135,7 @@ test("choosing the same day keeps the due date", async ({ app }) => {
   await card(app, "Review design").click()
   const picker = app.getByRole("button", { name: "Due date" })
   await picker.click()
-  await app.getByRole("button", { name: "Today", exact: true }).click()
+  await app.getByRole("option", { name: /^Today/ }).click()
   await expect
     .poll(async () => (await readTask(app, "Review design"))?.dueDate)
     .toBeTruthy()

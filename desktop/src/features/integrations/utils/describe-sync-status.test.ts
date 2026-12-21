@@ -20,6 +20,7 @@ function app(overrides: Partial<IntegrationOverview>): IntegrationOverview {
       importLabels: true,
       pullStatus: true,
       pushStatus: false,
+      finishTasks: true,
     },
     mappings: [],
     lastSyncedAt: NOW,

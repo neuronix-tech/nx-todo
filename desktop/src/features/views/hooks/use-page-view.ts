@@ -3,6 +3,8 @@ import { DEFAULT_VIEW } from "@/features/views/constants/default-view"
 import { EMPTY_FILTERS } from "@/features/views/constants/empty-filters"
 import { LAYOUTS } from "@/features/views/constants/layouts"
 import { useExistingFilters } from "@/features/views/hooks/use-existing-filters"
+import { usePageStatuses } from "@/features/views/hooks/use-page-statuses"
+import { useViewKey } from "@/features/views/hooks/use-view-key"
 import { useViewStore } from "@/features/views/store/view-store"
 import type { ViewConfig, ViewFilters } from "@/types/bindings/views"
 
@@ -10,20 +12,30 @@ type FilterKey = keyof ViewFilters
 
 export function usePageView() {
   const { path, view, filters } = useTaskListPage()
-  const changed = useViewStore((state) => state.pages[path])
+  const key = useViewKey()
+  const changed = useViewStore(({ pages }) => pages[key] ?? pages[path])
+  const statuses = usePageStatuses()
   const changePage = useViewStore((state) => state.changePage)
   const withoutDeleted = useExistingFilters()
   const saved = changed ?? view?.config ?? DEFAULT_VIEW
-  const config = {
-    ...saved,
-    filters: withoutDeleted({
-      ...EMPTY_FILTERS,
-      ...(changed ? saved.filters : (filters ?? saved.filters)),
-    }),
-  }
+  const shownFilters = withoutDeleted({
+    ...EMPTY_FILTERS,
+    ...(changed ? saved.filters : (filters ?? saved.filters)),
+  })
+  const columnCount = statuses?.filter(
+    ({ id }) =>
+      shownFilters.statusIds.length === 0 || shownFilters.statusIds.includes(id)
+  ).length
+  const canShowBoard = columnCount === undefined || columnCount > 1
+  const layouts = LAYOUTS.filter(
+    ({ value }) => canShowBoard || value !== "board"
+  )
+  const config = { ...saved, filters: shownFilters }
+  const layout =
+    canShowBoard || config.layout !== "board" ? config.layout : "list"
 
   function change(next: Partial<ViewConfig>) {
-    changePage(path, { ...config, ...next })
+    changePage(key, { ...config, ...next })
   }
 
   function toggleFilter<Key extends FilterKey>(
@@ -45,14 +57,16 @@ export function usePageView() {
   }
 
   function showNextLayout() {
-    const index = LAYOUTS.findIndex((option) => option.value === config.layout)
-    const next = LAYOUTS[(index + 1) % LAYOUTS.length]
+    const index = layouts.findIndex((option) => option.value === layout)
+    const next = layouts[(index + 1) % layouts.length]
     if (next) change({ layout: next.value })
   }
 
   return {
     ...config,
+    layout,
     config,
+    layouts,
     hasChanges:
       view !== null &&
       JSON.stringify([config.filters, config.sort]) !==

@@ -36,7 +36,9 @@ pub async fn rename_resource(
 #[tauri::command]
 pub async fn delete_resource(context: State<'_, SharedContext>, id: String) -> AppResult<()> {
     let resource = repository::find_resource::get_resource(&context.db, &id).await?;
-    if let Some(external_id) = &resource.external_id {
+    if let Some(external_id) = &resource.external_id
+        && resource.ended_at.is_none()
+    {
         ignore_item(&context.db, &resource.provider, external_id).await?;
     }
     repository::delete_resource::delete_resource(&context.db, &id).await?;
@@ -64,7 +66,7 @@ pub async fn open_task_resources(
     for resource in task
         .resources
         .iter()
-        .filter(|resource| !is_property(resource))
+        .filter(|resource| resource.ended_at.is_none() && !is_property(resource))
     {
         services::open_resource::open_resource(&context, resource).await?;
     }

@@ -16,7 +16,7 @@ use crate::{
         },
         projects::repository::delete_project::delete_project,
         resources::repository::delete_resource::delete_resource,
-        tasks::{models::task::Task, services::delete_task::delete_task},
+        tasks::{models::task::Task, services::delete_tasks::delete_task},
     },
 };
 

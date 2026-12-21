@@ -29,6 +29,7 @@ struct Source {
     task: usize,
     resource_id: String,
     is_placed: bool,
+    is_ended: bool,
     repository: Option<String>,
 }
 
@@ -164,6 +165,7 @@ impl SameWork {
             task,
             resource_id: resource.id.clone(),
             is_placed: resource.is_placed,
+            is_ended: resource.ended_at.is_some(),
         };
         if resource.provider == Provider::Linear.key()
             && let Some(issue) = &resource.external_id
@@ -190,8 +192,10 @@ impl SameWork {
 
     fn only_source(&self, branch: &str, provider: Provider) -> Option<&Source> {
         let sources = self.by_branch.get(&(provider, branch.to_owned()))?;
-        match sources.as_slice() {
-            [source] => Some(source),
+        let mut live = sources.iter().filter(|source| !source.is_ended);
+        match (live.next(), live.next()) {
+            (Some(source), None) => Some(source),
+            (None, _) if sources.len() == 1 => sources.first(),
             _ => None,
         }
     }

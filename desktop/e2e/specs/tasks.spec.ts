@@ -18,7 +18,7 @@ test("uses a shortcut as soon as it is changed", async ({ app }) => {
   await app.getByRole("link", { name: "Settings" }).click()
   await app.getByRole("button", { name: "Change shortcut: New task" }).click()
   await app.keyboard.press("n")
-  await app.getByRole("link", { name: /^All tasks/ }).click()
+  await app.getByRole("link", { name: /^Tasks/ }).click()
   await app.keyboard.press("c")
   await expect(app.getByPlaceholder("Task title")).toHaveCount(0)
   await app.keyboard.press("n")
@@ -35,6 +35,7 @@ test("refuses a shortcut that is taken", async ({ app }) => {
 })
 
 test("warns about a date and stops once the task is done", async ({ app }) => {
+  await app.keyboard.press("3")
   await card(app, "Review design").hover()
   await app.keyboard.press("d")
   await app.keyboard.type("today")

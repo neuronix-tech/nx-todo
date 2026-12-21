@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from "react"
+import { useState, type MouseEvent, type ReactNode } from "react"
 
 import { matchScore } from "@/lib/search/match-score"
+import { cn } from "@/lib/utils"
 
 import {
   Command,
@@ -10,7 +11,8 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import { IconPlus } from "@tabler/icons-react"
+import { Checkbox } from "@/components/ui/checkbox"
+import { IconMinus, IconPlus } from "@tabler/icons-react"
 
 export interface PickerOption {
   value: string
@@ -23,6 +25,8 @@ export interface PickerOption {
 interface OptionListProps {
   options: PickerOption[]
   selected: string[]
+  partial?: string[]
+  isMultiple?: boolean
   placeholder: string
   initialSearch?: string
   createLabel?: string
@@ -34,6 +38,8 @@ interface OptionListProps {
 export function OptionList({
   options,
   selected,
+  partial = [],
+  isMultiple = false,
   placeholder,
   initialSearch = "",
   createLabel,
@@ -42,11 +48,20 @@ export function OptionList({
   onCreate,
 }: OptionListProps) {
   const [search, setSearch] = useState(initialSearch)
+  const [selectedFirst] = useState(() => new Set(isMultiple ? selected : []))
+  const shown = [
+    ...options.filter((option) => selectedFirst.has(option.value)),
+    ...options.filter((option) => !selectedFirst.has(option.value)),
+  ]
   const name = search.trim()
   const canCreate =
     onCreate !== undefined &&
     name !== "" &&
     !options.some((option) => option.label.toLowerCase() === name.toLowerCase())
+
+  function keepSearchFocused(event: MouseEvent) {
+    event.preventDefault()
+  }
 
   function handleCreate() {
     onCreate?.(name)
@@ -63,9 +78,9 @@ export function OptionList({
       />
       <CommandList>
         {!canCreate && <CommandEmpty>{emptyLabel}</CommandEmpty>}
-        {[...new Set(options.map((option) => option.group))].map((group) => (
+        {[...new Set(shown.map((option) => option.group))].map((group) => (
           <CommandGroup key={group ?? "options"} heading={group}>
-            {options
+            {shown
               .filter((option) => option.group === group)
               .map((option) => (
                 <CommandItem
@@ -76,9 +91,25 @@ export function OptionList({
                     option.detail,
                     option.value,
                   ].join(" ")}
-                  data-checked={selected.includes(option.value)}
+                  data-checked={!isMultiple && selected.includes(option.value)}
+                  aria-checked={
+                    isMultiple ? selected.includes(option.value) : undefined
+                  }
+                  onMouseDown={keepSearchFocused}
                   onSelect={() => onSelect(option.value)}
                 >
+                  {isMultiple && (
+                    <Checkbox
+                      aria-hidden
+                      tabIndex={-1}
+                      checked={selected.includes(option.value)}
+                      className={cn(
+                        "pointer-events-none",
+                        !selected.includes(option.value) &&
+                          "opacity-0 group-data-selected/command-item:opacity-100"
+                      )}
+                    />
+                  )}
                   {option.icon}
                   <span className="min-w-0 flex-1 break-words">
                     {option.label}
@@ -88,13 +119,24 @@ export function OptionList({
                       {option.detail}
                     </span>
                   )}
+                  {partial.includes(option.value) && (
+                    <IconMinus
+                      role="img"
+                      aria-label="Some of the tasks"
+                      className="absolute right-2.5"
+                    />
+                  )}
                 </CommandItem>
               ))}
           </CommandGroup>
         ))}
         {canCreate && (
           <CommandGroup>
-            <CommandItem value={`create ${name}`} onSelect={handleCreate}>
+            <CommandItem
+              value={`create ${name}`}
+              onMouseDown={keepSearchFocused}
+              onSelect={handleCreate}
+            >
               <IconPlus />
               <span className="min-w-0 flex-1 break-words">
                 {createLabel} “{name}”
