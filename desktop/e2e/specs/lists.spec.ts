@@ -122,19 +122,23 @@ test("moves row by row through the icons with the mouse on them", async ({
   }
 })
 
-test("selects what the mouse moves to after the list scrolled", async ({
-  app,
-}) => {
-  await app.goto("/capture")
-  await app.getByRole("button", { name: /^Alarm/ }).click()
-  const options = app.locator("[data-slot='command-list']")
-  await expect(options.locator("[role='option']").first()).toBeVisible()
-  await restMouseOn(app, options)
-  for (let step = 0; step < 9; step += 1) {
-    await app.keyboard.press("ArrowDown")
-  }
-  await app.waitForTimeout(100)
-  const chosen = await selectedIn(options)
-  await restMouseOn(app, options)
-  await expect.poll(() => selectedIn(options)).toBeLessThan(chosen)
-})
+for (const hour of [9, 20]) {
+  test(`selects what the mouse moves to after the list scrolled at ${hour}:00`, async ({
+    app,
+  }) => {
+    await app.clock.setFixedTime(new Date(2026, 0, 5, hour))
+    await app.goto("/capture")
+    await app.getByRole("button", { name: /^Alarm/ }).click()
+    const options = app.locator("[data-slot='command-list']")
+    await expect(options.locator("[role='option']").first()).toBeVisible()
+    await restMouseOn(app, options)
+    const lastStep = (await options.locator("[role='option']").count()) - 1
+    for (let step = 0; step < lastStep; step += 1) {
+      await app.keyboard.press("ArrowDown")
+    }
+    await app.waitForTimeout(100)
+    const chosen = await selectedIn(options)
+    await restMouseOn(app, options)
+    await expect.poll(() => selectedIn(options)).toBeLessThan(chosen)
+  })
+}
