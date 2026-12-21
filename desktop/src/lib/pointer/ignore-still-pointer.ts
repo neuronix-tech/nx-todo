@@ -6,7 +6,8 @@ export function ignoreStillPointer() {
     window.addEventListener(
       type,
       (event) => {
-        const next = `${event.screenX} ${event.screenY}`
+        const { screenX, screenY, clientX, clientY } = event
+        const next = [screenX, screenY, clientX, clientY].join(" ")
         if (next === place) event.stopPropagation()
         place = next
       },
