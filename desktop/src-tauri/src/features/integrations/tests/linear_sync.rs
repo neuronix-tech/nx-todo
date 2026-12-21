@@ -5,6 +5,7 @@ use crate::{
     core::events::actor::Actor,
     features::{
         integrations::{models::provider::Provider, providers::linear::issue::Issue},
+        resources::repository::end_resource::end_resource,
         tasks::{
             models::{priority::Priority, task_change::TaskChange},
             services::{change_task::change_task, read_text::read_text},
@@ -158,4 +159,50 @@ async fn renames_the_task_when_its_issue_is_renamed() {
         workspace.only_task().await.title,
         "Export the report as a PDF"
     );
+}
+
+#[tokio::test]
+async fn an_issue_restored_in_linear_is_live_again() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Linear, false).await;
+    let listed = json!({ "issues": [issue("ENG-1", "In Progress", "started", "none")] });
+    workspace.reply("issues.json", &listed);
+    workspace.sync(Provider::Linear).await;
+    let resource = workspace.only_task().await.resources.remove(0);
+    end_resource(&workspace.context.db, &resource.id, "2026-01-01T00:00:00Z")
+        .await
+        .expect("the issue is deleted");
+
+    workspace.reply("issues.json", &json!({ "issues": [] }));
+    workspace.sync(Provider::Linear).await;
+    let deleted = workspace.only_task().await.resources.remove(0);
+    assert!(deleted.ended_at.is_some());
+
+    workspace.reply("issues.json", &listed);
+    workspace.sync(Provider::Linear).await;
+    let restored = workspace.only_task().await.resources.remove(0);
+    assert_eq!(restored.ended_at, None);
+}
+
+#[tokio::test]
+async fn the_backlog_of_linear_goes_to_the_first_backlog_status_of_the_person() {
+    let workspace = Workspace::new().await;
+    sqlx::query(
+        "INSERT INTO statuses (id, name, color, category, position)
+         VALUES ('mine', 'Someday', 'zinc', 'backlog', 1)",
+    )
+    .execute(&workspace.context.db)
+    .await
+    .expect("the status is added");
+    sqlx::query("DELETE FROM statuses WHERE id = 'backlog'")
+        .execute(&workspace.context.db)
+        .await
+        .expect("the standard status is deleted");
+    workspace.enable(Provider::Linear, false).await;
+    workspace.reply(
+        "issues.json",
+        &json!({ "issues": [issue("ENG-1", "Backlog", "backlog", "none")] }),
+    );
+    workspace.sync(Provider::Linear).await;
+    assert_eq!(workspace.only_task().await.status_id, "mine");
 }

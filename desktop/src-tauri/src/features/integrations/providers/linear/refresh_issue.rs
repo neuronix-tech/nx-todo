@@ -56,7 +56,8 @@ pub async fn refresh_issue(
     )
     .await?;
     let metadata = issue.metadata();
-    if resource.metadata.0 == metadata && resource.uri == issue.url {
+    let is_unchanged = resource.metadata.0 == metadata && resource.uri == issue.url;
+    if is_unchanged && resource.ended_at.is_none() {
         return Ok(());
     }
     let has_new_status = resource

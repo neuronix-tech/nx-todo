@@ -7,7 +7,10 @@ use crate::{
         },
         tasks::{
             models::finished_task::FinishedTask,
-            repository::{read_tasks::get_task, task_positions::top_position},
+            repository::{
+                read_tasks::{get_task, get_task_within},
+                task_positions::top_position,
+            },
             services::{move_tasks::next_place, task_writer::TaskWriter},
         },
         workflow::{models::status::StatusCategory, repository::read_statuses::first_status},
@@ -40,6 +43,12 @@ pub async fn settle_task(context: &AppContext, task_id: &str) -> AppResult<()> {
     let status = first_status(&context.db, StatusCategory::Done).await?;
     let actor = Actor::Integration(workplace.provider());
     let mut writer = TaskWriter::begin(context, &actor).await?;
+    let Ok(task) = get_task_within(writer.db(), task_id).await else {
+        return Ok(());
+    };
+    if task.completed_at.is_some() {
+        return Ok(());
+    }
     let position = top_position(&mut *writer.db(), &status.id).await?;
     let place = next_place(&task, &status, position, &work.ended_at);
     writer.place(&task, &status, place, Some(REASON)).await?;

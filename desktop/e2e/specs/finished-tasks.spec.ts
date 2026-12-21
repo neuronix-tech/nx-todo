@@ -94,6 +94,31 @@ test("reviews the merged tasks with a deleted worktree and marks them done", asy
   await expect(column(page, "Done").locator("[data-task-id]")).toHaveCount(3)
 })
 
+test("reviews them from one of their pages without selecting another list", async ({
+  page,
+}) => {
+  await openBoard(
+    page,
+    [...FINISHED_WORK, seedTask({ title: "Other" })],
+    "List"
+  )
+  await page.keyboard.press("Meta+k")
+  await page.keyboard.type("ta24")
+  await page.keyboard.press("Enter")
+  await expect(card(page, "Other")).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("textbox", { name: "Description" })).toBeVisible()
+  await page.keyboard.press("Meta+k")
+  await page.keyboard.type("ta24")
+  await page.keyboard.press("Enter")
+  await expect.poll(() => selected(page)).toHaveLength(3)
+  await page.keyboard.press("Meta+1")
+  await expect(card(page, "Other")).toBeVisible()
+  expect(await selected(page)).toHaveLength(0)
+})
+
 test("says that a worktree was deleted and does not open it", async ({
   page,
 }) => {

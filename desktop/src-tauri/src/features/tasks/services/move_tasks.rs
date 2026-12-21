@@ -11,7 +11,7 @@ use crate::{
                 task::Task,
             },
             repository::{
-                read_tasks::get_tasks,
+                read_tasks::get_tasks_within,
                 task_positions::{bottom_positions, positions_before},
             },
         },
@@ -26,9 +26,9 @@ pub async fn move_tasks(
     next_task_id: Option<&str>,
     actor: &Actor,
 ) -> AppResult<ChangeRecord> {
-    let tasks = get_tasks(&context.db, ids).await?;
-    let status = get_status(&context.db, status_id).await?;
     let mut writer = TaskWriter::begin(context, actor).await?;
+    let tasks = get_tasks_within(writer.db(), ids).await?;
+    let status = get_status(writer.db(), status_id).await?;
     write_moves(&mut writer, &tasks, &status, next_task_id).await?;
     writer.finish(context).await
 }

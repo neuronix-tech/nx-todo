@@ -47,6 +47,10 @@ export function SortableStatus({
     transition,
     isDragging,
   } = useSortable({ id: status.id })
+  const moveLabel = isLast
+    ? "Add another status to reorder"
+    : `Move ${status.name}`
+  const optionsLabel = `Open options of ${status.name}`
 
   return (
     <li
@@ -58,12 +62,12 @@ export function SortableStatus({
         isDragging && "z-10 shadow-md"
       )}
     >
-      <Hint label={isLast ? "It is the only status here" : "Drag to reorder"}>
+      <Hint label={moveLabel}>
         <button
           type="button"
           {...attributes}
           {...listeners}
-          aria-label={`Move ${status.name}`}
+          aria-label={moveLabel}
           aria-disabled={isLast}
           className={cn(
             "flex h-6 w-4 items-center justify-center rounded text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
@@ -79,13 +83,13 @@ export function SortableStatus({
         {countOf(taskCount, "tasks")}
       </span>
       <DropdownMenu>
-        <Hint label="Status options">
+        <Hint label={optionsLabel}>
           <DropdownMenuTrigger
             render={
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Options of ${status.name}`}
+                aria-label={optionsLabel}
                 className={REVEALED}
               />
             }

@@ -2,9 +2,10 @@ use crate::{
     core::{context::app_context::AppContext, events::actor::Actor},
     features::{
         integrations::tests::workspace::Workspace,
+        tags::repository::find_or_create_tag::find_or_create_tag,
         tasks::{
             models::{new_task::NewTask, task_change::TaskChange, task_source::TaskSource},
-            repository::read_tasks::list_tasks_in,
+            repository::read_tasks::{get_task, list_tasks_in},
             services::{
                 change_tasks::change_tasks, create_task::create_task,
                 delete_tasks_and_items::delete_tasks_and_items, move_tasks::move_tasks,
@@ -205,4 +206,42 @@ async fn many_tasks_are_deleted_and_restored_together() {
         .await
         .expect("they come back");
     assert_eq!(titles(context, "todo").await, "abc");
+}
+
+#[tokio::test]
+async fn changes_made_at_the_same_time_are_all_kept() {
+    let workspace = Workspace::new().await;
+    let context = &workspace.context;
+    let ids = add(context, &["a"], "todo").await;
+    for round in 0..5 {
+        let first = find_or_create_tag(&context.db, &format!("first {round}"), None)
+            .await
+            .expect("a tag");
+        let second = find_or_create_tag(&context.db, &format!("second {round}"), None)
+            .await
+            .expect("a tag");
+        let add_first = TaskChange::AddTag(first.id);
+        let add_second = TaskChange::AddTag(second.id);
+        tokio::try_join!(
+            change_tasks(context, &ids, &add_first, &Actor::User),
+            change_tasks(context, &ids, &add_second, &Actor::User),
+        )
+        .expect("both are added");
+    }
+    let task = get_task(&context.db, &ids[0]).await.expect("the task");
+    assert_eq!(task.tag_ids.len(), 10);
+}
+
+#[tokio::test]
+async fn a_tag_with_a_chosen_color_never_replaces_another() {
+    let workspace = Workspace::new().await;
+    let db = &workspace.context.db;
+    let tag = find_or_create_tag(db, "bug", Some("amber"))
+        .await
+        .expect("a tag");
+    find_or_create_tag(db, "bug", Some("blue"))
+        .await
+        .expect_err("the name is taken");
+    let found = find_or_create_tag(db, "bug", None).await.expect("the tag");
+    assert_eq!((found.id, found.color), (tag.id, "amber".into()));
 }

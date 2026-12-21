@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use sqlx::SqlitePool;
+use sqlx::SqliteExecutor;
 
 use crate::{
     core::errors::app_error::AppResult,
@@ -11,7 +11,7 @@ use crate::{
     },
 };
 
-pub async fn list_connected(db: &SqlitePool) -> AppResult<HashSet<String>> {
+pub async fn list_connected(db: impl SqliteExecutor<'_>) -> AppResult<HashSet<String>> {
     let providers: Vec<String> =
         sqlx::query_scalar("SELECT provider FROM integrations WHERE is_enabled = 1")
             .fetch_all(db)

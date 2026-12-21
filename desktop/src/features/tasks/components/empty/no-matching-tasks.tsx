@@ -17,6 +17,10 @@ export function NoMatchingTasks({ total, otherCount }: NoMatchingTasksProps) {
   const search = useTaskSearch()
   const hasOthers = tab !== null && tab !== "all" && otherCount > 0
 
+  const others = hasOthers
+    ? ` The other tabs have ${countOf(otherCount, "tasks")}.`
+    : ""
+
   function handleClear() {
     clearFilters()
     search.onChange("")
@@ -24,12 +28,12 @@ export function NoMatchingTasks({ total, otherCount }: NoMatchingTasksProps) {
 
   return (
     <EmptyFilterState
-      description={`You have ${countOf(total, "tasks")} here, but nothing matches your search and filters.`}
+      description={`You have ${countOf(total, "tasks")} here, but nothing matches your search and filters.${others}`}
       onClearFilters={handleClear}
       extra={
         hasOthers && (
           <Button variant="outline" size="sm" onClick={() => setTab("all")}>
-            Search all {total + otherCount} tasks
+            Search all
           </Button>
         )
       }

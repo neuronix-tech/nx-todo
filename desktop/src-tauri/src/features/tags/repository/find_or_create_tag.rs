@@ -22,7 +22,7 @@ pub async fn find_or_create_tag(
     if name.is_empty() {
         return Err(AppError::Invalid("Write a name for the tag.".into()));
     }
-    sqlx::query(
+    let added = sqlx::query(
         "INSERT INTO tags (id, name, color, created_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
     )
     .bind(new_id())
@@ -31,6 +31,11 @@ pub async fn find_or_create_tag(
     .bind(now())
     .execute(db)
     .await?;
+    if added.rows_affected() == 0 && color.is_some() {
+        return Err(AppError::Invalid(format!(
+            "A tag named {name} already exists. Choose another name."
+        )));
+    }
     Ok(
         sqlx::query_as("SELECT id, name, color FROM tags WHERE name = ?")
             .bind(name)

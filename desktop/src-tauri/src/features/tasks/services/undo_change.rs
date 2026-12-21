@@ -9,7 +9,7 @@ use crate::{
                 change_record::{ChangeRecord, TaskValue},
                 task::Task,
             },
-            repository::read_tasks::get_tasks,
+            repository::read_tasks::get_tasks_within,
         },
         workflow::{models::status::Status, repository::read_statuses::list_statuses},
     },
@@ -21,17 +21,17 @@ pub async fn undo_change(context: &AppContext, record: &ChangeRecord) -> AppResu
         .iter()
         .map(|previous| previous.task_id.clone())
         .collect();
-    let tasks: HashMap<String, Task> = get_tasks(&context.db, &ids)
+    let mut writer = TaskWriter::begin(context, &Actor::User).await?;
+    let tasks: HashMap<String, Task> = get_tasks_within(writer.db(), &ids)
         .await?
         .into_iter()
         .map(|task| (task.id.clone(), task))
         .collect();
-    let statuses: HashMap<String, Status> = list_statuses(&context.db)
+    let statuses: HashMap<String, Status> = list_statuses(writer.db())
         .await?
         .into_iter()
         .map(|status| (status.id.clone(), status))
         .collect();
-    let mut writer = TaskWriter::begin(context, &Actor::User).await?;
     for previous in &record.previous {
         let Some(task) = tasks.get(&previous.task_id) else {
             continue;

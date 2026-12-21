@@ -5,6 +5,7 @@ import { useReviewFinished } from "@/features/tasks/hooks/selection/use-review-f
 import { useQuickViewStore } from "@/features/tasks/store/quick-view-store"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
 import { useTaskSelectionStore } from "@/features/tasks/store/task-selection-store"
+import { usePageView } from "@/features/views/hooks/use-page-view"
 import { useViewStore } from "@/features/views/store/view-store"
 
 import {
@@ -18,6 +19,7 @@ import {
 
 export function useSelectionTransactions(): GlobalTransaction[] {
   const { path } = useTaskListPage()
+  const { layout } = usePageView()
   const { readHighlighted } = useReadTasks()
   const review = useReviewFinished()
   const canSelect = useTaskFocusStore((state) => state.canSelect)
@@ -55,7 +57,7 @@ export function useSelectionTransactions(): GlobalTransaction[] {
           },
         ]
       : []),
-    ...(canSelect && groupId
+    ...(canSelect && layout !== "board" && groupId
       ? [
           {
             code: "VI60",

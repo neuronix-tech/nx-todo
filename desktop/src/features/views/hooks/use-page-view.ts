@@ -30,11 +30,9 @@ export function usePageView() {
   const layouts = LAYOUTS.filter(
     ({ value }) => canShowBoard || value !== "board"
   )
-  const config = {
-    ...saved,
-    layout: canShowBoard || saved.layout !== "board" ? saved.layout : "list",
-    filters: shownFilters,
-  }
+  const config = { ...saved, filters: shownFilters }
+  const layout =
+    canShowBoard || config.layout !== "board" ? config.layout : "list"
 
   function change(next: Partial<ViewConfig>) {
     changePage(key, { ...config, ...next })
@@ -59,13 +57,14 @@ export function usePageView() {
   }
 
   function showNextLayout() {
-    const index = layouts.findIndex((option) => option.value === config.layout)
+    const index = layouts.findIndex((option) => option.value === layout)
     const next = layouts[(index + 1) % layouts.length]
     if (next) change({ layout: next.value })
   }
 
   return {
     ...config,
+    layout,
     config,
     layouts,
     hasChanges:

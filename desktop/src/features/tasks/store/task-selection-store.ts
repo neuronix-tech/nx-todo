@@ -50,10 +50,13 @@ export const useTaskSelectionStore = create<TaskSelectionState>((set, get) => ({
     set((state) => {
       const order = columns.flat()
       const isNew = listKey !== state.listKey
-      if (isNew && state.isSelectingNextList && canSelect) {
-        return { ...selectAll(order), listKey, isSelectingNextList: false }
+      if (isNew || !canSelect) {
+        const selection =
+          canSelect && state.isSelectingNextList
+            ? selectAll(order)
+            : EMPTY_SELECTION
+        return { ...selection, listKey, isSelectingNextList: false }
       }
-      if (isNew || !canSelect) return { ...EMPTY_SELECTION, listKey }
       return keepShown(state, order)
     }),
 }))

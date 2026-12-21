@@ -8,11 +8,16 @@ export function useReviewFinished() {
   const navigate = useNavigate()
 
   return () => {
-    if (window.location.pathname === FINISHED_PATH) {
+    const { pathname } = window.location
+    if (pathname === FINISHED_PATH) {
       useTaskSelectionStore.getState().selectShown()
       return
     }
-    useTaskSelectionStore.getState().selectNextList()
+    if (pathname.startsWith(`${FINISHED_PATH}/`)) {
+      useTaskSelectionStore.getState().selectShown()
+    } else {
+      useTaskSelectionStore.getState().selectNextList()
+    }
     void navigate(FINISHED_PATH)
   }
 }
