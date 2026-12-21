@@ -169,6 +169,16 @@
 
 div[data-slot="toast-viewport"] {
   z-index: 100;
+  transition: bottom 150ms ease-out;
+}
+
+body:has([data-slot="selection-bar"]) div[data-slot="toast-viewport"] {
+  bottom: 4.5rem;
+}
+
+body:has([data-slot="selection-bar"] [aria-expanded="true"])
+  div[data-slot="toast-viewport"] {
+  z-index: 40;
 }
 
 html[data-window="capture"],

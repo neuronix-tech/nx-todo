@@ -27,6 +27,7 @@ export function TagPicker({ value, variant, onChange }: TagPickerProps) {
     { onSuccess: (tag, { picked }) => onChange([...picked, tag.id]) }
   )
   const isGhost = variant === "ghost"
+  const hasPills = isGhost && tags.length > 0
 
   return (
     <OptionPicker
@@ -35,13 +36,16 @@ export function TagPicker({ value, variant, onChange }: TagPickerProps) {
       placeholder="Add tags..."
       createLabel="Create tag"
       variant={variant}
-      className={cn(value.length === 0 && "text-muted-foreground")}
+      className={cn(
+        value.length === 0 && "text-muted-foreground",
+        hasPills && "h-auto min-h-6 py-px"
+      )}
       options={options}
       selected={value}
       onChange={onChange}
       onCreate={(name) => create({ name, picked: value })}
     >
-      {isGhost && tags.length > 0 ? (
+      {hasPills ? (
         <TagList tags={tags} />
       ) : (
         <TagSummary tags={tags} emptyLabel={isGhost ? "Add tags" : "Tags"} />

@@ -32,6 +32,7 @@ export function SelectionBar() {
     <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center">
       <div
         role="toolbar"
+        data-slot="selection-bar"
         aria-label="Selected tasks"
         onMouseDown={keepFocus}
         className="pointer-events-auto flex h-11 animate-in items-center gap-1.5 rounded-full border bg-popover pr-1.5 pl-4 text-xs shadow-[0_6px_18px_lch(0_0_0/0.06),0_3px_9px_lch(0_0_0/0.06),0_1px_1px_lch(0_0_0/0.06)] duration-150 fade-in-0 slide-in-from-bottom-2"

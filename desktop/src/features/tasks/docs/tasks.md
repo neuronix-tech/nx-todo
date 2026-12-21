@@ -97,6 +97,8 @@ outside the selection, it acts on that task only and the selection stays.
 - Actions for one task, like scheduling or merging, say so.
 - One change is one undo, with the values and the places of every task.
 - Opening the items of more than 10 tasks asks first.
+- While the selection bar is open, messages show above it and never cover its
+  buttons or its menu.
 
 The bar at the bottom shows how many are selected, one suggested action and "Actions", a menu
 with the same actions as a right click, for the selected tasks only. `⌘K` still acts on them too. It suggests "Mark done" when all are merged with a deleted worktree, the first status of Not started when

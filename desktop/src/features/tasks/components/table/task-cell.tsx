@@ -7,7 +7,7 @@ import { isFinished } from "@/features/workflow/utils/finished-status-ids"
 import type { Task } from "@/types/bindings/tasks"
 
 import { TruncatedText } from "@/components/data-display/truncated-text"
-import { TagList } from "@/features/tags/components/badges/tag-list"
+import { TagLine } from "@/features/tags/components/badges/tag-line"
 import { DueDateBadge } from "@/features/tasks/components/badges/due-date-badge"
 import { PriorityIcon } from "@/features/tasks/components/badges/priority-icon"
 import { TaskProjectIcon } from "@/features/tasks/components/badges/task-project-icon"
@@ -59,7 +59,7 @@ export function TaskCell({ task, columnId }: TaskCellProps) {
       )
     case "tags":
       return (
-        <TagList tags={tags.filter((tag) => task.tagIds.includes(tag.id))} />
+        <TagLine tags={tags.filter((tag) => task.tagIds.includes(tag.id))} />
       )
     default:
       return (

@@ -5,11 +5,11 @@ A tag has a name and a color. A task can have any number of tags.
 ## On a task
 
 - Each tag is an outlined pill with a dot of its color and its name.
-- On a board card the pills wrap onto more lines. In a list row they stay on one line and shrink,
-  cutting their names, when the row is short of space.
-- The task page shows the pills. The Tags control of the new task form shows the dots of the chosen
-  tags side by side, with the name of the tag when there is one and the number of tags when there are
-  more.
+- On a board card and on the task page the pills wrap onto more lines.
+- In a list row and in the table they stay on one line. The ones that fit are shown and "+2" stands for
+  the rest, with their names in its tooltip. The first tag is always shown, cut when it is too long.
+- The Tags control of the new task form shows the dots of the chosen tags side by side, with the name
+  of the tag when there is one and the number of tags when there are more.
 
 ## Choosing tags
 

@@ -10,7 +10,7 @@ import type { Task } from "@/types/bindings/tasks"
 import { TruncatedText } from "@/components/data-display/truncated-text"
 import { ScheduledBadge } from "@/features/integrations/components/badges/scheduled-badge"
 import { ResourceChip } from "@/features/resources/components/badges/resource-chip"
-import { TagList } from "@/features/tags/components/badges/tag-list"
+import { TagLine } from "@/features/tags/components/badges/tag-line"
 import { AlarmBadge } from "@/features/alarms/components/badges/alarm-badge"
 import { BlockedBadge } from "@/features/tasks/components/badges/blocked-badge"
 import { DueDateBadge } from "@/features/tasks/components/badges/due-date-badge"
@@ -42,7 +42,13 @@ export const TaskRow = memo(function TaskRow({ task, isDone }: TaskRowProps) {
           isDone && "text-muted-foreground"
         )}
       />
-      <TagList tags={tags} className="ml-auto justify-end" />
+      <TagLine
+        tags={tags}
+        className={cn(
+          "ml-auto justify-end",
+          tags.length > 1 ? "min-w-28" : "min-w-16"
+        )}
+      />
       <div
         className={cn(
           "flex shrink-0 items-center gap-2",

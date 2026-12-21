@@ -186,3 +186,44 @@ test("an app action runs on the item of every selected task", async ({
     )
     .toEqual(["In Review", "In Review"])
 })
+
+for (const width of [900, 1280, 1440]) {
+  test(`shows messages above the selection bar at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 600 })
+    await openBoard(page, rows(6), "List")
+    await selectThree(page)
+    await page.keyboard.press("p")
+    await page.keyboard.type("high")
+    await page.keyboard.press("Enter")
+    await page.keyboard.press("Meta+z")
+    const message = page.locator("[data-slot='toast']").first()
+    const bar = page.getByRole("toolbar", { name: "Selected tasks" })
+    await expect(message).toBeVisible()
+    await expect(bar).toBeVisible()
+    await expect
+      .poll(async () => {
+        const above = await message.boundingBox()
+        const below = await bar.boundingBox()
+        return above && below && below.y - (above.y + above.height)
+      })
+      .toBeGreaterThanOrEqual(8)
+    await bar.getByRole("button", { name: "Actions" }).click()
+    await expect(page.getByRole("menuitem", { name: "Alarm" })).toBeVisible()
+    await expect
+      .poll(() =>
+        page.getByRole("menuitem").evaluateAll((items) =>
+          items.every((item) => {
+            const { right, top, height } = item.getBoundingClientRect()
+            const front = document.elementFromPoint(right - 4, top + height / 2)
+            return item.contains(front)
+          })
+        )
+      )
+      .toBe(true)
+    await page.keyboard.press("Escape")
+    await bar.getByRole("button", { name: "Clear the selection" }).click()
+    await expect(bar).toHaveCount(0)
+  })
+}

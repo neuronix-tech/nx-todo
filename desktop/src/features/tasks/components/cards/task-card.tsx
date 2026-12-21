@@ -72,7 +72,7 @@ export const TaskCard = memo(function TaskCard({
           isDone && "text-muted-foreground"
         )}
       />
-      <TagList tags={taskTags} className="flex-wrap" />
+      <TagList tags={taskTags} />
       {apps.length > 0 && (
         <div className="flex flex-wrap items-center gap-1">
           {apps.slice(0, VISIBLE_RESOURCES).map((resource) => (
