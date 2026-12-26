@@ -14,11 +14,14 @@ use crate::{
         },
         tasks::{
             models::{
-                change_record::{ChangeRecord, PreviousValue, TaskPlace, TaskValue},
+                change_record::{ChangeRecord, PreviousPlace, PreviousValue, TaskValue},
                 task::Task,
                 task_change::TaskChange,
+                task_place::TaskPlace,
             },
-            repository::{activity::record_activity, save_task::save_place},
+            repository::{
+                activity::record_activity, save_task::save_place, task_positions::find_neighbor,
+            },
         },
         workflow::models::status::Status,
     },
@@ -87,10 +90,18 @@ impl<'a> TaskWriter<'a> {
         place: TaskPlace,
         reason: Option<&str>,
     ) -> AppResult<()> {
+        let neighbor = match place.position {
+            Some(_) => find_neighbor(&mut self.transaction, &task.id).await?,
+            None => None,
+        };
         save_place(&mut self.transaction, &task.id, &place).await?;
         self.record.previous.push(PreviousValue {
             task_id: task.id.clone(),
-            value: TaskValue::Place(TaskPlace::of(task)),
+            value: TaskValue::Place(PreviousPlace {
+                status_id: task.status_id.clone(),
+                neighbor,
+                completed_at: task.completed_at.clone(),
+            }),
         });
         if task.status_id == status.id {
             return Ok(());

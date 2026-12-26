@@ -23,7 +23,7 @@ their pages, and a task with nothing attached is in "No app".
 
 Tasks and each project, tag, priority and app page have them. Pages that already choose the status, the
 Due pages, the daily priorities and saved views do not. Active is the first one shown, and each page remembers its last tab.
-Each tab of a page keeps its own layout, filters and order, so changing Backlog to a list leaves Active
+Each tab of a page keeps its own layout and filters, so changing Backlog to a list leaves Active
 and All tasks as they were. The numbers of the sidebar count what each
 page shows, with its tab.
 
@@ -40,19 +40,19 @@ status, priority, tag, project or today's date.
 
 A page has no title. Its first row has the search and the actions, and the breadcrumbs when it is
 inside another page. A list of tasks has a second row for what is shown: the tabs on the left, and
-the filter, the order and the layout on the right. Nothing opens in a sheet from the side.
+the filter and the layout on the right. Nothing opens in a sheet from the side.
 
 The bar on top has the name, the button that hides the sidebar and the arrows to go back and
 forward. The rest of it is free for tabs.
 
 - `⌘F` searches the open page. `⌘K` finds anything.
 - `F` filters. With the keyboard it closes after one filter, with the mouse it stays open.
-- Each list remembers its own tab, layout, filters, order, table sorting and collapsed groups. They are in the
+- Each list remembers its own tab, layout, filters and collapsed groups. They are in the
   database, so they stay after closing the application and are in the backups.
 - Every page remembers where it was scrolled: each tab and layout of a list, each board column and
   calendar day, each task page and each other page. Coming back shows the same place. A key or a
   click while it returns there stops it. Scroll positions last until the application closes.
-- The manual order only changes by dragging in it, or with `⌥↑` and `⌥↓`. In any other order, dragging changes the
-  status and nothing else.
+- The order of tasks is the same in every page and only changes by moving them. See
+  `features/tasks/docs/tasks.md`.
 - `⌘1` to `⌘7` go to a page, `Esc` goes up one level, `⌘←` and `⌘→` go back and forward. In a text field they move the cursor instead.
 - `[` hides the sidebar and `⌘⌥P` collapses its sections.

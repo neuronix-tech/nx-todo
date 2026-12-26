@@ -168,6 +168,7 @@ pub fn run() {
             tasks::commands::list_activity,
             tasks::commands::list_deleted_tasks,
             tasks::commands::list_tasks,
+            tasks::commands::find_new_task_place,
             tasks::commands::move_tasks,
             tasks::commands::restore_tasks,
             tasks::commands::undo_task_change,

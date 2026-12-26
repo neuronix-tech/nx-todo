@@ -9,7 +9,7 @@ function status(id: string, category: StatusCategory): Status {
 }
 
 function placed(taskId: string, statusId: string): PreviousValue {
-  const value = { statusId, position: 0, completedAt: null }
+  const value = { statusId, neighbor: null, completedAt: null }
   return { taskId, value: { kind: "place", value } }
 }
 

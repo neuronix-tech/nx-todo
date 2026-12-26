@@ -6,6 +6,7 @@ pub mod create_task;
 pub mod delete_tasks;
 pub mod delete_tasks_and_items;
 pub mod delete_worktrees;
+pub mod find_new_task_place;
 pub mod list_worktrees;
 pub mod move_tasks;
 pub mod read_text;

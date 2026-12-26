@@ -7,7 +7,6 @@ import { DAILY_PRIORITIES } from "@/features/daily-priorities/constants/daily-pr
 import { useOpenDailyPriorities } from "@/features/daily-priorities/hooks/use-open-daily-priorities"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
 import { LAYOUTS } from "@/features/views/constants/layouts"
-import { SORTS } from "@/features/views/constants/sorts"
 import { TASK_TABS } from "@/features/views/constants/task-tabs"
 import { useShowTab } from "@/features/views/hooks/use-show-tab"
 import { useActiveFilters } from "@/features/views/hooks/use-active-filters"
@@ -18,7 +17,6 @@ import { useSaveViewStore } from "@/features/views/store/save-view-store"
 import { errorToast } from "@/components/feedback/form-toast"
 import { DueLevelIcon } from "@/features/tasks/components/badges/due-level-icon"
 import {
-  IconArrowsSort,
   IconDeviceFloppy,
   IconFilter,
   IconFilterOff,
@@ -117,13 +115,6 @@ export function useListTransactions(): GlobalTransaction[] {
       area: "Layout",
       icon: <layout.icon />,
       run: () => runOnList(() => change({ layout: layout.value })),
-    })),
-    ...SORTS.map((sort, index) => ({
-      code: `VI${30 + index}`,
-      title: `Sort by ${sort.label.toLowerCase()}`,
-      area: "Order",
-      icon: <IconArrowsSort />,
-      run: () => runOnList(() => change({ sort: sort.value })),
     })),
   ]
 }

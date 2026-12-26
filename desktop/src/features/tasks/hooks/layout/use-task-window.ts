@@ -42,14 +42,22 @@ export function useTaskWindow({
   const latest = useRef({ findRow, virtualizer })
   useEffect(() => {
     latest.current = { findRow, virtualizer }
+    const { awaitedTaskId, focusedTaskId, stopAwaiting } =
+      useTaskFocusStore.getState()
+    if (!scroller || !awaitedTaskId || awaitedTaskId !== focusedTaskId) return
+    const index = findRow(awaitedTaskId)
+    if (index === -1) return
+    stopAwaiting()
+    scroller.scrollIntoView({ block: "nearest", inline: "nearest" })
+    virtualizer.scrollToIndex(index)
   })
 
   useEffect(
     () =>
       useTaskFocusStore.subscribe((state, previous) => {
         const { focusedTaskId, isFromKeyboard } = state
-        if (!isFromKeyboard || focusedTaskId === null) return
         if (focusedTaskId === previous.focusedTaskId) return
+        if (!isFromKeyboard || focusedTaskId === null) return
         const index = latest.current.findRow(focusedTaskId)
         if (index === -1) return
         scroller?.scrollIntoView({ block: "nearest", inline: "nearest" })

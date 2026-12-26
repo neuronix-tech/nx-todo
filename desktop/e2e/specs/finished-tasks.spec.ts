@@ -20,20 +20,19 @@ const TASKS = [
   finished("old", "Two weeks ago", 14),
 ]
 
-test("shows the recent finished tasks first and links to the older ones", async ({
+test("keeps finished tasks in the shared order and links to the older ones", async ({
   page,
 }) => {
   await openBoard(page, TASKS, "List")
   await page.keyboard.press("3")
   const done = column(page, "Done")
-  await expect(done).toContainText("Recent first")
   expect(
     await done
       .locator("[data-task-id]")
       .evaluateAll((tasks) =>
         tasks.map((task) => task.getAttribute("data-task-id"))
       )
-  ).toEqual(["today", "week"])
+  ).toEqual(["week", "today"])
   await done.getByRole("button", { name: "1 older task" }).click()
   await expect(card(page, "Two weeks ago")).toBeVisible()
 })

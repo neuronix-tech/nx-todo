@@ -40,7 +40,7 @@ test("searches inside the page and clears with Escape", async ({ app }) => {
   await expect(card(app, "Send proposal")).toBeVisible()
 })
 
-test("every page keeps its own layout, filters and order", async ({ app }) => {
+test("every page keeps its own layout and filters", async ({ app }) => {
   const layout = (name: string) =>
     app.getByRole("button", { name, exact: true })
   const chip = app.getByRole("button", { name: "Change status filter" })
@@ -57,17 +57,10 @@ test("every page keeps its own layout, filters and order", async ({ app }) => {
   await expect(layout("Board")).toHaveAttribute("aria-pressed", "true")
   await expect(chip).toHaveCount(0)
   await layout("Table").click()
-  await app
-    .getByRole("button", { name: "Priority", exact: true })
-    .last()
-    .click()
 
   await app.waitForTimeout(100)
   await app.reload()
   await expect(layout("Table")).toHaveAttribute("aria-pressed", "true")
-  await expect(
-    app.getByRole("columnheader", { name: "Priority" })
-  ).toHaveAttribute("aria-sort", "ascending")
   await app.keyboard.press("Meta+1")
   await expect(layout("Table")).toHaveAttribute("aria-pressed", "true")
   await expect(chip).toContainText("In progress")

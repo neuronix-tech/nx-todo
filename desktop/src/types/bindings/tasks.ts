@@ -9,6 +9,8 @@ export type DeletedTask = { id: string, number: number, title: string, deletedAt
 
 export type DeletedWorktrees = { deleted: Array<string>, kept: Array<KeptWorktree>, };
 
+export type Edge = "before" | "after";
+
 export type FinishedTask = { title: string, status: string, record: ChangeRecord, };
 
 export type FinishedWork = { openItem: string | null, };
@@ -17,7 +19,13 @@ export type KeptWorktree = { title: string, reason: string, };
 
 export type LinkedDescription = { linkTitle: string, description: string, };
 
+export type Neighbor = { taskId: string, edge: Edge, };
+
 export type NewTask = { title: string, description: string, statusId: string, priority: Priority, projectId: string | null, dueDate: string | null, tagIds: Array<string>, links: Array<string>, };
+
+export type NewTaskPlace = { neighbor: Neighbor | null, titleBelow: string | null, isFirst: boolean, };
+
+export type PreviousPlace = { statusId: string, neighbor: Neighbor | null, completedAt: string | null, };
 
 export type PreviousValue = { taskId: string, value: TaskValue, };
 
@@ -29,8 +37,6 @@ export type Task = { id: string, number: number, title: string, statusId: string
 
 export type TaskChange = { "field": "title", "value": string } | { "field": "description", "value": string } | { "field": "notes", "value": string } | { "field": "statusId", "value": string } | { "field": "priority", "value": Priority } | { "field": "projectId", "value": string | null } | { "field": "dueDate", "value": string | null } | { "field": "tagIds", "value": Array<string> } | { "field": "blockerIds", "value": Array<string> } | { "field": "addTag", "value": string } | { "field": "removeTag", "value": string } | { "field": "addBlocker", "value": string } | { "field": "removeBlocker", "value": string };
 
-export type TaskPlace = { statusId: string, position: number, completedAt: string | null, };
-
 export type TaskText = { description: string, notes: string, otherDescription: LinkedDescription | null, };
 
-export type TaskValue = { "kind": "place", "value": TaskPlace } | { "kind": "change", "value": TaskChange };
+export type TaskValue = { "kind": "place", "value": PreviousPlace } | { "kind": "change", "value": TaskChange };
