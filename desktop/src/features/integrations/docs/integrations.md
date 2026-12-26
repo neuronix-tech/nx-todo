@@ -77,6 +77,10 @@ Google Calendar imports nothing. The events linked to tasks are checked every 2 
 Each external status matches a status here, or is not imported. Orca does not share the
 names of custom columns, so they can be named in its settings.
 
+A custom column of Orca is not imported until someone matches it to a status. A column for worktrees
+that are kept but not worked on, like the main ones that Orca cannot delete, matches Inactive. The
+column decides, so a main worktree in "In progress" is a task in progress.
+
 The same work is one task, whatever comes first. See `duplicates.md`.
 
 ## Following a branch

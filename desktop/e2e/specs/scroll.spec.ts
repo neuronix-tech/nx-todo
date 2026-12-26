@@ -44,7 +44,7 @@ test("each board column and each tab keep their own scroll", async ({
   await openBoard(page, rows(120, { statusId: "todo" }), "Board")
   const todo = column(page, "To do").locator(".overflow-y-auto")
   await scrollTo(todo, 1200)
-  await page.keyboard.press("3")
+  await page.keyboard.press("4")
   await expect(column(page, "Done")).toBeVisible()
   const allTodo = column(page, "To do").locator(".overflow-y-auto")
   await expect.poll(() => readTop(allTodo)).toBe(0)
@@ -53,7 +53,7 @@ test("each board column and each tab keep their own scroll", async ({
   await expect.poll(() => readTop(todo)).toBe(1200)
   await leaveAndComeBack(page)
   await expect.poll(() => readTop(todo)).toBe(1200)
-  await page.keyboard.press("3")
+  await page.keyboard.press("4")
   await expect.poll(() => readTop(allTodo)).toBe(600)
 })
 

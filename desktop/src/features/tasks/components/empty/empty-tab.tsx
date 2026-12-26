@@ -1,4 +1,5 @@
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
+import { TASK_TABS } from "@/features/views/constants/task-tabs"
 import { useNewTaskDefaults } from "@/features/views/hooks/use-new-task-defaults"
 import { usePageTab } from "@/features/views/hooks/use-page-tab"
 import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
@@ -19,9 +20,7 @@ export function EmptyTab({ otherCount }: { otherCount: number }) {
   return (
     <NoDataEmptyState
       icon={<IconChecklist />}
-      title={
-        tab === "backlog" ? "Your backlog is empty" : "You have no active tasks"
-      }
+      title={TASK_TABS.find(({ value }) => value === tab)?.emptyTitle ?? ""}
       description={`${countOf(otherCount, "tasks")} on this page ${otherCount === 1 ? "has" : "have"} another status.`}
       action={
         <div className="flex items-center gap-2">

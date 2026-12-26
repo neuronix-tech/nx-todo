@@ -30,7 +30,7 @@ export function SettingsPage() {
         )}
         {matches("Keyboard shortcuts keys") && <ShortcutsSection />}
         {matches(
-          "Statuses columns board colors categories backlog finished tasks done canceled"
+          "Statuses columns board colors categories inactive backlog finished tasks done canceled"
         ) && <StatusesSection />}
         {matches("Tags labels colors") && <TagsSection />}
         {matches("Updates version new") && (

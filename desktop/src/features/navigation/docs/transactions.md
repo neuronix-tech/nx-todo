@@ -38,7 +38,8 @@ two digits. `00` is the page of the area and `01` creates.
 | `TA23`         | Open or close the quick view                                          |
 | `TA24`         | Select the merged tasks with a deleted worktree, to review them       |
 | `TA25` to `28` | Move up, down, to the top and to the bottom                           |
-| `VI40` to `42` | Show active tasks, the backlog, all tasks                             |
+| `TA31`         | Move to inactive                                                      |
+| `VI40` to `43` | Show active tasks, the backlog, all tasks, inactive tasks             |
 | `VI50` to `54` | Show finished tasks of the past day, week or month, all of them, none |
 | `VI60`         | Collapse or expand the group of the task                              |
 | `SE06`         | Create a status in a category                                         |

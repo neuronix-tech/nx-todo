@@ -2,37 +2,39 @@ import { firstStatus } from "@/features/workflow/utils/first-status"
 import type { Task } from "@/types/bindings/tasks"
 import type { Status, StatusCategory } from "@/types/bindings/workflow"
 
-export type SuggestedChange = "markDone" | "moveToDo" | "moveToBacklog"
+export type CategoryChange =
+  "markDone" | "moveToDo" | "moveToBacklog" | "moveToInactive"
 
-export const SUGGESTED_CATEGORY: Record<SuggestedChange, StatusCategory> = {
+export const CHANGE_CATEGORY: Record<CategoryChange, StatusCategory> = {
   markDone: "done",
   moveToDo: "open",
   moveToBacklog: "backlog",
+  moveToInactive: "inactive",
 }
 
 export function suggestChange(
   tasks: Task[],
   statuses: Status[]
-): SuggestedChange {
+): CategoryChange {
   if (tasks.every(({ finishedWork }) => finishedWork !== null)) {
     return "markDone"
   }
-  const backlog = new Set(
+  const notPlanned = new Set(
     statuses
-      .filter(({ category }) => category === "backlog")
+      .filter(
+        ({ category }) => category === "backlog" || category === "inactive"
+      )
       .map(({ id }) => id)
   )
-  return tasks.every(({ statusId }) => backlog.has(statusId))
+  return tasks.every(({ statusId }) => notPlanned.has(statusId))
     ? "moveToDo"
     : "moveToBacklog"
 }
 
-export function suggestionLabel(
-  suggestion: SuggestedChange,
+export function changeLabel(
+  change: CategoryChange,
   statuses: Status[]
 ): string {
-  const status = firstStatus(statuses, SUGGESTED_CATEGORY[suggestion])
-  return suggestion === "markDone"
-    ? "Mark done"
-    : `Move to ${status?.name ?? ""}`
+  const status = firstStatus(statuses, CHANGE_CATEGORY[change])
+  return change === "markDone" ? "Mark done" : `Move to ${status?.name ?? ""}`
 }

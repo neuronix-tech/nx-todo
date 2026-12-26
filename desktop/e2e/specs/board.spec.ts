@@ -30,7 +30,7 @@ test("opens every action with a right click", async ({ app }) => {
   await expect(app.getByRole("menuitem")).toHaveCount(10)
   await app.getByRole("menuitem", { name: "Status" }).click()
   await app.getByRole("option", { name: "Done" }).click()
-  await app.keyboard.press("3")
+  await app.keyboard.press("4")
   await expect(column(app, "Done")).toContainText("Review design")
 })
 

@@ -169,7 +169,7 @@ test("opening a task keeps the selection, and changing tab clears it", async ({
   await expect(page.getByText("1 selected")).toBeVisible()
   await page.getByRole("button", { name: "Board", exact: true }).click()
   await expect(page.getByText("1 selected")).toBeVisible()
-  await page.keyboard.press("3")
+  await page.keyboard.press("4")
   await expect(page.getByText("1 selected")).toHaveCount(0)
 })
 

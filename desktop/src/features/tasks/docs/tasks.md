@@ -13,12 +13,12 @@ is never reused.
 | Table    | The groups of the list with one column per property. Click a cell to change it and a header to sort inside each group. |
 | Calendar | Tasks on their due date. Drag one to another day, or to "No due date".                                                 |
 
-The board needs at least two statuses. When a tab or the filters leave only one, like the Backlog tab,
+The board needs at least two statuses. When a tab or the filters leave only one, like the Backlog and Inactive tabs,
 the board is not offered, and a page that was on it shows the list.
 
-The board goes from left to right as work advances: Backlog, Not started, In progress, Done and
-Canceled. The list and the table start with what matters most: In progress, Not started, Backlog,
-Done and Canceled. Inside a category, statuses follow the order chosen in the settings. Groups of
+The board goes from left to right as work advances: Inactive, Backlog, Not started, In progress,
+Done and Canceled. The list and the table start with what matters most: In progress, Not started, Backlog,
+Inactive, Done and Canceled. Inside a category, statuses follow the order chosen in the settings. Groups of
 the list and the table collapse, and each page remembers which ones.
 
 While tasks are dragged, a line shows where they will land. Statuses that are not on screen appear
@@ -102,7 +102,7 @@ outside the selection, it acts on that task only and the selection stays.
 
 The bar at the bottom shows how many are selected, one suggested action and "Actions", a menu
 with the same actions as a right click, for the selected tasks only. `⌘K` still acts on them too. It suggests "Mark done" when all are merged with a deleted worktree, the first status of Not started when
-all are in the backlog, and the backlog otherwise. `⌘Enter` runs "Mark done" when it is suggested.
+all are in the backlog or inactive, and the backlog otherwise. `⌘Enter` runs "Mark done" when it is suggested.
 
 When tasks appear, leave or change place, the rows and cards around them slide to their new place
 in 160 ms, a new task fades in and a deleted one fades out. A task that crosses to another board
@@ -130,8 +130,8 @@ anywhere. A linked worktree shows its comment, branch and the last message of it
 
 ## Creating
 
-A task starts in the first status of Not started, "To do" at first. In the Backlog tab it starts in
-the backlog, and from the `+` of a column it starts there.
+A task starts in the first status of Not started, "To do" at first. In the Backlog and
+Inactive tabs it starts in the first status of that category, and from the `+` of a column it starts there.
 
 `C` opens the form with the filters already applied as values. It has the title, the description and
 the properties in one row. `Enter` in the title goes to the description, which works like the one on

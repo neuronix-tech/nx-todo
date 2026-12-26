@@ -2,6 +2,7 @@ import type { ViewLayout } from "@/types/bindings/views"
 import type { Status, StatusCategory } from "@/types/bindings/workflow"
 
 const BOARD_ORDER: StatusCategory[] = [
+  "inactive",
   "backlog",
   "open",
   "active",
@@ -12,6 +13,7 @@ const RELEVANCE_ORDER: StatusCategory[] = [
   "active",
   "open",
   "backlog",
+  "inactive",
   "done",
   "canceled",
 ]

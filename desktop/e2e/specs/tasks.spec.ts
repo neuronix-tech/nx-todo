@@ -35,7 +35,7 @@ test("refuses a shortcut that is taken", async ({ app }) => {
 })
 
 test("warns about a date and stops once the task is done", async ({ app }) => {
-  await app.keyboard.press("3")
+  await app.keyboard.press("4")
   await card(app, "Review design").hover()
   await app.keyboard.press("d")
   await app.keyboard.type("today")

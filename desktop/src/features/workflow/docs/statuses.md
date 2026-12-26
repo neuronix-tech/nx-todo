@@ -1,10 +1,11 @@
 # Statuses
 
-Every status belongs to one of five fixed categories. A category says what a status means, so a status
+Every status belongs to one of six fixed categories. A category says what a status means, so a status
 someone adds works everywhere at once.
 
 | Category    | Icon                   | Statuses at first                  |
 | ----------- | ---------------------- | ---------------------------------- |
+| Inactive    | Circle with a minus    | Inactive                           |
 | Backlog     | Dotted circle          | Backlog                            |
 | Not started | Empty circle           | To do                              |
 | In progress | Partly filled circle   | In progress, Needs review, Waiting |
@@ -29,8 +30,11 @@ the arrows, and `Space` again.
 ## What the category decides
 
 - A task starts in the first status of Not started.
+- Inactive is for what exists but is not work, like the main worktree of a repository. An inactive task
+  is not finished, and it has its own tab.
 - Done and Canceled finish a task. When it was finished, and how long it stays on screen, is in
   `features/tasks/docs/tasks.md`.
 - The tabs and the order of the groups follow it. See `features/navigation/docs/pages.md`.
 - A new Linear team matches its own backlog, not started, started, completed and canceled states to the
-  first status of the same category.
+  first status of the same category. Linear has nothing that means Inactive, so no state is matched to it
+  by itself.

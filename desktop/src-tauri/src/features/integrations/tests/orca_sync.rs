@@ -4,7 +4,7 @@ use super::workspace::{Workspace, worktree};
 use crate::{
     core::events::actor::Actor,
     features::{
-        integrations::models::provider::Provider,
+        integrations::{models::provider::Provider, repository::status_mappings::save_mapping},
         tasks::{models::task_change::TaskChange, services::change_task::change_task},
     },
 };
@@ -96,6 +96,37 @@ async fn moves_the_worktree_when_the_task_moves() {
     assert_eq!(
         workspace.calls("worktree set"),
         ["worktree set --worktree id:repo::login --workspace-status completed --json"]
+    );
+}
+
+#[tokio::test]
+async fn a_custom_column_can_mean_inactive_in_both_directions() {
+    let workspace = Workspace::new().await;
+    let db = &workspace.context.db;
+    workspace.enable(Provider::Orca, true).await;
+    save_mapping(db, Provider::Orca, "status-5", Some("inactive"))
+        .await
+        .expect("the column is matched");
+    let show = |column| {
+        workspace.reply(
+            "worktrees.json",
+            &json!({ "worktrees": [worktree("main", column, None)] }),
+        );
+    };
+    show("status-5");
+    workspace.sync(Provider::Orca).await;
+    let task = workspace.only_task().await;
+    assert_eq!(task.status_id, "inactive");
+    assert_eq!(task.completed_at, None);
+
+    show("todo");
+    workspace.sync(Provider::Orca).await;
+    assert_eq!(workspace.only_task().await.status_id, "todo");
+
+    workspace.move_to(&task, "inactive").await;
+    assert_eq!(
+        workspace.calls("worktree set"),
+        ["worktree set --worktree id:repo::main --workspace-status status-5 --json"]
     );
 }
 

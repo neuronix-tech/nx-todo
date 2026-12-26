@@ -93,11 +93,15 @@ async fn projects_keep_their_tasks_when_sources_are_linked() {
 }
 
 async fn upgrade_with_statuses(changes: &'static str) -> (TempDir, SqlitePool) {
+    upgrade_from(11, changes).await
+}
+
+async fn upgrade_from(version: usize, changes: &'static str) -> (TempDir, SqlitePool) {
     let directory = TempDir::new().expect("a temporary folder");
     let path = directory.path().join("old.db");
     let address = format!("sqlite://{}?mode=rwc", path.display());
     let old = SqlitePool::connect(&address).await.expect("a database");
-    let earlier = sqlx::migrate!().iter().take(11).cloned().collect();
+    let earlier = sqlx::migrate!().iter().take(version).cloned().collect();
     let migrator = sqlx::migrate::Migrator::with_migrations(earlier);
     migrator.run(&old).await.expect("the earlier version");
     old.execute(changes).await.expect("the old data");
@@ -136,6 +140,7 @@ async fn statuses_gain_a_backlog_and_keep_what_points_at_them() {
     .await;
 
     let expected = [
+        ("inactive", "Inactive", "inactive"),
         ("backlog", "Backlog", "backlog"),
         ("todo", "To do", "open"),
         ("in-progress", "In progress", "active"),
@@ -187,6 +192,7 @@ async fn every_category_has_a_status_after_the_upgrade() {
     .await;
 
     let expected = [
+        ("inactive", "Inactive", "inactive"),
         ("someday", "backlog", "backlog"),
         ("default-todo", "To do", "open"),
         ("todo", "To do", "active"),
@@ -235,4 +241,71 @@ async fn deleted_worktrees_of_open_tasks_are_remembered() {
             .await
             .expect("the preference");
     assert_eq!(review.as_deref(), Some("pending"));
+}
+
+#[tokio::test]
+async fn statuses_gain_an_inactive_one_and_tasks_stay_where_they_are() {
+    let (_directory, db) = upgrade_from(
+        13,
+        "INSERT INTO status_mappings (provider, external_status, status_id)
+           VALUES ('orca', 'status-5', NULL), ('orca', 'todo', 'todo');
+         INSERT INTO tasks (id, number, title, status_id, position, source, created_at, updated_at,
+                            completed_at)
+           VALUES ('a', 1, 'Later', 'backlog', 1, 'manual', '2026-01', '2026-01', NULL),
+                  ('b', 2, 'Finished', 'done', 1, 'manual', '2026-01', '2026-01', '2026-02');",
+    )
+    .await;
+
+    let names = list_names(&db).await;
+    let first: Vec<&str> = names.iter().take(3).map(|(id, ..)| id.as_str()).collect();
+    assert_eq!(first, ["inactive", "backlog", "todo"]);
+    let tasks: Vec<(String, Option<String>)> =
+        sqlx::query_as("SELECT status_id, completed_at FROM tasks ORDER BY number")
+            .fetch_all(&db)
+            .await
+            .expect("the tasks");
+    let expected = [
+        ("backlog".to_owned(), None),
+        ("done".to_owned(), Some("2026-02".to_owned())),
+    ];
+    assert_eq!(tasks, expected);
+    let mappings: Vec<Option<String>> =
+        sqlx::query_scalar("SELECT status_id FROM status_mappings ORDER BY external_status")
+            .fetch_all(&db)
+            .await
+            .expect("the mappings");
+    assert_eq!(mappings, [None, Some("todo".to_owned())]);
+}
+
+#[tokio::test]
+async fn an_inactive_status_someone_added_becomes_the_first_of_its_category() {
+    let (_directory, db) = upgrade_from(
+        13,
+        "INSERT INTO statuses (id, name, color, category, position)
+           VALUES ('mine', 'inactive', 'rose', 'backlog', 2);",
+    )
+    .await;
+    let names = list_names(&db).await;
+    let inactive: Vec<&str> = names
+        .iter()
+        .filter(|(_, _, category)| category == "inactive")
+        .map(|(id, ..)| id.as_str())
+        .collect();
+    assert_eq!(inactive, ["mine"]);
+}
+
+#[tokio::test]
+async fn the_only_status_of_a_category_stays_in_it() {
+    let (_directory, db) = upgrade_from(
+        13,
+        "UPDATE statuses SET name = 'Inactive' WHERE id = 'backlog';",
+    )
+    .await;
+    let names = list_names(&db).await;
+    let first: Vec<(&str, &str)> = names
+        .iter()
+        .take(2)
+        .map(|(id, _, category)| (id.as_str(), category.as_str()))
+        .collect();
+    assert_eq!(first, [("inactive", "inactive"), ("backlog", "backlog")]);
 }

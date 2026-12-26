@@ -1,1 +1,1 @@
-export type TaskTab = "active" | "backlog" | "all"
+export type TaskTab = "active" | "backlog" | "inactive" | "all"

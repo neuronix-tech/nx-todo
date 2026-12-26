@@ -19,7 +19,8 @@ their pages, and a task with nothing attached is in "No app".
 | --------- | --------------------------- | --- |
 | Active    | Not started and In progress | `1` |
 | Backlog   | The backlog                 | `2` |
-| All tasks | Every category              | `3` |
+| Inactive  | What exists but is not work | `3` |
+| All tasks | Every category              | `4` |
 
 Tasks and each project, tag, priority and app page have them. Pages that already choose the status, the
 Due pages and saved views do not. Active is the first one shown, and each page remembers its last tab.
