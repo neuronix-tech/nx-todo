@@ -31,7 +31,7 @@ export function useChangeText(task: Task, field: TextField) {
       const isRemembered = rememberedSession.current === edited
       if (isRemembered || record.previous.length === 0) return
       rememberedSession.current = edited
-      remember(changeEntry(task.title, record))
+      remember(changeEntry(queryClient, task.title, record))
     },
     onError: (error) => errorToast(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey }),

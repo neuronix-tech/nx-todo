@@ -5,6 +5,7 @@ import { restoreTasks } from "@/features/tasks/services/restore-tasks"
 import { usePlaceMarkStore } from "@/features/tasks/store/place-mark-store"
 import { deleteAgain } from "@/features/tasks/utils/delete-again"
 import { describeTasks } from "@/features/tasks/utils/describe-tasks"
+import { markRestoredTasks } from "@/features/tasks/utils/mark-restored-tasks"
 import { offerUndo } from "@/features/tasks/utils/offer-undo"
 import { pairedEntry } from "@/features/tasks/utils/paired-entry"
 import type { Task } from "@/types/bindings/tasks"
@@ -21,6 +22,7 @@ export function useDeleteTasks() {
   return useMutation({
     mutationFn: (tasks: Task[]) => deleteTasks(idsOf(tasks)),
     onMutate: (deleted) => {
+      usePlaceMarkStore.getState().takeTurn()
       void queryClient.cancelQueries({ queryKey: ["tasks"] })
       const ids = new Set(idsOf(deleted))
       queryClient.setQueryData<Task[]>(["tasks"], (tasks) =>
@@ -34,8 +36,9 @@ export function useDeleteTasks() {
         pairedEntry(
           describeTasks(deleted),
           async () => {
+            const turn = usePlaceMarkStore.getState().takeTurn()
             await restoreTasks(ids)
-            usePlaceMarkStore.getState().mark(ids)
+            void markRestoredTasks(queryClient, turn, ids)
           },
           () => deleteAgain(ids)
         )

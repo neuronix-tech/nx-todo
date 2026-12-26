@@ -16,7 +16,8 @@ export function usePlaceMark() {
   const stops = useRef<(() => void)[]>([])
 
   useEffect(() => {
-    const unsubscribe = usePlaceMarkStore.subscribe(({ taskIds }) => {
+    const unsubscribe = usePlaceMarkStore.subscribe(({ taskIds }, last) => {
+      if (taskIds === last.taskIds) return
       const previous = stops.current
       const ids = [...new Set([...waitingIds.current, ...taskIds])]
       waitingIds.current = []
@@ -46,6 +47,7 @@ export function usePlaceMark() {
 
   useEffect(() => {
     if (readOpenTaskId(pathname) === null) return
+    usePlaceMarkStore.getState().takeTurn()
     for (const stop of stops.current) stop()
     stops.current = []
     waitingIds.current = []
