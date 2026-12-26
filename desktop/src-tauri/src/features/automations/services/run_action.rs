@@ -2,7 +2,7 @@ use crate::{
     core::{
         context::app_context::AppContext,
         errors::app_error::{AppError, AppResult},
-        events::actor::Actor,
+        events::{actor::Actor, open_request::OpenRequest},
     },
     features::{
         automations::{
@@ -63,7 +63,8 @@ pub async fn run_action(
             return Ok(());
         }
         Action::Notify => {
-            return deliver_notification(context, &actor.label(), &task.title, &task.id).await;
+            let opens = OpenRequest::Task(task.id.clone());
+            return deliver_notification(context, &actor.label(), &task.title, opens).await;
         }
     };
     change_task(context, &task.id, &change, actor).await

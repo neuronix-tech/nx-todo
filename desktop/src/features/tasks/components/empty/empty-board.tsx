@@ -13,7 +13,7 @@ import { IconChecklist } from "@tabler/icons-react"
 export function EmptyBoard() {
   const openCreate = useTaskDialogStore((state) => state.openCreate)
   const defaults = useNewTaskDefaults()
-  const { scope } = useTaskListPage()
+  const { scope, isDailyPriorities } = useTaskListPage()
   const newTaskKeys = useShortcutLabel("newTask")
 
   if (scope?.work) {
@@ -22,6 +22,16 @@ export function EmptyBoard() {
         icon={<IconChecklist />}
         title="Nothing to review"
         description="Open tasks with a merged pull request and a deleted worktree come here."
+      />
+    )
+  }
+
+  if (isDailyPriorities) {
+    return (
+      <NoDataEmptyState
+        icon={<IconChecklist />}
+        title="Nothing is due or urgent"
+        description="Late and urgent tasks, and tasks due today or tomorrow, come here."
       />
     )
   }

@@ -190,6 +190,11 @@ pub fn run() {
                     log::error!("{error}");
                 }
             }
+            WindowEvent::Focused(true) if window.label() == MAIN_WINDOW => {
+                if let Some(context) = window.try_state::<SharedContext>() {
+                    context.main_window_opened.notify_one();
+                }
+            }
             WindowEvent::Focused(false) => {
                 if let Err(error) = leave_keyboard_to_active_application(window.app_handle()) {
                     log::error!("{error}");
