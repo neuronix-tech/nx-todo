@@ -30,7 +30,6 @@ import { SaveViewDialog } from "@/features/views/components/dialogs/save-view-di
 import { FilterBar } from "@/features/views/components/filters/filter-bar"
 import { FilterMenu } from "@/features/views/components/menus/filter-menu"
 import { LayoutToggle } from "@/features/views/components/selectors/layout-toggle"
-import { SortPicker } from "@/features/views/components/selectors/sort-picker"
 import { TaskTabs } from "@/features/views/components/tabs/task-tabs"
 import { IconPlus } from "@tabler/icons-react"
 
@@ -79,7 +78,6 @@ export function TasksPage() {
           <TaskTabs />
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <FilterMenu />
-            {(layout === "board" || layout === "list") && <SortPicker />}
             <LayoutToggle />
           </div>
         </>

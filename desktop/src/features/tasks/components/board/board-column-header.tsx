@@ -7,7 +7,6 @@ import { TruncatedText } from "@/components/data-display/truncated-text"
 import { Hint } from "@/components/feedback/hint"
 import { Button } from "@/components/ui/button"
 import { DueCounts } from "@/features/tasks/components/badges/due-counts"
-import { RecentFirst } from "@/features/tasks/components/groups/recent-first"
 import { StatusIcon } from "@/features/workflow/components/badges/status-icon"
 import { IconPlus } from "@tabler/icons-react"
 
@@ -16,7 +15,7 @@ interface BoardColumnHeaderProps {
 }
 
 export function BoardColumnHeader({ group }: BoardColumnHeaderProps) {
-  const { status, tasks, isRecentFirst } = group
+  const { status, tasks } = group
   const openCreate = useTaskDialogStore((state) => state.openCreate)
   const defaults = useNewTaskDefaults()
 
@@ -27,7 +26,6 @@ export function BoardColumnHeader({ group }: BoardColumnHeaderProps) {
       <span className="text-xs text-muted-foreground tabular-nums">
         {tasks.length}
       </span>
-      {isRecentFirst && tasks.length > 0 && <RecentFirst />}
       {!isFinished(status) && <DueCounts tasks={tasks} />}
       <Hint label={`New task in ${status.name}`}>
         <Button

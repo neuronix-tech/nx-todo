@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { deleteTasks } from "@/features/tasks/services/delete-tasks"
 import { restoreTasks } from "@/features/tasks/services/restore-tasks"
+import { usePlaceMarkStore } from "@/features/tasks/store/place-mark-store"
 import { deleteAgain } from "@/features/tasks/utils/delete-again"
 import { describeTasks } from "@/features/tasks/utils/describe-tasks"
 import { offerUndo } from "@/features/tasks/utils/offer-undo"
@@ -32,7 +33,10 @@ export function useDeleteTasks() {
         deleted.length === 1 ? "Task deleted." : "Tasks deleted.",
         pairedEntry(
           describeTasks(deleted),
-          () => restoreTasks(ids),
+          async () => {
+            await restoreTasks(ids)
+            usePlaceMarkStore.getState().mark(ids)
+          },
           () => deleteAgain(ids)
         )
       )

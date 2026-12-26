@@ -1,10 +1,10 @@
-import type { ChangeRecord } from "@/types/bindings/tasks"
+import type { ChangeRecord, Neighbor } from "@/types/bindings/tasks"
 import { runCommand } from "@/services/desktop/run-command"
 
 export function moveTasks(
   ids: string[],
   statusId: string,
-  nextTaskId: string | null
+  neighbor: Neighbor
 ): Promise<ChangeRecord> {
-  return runCommand("move_tasks", { ids, statusId, nextTaskId })
+  return runCommand("move_tasks", { ids, statusId, neighbor })
 }

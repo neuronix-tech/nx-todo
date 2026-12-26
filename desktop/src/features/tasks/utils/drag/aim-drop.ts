@@ -1,9 +1,9 @@
 import type { TaskDrop } from "@/features/tasks/types/task-drop"
+import type { Neighbor } from "@/types/bindings/tasks"
 
 interface DropColumn {
   statusId: string
   taskIds: string[]
-  canOrder: boolean
 }
 
 interface Pointed {
@@ -23,7 +23,7 @@ function findLine(
   taskIds: string[],
   pointed: Pointed | null,
   isOverHeader: boolean
-): TaskDrop["line"] {
+): Neighbor | null {
   if (pointed) {
     return {
       taskId: pointed.taskId,
@@ -34,22 +34,31 @@ function findLine(
   return taskId ? { taskId, edge: isOverHeader ? "before" : "after" } : null
 }
 
+function findNeighbor(
+  taskIds: string[],
+  line: Neighbor,
+  draggedIds: Set<string>
+): Neighbor | null {
+  if (!draggedIds.has(line.taskId)) return line
+  const index = taskIds.indexOf(line.taskId)
+  const isStill = (id: string) => !draggedIds.has(id)
+  const next = taskIds.slice(index).find(isStill)
+  if (next) return { taskId: next, edge: "before" }
+  const previous = taskIds.slice(0, index).findLast(isStill)
+  return previous ? { taskId: previous, edge: "after" } : null
+}
+
 export function aimDrop({
-  column: { statusId, taskIds, canOrder },
+  column: { statusId, taskIds },
   pointed,
   isOverHeader,
   draggedIds,
   hasOnlyOwnTasks,
 }: Aim): TaskDrop | null {
-  if (!canOrder) {
-    return hasOnlyOwnTasks
-      ? null
-      : { statusId, nextTaskId: null, canOrder, line: null }
-  }
   const line = findLine(taskIds, pointed, isOverHeader)
-  if (!line) return { statusId, nextTaskId: null, canOrder, line }
-  const start = taskIds.indexOf(line.taskId) + (line.edge === "after" ? 1 : 0)
-  const nextTaskId =
-    taskIds.slice(start).find((id) => !draggedIds.has(id)) ?? null
-  return { statusId, nextTaskId, canOrder, line }
+  if (!line) {
+    return hasOnlyOwnTasks ? null : { statusId, neighbor: null, line }
+  }
+  const neighbor = findNeighbor(taskIds, line, draggedIds)
+  return { statusId, neighbor, line }
 }

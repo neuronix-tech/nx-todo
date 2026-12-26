@@ -26,6 +26,16 @@ impl Priority {
         }
     }
 
+    pub fn rank(self) -> i64 {
+        match self {
+            Self::Urgent => 0,
+            Self::High => 1,
+            Self::Medium => 2,
+            Self::Low => 3,
+            Self::None => 4,
+        }
+    }
+
     pub fn from_key(key: &str) -> Option<Self> {
         [
             Self::Urgent,

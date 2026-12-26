@@ -23,5 +23,7 @@ export function useChangeTasks() {
         change,
         finishedIds
       ),
+    targetStatusId: ({ change }) =>
+      change.field === "statusId" ? change.value : null,
   })
 }

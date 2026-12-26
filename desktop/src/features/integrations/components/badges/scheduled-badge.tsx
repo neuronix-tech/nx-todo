@@ -20,8 +20,8 @@ export function ScheduledBadge({ task }: { task: Task }) {
   return (
     <Hint label={`Scheduled ${describeEventTime(time, now)}`}>
       <Badge
-        variant="ghost"
-        className="px-0 text-muted-foreground hover:bg-transparent"
+        variant="secondary"
+        className="bg-transparent px-0 text-muted-foreground"
       >
         <IconClock />
         {describeEventStart(time, now)}

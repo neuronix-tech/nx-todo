@@ -16,6 +16,7 @@ import { TagList } from "@/features/tags/components/badges/tag-list"
 import { AlarmBadge } from "@/features/alarms/components/badges/alarm-badge"
 import { BlockedBadge } from "@/features/tasks/components/badges/blocked-badge"
 import { DueDateBadge } from "@/features/tasks/components/badges/due-date-badge"
+import { PlaceMark } from "@/features/tasks/components/motion/place-mark"
 import { PriorityIcon } from "@/features/tasks/components/badges/priority-icon"
 import { SelectBox } from "@/features/tasks/components/selection/select-box"
 import { SubtaskProgress } from "@/features/tasks/components/badges/subtask-progress"
@@ -43,13 +44,14 @@ export const TaskCard = memo(function TaskCard({
   return (
     <article
       className={cn(
-        "flex flex-col gap-2 rounded-lg border bg-card p-2.5 shadow-xs transition-colors duration-150",
+        "relative isolate flex flex-col gap-2 rounded-lg border bg-card p-2.5 shadow-xs transition-colors duration-150",
         "group-data-highlighted/task:border-row-outline group-data-highlighted/task:duration-0",
         "group-data-selected/task:border-row-outline group-data-selected/task:bg-row-selected",
         "group-data-highlighted/task:group-data-selected/task:bg-row-selected-highlight",
         "group-data-outlined/task:ring-1 group-data-outlined/task:ring-row-outline"
       )}
     >
+      <PlaceMark className="-inset-px ring-1 ring-row-outline" />
       <div className="flex items-center gap-1.5 text-[0.6875rem] text-muted-foreground">
         <span className="shrink-0 font-mono">{taskCode(task)}</span>
         {project && (

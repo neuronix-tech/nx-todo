@@ -4,6 +4,7 @@ import { useLocation } from "react-router"
 import { taskListPath } from "@/features/navigation/utils/page-paths"
 import { useProjects } from "@/features/projects/queries/use-projects"
 import { useTags } from "@/features/tags/queries/use-tags"
+import { DAILY_PRIORITIES } from "@/features/daily-priorities/constants/daily-priorities"
 import { PRIORITIES } from "@/features/tasks/constants/priorities"
 import { MERGED_WORK } from "@/features/tasks/constants/merged-work"
 import { appLabel } from "@/features/tasks/utils/app-label"
@@ -75,6 +76,10 @@ export function useTaskListPage() {
         return { name: appLabel(id), scope: { apps: [id] } }
       case "work":
         return { name: MERGED_WORK, scope: { work: ["finished"] } }
+      case "daily":
+        return path === DAILY_PRIORITIES.path
+          ? { name: DAILY_PRIORITIES.title }
+          : null
       case "show":
         return {
           name: "Filtered tasks",
@@ -95,7 +100,7 @@ export function useTaskListPage() {
       default:
         return { name: "Tasks" }
     }
-  }, [section, id, statuses, tags, projects, views])
+  }, [path, section, id, statuses, tags, projects, views])
 
   const parent = PARENTS[section]
   return {
@@ -105,6 +110,7 @@ export function useTaskListPage() {
     scope: entry?.scope,
     filters: entry?.filters,
     parents: parent ? [parent] : [],
+    isDailyPriorities: path === DAILY_PRIORITIES.path,
     isMissing: entry === null,
   }
 }

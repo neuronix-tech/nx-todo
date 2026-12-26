@@ -11,7 +11,7 @@ application is first connected only counts as "Task is created".
 "Run command" runs in your shell for up to five minutes. It receives the task as
 `NX_TASK_ID`, `NX_TASK_CODE` and `NX_TASK_TITLE`.
 
-"Notify me" needs the permission in Settings. Clicking a notification opens its task.
+"Notify me" needs the permission in Settings. Clicking its notification opens the task.
 
 An automation never starts itself again through the changes it makes. A status it sets in
 another application does not move the task or start other automations.

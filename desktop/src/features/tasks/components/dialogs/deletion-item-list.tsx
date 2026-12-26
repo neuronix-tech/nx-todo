@@ -9,6 +9,7 @@ interface DeletionItemListProps {
   label: string
   checks: ItemCheck[]
   runningId: string | null
+  ownerOf?: (check: ItemCheck) => string | null
   onClose: (check: ItemCheck) => void
   onFix: (check: ItemCheck) => void
 }
@@ -21,6 +22,7 @@ export function DeletionItemList({
   label,
   checks,
   runningId,
+  ownerOf,
   onClose,
   onFix,
 }: DeletionItemListProps) {
@@ -34,6 +36,12 @@ export function DeletionItemList({
           <ResourceIcon provider={check.provider} className="mt-0.5" />
           <div className="flex min-w-0 flex-1 flex-col">
             <TruncatedText text={check.title} className="font-medium" />
+            {ownerOf?.(check) && (
+              <TruncatedText
+                text={`Task: ${ownerOf(check)}`}
+                className="text-muted-foreground"
+              />
+            )}
             <span
               className={cn(
                 check.outcome === "blocked"

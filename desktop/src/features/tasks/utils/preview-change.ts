@@ -16,12 +16,9 @@ export function previewChange(
     )
   }
   const statusId = change.value
-  const isMoving = (task: Task) =>
+  return tasks.map((task) =>
     changing.has(task.id) && task.statusId !== statusId
-  return [
-    ...tasks
-      .filter(isMoving)
-      .map((task) => placeInStatus(task, statusId, finishedIds)),
-    ...tasks.filter((task) => !isMoving(task)),
-  ]
+      ? placeInStatus(task, statusId, finishedIds)
+      : task
+  )
 }

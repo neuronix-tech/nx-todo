@@ -7,31 +7,32 @@ import {
 
 const COLUMN = ["a", "b", "c", "d"]
 
-function next(ids: string[], move: OrderMove) {
-  return placeInOrder(COLUMN, ids, move)?.nextTaskId
+function place(ids: string[], move: OrderMove) {
+  const neighbor = placeInOrder(COLUMN, ids, move)
+  return neighbor && `${neighbor.edge} ${neighbor.taskId}`
 }
 
 describe("placeInOrder", () => {
   it("moves one place up or down", () => {
-    expect(next(["c"], "up")).toBe("b")
-    expect(next(["b"], "down")).toBe("d")
-    expect(next(["c"], "down")).toBeNull()
+    expect(place(["c"], "up")).toBe("before b")
+    expect(place(["b"], "down")).toBe("after c")
+    expect(place(["c"], "down")).toBe("after d")
   })
 
   it("moves to the top or the bottom", () => {
-    expect(next(["c"], "top")).toBe("a")
-    expect(next(["b"], "bottom")).toBeNull()
+    expect(place(["c"], "top")).toBe("before a")
+    expect(place(["b"], "bottom")).toBe("after d")
   })
 
   it("moves several tasks together", () => {
-    expect(next(["b", "c"], "up")).toBe("a")
-    expect(next(["a", "c"], "down")).toBeNull()
-    expect(next(["a", "c"], "up")).toBe("b")
+    expect(place(["b", "c"], "up")).toBe("before a")
+    expect(place(["a", "c"], "down")).toBe("after d")
+    expect(place(["a", "c"], "up")).toBe("before b")
   })
 
   it("does nothing at the edges", () => {
-    expect(placeInOrder(COLUMN, ["a"], "up")).toBeNull()
-    expect(placeInOrder(COLUMN, ["c", "d"], "down")).toBeNull()
-    expect(placeInOrder(COLUMN, COLUMN, "top")).toBeNull()
+    expect(place(["a"], "up")).toBeNull()
+    expect(place(["c", "d"], "down")).toBeNull()
+    expect(place(COLUMN, "top")).toBeNull()
   })
 })

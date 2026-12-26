@@ -1,17 +1,10 @@
-import {
-  useRef,
-  useState,
-  type MouseEvent,
-  type PointerEvent,
-  type ReactNode,
-  type Ref,
-} from "react"
+import { useState, type MouseEvent, type ReactNode, type Ref } from "react"
 
 import { useOpenTask } from "@/features/tasks/hooks/actions/use-open-task"
 import { useReadTasks } from "@/features/tasks/hooks/reading/use-read-tasks"
 import { useTaskActions } from "@/features/tasks/hooks/actions/use-task-actions"
+import { usePointerHighlight } from "@/features/tasks/hooks/selection/use-pointer-highlight"
 import { isQuickPickerField } from "@/features/tasks/store/task-dialog-store"
-import { useTaskDragStore } from "@/features/tasks/store/task-drag-store"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
 import { useTaskSelectionStore } from "@/features/tasks/store/task-selection-store"
 import { readTaskId } from "@/features/tasks/utils/read-task-id"
@@ -45,19 +38,7 @@ export function TaskSurface({
   const { readAround, readTasks } = useReadTasks()
   const { edit } = useTaskActions()
   const [menuTaskIds, setMenuTaskIds] = useState<string[]>([])
-  const pointer = useRef({ x: -1, y: -1 })
-
-  function handlePointerMove({ target, clientX, clientY }: PointerEvent) {
-    const { x, y } = pointer.current
-    if (x === clientX && y === clientY) return
-    pointer.current = { x: clientX, y: clientY }
-    if (useTaskDragStore.getState().draggedIds.size > 0) return
-    const taskId = readTaskId(target)
-    const { focusedTaskId, isFromKeyboard, focusTask } =
-      useTaskFocusStore.getState()
-    if (!taskId || (taskId === focusedTaskId && !isFromKeyboard)) return
-    focusTask(taskId)
-  }
+  usePointerHighlight()
 
   function handleClickCapture(event: MouseEvent) {
     const taskId = readTaskId(event.target)
@@ -99,7 +80,6 @@ export function TaskSurface({
             ref={ref}
             role={role}
             aria-label={role && "Tasks"}
-            onPointerMove={handlePointerMove}
             onClickCapture={handleClickCapture}
             onClick={handleClick}
             onContextMenuCapture={handleContextMenuCapture}

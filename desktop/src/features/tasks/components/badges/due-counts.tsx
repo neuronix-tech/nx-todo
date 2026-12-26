@@ -26,7 +26,7 @@ export function DueCounts({ tasks }: { tasks: Task[] }) {
     return (
       <Hint key={level} label={`${count} ${label}`}>
         <Badge
-          variant="ghost"
+          variant="secondary"
           aria-label={`${count} ${label}`}
           className={cn(
             "min-w-5 shrink-0 px-1 font-semibold tabular-nums",

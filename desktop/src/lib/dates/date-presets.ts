@@ -11,6 +11,7 @@ import { toDateKey } from "@/lib/format/dates"
 export interface DatePreset {
   label: string
   value: string
+  keywords: string
 }
 
 export function datePresets(today: Date): DatePreset[] {
@@ -28,5 +29,14 @@ export function datePresets(today: Date): DatePreset[] {
       (preset, index) =>
         presets.findIndex(({ value }) => value === preset.value) === index
     )
+    .map((preset) => ({
+      ...preset,
+      keywords: presets
+        .filter(
+          ({ value, label }) => value === preset.value && label !== preset.label
+        )
+        .map(({ label }) => label)
+        .join(" "),
+    }))
     .sort((first, second) => first.value.localeCompare(second.value))
 }

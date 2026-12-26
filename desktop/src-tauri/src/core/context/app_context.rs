@@ -7,7 +7,10 @@ use tokio::{
 };
 
 use crate::{
-    core::{events::domain_event::DomainEvent, secrets::keychain::Keychain},
+    core::{
+        events::{domain_event::DomainEvent, open_request::OpenRequest},
+        secrets::keychain::Keychain,
+    },
     features::{
         integrations::{
             models::provider::Provider,
@@ -30,7 +33,7 @@ pub struct Connections {
 
 pub struct ContextReceivers {
     pub events: mpsc::UnboundedReceiver<DomainEvent>,
-    pub opened_tasks: mpsc::UnboundedReceiver<String>,
+    pub open_requests: mpsc::UnboundedReceiver<OpenRequest>,
     pub finished_tasks: mpsc::UnboundedReceiver<FinishedTask>,
     pub sync_requests: mpsc::UnboundedReceiver<Provider>,
 }
@@ -49,8 +52,9 @@ pub struct AppContext {
     pub alarm_rang: Notify,
     pub alarm_sound: Mutex<()>,
     pub alarm_preview: Mutex<Option<Child>>,
+    pub main_window_opened: Notify,
     pub sync_lock: Mutex<()>,
-    pub opened_tasks: mpsc::UnboundedSender<String>,
+    pub open_requests: mpsc::UnboundedSender<OpenRequest>,
     finished_tasks: mpsc::UnboundedSender<FinishedTask>,
     events: mpsc::UnboundedSender<DomainEvent>,
     sync_requests: mpsc::UnboundedSender<Provider>,
@@ -72,7 +76,7 @@ impl AppContext {
             keychain,
         } = connections;
         let (events, event_receiver) = mpsc::unbounded_channel();
-        let (opened_tasks, opened_task_receiver) = mpsc::unbounded_channel();
+        let (open_requests, open_request_receiver) = mpsc::unbounded_channel();
         let (finished_tasks, finished_task_receiver) = mpsc::unbounded_channel();
         let (sync_requests, sync_request_receiver) = mpsc::unbounded_channel();
         let context = Arc::new(Self {
@@ -89,15 +93,16 @@ impl AppContext {
             alarm_rang: Notify::new(),
             alarm_sound: Mutex::new(()),
             alarm_preview: Mutex::new(None),
+            main_window_opened: Notify::new(),
             sync_lock: Mutex::new(()),
-            opened_tasks,
+            open_requests,
             finished_tasks,
             events,
             sync_requests,
         });
         let receivers = ContextReceivers {
             events: event_receiver,
-            opened_tasks: opened_task_receiver,
+            open_requests: open_request_receiver,
             finished_tasks: finished_task_receiver,
             sync_requests: sync_request_receiver,
         };

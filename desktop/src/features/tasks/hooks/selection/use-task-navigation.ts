@@ -13,6 +13,7 @@ interface TaskNavigation {
 }
 
 const NO_GROUPS: TaskGroup[] = []
+const NO_LIST = { listKey: "", canSelect: false, columns: [], groups: [] }
 
 export function useTaskNavigation({
   listKey,
@@ -38,4 +39,6 @@ export function useTaskNavigation({
     showColumns(list)
     showSelection(list)
   }, [listKey, canSelect, columns, groups, showColumns, showSelection])
+
+  useLayoutEffect(() => () => showColumns(NO_LIST), [showColumns])
 }

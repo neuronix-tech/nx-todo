@@ -1,6 +1,7 @@
 pub mod activity;
 pub mod deleted_tasks;
 pub mod dependencies;
+pub mod new_task_place;
 pub mod read_tasks;
 pub mod save_task;
 pub mod subtasks;

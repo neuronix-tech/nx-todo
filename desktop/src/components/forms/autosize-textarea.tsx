@@ -1,31 +1,50 @@
-import { useLayoutEffect, useRef, type ComponentProps } from "react"
+import {
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  type ComponentProps,
+} from "react"
 
 import { cn } from "@/lib/utils"
 
 export function AutosizeTextarea({
   className,
   value,
+  ref,
+  autoFocus,
   ...props
 }: ComponentProps<"textarea">) {
-  const ref = useRef<HTMLTextAreaElement>(null)
+  const field = useRef<HTMLTextAreaElement>(null)
+
+  useImperativeHandle<HTMLTextAreaElement | null, HTMLTextAreaElement | null>(
+    ref,
+    () => field.current
+  )
 
   useLayoutEffect(() => {
-    const element = ref.current
-    if (!element) return
-    element.style.height = "auto"
-    element.style.height = `${element.scrollHeight}px`
-  }, [value])
+    const element = field.current
+    if (!element || !autoFocus) return
+    const end = element.value.length
+    element.setSelectionRange(end, end)
+    element.scrollIntoView({ block: "end" })
+  }, [autoFocus])
 
   return (
-    <textarea
-      ref={ref}
-      rows={1}
-      value={value}
+    <div
+      data-text={value}
       className={cn(
-        "w-full resize-none bg-transparent outline-none placeholder:text-muted-foreground",
+        "grid w-full min-w-0 wrap-break-word whitespace-pre-wrap after:invisible after:col-start-1 after:row-start-1 after:min-w-0 after:content-[attr(data-text)_'_']",
         className
       )}
-      {...props}
-    />
+    >
+      <textarea
+        ref={field}
+        autoFocus={autoFocus}
+        rows={1}
+        value={value}
+        className="col-start-1 row-start-1 min-w-0 resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted-foreground"
+        {...props}
+      />
+    </div>
   )
 }

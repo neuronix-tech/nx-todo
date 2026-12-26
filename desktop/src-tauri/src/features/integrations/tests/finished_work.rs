@@ -56,7 +56,9 @@ impl Board {
     }
 
     async fn show(&self, worktrees: &[Value]) {
-        let mut shown = vec![worktree(OTHER, "todo", None)];
+        let mut other = worktree(OTHER, "todo", None);
+        other["branch"] = json!("refs/heads/main");
+        let mut shown = vec![other];
         shown.extend_from_slice(worktrees);
         self.workspace
             .reply("worktrees.json", &json!({ "worktrees": shown }));
@@ -71,7 +73,6 @@ impl Board {
             "branch-prs.json",
             &json!({ "data": {
                 "b0": { "pullRequests": { "nodes": [found] } },
-                "b1": { "pullRequests": { "nodes": [found] } },
             }}),
         );
         self.workspace.sync(Provider::Github).await;

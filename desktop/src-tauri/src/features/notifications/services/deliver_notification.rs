@@ -5,15 +5,19 @@ use crate::{
     core::{
         context::app_context::AppContext,
         errors::app_error::{AppError, AppResult},
+        events::open_request::OpenRequest,
     },
-    features::notifications::models::notification_access::NotificationAccess,
+    features::notifications::models::{
+        notification_access::NotificationAccess, replaceable_notice::ReplaceableNotice,
+    },
 };
 
 pub async fn deliver_notification(
     context: &AppContext,
     title: &str,
     message: &str,
-    task_id: &str,
+    opens: OpenRequest,
+    replaceable: Option<ReplaceableNotice>,
 ) -> AppResult<()> {
     let access = match read_access().await {
         NotificationAccess::NotAsked => request_access().await,
@@ -32,20 +36,23 @@ pub async fn deliver_notification(
             ));
         }
     }
-    let sent = Notification::new()
+    let mut notification = Notification::new()
         .title(title)
         .message(message)
-        .default_sound()
+        .default_sound();
+    if let Some(notice) = replaceable {
+        notification = notification.id(notice.id).timeout(notice.lasts);
+    }
+    let sent = notification
         .send()
         .await
         .map_err(|error| AppError::External(error.to_string()))?;
 
-    let opened_tasks = context.opened_tasks.clone();
-    let task_id = task_id.to_owned();
+    let open_requests = context.open_requests.clone();
     tokio::spawn(async move {
         if let Ok(response) = sent.response().await
             && response.is_default_action()
-            && opened_tasks.send(task_id).is_err()
+            && open_requests.send(opens).is_err()
         {
             log::warn!("The application is closing.");
         }

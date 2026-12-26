@@ -2,7 +2,10 @@ use tauri::{AppHandle, State};
 
 use crate::{
     app::alarm_panel::hide_alarm_panel,
-    core::{context::app_context::SharedContext, errors::app_error::AppResult},
+    core::{
+        context::app_context::SharedContext, errors::app_error::AppResult,
+        events::open_request::OpenRequest,
+    },
     features::alarms::{
         models::{
             alarm::Alarm, alarm_input::AlarmInput, alarm_sound::AlarmSound, alarm_tone::AlarmTone,
@@ -76,10 +79,22 @@ pub async fn open_alarm_task(
     task_id: String,
 ) -> AppResult<()> {
     hide_alarm_panel(&app)?;
-    if context.opened_tasks.send(task_id).is_err() {
+    if context
+        .open_requests
+        .send(OpenRequest::Task(task_id))
+        .is_err()
+    {
         log::warn!("The application is closing.");
     }
     Ok(())
+}
+
+#[tauri::command]
+pub async fn ask_alarm_worktrees(
+    context: State<'_, SharedContext>,
+    task_ids: Vec<String>,
+) -> AppResult<()> {
+    services::ask_alarm_worktrees::ask_alarm_worktrees(&context, task_ids).await
 }
 
 #[tauri::command]

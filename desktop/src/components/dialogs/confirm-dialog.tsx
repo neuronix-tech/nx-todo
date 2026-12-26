@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
 
 import { useConfirmKeys } from "@/hooks/dom/use-confirm-keys"
 import type { Consequence } from "@/store/confirm/confirm-store"
@@ -22,6 +22,7 @@ interface ConfirmDialogProps {
   description: string
   consequences?: Consequence[]
   confirmLabel: string
+  cancelLabel?: string
   variant?: "default" | "destructive"
   isConfirmDisabled?: boolean
   isPending?: boolean
@@ -36,6 +37,7 @@ export function ConfirmDialog({
   description,
   consequences = [],
   confirmLabel,
+  cancelLabel = "Cancel",
   variant = "destructive",
   isConfirmDisabled = false,
   isPending = false,
@@ -43,11 +45,15 @@ export function ConfirmDialog({
   onConfirm,
   onOpenChange,
 }: ConfirmDialogProps) {
+  const cancelButton = useRef<HTMLButtonElement>(null)
   useConfirmKeys({ isOpen, onConfirm, onCancel: () => onOpenChange(false) })
 
   return (
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="data-[size=default]:sm:max-w-md">
+      <AlertDialogContent
+        initialFocus={cancelButton}
+        className="data-[size=default]:sm:max-w-md"
+      >
         <AlertDialogHeader>
           <AlertDialogTitle className="break-words">{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
@@ -57,7 +63,9 @@ export function ConfirmDialog({
         )}
         {children}
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel ref={cancelButton}>
+            {cancelLabel}
+          </AlertDialogCancel>
           <AlertDialogAction
             variant={variant}
             disabled={isConfirmDisabled}

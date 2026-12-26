@@ -37,12 +37,12 @@ export function AlarmBadge({ taskId }: { taskId: string }) {
   return (
     <Hint label={`Alarm: ${describeAlarm(alarm, now)}`}>
       <Badge
-        variant="ghost"
+        variant="secondary"
         className={cn(
           "px-1.5 tabular-nums",
           state === "ringing" && toneClasses("red").badge,
           state === "snoozed" && toneClasses("amber").badge,
-          state === "on" && "px-0 text-muted-foreground hover:bg-transparent"
+          state === "on" && "bg-transparent px-0 text-muted-foreground"
         )}
       >
         <AlarmStateIcon state={state} />

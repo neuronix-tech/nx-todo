@@ -14,6 +14,7 @@ use crate::{
             FullScreenExit, close_main_window, float_when_full_screen_ends,
             leave_keyboard_to_active_application,
         },
+        main_window_opening::notice_main_window_opening,
         previous_application::PreviousApplication,
         setup::setup,
         windows::{ALARM_WINDOW, CAPTURE_WINDOW, MAIN_WINDOW, show_main_window},
@@ -68,6 +69,7 @@ pub fn run() {
             alarms::commands::stop_alarm_preview,
             alarms::commands::list_alarms,
             alarms::commands::open_alarm_task,
+            alarms::commands::ask_alarm_worktrees,
             alarms::commands::restore_alarms,
             alarms::commands::save_alarm,
             alarms::commands::set_alarm_on,
@@ -160,10 +162,13 @@ pub fn run() {
             tasks::commands::delete_subtask,
             tasks::commands::delete_tasks,
             tasks::commands::check_tasks_deletion,
+            tasks::commands::check_worktrees,
+            tasks::commands::delete_worktrees,
             tasks::commands::get_task_text,
             tasks::commands::list_activity,
             tasks::commands::list_deleted_tasks,
             tasks::commands::list_tasks,
+            tasks::commands::find_new_task_place,
             tasks::commands::move_tasks,
             tasks::commands::restore_tasks,
             tasks::commands::undo_task_change,
@@ -189,6 +194,9 @@ pub fn run() {
                 if let Err(error) = float_when_full_screen_ends(window.app_handle()) {
                     log::error!("{error}");
                 }
+            }
+            WindowEvent::Focused(true) if window.label() == MAIN_WINDOW => {
+                notice_main_window_opening(window);
             }
             WindowEvent::Focused(false) => {
                 if let Err(error) = leave_keyboard_to_active_application(window.app_handle()) {

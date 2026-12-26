@@ -1,7 +1,7 @@
 use sqlx::{Executor, SqlitePool};
 use tempfile::TempDir;
 
-use crate::core::db::connect::connect;
+use crate::{core::db::connect::connect, features::views::repository::saved_views::list_views};
 
 #[tokio::test]
 async fn keeps_tasks_and_links_from_the_first_version() {
@@ -96,12 +96,23 @@ async fn upgrade_with_statuses(changes: &'static str) -> (TempDir, SqlitePool) {
     upgrade_from(11, changes).await
 }
 
-async fn upgrade_from(version: usize, changes: &'static str) -> (TempDir, SqlitePool) {
+async fn upgrade_from(version: i64, changes: &'static str) -> (TempDir, SqlitePool) {
+    upgrade_after(|applied| applied <= version, changes).await
+}
+
+async fn upgrade_after(
+    was_applied: impl Fn(i64) -> bool,
+    changes: &'static str,
+) -> (TempDir, SqlitePool) {
     let directory = TempDir::new().expect("a temporary folder");
     let path = directory.path().join("old.db");
     let address = format!("sqlite://{}?mode=rwc", path.display());
     let old = SqlitePool::connect(&address).await.expect("a database");
-    let earlier = sqlx::migrate!().iter().take(version).cloned().collect();
+    let earlier = sqlx::migrate!()
+        .iter()
+        .filter(|migration| was_applied(migration.version))
+        .cloned()
+        .collect();
     let migrator = sqlx::migrate::Migrator::with_migrations(earlier);
     migrator.run(&old).await.expect("the earlier version");
     old.execute(changes).await.expect("the old data");
@@ -308,4 +319,52 @@ async fn the_only_status_of_a_category_stays_in_it() {
         .map(|(id, _, category)| (id.as_str(), category.as_str()))
         .collect();
     assert_eq!(first, [("inactive", "inactive"), ("backlog", "backlog")]);
+}
+
+#[tokio::test]
+async fn tasks_share_one_order_that_keeps_the_one_of_each_status() {
+    let (_directory, db) = upgrade_with_statuses(
+        r#"INSERT INTO tasks (id, number, title, status_id, position, source, created_at, updated_at)
+           VALUES ('a', 1, '', 'done', -4, 'manual', '2026', '2026'),
+                  ('b', 2, '', 'todo', 2, 'manual', '2026', '2026'),
+                  ('c', 3, '', 'todo', 1, 'manual', '2026', '2026'),
+                  ('d', 4, '', 'waiting', 1.5, 'manual', '2026', '2026'),
+                  ('e', 5, '', 'in-progress', 9, 'manual', '2026', '2026'),
+                  ('f', 6, '', 'in-progress', 8, 'manual', '2026', '2026'),
+                  ('g', 7, '', 'archived', -9, 'manual', '2026', '2026'),
+                  ('h', 8, '', 'done', -3, 'manual', '2026', '2027');
+         INSERT INTO saved_views (id, name, config, position)
+           VALUES ('v', 'Old', '{"filters":{"statusIds":[],"priorities":[],"tagIds":[],
+             "projectIds":[],"apps":[],"due":[]},"layout":"list","sort":"dueDate"}', 1);"#,
+    )
+    .await;
+    let order: Vec<String> = sqlx::query_scalar("SELECT id FROM tasks ORDER BY position")
+        .fetch_all(&db)
+        .await
+        .expect("the tasks");
+    assert_eq!(order.concat(), "fedcbhag");
+    let views = list_views(&db).await.expect("the old view opens");
+    assert_eq!(views.len(), 1);
+}
+
+#[tokio::test]
+async fn a_board_that_already_shares_one_order_gains_the_inactive_status() {
+    let (_directory, db) = upgrade_after(
+        |version| version <= 15 && version != 14,
+        "INSERT INTO tasks (id, number, title, status_id, position, source, created_at, updated_at)
+           VALUES ('a', 1, '', 'backlog', 2, 'manual', '2026', '2026'),
+                  ('b', 2, '', 'todo', 1, 'manual', '2026', '2026');",
+    )
+    .await;
+    let names = list_names(&db).await;
+    let first: Vec<&str> = names.iter().take(3).map(|(id, ..)| id.as_str()).collect();
+    assert_eq!(first, ["inactive", "backlog", "todo"]);
+    let tasks: Vec<(String, String)> =
+        sqlx::query_as("SELECT id, status_id FROM tasks ORDER BY position")
+            .fetch_all(&db)
+            .await
+            .expect("the tasks");
+    let expected =
+        [("b", "todo"), ("a", "backlog")].map(|(id, status)| (id.to_owned(), status.to_owned()));
+    assert_eq!(tasks, expected);
 }

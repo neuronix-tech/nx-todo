@@ -16,16 +16,6 @@ pub enum ViewLayout {
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "views.ts")]
-pub enum ViewSort {
-    Manual,
-    Priority,
-    DueDate,
-    Newest,
-}
-
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "views.ts")]
 pub enum DueFilter {
     Overdue,
     Today,
@@ -60,5 +50,4 @@ pub struct ViewFilters {
 pub struct ViewConfig {
     pub filters: ViewFilters,
     pub layout: ViewLayout,
-    pub sort: ViewSort,
 }

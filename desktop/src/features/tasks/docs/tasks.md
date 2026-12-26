@@ -6,12 +6,12 @@ is never reused.
 
 ## Layouts
 
-| Layout   | What it is for                                                                                                         |
-| -------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Board    | One column per status. Drag a task to move or order it.                                                                |
-| List     | The same tasks in rows, grouped by status. Drag works here too.                                                        |
-| Table    | The groups of the list with one column per property. Click a cell to change it and a header to sort inside each group. |
-| Calendar | Tasks on their due date. Drag one to another day, or to "No due date".                                                 |
+| Layout   | What it is for                                                                  |
+| -------- | ------------------------------------------------------------------------------- |
+| Board    | One column per status. Drag a task to move or order it.                         |
+| List     | The same tasks in rows, grouped by status. Drag works here too.                 |
+| Table    | The groups of the list with one column per property. Click a cell to change it. |
+| Calendar | Tasks on their due date. Drag one to another day, or to "No due date".          |
 
 The board needs at least two statuses. When a tab or the filters leave only one, like the Backlog and Inactive tabs,
 the board is not offered, and a page that was on it shows the list.
@@ -24,18 +24,44 @@ the list and the table collapse, and each page remembers which ones.
 While tasks are dragged, a line shows where they will land. Statuses that are not on screen appear
 at the right edge, so a task can go to Done without leaving the Active tab.
 
-A new task goes to the top of its status, whether it was created here or came from a
-connected app. Several tasks that come from an app at once keep the order that app lists
-them in. Sorting by priority, due date or newest still applies on top of that.
-
 `⇧V` changes between them. Statuses and their categories are in `features/workflow/docs/statuses.md`.
+
+## The order of tasks
+
+All tasks share one order. Imagine a list with every task, without filters: each page, tab, filter,
+saved view and layout shows a part of it and never rearranges it. When one task is above another, it is
+above it everywhere both appear in the same column or group. Nothing sorts tasks by a property.
+
+- Only people change the order, by dragging or with the keys below. A move puts the task directly
+  above or below the one it was dropped on. Tasks that are not on screen keep their place: with A, B, C and D,
+  moving D above A in a page that shows only those two gives D, A, B, C.
+- "Move to the top" and "Move to the bottom" go to the ends of the whole order, whatever the page shows.
+- Changing the status keeps the place of the task, also when a connected app finishes it. Dropping it on
+  a status without tasks, or on one at the right edge, does the same.
+- Several tasks that move together keep their order.
+- The calendar places tasks by due date. Tasks of the same day follow the shared order.
+
+### Where a new task goes
+
+A new task starts among the tasks of its status, above the first one that does not go before it. A
+higher priority goes before a lower one. With the same priority, the sooner due date goes first, and
+a task without a date goes last. When both are equal, the newest goes first. This includes the tasks that
+come from a connected app, so several with the same priority and date keep the order that app lists them in.
+
+In a status without tasks, it goes to the top of the whole order.
+
+This happens once. Changing the priority or the date later does not move the task.
+
+The form says where the task will go, like "This task will go above “Review design” in To do.", and
+changes with the status, the priority and the due date. The `C` dialog and quick capture both show it.
+A task created with `C` is highlighted, so `⌥↑` and `⌥↓` can move it right away. The list does not scroll
+to it.
 
 ## Finished tasks
 
 A task is finished in a status of Done or Canceled. It keeps the moment it was finished: moving it
 between two finished statuses keeps that moment, reopening it clears it, and undo brings back the one
-it had. Finished groups show the most recent first, whatever the order of the page, and say so in
-their header. Dragging inside them does not order them. Only a column header of the table sorts them.
+it had. Finished groups follow the shared order, like any other.
 
 "Show finished tasks", in the settings, says how long they stay: a day, a week, a month, always or
 never. It starts with a week. Days are calendar days, so tasks leave at midnight.
@@ -46,10 +72,51 @@ never. It starts with a week. Days are calendar days, so tasks leave at midnight
   the same search.
 - `⌘K` finds every task.
 
+### Deleting the worktrees of done tasks
+
+Marking tasks as done asks whether to delete their worktrees. The tasks move first and stay done
+whatever the answer is. `⌘Enter` deletes, and `Enter`, `Esc` or "Keep" leaves everything as it is.
+
+- It asks after every way a person marks a task as done: `⌘K`, the keys, a right click, dragging, the
+  task page, the quick view and an alarm.
+- It asks once for all the tasks marked together, and lists each worktree with its task. Tasks marked
+  one after another join the same question.
+- It asks only for tasks that arrive at a Done status from another category. Reordering inside Done or
+  moving between two Done statuses does not ask, and neither does Canceled.
+- It does not ask when no task has a worktree that can be deleted or resolved.
+- Syncing, automations, undo and redo never ask.
+- A worktree with changes that are not committed shows first, in red, and stays. "Open" opens it. The
+  others can still be deleted.
+- An agent that is still working is named next to its worktree.
+- Only worktrees are deleted. Issues, pull requests and events stay.
+- Each worktree is checked again just before it is deleted. If one cannot be deleted, the others
+  continue, and the message names the ones that stay and why. That message stays until it is closed.
+- If the worktrees cannot be checked, a message says why and there is no question.
+- Coming back to nx-todo while the question is open checks the worktrees again, so one that was
+  resolved in its application can be deleted.
+- When nothing is left to delete, a message says so.
+- `⌘Z` moves the tasks back. It does not bring back a deleted worktree. The question leaves `⌘Z` out
+  for a task finished from an alarm, because the main window cannot undo that move.
+
+The question waits until no menu or window is open, no text field has the focus and the person stops
+pressing keys, so it never takes a key meant for something else. A key or click in its first moment
+is ignored, and so is one that deletes right after a new check changes the list.
+
 ## Selecting several
 
 The highlight is one task: the one under the pointer or reached with the arrows. The selection is any
 number of tasks. They work the same in the board, the list and the table. The calendar has no selection.
+
+The last one used, the mouse or the keyboard, decides the highlight:
+
+- The mouse highlights a task only while the pointer is over it. On an empty spot, on the header of a
+  group, on the sidebar or out of the window, nothing is highlighted. The selection stays.
+- The arrows keep the highlight where they left it until the mouse moves. Scrolling under a still
+  pointer does not count as moving.
+- The highlight stays on its task while the quick view, `⌘K`, a menu or a dialog is open, so the mouse
+  can reach them. It also stays while the task page is open and while tasks are dragged.
+- Without a highlight, the arrows start at the first task in view.
+- A click on the header of a group highlights that header until the mouse moves.
 
 | Input                    | Result                                                             |
 | ------------------------ | ------------------------------------------------------------------ |
@@ -62,8 +129,8 @@ number of tasks. They work the same in the board, the list and the table. The ca
 | `Space`                  | Open or close the quick view, which follows the highlight          |
 | `Esc`                    | Close the quick view, then clear the selection, then go up a level |
 | `Enter`, or a click      | Open that task. The selection stays                                |
-| `⌥↑` `⌥↓`                | Move the tasks one place, in the manual order                      |
-| `⌥⇧↑` `⌥⇧↓`              | Move them to the top or the bottom, in the manual order            |
+| `⌥↑` `⌥↓`                | Move the tasks one place. Not in the calendar                      |
+| `⌥⇧↑` `⌥⇧↓`              | Move them to the top or the bottom of all tasks                    |
 
 In the list and the table, `↑` and `↓` also stop on the header of each group. There, `X`, `Space` and
 `Enter` collapse or expand the group, and `VI60` in `⌘K` does the same. The highlight stays on the
@@ -117,12 +184,43 @@ page, the next one takes the highlight.
 The quick view is for reading. It shows the code, title, properties, apps and description, and does
 not take the focus, so every shortcut still works.
 
+## Seeing where you are
+
+The task you just worked on turns the blue of the selection and fades in about two seconds, in every
+layout. This is called the mark, and it shows after:
+
+- Going back from the task page: the last open task.
+- Creating a task. With "Create more" on, every task created is marked when the form closes.
+- Changing the title, status, priority, project, tags, due date or blockers of a task, dragging it
+  or moving it in the order. The mark follows the task to its new place.
+- Undoing or redoing a change, and undoing a deletion.
+
+The mark never moves the person: the list does not scroll and the page does not change. It plays for
+its two seconds even when its task is out of view or on another page, so scrolling to the task or
+going to its page in that time shows what is left of it. After that the task is found without the
+mark. The arrows right after creating a task in the list lead to it, because it has the highlight.
+Opening a task brings the list to it, so it is in view when going back.
+
+The mark is separate from the highlight of the mouse and the keyboard. It has its own layer, outline
+and time, so moving the mouse or pressing the arrows does not change it. Only another action from
+the list above replaces it, and opening a task ends it. Going back from the task page within two
+seconds of creating a task there shows both marks: the new task and the last open one.
+
+The mark waits until open menus and dialogs close. Only what is done in the main window is marked:
+not the quick capture window, the alarm window, the apps or the automations. A change to more than
+20 tasks is not marked either.
+
+The mark does not select the task. A selected task turns a darker blue and stays selected. When
+macOS asks to reduce motion, the blue shows and goes without fading.
+
 ## Task page
 
 Clicking a task, or `Enter`, opens its page over the board: title, description, subtasks,
 alarms, its apps, notes and activity, with its properties on the right. With Google Calendar
 connected, the properties include "Scheduled", its time in the calendar (`⇧C`). Every task shortcut works there.
 `⌘↑` and `⌘↓` go to the previous and next task. `Esc` leaves the text, then the page.
+
+Going back to the page marks the last open task, as in "Seeing where you are".
 
 The description of an imported task follows its issue or pull request until it is edited
 here. After that, the page offers the other version when they differ. Notes are never sent
@@ -135,9 +233,11 @@ Inactive tabs it starts in the first status of that category, and from the `+` o
 
 `C` opens the form with the filters already applied as values. It has the title, the description and
 the properties in one row. `Enter` in the title goes to the description, which works like the one on
-the task page: markdown, `/` for blocks and images. `Tab` moves between properties, `Enter` or any
-letter opens the one in focus, and `⌘Enter` creates the task. Links and items of your apps are added
-with "Apps" or `⌘⇧A`. The quick capture shortcut opens the same form above any application. See
+the task page: markdown, `/` for blocks and images. The title and the form grow with a long title, so
+all of it shows. When the form has no more room, its content scrolls and the buttons stay in sight.
+`Tab` moves between properties, `Enter` or any letter opens the one in focus, and `⌘Enter` creates
+the task. Links and items of your apps are added with "Apps" or `⌘⇧A`. The quick capture shortcut
+opens the same form above any application. See
 `features/preferences/docs/global-shortcuts.md`.
 
 "Apps" also creates a new item with the task, such as a worktree in Orca or an issue in Linear. Its
@@ -166,10 +266,10 @@ remembered.
 
 The due date picker, in the form, on the task page and with `D`, lists Today, Tomorrow, Friday, Next
 week, In two weeks, Next month (the first day of the month) and In a month, by date and without
-repeating a day. Typing filters them, the arrows move and `Enter` chooses. The calendar is next to the
-list: `→`, `Tab` or `↓` on the last choice go to it. There the arrows move by day (by month with
-`Shift`) and `Enter` chooses. `←` on the first column, `↑` on the first week and `Shift Tab` go back to
-the list.
+repeating a day. A day with two names shows the first and is found by both. Typing filters them, the
+arrows move and `Enter` chooses. The calendar is next to the list: `→`, `Tab` or `↓` on the last choice
+go to it. There the arrows move by day (by month with `Shift`) and `Enter` chooses. `←` on the first
+column, `↑` on the first week and `Shift Tab` go back to the list.
 
 | Level | When                   | Shown as                          |
 | ----- | ---------------------- | --------------------------------- |
@@ -181,7 +281,8 @@ the list.
 Finished tasks only show the date and never count as late. Next to the
 search, small numbers say how many are late, due today, due soon and due in
 the next 7 days. Clicking one shows only
-those, and a zero does not show. Each board column has the same counts. `⌘K` finds them by name.
+those, and a zero does not show. Each board column shows how many are late and due today.
+`⌘K` finds the numbers next to the search by name.
 
 ## Blocked tasks
 

@@ -6,5 +6,4 @@ export interface TaskGroup {
   tasks: Task[]
   olderCount: number
   isCollapsed: boolean
-  isRecentFirst: boolean
 }

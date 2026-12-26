@@ -11,9 +11,11 @@ test("changes between the four layouts", async ({ app }) => {
   }
 })
 
-test("sorts the table and edits a cell", async ({ app }) => {
+test("edits a cell of the table, which has nothing to sort by", async ({
+  app,
+}) => {
   await app.getByRole("button", { name: "Table", exact: true }).click()
-  await app.getByRole("columnheader").first().getByRole("button").click()
+  await expect(app.getByRole("columnheader").getByRole("button")).toHaveCount(0)
   const first = app.getByRole("row").nth(1)
   await expect(first).toContainText("Fix login")
   await app.getByRole("button", { name: "Priority: Fix login" }).click()

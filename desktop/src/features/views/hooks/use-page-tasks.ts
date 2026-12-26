@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 
 import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
+import { isDailyPriority } from "@/features/daily-priorities/utils/is-daily-priority"
 import { useTasks } from "@/features/tasks/queries/use-tasks"
 import { EMPTY_FILTERS } from "@/features/views/constants/empty-filters"
 import { useFinishedRule } from "@/features/views/hooks/use-finished-rule"
@@ -19,7 +20,7 @@ interface PageTasks {
 }
 
 export function usePageTasks(): PageTasks {
-  const { scope } = useTaskListPage()
+  const { scope, isDailyPriorities } = useTaskListPage()
   const { data: tasks } = useTasks()
   const shown = usePageStatuses()
   const limitRule = useFinishedRule()
@@ -29,14 +30,20 @@ export function usePageTasks(): PageTasks {
     const isOneStatus = scope?.statusIds !== undefined
     const rule = isOneStatus ? { ...limitRule, since: null } : limitRule
     const shownIds = new Set(shown?.map(({ id }) => id))
+    const candidates = isDailyPriorities
+      ? tasks?.filter(
+          (task) =>
+            !rule.finishedIds.has(task.statusId) && isDailyPriority(task, today)
+        )
+      : tasks
     const inScope =
-      tasks && scope
+      candidates && scope
         ? filterTasks(
-            tasks,
+            candidates,
             { ...EMPTY_FILTERS, ...scope },
             { today, finishedIds: rule.finishedIds }
           )
-        : tasks
+        : candidates
     const inTab = inScope?.filter(({ statusId }) => shownIds.has(statusId))
     return {
       tasks: inTab,
@@ -44,5 +51,5 @@ export function usePageTasks(): PageTasks {
       otherCount: (inScope?.length ?? 0) - (inTab?.length ?? 0),
       rule,
     }
-  }, [tasks, scope, shown, limitRule, today])
+  }, [tasks, scope, isDailyPriorities, shown, limitRule, today])
 }

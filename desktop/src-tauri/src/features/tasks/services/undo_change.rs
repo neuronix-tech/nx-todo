@@ -2,14 +2,20 @@ use std::collections::HashMap;
 
 use super::{task_writer::TaskWriter, write_change::write_change};
 use crate::{
-    core::{context::app_context::AppContext, errors::app_error::AppResult, events::actor::Actor},
+    core::{
+        context::app_context::AppContext,
+        errors::app_error::{AppError, AppResult},
+        events::actor::Actor,
+    },
     features::{
         tasks::{
             models::{
                 change_record::{ChangeRecord, TaskValue},
+                neighbor::Neighbor,
                 task::Task,
+                task_place::TaskPlace,
             },
-            repository::read_tasks::get_tasks_within,
+            repository::{read_tasks::get_tasks_within, task_positions::position_beside},
         },
         workflow::{models::status::Status, repository::read_statuses::list_statuses},
     },
@@ -32,7 +38,7 @@ pub async fn undo_change(context: &AppContext, record: &ChangeRecord) -> AppResu
         .into_iter()
         .map(|status| (status.id.clone(), status))
         .collect();
-    for previous in &record.previous {
+    for previous in record.previous.iter().rev() {
         let Some(task) = tasks.get(&previous.task_id) else {
             continue;
         };
@@ -40,12 +46,32 @@ pub async fn undo_change(context: &AppContext, record: &ChangeRecord) -> AppResu
             TaskValue::Change(change) => write_change(&mut writer, task, change).await?,
             TaskValue::Place(place) => {
                 if let Some(status) = statuses.get(&place.status_id) {
-                    writer.place(task, status, place.clone(), None).await?;
+                    let position =
+                        find_position(&mut writer, &task.id, place.neighbor.as_ref()).await?;
+                    let place = TaskPlace {
+                        status_id: place.status_id.clone(),
+                        position,
+                        completed_at: place.completed_at.clone(),
+                    };
+                    writer.place(task, status, place, None).await?;
                 }
             }
         }
     }
-    let mut reverted = writer.finish(context).await?;
-    reverted.previous.reverse();
-    Ok(reverted)
+    writer.finish(context).await
+}
+
+async fn find_position(
+    writer: &mut TaskWriter<'_>,
+    task_id: &str,
+    neighbor: Option<&Neighbor>,
+) -> AppResult<Option<f64>> {
+    let Some(neighbor) = neighbor else {
+        return Ok(None);
+    };
+    match position_beside(writer.db(), task_id, neighbor).await {
+        Ok(position) => Ok(Some(position)),
+        Err(AppError::NotFound(_)) => Ok(None),
+        Err(error) => Err(error),
+    }
 }

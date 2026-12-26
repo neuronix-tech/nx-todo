@@ -15,6 +15,7 @@ import {
   findStop,
   findTaskBeyond,
 } from "@/features/tasks/utils/selection/find-stop"
+import { readFirstInView } from "@/features/tasks/utils/selection/read-first-in-view"
 import { suggestChange } from "@/features/tasks/utils/suggest-change"
 import { useViewStore } from "@/features/views/store/view-store"
 import type { Status } from "@/types/bindings/workflow"
@@ -55,7 +56,7 @@ export function useTaskShortcuts() {
     const {
       columns,
       groups,
-      focusedTaskId,
+      focusedTaskId: keptTaskId,
       focusedGroupId,
       canSelect,
       focusFromKeyboard,
@@ -63,6 +64,15 @@ export function useTaskShortcuts() {
     } = useTaskFocusStore.getState()
     const rowStep = readRowStep(key)
     if (groups.length > 0 && rowStep === 0) return
+    const focusedTaskId =
+      columns.flat().find((taskId) => taskId === keptTaskId) ?? null
+    const hasHighlight = focusedTaskId !== null || focusedGroupId !== null
+    const start = hasHighlight ? null : readFirstInView()
+    if (start !== null) {
+      const { step } = useTaskSelectionStore.getState()
+      focusFromKeyboard(isSelecting && canSelect ? step(start, start) : start)
+      return
+    }
     if (groups.length > 0 && !isSelecting) {
       focusStop(findStop(groups, { focusedTaskId, focusedGroupId }, rowStep))
       return

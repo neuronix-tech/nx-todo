@@ -1,5 +1,6 @@
 import type { Alarm, AlarmInput, AlarmSound } from "@/types/bindings/alarms"
 import type { Status, StatusInput } from "@/types/bindings/workflow"
+import type { Resource } from "@/types/bindings/resources"
 import type { Tag } from "@/types/bindings/tags"
 import type { SavedView, ViewConfig } from "@/types/bindings/views"
 import type {
@@ -22,7 +23,9 @@ import type {
 import type {
   ChangeRecord,
   FinishedTask,
+  Neighbor,
   NewTask,
+  NewTaskPlace,
   PreviousValue,
   Task,
   TaskChange,
@@ -40,6 +43,10 @@ interface Board {
   previews: { tone: string; volume: number }[]
   pressGlobalShortcut: (keys: string) => void
   finishTask: (id: string) => void
+  askWorktrees: (taskIds: string[]) => void
+  deletedWorktrees: string[][]
+  askedByAlarm: string[][]
+  worktreeCheck: "normal" | "slow" | "fails"
 }
 
 declare global {
@@ -47,6 +54,7 @@ declare global {
     clickableHeight?: number
     closings?: number
     openCapture?: () => void
+    openDailyPriorities?: () => void
   }
 }
 
@@ -62,6 +70,8 @@ interface CommandArgs {
   keptId: string
   joinedId: string
   resourceId: string
+  taskIds: string[]
+  resourceIds: string[]
   settings: string
   sources: ProjectSource[]
   isChosen: boolean
@@ -72,7 +82,9 @@ interface CommandArgs {
   projects: Project[]
   id: string
   statusId: string
-  nextTaskId: string | null
+  neighbor: Neighbor
+  priority: Task["priority"]
+  dueDate: string | null
   replacementId: string
   input: NewTask & AlarmInput & StatusInput
   ids: string[]
@@ -97,7 +109,7 @@ interface CommandArgs {
 type EventCallback = (event: {
   event: string
   id: number
-  payload: string | FinishedTask | null
+  payload: string | string[] | FinishedTask | null
 }) => void
 
 export function seedTask(values: Partial<Task>): Task {
@@ -126,8 +138,10 @@ export function installBackend(tasks: Task[]) {
   const callbacks: EventCallback[] = []
   const listeners: number[] = []
   const openers: number[] = []
+  const dailyPriorityOpeners: number[] = []
   const shortcutListeners: number[] = []
   const finishListeners: number[] = []
+  const worktreeListeners: number[] = []
   const preferences: Preferences = {
     captureShortcut: "CmdOrCtrl+Shift+Space",
     openShortcut: "Alt+Shift+Space",
@@ -151,7 +165,7 @@ export function installBackend(tasks: Task[]) {
     },
     finishTask: (id) => {
       const task = find(id)
-      const record = { previous: [placeOf(task)] }
+      const record = { previous: [placeOf(task, null)] }
       putInStatus(task, "done")
       const payload = { title: task.title, status: "Done", record }
       for (const id of finishListeners) {
@@ -159,6 +173,14 @@ export function installBackend(tasks: Task[]) {
       }
       tellDataChanged()
     },
+    askWorktrees: (taskIds) => {
+      for (const id of worktreeListeners) {
+        callbacks[id]?.({ event: "worktrees-asked", id, payload: taskIds })
+      }
+    },
+    deletedWorktrees: [],
+    askedByAlarm: [],
+    worktreeCheck: "normal",
   }
   const statuses: Status[] = (
     [
@@ -267,6 +289,14 @@ export function installBackend(tasks: Task[]) {
         ],
       },
       {
+        key: "due-date",
+        code: "LI06",
+        label: "Due date",
+        input: "date",
+        value: null,
+        options: [],
+      },
+      {
         key: "comment",
         code: "LI07",
         label: "Comment",
@@ -338,20 +368,67 @@ export function installBackend(tasks: Task[]) {
     else if (!wasFinished) task.completedAt = new Date().toISOString()
   }
 
-  function renumber() {
-    board.tasks.forEach((task, index) => {
-      task.position = index
+  board.tasks.forEach((task, index) => {
+    task.position = index
+  })
+
+  function insert(tasks: Task[], neighbor: Neighbor | null) {
+    const index = board.tasks.findIndex(({ id }) => id === neighbor?.taskId)
+    const place = neighbor?.edge === "after" ? index + 1 : Math.max(index, 0)
+    const next = board.tasks[place]?.position
+    const previous = board.tasks[place - 1]?.position ?? (next ?? 0) - 2
+    const step = ((next ?? previous + 2) - previous) / (tasks.length + 1)
+    tasks.forEach((task, order) => {
+      task.position = previous + step * (order + 1)
     })
+    board.tasks.splice(place, 0, ...tasks)
   }
 
-  function placeOf({ id, statusId, position, completedAt }: Task) {
-    return {
-      taskId: id,
-      value: {
-        kind: "place" as const,
-        value: { statusId, position, completedAt },
-      },
+  function findPlace({
+    statusId,
+    priority,
+    dueDate,
+  }: Pick<Task, "statusId" | "priority" | "dueDate">): NewTaskPlace {
+    const ranks = ["urgent", "high", "medium", "low", "none"]
+    const rankOf = (task: Pick<Task, "priority" | "dueDate">) =>
+      `${ranks.indexOf(task.priority)} ${task.dueDate ?? "9999"}`
+    const own = board.tasks.filter((task) => task.statusId === statusId)
+    const rank = rankOf({ priority, dueDate })
+    const below = own.find((task) => rankOf(task) >= rank)
+    const last = own.at(-1)
+    if (below) {
+      return {
+        neighbor: { taskId: below.id, edge: "before" },
+        titleBelow: below.title,
+        isFirst: below === own[0],
+      }
     }
+    return {
+      neighbor: last ? { taskId: last.id, edge: "after" } : null,
+      titleBelow: null,
+      isFirst: !last,
+    }
+  }
+
+  function neighborOf(task: Task): Neighbor | null {
+    const index = board.tasks.indexOf(task)
+    const above = board.tasks[index - 1]
+    if (above) return { taskId: above.id, edge: "after" }
+    const below = board.tasks[index + 1]
+    return below ? { taskId: below.id, edge: "before" } : null
+  }
+
+  function placeOf(task: Task, neighbor: Neighbor | null): PreviousValue {
+    const { id: taskId, statusId, completedAt } = task
+    return {
+      taskId,
+      value: { kind: "place", value: { statusId, neighbor, completedAt } },
+    }
+  }
+
+  function moveBeside(task: Task, neighbor: Neighbor) {
+    board.tasks = board.tasks.filter((other) => other !== task)
+    insert([task], neighbor)
   }
 
   function previousValue(task: Task, change: TaskChange): PreviousValue | null {
@@ -361,7 +438,7 @@ export function installBackend(tasks: Task[]) {
     })
     switch (change.field) {
       case "statusId":
-        return task.statusId === change.value ? null : placeOf(task)
+        return task.statusId === change.value ? null : placeOf(task, null)
       case "description":
       case "notes":
         return keep({
@@ -386,7 +463,6 @@ export function installBackend(tasks: Task[]) {
     switch (field) {
       case "statusId":
         putInStatus(task, value)
-        board.tasks = [task, ...board.tasks.filter((one) => one !== task)]
         break
       case "description":
       case "notes":
@@ -418,6 +494,12 @@ export function installBackend(tasks: Task[]) {
   window.openCapture = () => {
     for (const id of openers) {
       callbacks[id]?.({ event: "capture-opened", id, payload: null })
+    }
+  }
+
+  window.openDailyPriorities = () => {
+    for (const id of dailyPriorityOpeners) {
+      callbacks[id]?.({ event: "open-daily-priorities", id, payload: null })
     }
   }
 
@@ -854,22 +936,20 @@ export function installBackend(tasks: Task[]) {
     create_task: ({ input }) => {
       const id = `created-${board.tasks.length}`
       const number = board.tasks.length + 1
-      board.tasks = [
-        {
-          position: 0,
-          createdAt: "2026-01-01T00:00:00.000Z",
-          updatedAt: "2026-01-01T00:00:00.000Z",
-          completedAt: null,
-          finishedWork: null,
-          blockerIds: [],
-          subtasks: [],
-          resources: [],
-          ...input,
-          id,
-          number,
-        },
-        ...board.tasks,
-      ]
+      const created: Task = {
+        position: 0,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        completedAt: null,
+        finishedWork: null,
+        blockerIds: [],
+        subtasks: [],
+        resources: [],
+        ...input,
+        id,
+        number,
+      }
+      insert([created], findPlace(input).neighbor)
       return id
     },
     change_tasks: ({ ids, change }) => {
@@ -881,27 +961,30 @@ export function installBackend(tasks: Task[]) {
         if (previous.some(({ taskId }) => taskId === task.id))
           applyChange(task, change)
       }
-      renumber()
       return { previous }
     },
-    move_tasks: ({ ids, statusId, nextTaskId }) => {
-      const moved = ids.map(find)
-      const previous = moved.map(placeOf)
-      const others = board.tasks.filter(({ id }) => !ids.includes(id))
-      const next = others.findIndex(({ id }) => id === nextTaskId)
-      others.splice(next === -1 ? others.length : next, 0, ...moved)
-      for (const task of moved) putInStatus(task, statusId)
-      board.tasks = others
-      renumber()
+    find_new_task_place: findPlace,
+    move_tasks: ({ ids, statusId, neighbor }) => {
+      const moved = board.tasks.filter(({ id }) => ids.includes(id))
+      const previous: PreviousValue[] = []
+      let beside: Neighbor = neighbor
+      for (const task of moved) {
+        previous.push(placeOf(task, neighborOf(task)))
+        putInStatus(task, statusId)
+        moveBeside(task, beside)
+        beside = { taskId: task.id, edge: "after" }
+      }
       return { previous }
     },
     undo_task_change: ({ record }) => {
       const reverted: PreviousValue[] = []
-      for (const { taskId, value } of record.previous) {
+      for (const { taskId, value } of record.previous.toReversed()) {
         const task = find(taskId)
         if (value.kind === "place") {
-          reverted.push(placeOf(task))
-          Object.assign(task, value.value)
+          const { statusId, completedAt, neighbor } = value.value
+          reverted.push(placeOf(task, neighbor && neighborOf(task)))
+          Object.assign(task, { statusId, completedAt })
+          if (neighbor) moveBeside(task, neighbor)
         } else {
           const current = previousValue(task, value.value)
           if (current) reverted.push(current)
@@ -909,7 +992,7 @@ export function installBackend(tasks: Task[]) {
         }
       }
       board.tasks.sort((a, b) => a.position - b.position)
-      return { previous: reverted.toReversed() }
+      return { previous: reverted }
     },
     save_finished_limit: ({ limit }) => {
       preferences.finishedLimit = limit
@@ -978,6 +1061,66 @@ export function installBackend(tasks: Task[]) {
       await new Promise((resolve) => setTimeout(resolve, CHECK_DELAY))
       return ids.flatMap(checkDeletion)
     },
+    check_worktrees: async ({ taskIds }) => {
+      const delay = board.worktreeCheck === "slow" ? 3000 : CHECK_DELAY
+      await new Promise((resolve) => setTimeout(resolve, delay))
+      if (board.worktreeCheck === "fails") {
+        throw { code: "external", message: "The database is busy." }
+      }
+      return openWorktrees(taskIds).map(checkWorktree)
+    },
+    delete_worktrees: async ({ taskIds, resourceIds }) => {
+      await new Promise((resolve) => setTimeout(resolve, CHECK_DELAY))
+      board.deletedWorktrees.push(resourceIds)
+      const chosen = openWorktrees(taskIds).filter(({ id }) =>
+        resourceIds.includes(id)
+      )
+      const isLocked = ({ title }: Resource) => title.startsWith("locked")
+      const deleted = chosen.filter((worktree) => !isLocked(worktree))
+      for (const worktree of deleted) {
+        worktree.endedAt = "2026-01-01T00:00:00.000Z"
+      }
+      return {
+        deleted: deleted.map(({ title }) => title),
+        kept: chosen.filter(isLocked).map(({ title }) => ({
+          title,
+          reason: "The folder is in use.",
+        })),
+      }
+    },
+    ask_alarm_worktrees: ({ taskIds }) => {
+      board.askedByAlarm.push(taskIds)
+    },
+  }
+
+  function openWorktrees(taskIds: string[]): Resource[] {
+    return board.tasks
+      .filter(({ id, statusId }) => {
+        const status = statuses.find((one) => one.id === statusId)
+        return taskIds.includes(id) && status?.category === "done"
+      })
+      .flatMap(({ resources }) => resources)
+      .filter(({ provider, endedAt }) => provider === "orca" && !endedAt)
+  }
+
+  function checkWorktree({ id, provider, title }: Resource): ItemCheck {
+    const check = { resourceId: id, provider, title }
+    if (title.startsWith("changed")) {
+      return {
+        ...check,
+        outcome: "blocked",
+        text: "It has 2 changes that are not committed. Commit or discard them in Orca first.",
+        action: null,
+        fix: { kind: "open", label: "Open" },
+      }
+    }
+    return {
+      ...check,
+      outcome: "close",
+      text: `Orca deletes the worktree. Its branch ${title} stays.`,
+      action: closingAction("OR06", "Delete worktree"),
+      fix: null,
+    }
   }
 
   function closingAction(code: string, label: string): ItemAction {
@@ -1056,8 +1199,13 @@ export function installBackend(tasks: Task[]) {
         if (command === "plugin:event|listen") {
           if (args.event === "data-changed") listeners.push(args.handler)
           if (args.event === "capture-opened") openers.push(args.handler)
+          if (args.event === "open-daily-priorities")
+            dailyPriorityOpeners.push(args.handler)
           if (args.event === "global-shortcut-pressed") {
             shortcutListeners.push(args.handler)
+          }
+          if (args.event === "worktrees-asked") {
+            worktreeListeners.push(args.handler)
           }
           if (args.event === "task-finished") {
             finishListeners.push(args.handler)

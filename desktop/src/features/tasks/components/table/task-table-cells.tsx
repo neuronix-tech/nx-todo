@@ -1,6 +1,6 @@
 import { memo } from "react"
 
-import { useTaskColumns } from "@/features/tasks/hooks/layout/use-task-columns"
+import { TASK_COLUMNS } from "@/features/tasks/constants/task-columns"
 import { cn } from "@/lib/utils"
 
 import type { TaskRowContentProps } from "@/features/tasks/components/groups/task-row-frame"
@@ -9,9 +9,7 @@ import { TaskCell } from "@/features/tasks/components/table/task-cell"
 export const TaskTableCells = memo(function TaskTableCells({
   task,
 }: TaskRowContentProps) {
-  const columns = useTaskColumns()
-
-  return columns.map(({ id, label, className, field }) => (
+  return TASK_COLUMNS.map(({ id, label, className, field }) => (
     <div key={id} role="cell" className={cn("h-9 shrink-0", className)}>
       <button
         type="button"

@@ -4,6 +4,10 @@ export function errorToast(message: string, description?: string) {
   toast.add({ title: message, description, type: "error" })
 }
 
+export function lastingErrorToast(message: string, description: string) {
+  toast.add({ title: message, description, type: "error", timeout: 0 })
+}
+
 interface ToastActionOptions {
   label: string
   onClick: () => void

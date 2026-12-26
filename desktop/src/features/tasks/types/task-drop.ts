@@ -1,6 +1,7 @@
+import type { Neighbor } from "@/types/bindings/tasks"
+
 export interface TaskDrop {
   statusId: string
-  nextTaskId: string | null
-  canOrder: boolean
-  line: { taskId: string; edge: "before" | "after" } | null
+  neighbor: Neighbor | null
+  line: Neighbor | null
 }

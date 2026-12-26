@@ -15,8 +15,6 @@ import type { TaskGroup } from "@/features/tasks/types/task-group"
 import { aimDrop } from "@/features/tasks/utils/drag/aim-drop"
 import { readPointed } from "@/features/tasks/utils/drag/read-pointed"
 import { changesOrder } from "@/features/tasks/utils/place-in-order"
-import { useCanOrder } from "@/features/views/hooks/use-can-order"
-import { isFinished } from "@/features/workflow/utils/finished-status-ids"
 
 const DRAG_DISTANCE_PX = 5
 
@@ -24,7 +22,6 @@ export function useTaskDrag(groups: TaskGroup[]) {
   const { readAround, readTasks } = useReadTasks()
   const { mutate: change } = useChangeTasks()
   const { mutate: move } = useMoveTasks()
-  const canOrder = useCanOrder()
   const pointer = useRef({ x: 0, y: 0 })
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -51,7 +48,6 @@ export function useTaskDrag(groups: TaskGroup[]) {
     return {
       statusId,
       taskIds: group?.tasks.map(({ id }) => id) ?? [],
-      canOrder: canOrder && group !== undefined && !isFinished(group.status),
     }
   }
 
@@ -83,16 +79,21 @@ export function useTaskDrag(groups: TaskGroup[]) {
     const { draggedIds, drop, finish } = useTaskDragStore.getState()
     finish()
     if (!drop) return
-    const { statusId, nextTaskId } = drop
+    const { statusId, neighbor } = drop
     const ids = [...draggedIds]
     const tasks = readTasks(ids)
-    if (!drop.canOrder) {
+    if (!neighbor) {
+      const moving = tasks.filter((task) => task.statusId !== statusId)
+      if (moving.length === 0) return
       change({
-        tasks: tasks.filter((task) => task.statusId !== statusId),
+        tasks: moving,
         change: { field: "statusId", value: statusId },
       })
-    } else if (changesOrder(readColumn(statusId).taskIds, ids, nextTaskId)) {
-      move({ tasks, statusId, nextTaskId })
+    } else if (
+      tasks.some((task) => task.statusId !== statusId) ||
+      changesOrder(readColumn(statusId).taskIds, ids, neighbor)
+    ) {
+      move({ tasks, statusId, neighbor })
     }
   }
 

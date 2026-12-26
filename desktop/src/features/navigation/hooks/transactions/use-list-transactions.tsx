@@ -3,9 +3,10 @@ import { useNavigate } from "react-router"
 import { useQuickLists } from "@/features/navigation/hooks/use-quick-lists"
 import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
 import type { GlobalTransaction } from "@/features/navigation/types/transaction"
+import { DAILY_PRIORITIES } from "@/features/daily-priorities/constants/daily-priorities"
+import { useOpenDailyPriorities } from "@/features/daily-priorities/hooks/use-open-daily-priorities"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
 import { LAYOUTS } from "@/features/views/constants/layouts"
-import { SORTS } from "@/features/views/constants/sorts"
 import { TASK_TABS } from "@/features/views/constants/task-tabs"
 import { useShowTab } from "@/features/views/hooks/use-show-tab"
 import { useActiveFilters } from "@/features/views/hooks/use-active-filters"
@@ -16,22 +17,23 @@ import { useSaveViewStore } from "@/features/views/store/save-view-store"
 import { errorToast } from "@/components/feedback/form-toast"
 import { DueLevelIcon } from "@/features/tasks/components/badges/due-level-icon"
 import {
-  IconArrowsSort,
   IconDeviceFloppy,
   IconFilter,
   IconFilterOff,
   IconLayoutList,
   IconListSearch,
+  IconSunrise,
 } from "@tabler/icons-react"
 
 export function useListTransactions(): GlobalTransaction[] {
   const setFilterOpen = useFilterMenuStore((state) => state.setOpen)
   const openSave = useSaveViewStore((state) => state.openSave)
-  const { path, view } = useTaskListPage()
+  const { path, view, isDailyPriorities } = useTaskListPage()
   const { change, showOnly, clearFilters } = usePageView()
   const hasFilters = useActiveFilters().length > 0
   const navigate = useNavigate()
   const showTab = useShowTab()
+  const openDailyPriorities = useOpenDailyPriorities()
   const findLists = useQuickLists()
 
   function runOnList(action: () => void) {
@@ -59,7 +61,7 @@ export function useListTransactions(): GlobalTransaction[] {
   ]
 
   return [
-    ...(hasFilters && !view ? savable : []),
+    ...(hasFilters && !view && !isDailyPriorities ? savable : []),
     {
       code: "VI02",
       title: "Filter tasks",
@@ -91,6 +93,13 @@ export function useListTransactions(): GlobalTransaction[] {
       icon: <DueLevelIcon level={due.level} />,
       run: () => runOnList(() => showOnly("due", due.value)),
     })),
+    {
+      code: "VI05",
+      title: DAILY_PRIORITIES.action,
+      area: "Views",
+      icon: <IconSunrise />,
+      run: openDailyPriorities,
+    },
     ...TASK_TABS.map(({ value, code, action, keywords, shortcut }) => ({
       code,
       title: action,
@@ -106,13 +115,6 @@ export function useListTransactions(): GlobalTransaction[] {
       area: "Layout",
       icon: <layout.icon />,
       run: () => runOnList(() => change({ layout: layout.value })),
-    })),
-    ...SORTS.map((sort, index) => ({
-      code: `VI${30 + index}`,
-      title: `Sort by ${sort.label.toLowerCase()}`,
-      area: "Order",
-      icon: <IconArrowsSort />,
-      run: () => runOnList(() => change({ sort: sort.value })),
     })),
   ]
 }

@@ -8,7 +8,7 @@ use crate::{
     features::{
         tasks::{
             repository::{read_tasks::list_tasks_in, save_task::move_deleted_tasks},
-            services::{move_tasks::write_moves, task_writer::TaskWriter},
+            services::{move_tasks::write_status, task_writer::TaskWriter},
         },
         workflow::repository::{
             delete_status::{delete_status as remove_status, replace_mappings},
@@ -28,7 +28,7 @@ pub async fn delete_status(context: &AppContext, id: &str, replacement_id: &str)
     keep_one_status(&context.db, &status).await?;
     let tasks = list_tasks_in(&context.db, id).await?;
     let mut writer = TaskWriter::begin(context, &Actor::User).await?;
-    write_moves(&mut writer, &tasks, &replacement, None).await?;
+    write_status(&mut writer, &tasks, &replacement).await?;
     move_deleted_tasks(writer.db(), id, &replacement).await?;
     replace_mappings(writer.db(), id, replacement_id).await?;
     remove_status(writer.db(), id).await?;

@@ -1,10 +1,10 @@
-use super::{move_tasks::write_places, task_writer::TaskWriter, write_change::write_change};
+use super::{move_tasks::write_status, task_writer::TaskWriter, write_change::write_change};
 use crate::{
     core::{context::app_context::AppContext, errors::app_error::AppResult, events::actor::Actor},
     features::{
         tasks::{
             models::{change_record::ChangeRecord, task::Task, task_change::TaskChange},
-            repository::{read_tasks::get_tasks_within, task_positions::top_positions},
+            repository::read_tasks::get_tasks_within,
         },
         workflow::repository::read_statuses::get_status,
     },
@@ -41,7 +41,6 @@ async fn set_status(
     if moving.is_empty() {
         return Ok(ChangeRecord::default());
     }
-    let positions = top_positions(writer.db(), &status.id, moving.len()).await?;
-    write_places(&mut writer, &moving, &status, &positions).await?;
+    write_status(&mut writer, &moving, &status).await?;
     writer.finish(context).await
 }
