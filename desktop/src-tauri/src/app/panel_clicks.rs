@@ -8,35 +8,40 @@ use objc2_foundation::{NSPoint, NSRect};
 use tauri::{AppHandle, Manager, async_runtime};
 use tauri_nspanel::ManagerExt;
 
-use crate::app::{run_on_main_thread::run_on_main_thread, windows::CAPTURE_WINDOW};
+use crate::app::{
+    floating_panel::{FloatingPanel, FloatingPanels},
+    run_on_main_thread::run_on_main_thread,
+};
 
 const MOUSE_PAUSE: Duration = Duration::from_millis(16);
 
 #[derive(Default)]
-pub struct CaptureClicks {
+pub struct PanelClicks {
     height: AtomicU32,
     opening: AtomicU32,
 }
 
-pub fn set_clickable_height(app: &AppHandle, height: u32) {
-    app.state::<CaptureClicks>()
+pub fn set_clickable_height(app: &AppHandle, panel: FloatingPanel, height: u32) {
+    app.state::<FloatingPanels>()
+        .state(panel)
+        .clicks
         .height
         .store(height, Ordering::Relaxed);
 }
 
-pub fn follow_mouse(app: &AppHandle) {
-    let opening = next_opening(app);
+pub fn follow_mouse(app: &AppHandle, panel: FloatingPanel) {
+    let opening = next_opening(app, panel);
     let app = app.clone();
     async_runtime::spawn(async move {
         let mut last = None;
-        while app.state::<CaptureClicks>().opening.load(Ordering::Relaxed) == opening {
-            let height = clickable_height(&app);
+        while current_opening(&app, panel) == opening {
+            let height = clickable_height(&app, panel);
             let mouse = NSEvent::mouseLocation();
             if last != Some((mouse, height)) && NSEvent::pressedMouseButtons() == 0 {
                 last = Some((mouse, height));
                 if let Err(error) = run_on_main_thread(&app, move |app| {
-                    if let Ok(panel) = app.get_webview_panel(CAPTURE_WINDOW) {
-                        let window = panel.as_panel();
+                    if let Ok(handle) = app.get_webview_panel(panel.window()) {
+                        let window = handle.as_panel();
                         let takes_clicks = is_on_form(window.frame(), height, mouse);
                         window.setIgnoresMouseEvents(!takes_clicks);
                     }
@@ -50,19 +55,31 @@ pub fn follow_mouse(app: &AppHandle) {
     });
 }
 
-pub fn stop_following_mouse(app: &AppHandle) {
-    next_opening(app);
+pub fn stop_following_mouse(app: &AppHandle, panel: FloatingPanel) {
+    next_opening(app, panel);
 }
 
-fn next_opening(app: &AppHandle) -> u32 {
-    app.state::<CaptureClicks>()
+fn current_opening(app: &AppHandle, panel: FloatingPanel) -> u32 {
+    app.state::<FloatingPanels>()
+        .state(panel)
+        .clicks
+        .opening
+        .load(Ordering::Relaxed)
+}
+
+fn next_opening(app: &AppHandle, panel: FloatingPanel) -> u32 {
+    app.state::<FloatingPanels>()
+        .state(panel)
+        .clicks
         .opening
         .fetch_add(1, Ordering::Relaxed)
         .wrapping_add(1)
 }
 
-fn clickable_height(app: &AppHandle) -> f64 {
-    app.state::<CaptureClicks>()
+fn clickable_height(app: &AppHandle, panel: FloatingPanel) -> f64 {
+    app.state::<FloatingPanels>()
+        .state(panel)
+        .clicks
         .height
         .load(Ordering::Relaxed)
         .into()

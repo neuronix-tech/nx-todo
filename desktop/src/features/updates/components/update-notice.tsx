@@ -17,7 +17,7 @@ export function UpdateNotice() {
   return (
     <div
       data-tauri-drag-region
-      className="flex h-full w-64 shrink-0 items-center justify-end gap-3 border-l pr-2 pl-3"
+      className="flex h-full shrink-0 items-center gap-3 pl-2"
     >
       <span className="pointer-events-none flex min-w-0 items-center gap-2 text-xs">
         <span className="relative flex size-1.5 shrink-0">

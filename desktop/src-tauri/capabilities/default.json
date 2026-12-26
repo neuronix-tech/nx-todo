@@ -5,6 +5,7 @@
   "windows": [
     "main",
     "capture",
+    "focus",
     "alarm"
   ],
   "permissions": [

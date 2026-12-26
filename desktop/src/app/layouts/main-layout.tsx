@@ -17,6 +17,7 @@ import { CurrentConfirmDialog } from "@/components/dialogs/current-confirm-dialo
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { CommandPalette } from "@/features/navigation/components/palette/command-palette"
 import { AppSidebar } from "@/features/navigation/components/sidebar/app-sidebar"
+import { TopBarActions } from "@/features/navigation/components/window/top-bar-actions"
 import { WindowBar } from "@/features/navigation/components/window/window-bar"
 import { AlarmDialog } from "@/features/alarms/components/dialogs/alarm-dialog"
 import { MoveSourceDialog } from "@/features/duplicates/components/dialogs/move-source-dialog"
@@ -30,12 +31,9 @@ import { DeleteTaskDialog } from "@/features/tasks/components/dialogs/delete-tas
 import { DeleteWorktreesDialog } from "@/features/tasks/components/dialogs/delete-worktrees-dialog"
 import { TaskQuickPicker } from "@/features/tasks/components/dialogs/task-quick-picker"
 import { TaskPage } from "@/features/tasks/pages/task-page"
-import { FinishedReviewNotice } from "@/features/tasks/components/review/finished-review-notice"
 import { DeleteStatusDialog } from "@/features/workflow/components/dialogs/delete-status-dialog"
 import { StatusDialog } from "@/features/workflow/components/dialogs/status-dialog"
 import { TagDialog } from "@/features/tags/components/dialogs/tag-dialog"
-import { SyncStatus } from "@/features/integrations/components/status/sync-status"
-import { UpdateNotice } from "@/features/updates/components/update-notice"
 
 export function MainLayout() {
   const { width, isOpen, isResizing, setOpen } = useSidebarStore()
@@ -64,15 +62,16 @@ export function MainLayout() {
       <main className="flex h-full min-w-0 flex-1 flex-col bg-background">
         <div
           data-tauri-drag-region
-          className="flex h-10 shrink-0 border-b bg-sidebar"
+          className={cn(
+            "flex h-10 shrink-0 border-b bg-sidebar",
+            !isOpen && "pl-(--sidebar-width)"
+          )}
         >
           <div
             data-tauri-drag-region
             className="flex min-w-0 flex-1 overflow-x-auto"
           />
-          <SyncStatus />
-          <FinishedReviewNotice />
-          <UpdateNotice />
+          <TopBarActions />
         </div>
         <div className="relative flex min-h-0 flex-1 flex-col">
           <div

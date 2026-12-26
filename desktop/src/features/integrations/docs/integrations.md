@@ -115,7 +115,8 @@ Why it works this way is in `decisions/0002-a-task-follows-its-branch.md` and
 `⌘R`, or `IN02` in `⌘K`, syncs every connected app at once: it sends the changes that wait, reads
 each app and reloads what the screen shows. It works from any page, also while typing.
 
-The right end of the top bar shows the state of all apps together:
+The right side of the top bar shows the state of all apps together. In a narrow window it gets
+shorter, down to its icon:
 
 | State            | What it shows                                                        |
 | ---------------- | -------------------------------------------------------------------- |
@@ -124,7 +125,7 @@ The right end of the top bar shows the state of all apps together:
 | An app failed    | "Linear could not sync" in red. The hint shows the error.            |
 
 Clicking it syncs too. Pressing `⌘R` again while a sync runs does nothing more. A failed sync also
-shows a message with the error. Without a connected app, the top bar shows nothing, and `⌘R` reloads
+shows a message with the error. Without a connected app, the top bar has no state, and `⌘R` reloads
 the tasks and says that there was nothing to sync.
 
 ## Changes

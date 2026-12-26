@@ -1,11 +1,11 @@
 pub mod alarm_panel;
-pub mod capture_clicks;
-pub mod capture_panel;
 pub mod display_with_mouse;
 mod fixed_layer;
+pub mod floating_panel;
 pub mod main_panel;
 pub mod main_window_opening;
 pub mod native_window;
+pub mod panel_clicks;
 pub mod place_window;
 pub mod previous_application;
 pub mod run_on_main_thread;

@@ -17,6 +17,17 @@ pub fn place_window(window: NSRect, current: Option<NSRect>, target: NSRect) -> 
     NSRect::new(NSPoint::new(x, y), NSSize::new(width, height))
 }
 
+pub fn place_in_top_right_corner(window: NSSize, display: NSRect) -> NSRect {
+    let width = window.width.min(display.size.width);
+    let height = window.height.min(display.size.height);
+    let right = display.origin.x + display.size.width;
+    let top = display.origin.y + display.size.height;
+    NSRect::new(
+        NSPoint::new(right - width, top - height),
+        NSSize::new(width, height),
+    )
+}
+
 fn place_axis(
     (start, length): (f64, f64),
     current_length: Option<f64>,
@@ -96,6 +107,28 @@ mod tests {
         assert_eq!(
             place_window(window, None, laptop()),
             rect(256.0, 122.0, 1000.0, 700.0)
+        );
+    }
+
+    #[test]
+    fn goes_to_the_top_right_corner_of_any_display() {
+        let size = NSSize::new(440.0, 700.0);
+        assert_eq!(
+            place_in_top_right_corner(size, laptop()),
+            rect(1072.0, 244.0, 440.0, 700.0)
+        );
+        assert_eq!(
+            place_in_top_right_corner(size, external()),
+            rect(-440.0, 555.0, 440.0, 700.0)
+        );
+    }
+
+    #[test]
+    fn shrinks_in_the_corner_of_a_short_display() {
+        let display = rect(0.0, 80.0, 1280.0, 600.0);
+        assert_eq!(
+            place_in_top_right_corner(NSSize::new(440.0, 700.0), display),
+            rect(840.0, 80.0, 440.0, 600.0)
         );
     }
 }

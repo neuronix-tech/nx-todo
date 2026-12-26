@@ -8,6 +8,7 @@ two digits. `00` is the page of the area and `01` creates.
 | Tasks                        | `TA`                                                |
 | Projects, views, automations | `PR`, `VI`, `AU`                                    |
 | Alarms                       | `AL`                                                |
+| The focus list               | `FO`                                                |
 | Integrations, settings       | `IN`, `SE`                                          |
 | The sidebar                  | `SB`                                                |
 | Items of an application      | Declared by its integration: `LI`, `OR`, `GH`, `GC` |

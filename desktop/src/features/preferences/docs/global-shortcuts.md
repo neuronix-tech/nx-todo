@@ -1,17 +1,18 @@
 # Global shortcuts
 
-Two shortcuts work in any application while nx-todo is running:
+Three shortcuts work in any application while nx-todo is running:
 
 | Shortcut      | Default   | Does                                                        |
 | ------------- | --------- | ----------------------------------------------------------- |
 | Quick capture | `⌘⇧Space` | Opens the form for a new task on the display with the mouse |
 | Open nx-todo  | `⌥⇧Space` | Opens nx-todo on the display with the mouse                 |
+| Focus list    | `⌃⇧Space` | Opens the focus list on the display with the mouse          |
 
-Both are changed in Settings, General.
+They are changed in Settings, General.
 
 The window that opens makes nx-todo the active application, so `⌘Q`, `⌘H` and the menu bar are
 the ones of nx-todo. When it hides, the application that was active before becomes active again.
-Quick capture opened from nx-todo returns to nx-todo.
+Quick capture and the focus list opened from nx-todo return to nx-todo.
 
 ## Quick capture
 
@@ -32,6 +33,15 @@ The window always has the same size, with room for the lists below the form, so 
 when a list opens. The application behind takes the clicks around the form. While a list is
 open, the whole window takes them, so a click outside closes the list. The main window stays
 where it is: behind the other applications, or hidden.
+
+## Focus list
+
+The focus list opens in the top right corner of the display. Everything else is like quick capture:
+the shortcut opens and closes it, it stays in front in every Space until the person closes it, and
+the application behind takes the clicks around it. What it holds is in
+`features/focus/docs/focus-list.md`.
+
+Both can be open at once. The one opened from the other gives the keyboard back to it when it closes.
 
 ## Opening nx-todo
 
@@ -60,12 +70,12 @@ where it was. Its place and size stay the same after a restart, on any display.
 
 ## Changing them
 
-While Settings waits for the keys, the two shortcuts do nothing else, so pressing one of them
+While Settings waits for the keys, the three shortcuts do nothing else, so pressing one of them
 records it. This includes the shortcuts for actions inside nx-todo. Keys that another shortcut of
 nx-todo uses are refused, and everything stays as it was.
 
-When quick capture already uses `⌥⇧Space` and nobody chose keys for opening nx-todo, opening
-nx-todo gets `⌘⇧Space`.
+When a chosen shortcut already uses the default keys of another one that nobody changed, the other one
+gets the first default keys that are free.
 
 macOS does not say when another application uses the same keys. Both applications then react to
 them, and the person has to choose other keys.
