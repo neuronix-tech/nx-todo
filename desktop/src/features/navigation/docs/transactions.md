@@ -45,6 +45,8 @@ two digits. `00` is the page of the area and `01` creates.
 | `SE07`         | Create a tag with its color                                           |
 | `SE08`         | Change the name or the color of a tag                                 |
 
+`TA17`, and `TA04` with a Done status, ask whether to delete the worktrees of the tasks they finish.
+
 Codes are never reused or renumbered. They live in `hooks/transactions/` and in the `list_actions` of
 each integration. The codes of the tabs are in `views/constants/task-tabs.ts` and the ones of the
 finished limit in `preferences/constants/finished-limits.ts`.

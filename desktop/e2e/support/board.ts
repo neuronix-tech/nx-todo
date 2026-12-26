@@ -1,5 +1,6 @@
 import type { Alarm, AlarmInput, AlarmSound } from "@/types/bindings/alarms"
 import type { Status, StatusInput } from "@/types/bindings/workflow"
+import type { Resource } from "@/types/bindings/resources"
 import type { Tag } from "@/types/bindings/tags"
 import type { SavedView, ViewConfig } from "@/types/bindings/views"
 import type {
@@ -40,6 +41,9 @@ interface Board {
   previews: { tone: string; volume: number }[]
   pressGlobalShortcut: (keys: string) => void
   finishTask: (id: string) => void
+  askWorktrees: (taskIds: string[]) => void
+  deletedWorktrees: string[][]
+  askedByAlarm: string[][]
 }
 
 declare global {
@@ -62,6 +66,8 @@ interface CommandArgs {
   keptId: string
   joinedId: string
   resourceId: string
+  taskIds: string[]
+  resourceIds: string[]
   settings: string
   sources: ProjectSource[]
   isChosen: boolean
@@ -97,7 +103,7 @@ interface CommandArgs {
 type EventCallback = (event: {
   event: string
   id: number
-  payload: string | FinishedTask | null
+  payload: string | string[] | FinishedTask | null
 }) => void
 
 export function seedTask(values: Partial<Task>): Task {
@@ -128,6 +134,7 @@ export function installBackend(tasks: Task[]) {
   const openers: number[] = []
   const shortcutListeners: number[] = []
   const finishListeners: number[] = []
+  const worktreeListeners: number[] = []
   const preferences: Preferences = {
     captureShortcut: "CmdOrCtrl+Shift+Space",
     openShortcut: "Alt+Shift+Space",
@@ -159,6 +166,13 @@ export function installBackend(tasks: Task[]) {
       }
       tellDataChanged()
     },
+    askWorktrees: (taskIds) => {
+      for (const id of worktreeListeners) {
+        callbacks[id]?.({ event: "worktrees-asked", id, payload: taskIds })
+      }
+    },
+    deletedWorktrees: [],
+    askedByAlarm: [],
   }
   const statuses: Status[] = (
     [
@@ -977,6 +991,62 @@ export function installBackend(tasks: Task[]) {
       await new Promise((resolve) => setTimeout(resolve, CHECK_DELAY))
       return ids.flatMap(checkDeletion)
     },
+    check_worktrees: async ({ taskIds }) => {
+      await new Promise((resolve) => setTimeout(resolve, CHECK_DELAY))
+      return openWorktrees(taskIds).map(checkWorktree)
+    },
+    delete_worktrees: async ({ taskIds, resourceIds }) => {
+      await new Promise((resolve) => setTimeout(resolve, CHECK_DELAY))
+      board.deletedWorktrees.push(resourceIds)
+      const chosen = openWorktrees(taskIds).filter(({ id }) =>
+        resourceIds.includes(id)
+      )
+      const isLocked = ({ title }: Resource) => title.startsWith("locked")
+      const deleted = chosen.filter((worktree) => !isLocked(worktree))
+      for (const worktree of deleted) {
+        worktree.endedAt = "2026-01-01T00:00:00.000Z"
+      }
+      return {
+        deleted: deleted.map(({ title }) => title),
+        kept: chosen.filter(isLocked).map(({ title }) => ({
+          title,
+          reason: "The folder is in use.",
+        })),
+      }
+    },
+    ask_alarm_worktrees: ({ taskIds }) => {
+      board.askedByAlarm.push(taskIds)
+    },
+  }
+
+  function openWorktrees(taskIds: string[]): Resource[] {
+    return board.tasks
+      .filter(({ id, statusId }) => {
+        const status = statuses.find((one) => one.id === statusId)
+        return taskIds.includes(id) && status?.category === "done"
+      })
+      .flatMap(({ resources }) => resources)
+      .filter(({ provider, endedAt }) => provider === "orca" && !endedAt)
+  }
+
+  function checkWorktree({ id, provider, title }: Resource): ItemCheck {
+    const check = { resourceId: id, provider, title }
+    if (title.startsWith("changed")) {
+      return {
+        ...check,
+        outcome: "blocked",
+        text: "It has 2 changes that are not committed. Commit or discard them in Orca first.",
+        action: null,
+        fix: { kind: "open", label: "Open" },
+      }
+    }
+    return {
+      ...check,
+      outcome: "close",
+      text: `Orca deletes the worktree. Its branch ${title} stays.`,
+      action: closingAction("OR06", "Delete worktree"),
+      fix: null,
+    }
   }
 
   function closingAction(code: string, label: string): ItemAction {
@@ -1057,6 +1127,9 @@ export function installBackend(tasks: Task[]) {
           if (args.event === "capture-opened") openers.push(args.handler)
           if (args.event === "global-shortcut-pressed") {
             shortcutListeners.push(args.handler)
+          }
+          if (args.event === "worktrees-asked") {
+            worktreeListeners.push(args.handler)
           }
           if (args.event === "task-finished") {
             finishListeners.push(args.handler)

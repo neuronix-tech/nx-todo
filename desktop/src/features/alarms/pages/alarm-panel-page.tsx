@@ -8,11 +8,13 @@ import {
 } from "@/features/alarms/constants/snooze-choices"
 import { useAlarmActions } from "@/features/alarms/hooks/use-alarm-actions"
 import { useAlarms } from "@/features/alarms/queries/use-alarms"
+import { askAlarmWorktrees } from "@/features/alarms/services/ask-alarm-worktrees"
 import { closeAlarmPanel } from "@/features/alarms/services/close-alarm-panel"
 import { openAlarmTask } from "@/features/alarms/services/open-alarm-task"
 import { snoozeUntil } from "@/features/alarms/utils/snooze-until"
 import { useChangeTasks } from "@/features/tasks/queries/use-change-tasks"
 import { useTasks } from "@/features/tasks/queries/use-tasks"
+import { useDeleteWorktreesStore } from "@/features/tasks/store/delete-worktrees-store"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids"
 import { useNow } from "@/hooks/dates/use-now"
@@ -32,6 +34,7 @@ export function AlarmPanelPage() {
   const { data: statuses = [] } = useStatuses()
   const { mutate: changeTasks } = useChangeTasks()
   const { stop, snooze } = useAlarmActions({ isQuiet: true })
+  const { taskIds: doneTaskIds, close: forgetDone } = useDeleteWorktreesStore()
   const card = useRef<HTMLDivElement>(null)
   const armedAt = useRef(0)
   const needsCentering = useRef(true)
@@ -125,6 +128,12 @@ export function AlarmPanelPage() {
   useEffect(() => {
     if (alarms !== undefined && ringing.length === 0) void closeAlarmPanel()
   }, [alarms, ringing.length])
+
+  useEffect(() => {
+    if (ringing.length > 0 || doneTaskIds.length === 0) return
+    forgetDone()
+    void askAlarmWorktrees(doneTaskIds)
+  }, [ringing.length, doneTaskIds, forgetDone])
 
   useEffect(() => {
     const element = card.current

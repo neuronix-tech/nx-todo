@@ -6,6 +6,7 @@ import { useOpenTaskRequests } from "@/features/navigation/hooks/use-open-task-r
 import { useSidebarKeyGuard } from "@/features/navigation/hooks/use-sidebar-key-guard"
 import { useUpdateChecks } from "@/features/updates/hooks/use-update-checks"
 import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
+import { useWorktreeRequests } from "@/features/tasks/hooks/actions/use-worktree-requests"
 import { useOpenedTask } from "@/features/tasks/hooks/reading/use-opened-task"
 import { useTaskFinishedNotices } from "@/features/tasks/hooks/selection/use-task-finished-notices"
 import { cn } from "@/lib/utils"
@@ -24,6 +25,7 @@ import { ProjectIconDialog } from "@/features/projects/components/dialogs/projec
 import { ShortcutsDialog } from "@/features/shortcuts/components/shortcuts-dialog"
 import { CreateTaskDialog } from "@/features/tasks/components/dialogs/create-task-dialog"
 import { DeleteTaskDialog } from "@/features/tasks/components/dialogs/delete-task-dialog"
+import { DeleteWorktreesDialog } from "@/features/tasks/components/dialogs/delete-worktrees-dialog"
 import { TaskQuickPicker } from "@/features/tasks/components/dialogs/task-quick-picker"
 import { TaskPage } from "@/features/tasks/pages/task-page"
 import { FinishedReviewNotice } from "@/features/tasks/components/review/finished-review-notice"
@@ -41,6 +43,7 @@ export function MainLayout() {
   useSidebarKeyGuard()
   useUpdateChecks()
   useTaskFinishedNotices()
+  useWorktreeRequests()
 
   return (
     <SidebarProvider
@@ -92,6 +95,7 @@ export function MainLayout() {
       <ShortcutsDialog />
       <CurrentConfirmDialog />
       <DeleteTaskDialog />
+      <DeleteWorktreesDialog />
     </SidebarProvider>
   )
 }

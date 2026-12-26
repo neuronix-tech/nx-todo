@@ -24,5 +24,6 @@ export function useMoveTasks() {
         { statusId, nextTaskId },
         finishedIds
       ),
+    targetStatusId: ({ statusId }) => statusId,
   })
 }

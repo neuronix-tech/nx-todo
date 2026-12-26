@@ -1,6 +1,7 @@
 pub mod activity_entry;
 pub mod change_record;
 pub mod deleted_task;
+pub mod deleted_worktrees;
 pub mod finished_task;
 pub mod finished_work;
 pub mod new_task;

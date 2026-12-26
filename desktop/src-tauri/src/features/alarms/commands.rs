@@ -1,15 +1,21 @@
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Emitter, State};
 
 use crate::{
-    app::alarm_panel::hide_alarm_panel,
+    app::{alarm_panel::hide_alarm_panel, windows::show_main_window},
     core::{context::app_context::SharedContext, errors::app_error::AppResult},
-    features::alarms::{
-        models::{
-            alarm::Alarm, alarm_input::AlarmInput, alarm_sound::AlarmSound, alarm_tone::AlarmTone,
+    features::{
+        alarms::{
+            models::{
+                alarm::Alarm, alarm_input::AlarmInput, alarm_sound::AlarmSound,
+                alarm_tone::AlarmTone,
+            },
+            repository, services,
         },
-        repository, services,
+        tasks::services::check_worktrees::check_worktrees,
     },
 };
+
+const WORKTREES_ASKED_EVENT: &str = "worktrees-asked";
 
 #[tauri::command]
 pub async fn list_alarms(context: State<'_, SharedContext>) -> AppResult<Vec<Alarm>> {
@@ -79,6 +85,20 @@ pub async fn open_alarm_task(
     if context.opened_tasks.send(task_id).is_err() {
         log::warn!("The application is closing.");
     }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn ask_alarm_worktrees(
+    app: AppHandle,
+    context: State<'_, SharedContext>,
+    task_ids: Vec<String>,
+) -> AppResult<()> {
+    if check_worktrees(&context, &task_ids).await?.is_empty() {
+        return Ok(());
+    }
+    show_main_window(&app)?;
+    app.emit(WORKTREES_ASKED_EVENT, task_ids)?;
     Ok(())
 }
 
