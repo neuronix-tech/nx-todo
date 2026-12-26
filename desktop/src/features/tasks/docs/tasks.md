@@ -186,8 +186,9 @@ not take the focus, so every shortcut still works.
 
 ## Seeing where you are
 
-The task you just worked on turns the blue of the selection and fades in about two seconds, in every
-layout. This is called the mark, and it shows after:
+The task you just worked on has the blue of the selection, which fades out in about two seconds, in
+every layout. The blue starts full and only fades out. A task that appears in another place fades in
+together with its blue. This is called the mark, and it shows after:
 
 - Going back from the task page: the last open task.
 - Creating a task. With "Create more" on, every task created is marked when the form closes.

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test"
 
 import { card, expect } from "../support/app"
-import { openBoard, rows, selected, test } from "../support/rows"
+import { openBoard, readTasks, rows, selected, test } from "../support/rows"
 
 function marked(page: Page) {
   return page.evaluate(() =>
@@ -23,6 +23,25 @@ function markOpacity(page: Page, time: number) {
     const { target } = mark.effect
     return target && Number(getComputedStyle(target).opacity)
   }, time)
+}
+
+async function goBackReadingOpacity(page: Page, title: string) {
+  const opacity = await page.evaluateHandle((name) => {
+    const seen: { atOnce: number | null } = { atOnce: null }
+    const observer = new MutationObserver(() => {
+      if (document.querySelector("[data-slot=task-page]")) return
+      observer.disconnect()
+      const layer = document.querySelector(
+        `[data-task-id][aria-label="${name}"] [data-slot=place-mark]`
+      )
+      seen.atOnce = layer && Number(getComputedStyle(layer).opacity)
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+    return seen
+  }, title)
+  await page.keyboard.press("Escape")
+  await expect(page.locator("[data-slot=task-page]")).toHaveCount(0)
+  return opacity.evaluate(({ atOnce }) => atOnce)
 }
 
 function readMark(page: Page) {
@@ -94,6 +113,24 @@ for (const layout of ["Board", "List", "Table"]) {
   })
 }
 
+for (const layout of ["Board", "List", "Table"]) {
+  test(`the task is in full blue as soon as the ${layout.toLowerCase()} shows and only fades out`, async ({
+    page,
+  }) => {
+    await openBoard(page, rows(8), layout)
+    await openTask(page, "Task 3")
+    expect(await goBackReadingOpacity(page, "Task 3")).toBe(1)
+    let previous = 1
+    for (const time of [0, 50, 110, 220, 660, 1000, 1500, 2199]) {
+      const opacity = (await markOpacity(page, time)) ?? NaN
+      expect(opacity).toBeLessThanOrEqual(previous)
+      if (time <= 660) expect(opacity).toBe(1)
+      previous = opacity
+    }
+    expect(previous).toBeLessThan(0.01)
+  })
+}
+
 test("marks the task after going back in the history or with the breadcrumb", async ({
   page,
 }) => {
@@ -107,6 +144,32 @@ test("marks the task after going back in the history or with the breadcrumb", as
     .getByRole("link", { name: "Tasks" })
     .click()
   await expect.poll(() => marked(page)).toEqual(["Task 4"])
+})
+
+test("opening another task ends the mark of a title saved on the way", async ({
+  page,
+}) => {
+  await openBoard(page, rows(8), "Table")
+  await openTask(page, "Task 3")
+  const title = page
+    .locator("[data-slot=task-page]")
+    .getByRole("textbox", { name: "Title", exact: true })
+  await title.fill("Call the bank")
+  await page.evaluate(() => {
+    const { idx } = window.history.state
+    window.history.pushState({ idx: idx + 1 }, "", "/task/task-5")
+    window.dispatchEvent(new PopStateEvent("popstate"))
+  })
+  await expect(title).toHaveValue("Task 5")
+  await expect
+    .poll(async () => (await readTasks(page)).map((task) => task.title))
+    .toContain("Call the bank")
+  expect(await marked(page)).toEqual([])
+  await page
+    .locator("[data-slot=task-page]")
+    .getByRole("link", { name: "Tasks" })
+    .click()
+  await expect.poll(() => marked(page)).toEqual(["Task 5"])
 })
 
 test("marks only the last task when moving fast", async ({ page }) => {
