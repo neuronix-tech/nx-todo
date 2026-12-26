@@ -10,7 +10,7 @@ import { FilterChip } from "@/features/views/components/filters/filter-chip"
 
 export function FilterBar() {
   const filters = useActiveFilters()
-  const { view } = useTaskListPage()
+  const { view, isDailyPriorities } = useTaskListPage()
   const { hasChanges, clearFilter, clearFilters, reset } = usePageView()
   const { updateView, isPending } = useUpdateView()
   const setFilterOpen = useFilterMenuStore((state) => state.setOpen)
@@ -35,9 +35,11 @@ export function FilterBar() {
         <div className="flex shrink-0 items-center gap-1">
           {view === null && (
             <>
-              <Button variant="ghost" onClick={openSave}>
-                Save view
-              </Button>
+              {!isDailyPriorities && (
+                <Button variant="ghost" onClick={openSave}>
+                  Save view
+                </Button>
+              )}
               <Button variant="ghost" onClick={clearFilters}>
                 Clear filters
               </Button>

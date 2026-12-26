@@ -14,6 +14,7 @@ use crate::{
             FullScreenExit, close_main_window, float_when_full_screen_ends,
             leave_keyboard_to_active_application,
         },
+        main_window_opening::notice_main_window_opening,
         previous_application::PreviousApplication,
         setup::setup,
         windows::{ALARM_WINDOW, CAPTURE_WINDOW, MAIN_WINDOW, show_main_window},
@@ -189,6 +190,9 @@ pub fn run() {
                 if let Err(error) = float_when_full_screen_ends(window.app_handle()) {
                     log::error!("{error}");
                 }
+            }
+            WindowEvent::Focused(true) if window.label() == MAIN_WINDOW => {
+                notice_main_window_opening(window);
             }
             WindowEvent::Focused(false) => {
                 if let Err(error) = leave_keyboard_to_active_application(window.app_handle()) {

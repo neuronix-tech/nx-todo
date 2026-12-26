@@ -11,7 +11,7 @@ function onlyOne<Value>(values: Value[]): Value | undefined {
 }
 
 export function useNewTaskDefaults(): Partial<NewTask> {
-  const { scope } = useTaskListPage()
+  const { scope, isDailyPriorities } = useTaskListPage()
   const { filters } = usePageView()
   const { tab } = usePageTab()
   const { data: statuses = [] } = useStatuses()
@@ -24,7 +24,9 @@ export function useNewTaskDefaults(): Partial<NewTask> {
 
   return {
     tagIds: [...(scope?.tagIds ?? []), ...filters.tagIds],
-    ...(scope?.due?.includes("today") && { dueDate: today }),
+    ...((isDailyPriorities || scope?.due?.includes("today")) && {
+      dueDate: today,
+    }),
     ...(statusId && { statusId }),
     ...(priority && { priority }),
     ...(projectId && { projectId }),

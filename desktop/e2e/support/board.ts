@@ -47,6 +47,7 @@ declare global {
     clickableHeight?: number
     closings?: number
     openCapture?: () => void
+    openDailyPriorities?: () => void
   }
 }
 
@@ -126,6 +127,7 @@ export function installBackend(tasks: Task[]) {
   const callbacks: EventCallback[] = []
   const listeners: number[] = []
   const openers: number[] = []
+  const dailyPriorityOpeners: number[] = []
   const shortcutListeners: number[] = []
   const finishListeners: number[] = []
   const preferences: Preferences = {
@@ -425,6 +427,12 @@ export function installBackend(tasks: Task[]) {
   window.openCapture = () => {
     for (const id of openers) {
       callbacks[id]?.({ event: "capture-opened", id, payload: null })
+    }
+  }
+
+  window.openDailyPriorities = () => {
+    for (const id of dailyPriorityOpeners) {
+      callbacks[id]?.({ event: "open-daily-priorities", id, payload: null })
     }
   }
 
@@ -1063,6 +1071,8 @@ export function installBackend(tasks: Task[]) {
         if (command === "plugin:event|listen") {
           if (args.event === "data-changed") listeners.push(args.handler)
           if (args.event === "capture-opened") openers.push(args.handler)
+          if (args.event === "open-daily-priorities")
+            dailyPriorityOpeners.push(args.handler)
           if (args.event === "global-shortcut-pressed") {
             shortcutListeners.push(args.handler)
           }

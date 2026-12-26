@@ -4,6 +4,7 @@ pub mod capture_panel;
 pub mod display_with_mouse;
 mod fixed_layer;
 pub mod main_panel;
+pub mod main_window_opening;
 pub mod native_window;
 pub mod place_window;
 pub mod previous_application;
