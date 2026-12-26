@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { openResource } from "@/features/resources/services/open-resource"
 import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
@@ -13,6 +13,7 @@ import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { useLastPresent } from "@/hooks/dom/use-last-present"
 import type { ItemCheck } from "@/types/bindings/integrations"
 
+import { errorToast } from "@/components/feedback/form-toast"
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog"
 import { DeletionItemList } from "@/features/tasks/components/dialogs/deletion-item-list"
 
@@ -22,8 +23,10 @@ export function DeleteWorktreesDialog() {
   const isOpen = shownAt !== null
   const isCalm = useCalmMoment(taskIds.length > 0 && !isOpen)
   const canCheck = isCalm || isOpen
-  const { data, dataUpdatedAt, isFetching, isFetched, refetch } =
-    useWorktreesCheck(taskIds, canCheck)
+  const { data, error, isFetching, isFetched, refetch } = useWorktreesCheck(
+    taskIds,
+    canCheck
+  )
   const checks = useLastPresent(isOpen ? data : null) ?? []
   const finishedBy = taskIds.some((id) => alarmTaskIds.includes(id))
     ? "alarm"
@@ -32,17 +35,21 @@ export function DeleteWorktreesDialog() {
   const { data: tasks = [] } = useTasks()
   const { mutate: deleteAll } = useDeleteWorktrees()
   const { mutate: open } = useDesktopMutation(openResource)
-  const {
-    mutate: deleteOne,
-    isPending: isRunning,
-    variables: running,
-  } = useDeleteWorktrees()
+  const { mutate: deleteOne } = useDeleteWorktrees()
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const changedAt = useRef<number | null>(null)
   useWindowFocus(isOpen, () => void refetch())
-  const isBusy = isRunning || isFetching
   const undo = useShortcutLabel("undo")
 
   useEffect(() => {
+    changedAt.current = Date.now()
+  }, [data])
+
+  useEffect(() => {
     if (taskIds.length === 0 || !canCheck || isFetching || !isFetched) return
+    if (error && !isOpen) {
+      errorToast("The worktrees could not be checked.", error.message)
+    }
     if (!data?.length) close()
     else if (!isOpen) {
       show(
@@ -51,7 +58,17 @@ export function DeleteWorktreesDialog() {
           .map(({ resourceId }) => resourceId)
       )
     }
-  }, [taskIds, canCheck, isFetching, isFetched, data, isOpen, show, close])
+  }, [
+    taskIds,
+    canCheck,
+    isFetching,
+    isFetched,
+    data,
+    error,
+    isOpen,
+    show,
+    close,
+  ])
 
   function ownerOf({ resourceId }: ItemCheck) {
     return tasks.find(({ resources }) =>
@@ -73,7 +90,11 @@ export function DeleteWorktreesDialog() {
   }
 
   function canDelete() {
-    return !isBusy && !wasJustShown(shownAt) && !wasJustShown(dataUpdatedAt)
+    return (
+      deletingId === null &&
+      !wasJustShown(shownAt) &&
+      !wasJustShown(changedAt.current)
+    )
   }
 
   function deleteNow() {
@@ -87,9 +108,10 @@ export function DeleteWorktreesDialog() {
 
   function closeItem({ resourceId, action }: ItemCheck) {
     if (!canDelete() || !action) return
+    setDeletingId(resourceId)
     deleteOne(
       { taskIds, resourceIds: [resourceId] },
-      { onSettled: () => void refetch() }
+      { onSettled: () => void refetch().finally(() => setDeletingId(null)) }
     )
   }
 
@@ -138,7 +160,7 @@ export function DeleteWorktreesDialog() {
       confirmLabel={
         closable.length > 1 ? "Delete worktrees" : "Delete worktree"
       }
-      isConfirmDisabled={closable.length === 0 || isBusy}
+      isConfirmDisabled={closable.length === 0 || deletingId !== null}
       onConfirm={deleteNow}
     >
       <DeletionItemList
@@ -151,7 +173,7 @@ export function DeleteWorktreesDialog() {
                 ...checks.filter((check) => !isFirst(check)),
               ]
         }
-        runningId={isRunning ? (running?.resourceIds[0] ?? null) : null}
+        runningId={deletingId}
         ownerOf={isSingleTask ? undefined : otherNameOf}
         onClose={closeItem}
         onFix={({ resourceId }) => open(resourceId)}

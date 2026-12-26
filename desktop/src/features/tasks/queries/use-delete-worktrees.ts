@@ -7,6 +7,7 @@ import { countOf } from "@/lib/format/count-of"
 import {
   closeToast,
   errorToast,
+  lastingErrorToast,
   loadingToast,
   successToast,
 } from "@/components/feedback/form-toast"
@@ -20,7 +21,7 @@ export function useDeleteWorktrees() {
       const { deleted, kept } = result
       if (kept.length > 0) {
         const { title, description } = describeKeptWorktrees(result)
-        errorToast(title, description)
+        lastingErrorToast(title, description)
       } else if (deleted.length > 0) {
         successToast(
           `${countOf(deleted.length, "worktrees")} deleted.`,

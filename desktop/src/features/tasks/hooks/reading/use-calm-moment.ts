@@ -22,7 +22,8 @@ export function useCalmMoment(isWaiting: boolean): boolean {
     }
 
     function look() {
-      setCalm(!hasOpenOverlay() && Date.now() >= calmAt)
+      const isBusy = hasOpenOverlay() || isTypingTarget(document.activeElement)
+      setCalm(!isBusy && Date.now() >= calmAt)
     }
 
     const timer = setInterval(look, LOOK_EVERY_MS)

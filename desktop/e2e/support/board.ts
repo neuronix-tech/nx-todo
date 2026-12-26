@@ -44,6 +44,7 @@ interface Board {
   askWorktrees: (taskIds: string[]) => void
   deletedWorktrees: string[][]
   askedByAlarm: string[][]
+  worktreeCheck: "normal" | "slow" | "fails"
 }
 
 declare global {
@@ -175,6 +176,7 @@ export function installBackend(tasks: Task[]) {
     },
     deletedWorktrees: [],
     askedByAlarm: [],
+    worktreeCheck: "normal",
   }
   const statuses: Status[] = (
     [
@@ -1008,7 +1010,11 @@ export function installBackend(tasks: Task[]) {
       return ids.flatMap(checkDeletion)
     },
     check_worktrees: async ({ taskIds }) => {
-      await new Promise((resolve) => setTimeout(resolve, CHECK_DELAY))
+      const delay = board.worktreeCheck === "slow" ? 3000 : CHECK_DELAY
+      await new Promise((resolve) => setTimeout(resolve, delay))
+      if (board.worktreeCheck === "fails") {
+        throw { code: "external", message: "The database is busy." }
+      }
       return openWorktrees(taskIds).map(checkWorktree)
     },
     delete_worktrees: async ({ taskIds, resourceIds }) => {

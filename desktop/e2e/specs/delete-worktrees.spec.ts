@@ -14,6 +14,7 @@ const REOPEN_TASKS = `
 const FINISH_TASKS = `
   for (const task of window.board.tasks) task.statusId = "done"
 `
+const COME_BACK = `window.dispatchEvent(new Event("focus"))`
 const COMMIT_CHANGES = `
   for (const task of window.board.tasks) {
     for (const worktree of task.resources) worktree.title = "ready"
@@ -247,6 +248,63 @@ test("checks again when the person comes back from resolving a worktree", async 
   await expect(page.getByText("1 worktree deleted.")).toBeVisible()
 })
 
+for (const field of ["Search tasks...", "Notes"]) {
+  test(`waits until the person leaves the field ${field}`, async ({ page }) => {
+    await openBoard(page, withWorktrees([["login"]]), "List")
+    await card(page, "Task 1").hover()
+    if (field === "Notes") {
+      await page.keyboard.press("Enter")
+      await expect(page).toHaveURL(/\/task\/task-1$/)
+    }
+    await markDone(page)
+    await expect.poll(() => statusOf(page, "task-1")).toBe("done")
+    const input =
+      field === "Notes"
+        ? page.locator("[contenteditable=true]").last()
+        : page.getByPlaceholder(field)
+    await input.click()
+    await page.keyboard.type("Call the client")
+    await page.waitForTimeout(2000)
+    await expect(question(page)).toHaveCount(0)
+    await page.keyboard.type(" delivery date")
+    await expect(input).toBeFocused()
+    await input.blur()
+    await expect(question(page)).toContainText("Delete the worktree")
+  })
+}
+
+test("deletes with a key pressed while the worktrees are checked again", async ({
+  page,
+}) => {
+  await openBoard(page, withWorktrees([["login"], ["changed"]]), "List")
+  await selectAll(page, 2)
+  await markDone(page)
+  await expect(question(page)).toBeVisible()
+  await page.waitForTimeout(PAUSE_AFTER_OPENING)
+  await page.evaluate("window.board.worktreeCheck = 'slow'")
+  await page.evaluate(COME_BACK)
+  await expect(
+    question(page)
+      .getByRole("button", { name: "Delete worktree", exact: false })
+      .last()
+  ).toBeEnabled()
+  await page.keyboard.press("Meta+Enter")
+  await expect(page.getByText("1 worktree deleted.")).toBeVisible()
+  expect(await deleted(page)).toEqual([["login"]])
+})
+
+test("says why the worktrees could not be checked", async ({ page }) => {
+  await openBoard(page, withWorktrees([["login"]]), "List")
+  await page.evaluate("window.board.worktreeCheck = 'fails'")
+  await card(page, "Task 1").hover()
+  await markDone(page)
+  await expect(
+    page.getByText("The worktrees could not be checked.")
+  ).toBeVisible()
+  await expect(page.getByText("The database is busy.")).toBeVisible()
+  await expect(question(page)).toHaveCount(0)
+})
+
 test("says when nothing was left to delete", async ({ page }) => {
   await openBoard(page, withWorktrees([["login"]]), "List")
   await card(page, "Task 1").hover()
@@ -285,6 +343,8 @@ test("says what was deleted and what was not", async ({ page }) => {
   await expect(
     page.getByText("“locked”: The folder is in use. Deleted: “first”.")
   ).toBeVisible()
+  await page.waitForTimeout(8000)
+  await expect(page.getByText("1 worktree was not deleted.")).toBeVisible()
   expect(await statusOf(page, "task-2")).toBe("done")
 })
 
