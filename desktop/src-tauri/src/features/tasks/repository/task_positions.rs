@@ -14,6 +14,38 @@ pub async fn top_position(db: &mut SqliteConnection) -> AppResult<f64> {
     Ok(first.unwrap_or(1.0) - 1.0)
 }
 
+pub async fn find_neighbor(
+    db: &mut SqliteConnection,
+    task_id: &str,
+) -> AppResult<Option<Neighbor>> {
+    let above: Option<String> = sqlx::query_scalar(
+        "SELECT id FROM tasks
+         WHERE (position, id) < (SELECT position, id FROM tasks WHERE id = ?)
+         ORDER BY position DESC, id DESC LIMIT 1",
+    )
+    .bind(task_id)
+    .fetch_optional(&mut *db)
+    .await?;
+    if let Some(task_id) = above {
+        return Ok(Some(Neighbor {
+            task_id,
+            edge: Edge::After,
+        }));
+    }
+    let below: Option<String> = sqlx::query_scalar(
+        "SELECT id FROM tasks
+         WHERE (position, id) > (SELECT position, id FROM tasks WHERE id = ?)
+         ORDER BY position, id LIMIT 1",
+    )
+    .bind(task_id)
+    .fetch_optional(db)
+    .await?;
+    Ok(below.map(|task_id| Neighbor {
+        task_id,
+        edge: Edge::Before,
+    }))
+}
+
 pub async fn position_beside(
     db: &mut SqliteConnection,
     task_id: &str,

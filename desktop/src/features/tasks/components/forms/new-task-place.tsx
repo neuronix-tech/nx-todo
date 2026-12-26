@@ -5,6 +5,7 @@ import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import type { NewTask } from "@/types/bindings/tasks"
 
 import { Hint } from "@/components/feedback/hint"
+import { TruncatedText } from "@/components/data-display/truncated-text"
 
 export function NewTaskPlace({ control }: { control: Control<NewTask> }) {
   const [statusId, priority, dueDate] = useWatch({
@@ -18,27 +19,27 @@ export function NewTaskPlace({ control }: { control: Control<NewTask> }) {
   if (!place || !status) return null
 
   const { isFirst, titleBelow } = place
+  const isAbove = !isFirst && titleBelow !== null
+  const start = isAbove
+    ? "This task will go above"
+    : `This task will be ${isFirst ? "first" : "last"}`
 
   return (
-    <Hint label="New tasks are placed by priority, then by due date. You can move them later.">
-      <p
-        role="status"
-        className="mr-auto flex min-w-0 text-xs text-muted-foreground"
-      >
-        {isFirst || titleBelow === null ? (
-          <span className="truncate">
-            This task will be {isFirst ? "first" : "last"} in {status.name}.
-          </span>
-        ) : (
-          <>
-            <span className="shrink-0 whitespace-pre">
-              This task will go above{" "}
-            </span>
-            <span className="truncate text-foreground">“{titleBelow}”</span>
-            <span className="shrink-0 whitespace-pre"> in {status.name}.</span>
-          </>
-        )}
-      </p>
-    </Hint>
+    <p
+      role="status"
+      className="mr-auto flex min-w-0 gap-1 text-xs whitespace-nowrap text-muted-foreground"
+    >
+      <Hint label="New tasks are placed by priority, then by due date. You can move them later.">
+        <span className="shrink-0">{start}</span>
+      </Hint>{" "}
+      {isAbove && (
+        <TruncatedText text={`“${titleBelow}”`} className="text-foreground" />
+      )}{" "}
+      <span className="shrink-0">in</span>{" "}
+      <TruncatedText
+        text={`${status.name}.`}
+        className={isAbove ? "max-w-32 shrink-0" : undefined}
+      />
+    </p>
   )
 }

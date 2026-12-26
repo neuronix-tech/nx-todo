@@ -8,7 +8,10 @@ FROM (
       WHEN 'done' THEN 5
       WHEN 'canceled' THEN 6
       ELSE 4
-    END, statuses.position, statuses.id, tasks.position, tasks.id
+    END, statuses.position, statuses.id,
+      CASE WHEN statuses.category IN ('done', 'canceled')
+        THEN COALESCE(tasks.completed_at, tasks.updated_at)
+      END DESC, tasks.position, tasks.id
   ) AS place
   FROM tasks JOIN statuses ON statuses.id = tasks.status_id
 ) AS ranked

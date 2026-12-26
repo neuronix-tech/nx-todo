@@ -40,14 +40,15 @@ export function useTaskWindow({
   const last = rows.at(-1)
 
   const latest = useRef({ findRow, virtualizer })
-  const awaitedId = useRef<string | null>(null)
   useEffect(() => {
     latest.current = { findRow, virtualizer }
-    if (awaitedId.current === null) return
-    const index = findRow(awaitedId.current)
+    const { awaitedTaskId, focusedTaskId, stopAwaiting } =
+      useTaskFocusStore.getState()
+    if (!scroller || !awaitedTaskId || awaitedTaskId !== focusedTaskId) return
+    const index = findRow(awaitedTaskId)
     if (index === -1) return
-    awaitedId.current = null
-    scroller?.scrollIntoView({ block: "nearest", inline: "nearest" })
+    stopAwaiting()
+    scroller.scrollIntoView({ block: "nearest", inline: "nearest" })
     virtualizer.scrollToIndex(index)
   })
 
@@ -56,13 +57,9 @@ export function useTaskWindow({
       useTaskFocusStore.subscribe((state, previous) => {
         const { focusedTaskId, isFromKeyboard } = state
         if (focusedTaskId === previous.focusedTaskId) return
-        awaitedId.current = null
         if (!isFromKeyboard || focusedTaskId === null) return
         const index = latest.current.findRow(focusedTaskId)
-        if (index === -1) {
-          awaitedId.current = focusedTaskId
-          return
-        }
+        if (index === -1) return
         scroller?.scrollIntoView({ block: "nearest", inline: "nearest" })
         latest.current.virtualizer.scrollToIndex(index)
       }),

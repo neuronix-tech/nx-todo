@@ -6,12 +6,12 @@ is never reused.
 
 ## Layouts
 
-| Layout   | What it is for                                                                                                         |
-| -------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Board    | One column per status. Drag a task to move or order it.                                                                |
-| List     | The same tasks in rows, grouped by status. Drag works here too.                                                        |
+| Layout   | What it is for                                                                  |
+| -------- | ------------------------------------------------------------------------------- |
+| Board    | One column per status. Drag a task to move or order it.                         |
+| List     | The same tasks in rows, grouped by status. Drag works here too.                 |
 | Table    | The groups of the list with one column per property. Click a cell to change it. |
-| Calendar | Tasks on their due date. Drag one to another day, or to "No due date".                                                 |
+| Calendar | Tasks on their due date. Drag one to another day, or to "No due date".          |
 
 The board needs at least two statuses. When a tab or the filters leave only one, like the Backlog tab,
 the board is not offered, and a page that was on it shows the list.
@@ -47,6 +47,8 @@ A new task starts among the tasks of its status, above the first one that does n
 higher priority goes before a lower one. With the same priority, the sooner due date goes first, and
 a task without a date goes last. When both are equal, the newest goes first. This includes the tasks that
 come from a connected app, so several with the same priority and date keep the order that app lists them in.
+
+In a status without tasks, it goes to the top of the whole order.
 
 This happens once. Changing the priority or the date later does not move the task.
 

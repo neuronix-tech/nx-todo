@@ -7,9 +7,7 @@ use crate::{
     features::{
         tasks::{
             models::{
-                change_record::{ChangeRecord, TaskPlace},
-                neighbor::Neighbor,
-                task::Task,
+                change_record::ChangeRecord, neighbor::Neighbor, task::Task, task_place::TaskPlace,
             },
             repository::{read_tasks::get_tasks_within, task_positions::positions_beside},
         },
@@ -31,7 +29,11 @@ pub async fn move_tasks(
         (first.position.total_cmp(&second.position)).then_with(|| first.id.cmp(&second.id))
     });
     let status = get_status(writer.db(), status_id).await?;
-    write_places(&mut writer, &tasks, &status, &positions).await?;
+    let finished_at = now();
+    for (task, position) in tasks.iter().zip(positions) {
+        let place = next_place(task, &status, Some(position), &finished_at);
+        writer.place(task, &status, place, None).await?;
+    }
     writer.finish(context).await
 }
 
@@ -40,25 +42,20 @@ pub async fn write_status(
     tasks: &[Task],
     status: &Status,
 ) -> AppResult<()> {
-    let positions: Vec<f64> = tasks.iter().map(|task| task.position).collect();
-    write_places(writer, tasks, status, &positions).await
-}
-
-async fn write_places(
-    writer: &mut TaskWriter<'_>,
-    tasks: &[Task],
-    status: &Status,
-    positions: &[f64],
-) -> AppResult<()> {
     let finished_at = now();
-    for (task, position) in tasks.iter().zip(positions) {
-        let place = next_place(task, status, *position, &finished_at);
+    for task in tasks {
+        let place = next_place(task, status, None, &finished_at);
         writer.place(task, status, place, None).await?;
     }
     Ok(())
 }
 
-pub fn next_place(task: &Task, status: &Status, position: f64, finished_at: &str) -> TaskPlace {
+pub fn next_place(
+    task: &Task,
+    status: &Status,
+    position: Option<f64>,
+    finished_at: &str,
+) -> TaskPlace {
     let completed_at = status.category.is_finished().then(|| {
         task.completed_at
             .clone()

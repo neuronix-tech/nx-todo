@@ -46,7 +46,7 @@ pub async fn settle_task(context: &AppContext, task_id: &str) -> AppResult<()> {
     if task.completed_at.is_some() {
         return Ok(());
     }
-    let place = next_place(&task, &status, task.position, &work.ended_at);
+    let place = next_place(&task, &status, None, &work.ended_at);
     writer.place(&task, &status, place, Some(REASON)).await?;
     let record = writer.finish(context).await?;
     context.announce_finished(FinishedTask {

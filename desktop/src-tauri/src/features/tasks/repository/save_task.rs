@@ -3,7 +3,7 @@ use sqlx::SqliteConnection;
 use crate::{
     core::{clock::timestamps::now, errors::app_error::AppResult},
     features::{
-        tasks::models::{change_record::TaskPlace, priority::Priority},
+        tasks::models::{priority::Priority, task_place::TaskPlace},
         workflow::models::status::Status,
     },
 };
@@ -14,7 +14,8 @@ pub async fn save_place(
     place: &TaskPlace,
 ) -> AppResult<()> {
     sqlx::query(
-        "UPDATE tasks SET status_id = ?, position = ?, completed_at = ?, updated_at = ?
+        "UPDATE tasks SET status_id = ?, position = COALESCE(?, position), completed_at = ?,
+             updated_at = ?
          WHERE id = ?",
     )
     .bind(&place.status_id)

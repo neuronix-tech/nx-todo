@@ -165,7 +165,7 @@ export function installBackend(tasks: Task[]) {
     },
     finishTask: (id) => {
       const task = find(id)
-      const record = { previous: [placeOf(task)] }
+      const record = { previous: [placeOf(task, null)] }
       putInStatus(task, "done")
       const payload = { title: task.title, status: "Done", record }
       for (const id of finishListeners) {
@@ -409,14 +409,25 @@ export function installBackend(tasks: Task[]) {
     }
   }
 
-  function placeOf({ id, statusId, position, completedAt }: Task) {
+  function neighborOf(task: Task): Neighbor | null {
+    const index = board.tasks.indexOf(task)
+    const above = board.tasks[index - 1]
+    if (above) return { taskId: above.id, edge: "after" }
+    const below = board.tasks[index + 1]
+    return below ? { taskId: below.id, edge: "before" } : null
+  }
+
+  function placeOf(task: Task, neighbor: Neighbor | null): PreviousValue {
+    const { id: taskId, statusId, completedAt } = task
     return {
-      taskId: id,
-      value: {
-        kind: "place" as const,
-        value: { statusId, position, completedAt },
-      },
+      taskId,
+      value: { kind: "place", value: { statusId, neighbor, completedAt } },
     }
+  }
+
+  function moveBeside(task: Task, neighbor: Neighbor) {
+    board.tasks = board.tasks.filter((other) => other !== task)
+    insert([task], neighbor)
   }
 
   function previousValue(task: Task, change: TaskChange): PreviousValue | null {
@@ -426,7 +437,7 @@ export function installBackend(tasks: Task[]) {
     })
     switch (change.field) {
       case "statusId":
-        return task.statusId === change.value ? null : placeOf(task)
+        return task.statusId === change.value ? null : placeOf(task, null)
       case "description":
       case "notes":
         return keep({
@@ -954,19 +965,25 @@ export function installBackend(tasks: Task[]) {
     find_new_task_place: findPlace,
     move_tasks: ({ ids, statusId, neighbor }) => {
       const moved = board.tasks.filter(({ id }) => ids.includes(id))
-      const previous = moved.map(placeOf)
-      board.tasks = board.tasks.filter(({ id }) => !ids.includes(id))
-      for (const task of moved) putInStatus(task, statusId)
-      insert(moved, neighbor)
+      const previous: PreviousValue[] = []
+      let beside: Neighbor = neighbor
+      for (const task of moved) {
+        previous.push(placeOf(task, neighborOf(task)))
+        putInStatus(task, statusId)
+        moveBeside(task, beside)
+        beside = { taskId: task.id, edge: "after" }
+      }
       return { previous }
     },
     undo_task_change: ({ record }) => {
       const reverted: PreviousValue[] = []
-      for (const { taskId, value } of record.previous) {
+      for (const { taskId, value } of record.previous.toReversed()) {
         const task = find(taskId)
         if (value.kind === "place") {
-          reverted.push(placeOf(task))
-          Object.assign(task, value.value)
+          const { statusId, completedAt, neighbor } = value.value
+          reverted.push(placeOf(task, neighbor && neighborOf(task)))
+          Object.assign(task, { statusId, completedAt })
+          if (neighbor) moveBeside(task, neighbor)
         } else {
           const current = previousValue(task, value.value)
           if (current) reverted.push(current)
@@ -974,7 +991,7 @@ export function installBackend(tasks: Task[]) {
         }
       }
       board.tasks.sort((a, b) => a.position - b.position)
-      return { previous: reverted.toReversed() }
+      return { previous: reverted }
     },
     save_finished_limit: ({ limit }) => {
       preferences.finishedLimit = limit

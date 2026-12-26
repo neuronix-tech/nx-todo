@@ -25,6 +25,8 @@ export type NewTask = { title: string, description: string, statusId: string, pr
 
 export type NewTaskPlace = { neighbor: Neighbor | null, titleBelow: string | null, isFirst: boolean, };
 
+export type PreviousPlace = { statusId: string, neighbor: Neighbor | null, completedAt: string | null, };
+
 export type PreviousValue = { taskId: string, value: TaskValue, };
 
 export type Priority = "urgent" | "high" | "medium" | "low" | "none";
@@ -35,8 +37,6 @@ export type Task = { id: string, number: number, title: string, statusId: string
 
 export type TaskChange = { "field": "title", "value": string } | { "field": "description", "value": string } | { "field": "notes", "value": string } | { "field": "statusId", "value": string } | { "field": "priority", "value": Priority } | { "field": "projectId", "value": string | null } | { "field": "dueDate", "value": string | null } | { "field": "tagIds", "value": Array<string> } | { "field": "blockerIds", "value": Array<string> } | { "field": "addTag", "value": string } | { "field": "removeTag", "value": string } | { "field": "addBlocker", "value": string } | { "field": "removeBlocker", "value": string };
 
-export type TaskPlace = { statusId: string, position: number, completedAt: string | null, };
-
 export type TaskText = { description: string, notes: string, otherDescription: LinkedDescription | null, };
 
-export type TaskValue = { "kind": "place", "value": TaskPlace } | { "kind": "change", "value": TaskChange };
+export type TaskValue = { "kind": "place", "value": PreviousPlace } | { "kind": "change", "value": TaskChange };

@@ -247,7 +247,8 @@ async fn tasks_share_one_order_that_keeps_the_one_of_each_status() {
                   ('d', 4, '', 'waiting', 1.5, 'manual', '2026', '2026'),
                   ('e', 5, '', 'in-progress', 9, 'manual', '2026', '2026'),
                   ('f', 6, '', 'in-progress', 8, 'manual', '2026', '2026'),
-                  ('g', 7, '', 'archived', -9, 'manual', '2026', '2026');
+                  ('g', 7, '', 'archived', -9, 'manual', '2026', '2026'),
+                  ('h', 8, '', 'done', -3, 'manual', '2026', '2027');
          INSERT INTO saved_views (id, name, config, position)
            VALUES ('v', 'Old', '{"filters":{"statusIds":[],"priorities":[],"tagIds":[],
              "projectIds":[],"apps":[],"due":[]},"layout":"list","sort":"dueDate"}', 1);"#,
@@ -257,7 +258,7 @@ async fn tasks_share_one_order_that_keeps_the_one_of_each_status() {
         .fetch_all(&db)
         .await
         .expect("the tasks");
-    assert_eq!(order.concat(), "fedcbag");
+    assert_eq!(order.concat(), "fedcbhag");
     let views = list_views(&db).await.expect("the old view opens");
     assert_eq!(views.len(), 1);
 }

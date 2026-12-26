@@ -40,9 +40,8 @@ pub async fn find_new_task_place(
     priority: Priority,
     due_date: Option<String>,
 ) -> AppResult<NewTaskPlace> {
-    let mut db = context.db.acquire().await?;
-    repository::new_task_place::find_new_task_place(
-        &mut db,
+    services::find_new_task_place::find_new_task_place(
+        &context,
         &status_id,
         priority,
         due_date.as_deref(),

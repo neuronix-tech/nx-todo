@@ -7,6 +7,7 @@ use crate::{
             models::{
                 neighbor::{Edge, Neighbor},
                 new_task::NewTask,
+                priority::Priority,
                 task_change::TaskChange,
                 task_source::TaskSource,
             },
@@ -220,6 +221,73 @@ async fn undoing_a_move_that_needed_more_room_brings_the_order_back() {
     undo_change(context, &record).await.expect("it is undone");
     let expected = [&first.title, &second.title, &third.title].map(String::as_str);
     assert_eq!(all_titles(context).await, expected.concat());
+}
+
+#[tokio::test]
+async fn undoing_a_move_works_after_many_new_tasks() {
+    let workspace = Workspace::new().await;
+    let context = &workspace.context;
+    let ids = add(context, &["a", "b", "c", "d", "e", "f"], "todo").await;
+    let record = move_tasks(context, &ids[4..5], "todo", &before(&ids[0]), &Actor::User)
+        .await
+        .expect("it goes first");
+    let urgent = TaskChange::Priority(Priority::Urgent);
+    change_tasks(context, &ids[4..5], &urgent, &Actor::User)
+        .await
+        .expect("it is urgent");
+    add(context, &["."; 60], "todo").await;
+    assert_eq!(
+        titles(context, "todo").await,
+        format!("e{}abcdf", ".".repeat(60))
+    );
+    undo_change(context, &record).await.expect("it is undone");
+    assert_eq!(
+        titles(context, "todo").await,
+        format!("{}abcdef", ".".repeat(60))
+    );
+}
+
+#[tokio::test]
+async fn undoing_a_move_puts_the_task_between_the_same_two() {
+    let workspace = Workspace::new().await;
+    let context = &workspace.context;
+    let ids = add(context, &["a", "x", "b", "c"], "todo").await;
+    let urgent = TaskChange::Priority(Priority::Urgent);
+    change_tasks(context, &ids[..3], &urgent, &Actor::User)
+        .await
+        .expect("they are urgent");
+    let record = move_tasks(context, &ids[1..2], "todo", &after(&ids[3]), &Actor::User)
+        .await
+        .expect("it goes last");
+    for count in 1..50 {
+        add(context, &["."], "todo").await;
+        let undone = undo_change(context, &record).await.expect("it is undone");
+        let expected = format!("axb{}c", ".".repeat(count));
+        assert_eq!(titles(context, "todo").await, expected);
+        undo_change(context, &undone).await.expect("it is redone");
+    }
+}
+
+#[tokio::test]
+async fn undoing_a_status_leaves_a_later_move() {
+    let workspace = Workspace::new().await;
+    let context = &workspace.context;
+    let ids = add(context, &["a", "b", "c"], "todo").await;
+    let waiting = TaskChange::StatusId("waiting".into());
+    let record = change_tasks(context, &ids[2..], &waiting, &Actor::User)
+        .await
+        .expect("it changes");
+    move_tasks(
+        context,
+        &ids[2..],
+        "waiting",
+        &before(&ids[0]),
+        &Actor::User,
+    )
+    .await
+    .expect("it moves");
+    undo_change(context, &record).await.expect("it is undone");
+    assert_eq!(titles(context, "todo").await, "cab");
 }
 
 #[tokio::test]

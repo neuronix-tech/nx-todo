@@ -98,3 +98,54 @@ for (const { name, path, key, size } of [
     }
   })
 }
+
+test("a long status name stays clear of the buttons", async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 700 })
+  await page.addInitScript(installBackend, [
+    seedTask({ title: "A long title that is shortened to fit in the form" }),
+  ])
+  await page.addInitScript(() => {
+    const name = "Waiting for the client to review and approve"
+    const input = { name, color: "zinc", category: "open" }
+    void window.__TAURI_INTERNALS__.invoke("update_status", {
+      id: "todo",
+      input,
+    })
+  })
+  await page.goto("/capture")
+  const status = place(page).getByText("Waiting for the client")
+  await expect(status).toBeVisible()
+  const text = await status.boundingBox()
+  const toggle = await page.getByText("Create more").boundingBox()
+  expect((text?.x ?? 0) + (text?.width ?? 0)).toBeLessThan(toggle?.x ?? 0)
+})
+
+test("a highlighted task that changes status does not scroll the board", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 700 })
+  await openBoard(page, rows(3), "Board")
+  await page.keyboard.press("ArrowDown")
+  const before = await column(page, "To do").boundingBox()
+  await page.keyboard.press("s")
+  await page.keyboard.type("waiting")
+  await page.keyboard.press("Enter")
+  await expect(
+    column(page, "Waiting").locator("[data-task-id]").first()
+  ).toBeAttached()
+  await page.waitForTimeout(300)
+  expect(await column(page, "To do").boundingBox()).toEqual(before)
+})
+
+test("a task created in another page is in view when the list opens", async ({
+  page,
+}) => {
+  await openBoard(page, rows(60, { priority: "urgent" }), "List")
+  await page.getByRole("link", { name: "Settings" }).click()
+  await page.keyboard.press("c")
+  await page.keyboard.type("Water the plants")
+  await page.keyboard.press("Meta+Enter")
+  await expect(page.getByRole("dialog")).toBeHidden()
+  await page.keyboard.press("Meta+1")
+  await expect(card(page, "Water the plants")).toBeInViewport({ ratio: 1 })
+})
