@@ -10,6 +10,10 @@ export function pagePath(pathname: string): string {
   return pathname.replace(TASK_SUFFIX, "") || "/"
 }
 
+export function readReturnedTaskId(from: string, to: string): string | null {
+  return pagePath(from) === to ? readOpenTaskId(from) : null
+}
+
 export function isTaskList(pathname: string): boolean {
   const path = pagePath(pathname)
   return path === "/" || TASK_LIST.test(path)

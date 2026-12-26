@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { useDeleteWorktreesStore } from "@/features/tasks/store/delete-worktrees-store"
+import { usePlaceMarkStore } from "@/features/tasks/store/place-mark-store"
 import { useUndoStore } from "@/features/tasks/store/undo-store"
 import { changeEntry } from "@/features/tasks/utils/change-entry"
 import { describeTasks } from "@/features/tasks/utils/describe-tasks"
@@ -54,6 +55,7 @@ export function useWriteTasks<Variables extends { tasks: Task[] }>({
         (tasks) =>
           tasks && preview(tasks, variables, finishedStatusIds(statuses))
       )
+      usePlaceMarkStore.getState().mark(variables.tasks.map(({ id }) => id))
     },
     onSuccess: (record, variables) => {
       const statuses = queryClient.getQueryData<Status[]>(["statuses"]) ?? []

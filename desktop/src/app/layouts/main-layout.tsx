@@ -8,6 +8,7 @@ import { useOpenDailyPrioritiesRequests } from "@/features/daily-priorities/hook
 import { useUpdateChecks } from "@/features/updates/hooks/use-update-checks"
 import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
 import { useWorktreeRequests } from "@/features/tasks/hooks/actions/use-worktree-requests"
+import { usePlaceMark } from "@/features/tasks/hooks/layout/use-place-mark"
 import { useOpenedTask } from "@/features/tasks/hooks/reading/use-opened-task"
 import { useTaskFinishedNotices } from "@/features/tasks/hooks/selection/use-task-finished-notices"
 import { cn } from "@/lib/utils"
@@ -46,6 +47,7 @@ export function MainLayout() {
   useUpdateChecks()
   useTaskFinishedNotices()
   useWorktreeRequests()
+  usePlaceMark()
 
   return (
     <SidebarProvider

@@ -47,8 +47,8 @@ export function useTaskWindow({
   useEffect(
     () =>
       useTaskFocusStore.subscribe((state, previous) => {
-        const { focusedTaskId, isFromKeyboard } = state
-        if (!isFromKeyboard || focusedTaskId === null) return
+        const { focusedTaskId, isFromKeyboard, staysInPlace } = state
+        if (!isFromKeyboard || staysInPlace || focusedTaskId === null) return
         if (focusedTaskId === previous.focusedTaskId) return
         const index = latest.current.findRow(focusedTaskId)
         if (index === -1) return

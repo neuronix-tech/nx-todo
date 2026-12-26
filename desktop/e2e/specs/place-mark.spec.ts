@@ -1,0 +1,364 @@
+import type { Page } from "@playwright/test"
+
+import { card, expect } from "../support/app"
+import { openBoard, rows, selected, test } from "../support/rows"
+
+function marked(page: Page) {
+  return page.evaluate(() =>
+    document.getAnimations().flatMap((animation) => {
+      const { effect, id } = animation
+      if (id !== "place-mark" || !(effect instanceof KeyframeEffect)) return []
+      const task = effect.target?.closest("[data-task-id]")
+      return [task?.getAttribute("aria-label") ?? ""]
+    })
+  )
+}
+
+function markOpacity(page: Page, time: number) {
+  return page.evaluate((value) => {
+    const mark = document.getAnimations().find(({ id }) => id === "place-mark")
+    if (!mark || !(mark.effect instanceof KeyframeEffect)) return null
+    mark.pause()
+    mark.currentTime = value
+    const { target } = mark.effect
+    return target && Number(getComputedStyle(target).opacity)
+  }, time)
+}
+
+function readMark(page: Page) {
+  return page.evaluate(() => {
+    const mark = document.getAnimations().find(({ id }) => id === "place-mark")
+    if (!mark || !(mark.effect instanceof KeyframeEffect)) return null
+    const { target } = mark.effect
+    if (!target) return null
+    const { backgroundColor, boxShadow } = getComputedStyle(target)
+    return { backgroundColor, boxShadow, startTime: mark.startTime }
+  })
+}
+
+function playedMs(page: Page) {
+  return page.evaluate(() =>
+    Number(
+      document.getAnimations().find(({ id }) => id === "place-mark")
+        ?.currentTime
+    )
+  )
+}
+
+async function openTask(page: Page, title: string) {
+  await card(page, title).getByText(title, { exact: true }).click()
+  await expect(page.locator("[data-slot=task-page]")).toBeVisible()
+}
+
+function scrollTops(page: Page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll("*")]
+      .map(({ scrollTop }) => scrollTop)
+      .filter((top) => top > 0)
+  )
+}
+
+async function createTask(page: Page, title: string) {
+  await page.keyboard.press("c")
+  await page.keyboard.type(title)
+  await page.keyboard.press("Meta+Enter")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+}
+
+function delayCreatedTask(page: Page) {
+  return page.evaluate(() => {
+    const backend = window.__TAURI_INTERNALS__
+    const { invoke } = backend
+    backend.invoke = async (command, args) => {
+      const result = await invoke(command, args)
+      if (command === "create_task") {
+        await new Promise((resolve) => setTimeout(resolve, 400))
+      }
+      return result
+    }
+  })
+}
+
+for (const layout of ["Board", "List", "Table"]) {
+  test(`marks the last open task when going back to the ${layout.toLowerCase()}`, async ({
+    page,
+  }) => {
+    await openBoard(page, rows(8), layout)
+    await openTask(page, "Task 3")
+    expect(await marked(page)).toEqual([])
+    await page.keyboard.press("Escape")
+    await expect.poll(() => marked(page)).toEqual(["Task 3"])
+    expect(await markOpacity(page, 400)).toBe(1)
+    expect(await markOpacity(page, 2199)).toBeLessThan(0.01)
+    expect(await selected(page)).toEqual([])
+  })
+}
+
+test("marks the task after going back in the history or with the breadcrumb", async ({
+  page,
+}) => {
+  await openBoard(page, rows(8), "Table")
+  await openTask(page, "Task 2")
+  await page.keyboard.press("Meta+ArrowLeft")
+  await expect.poll(() => marked(page)).toEqual(["Task 2"])
+  await openTask(page, "Task 4")
+  await page
+    .locator("[data-slot=task-page]")
+    .getByRole("link", { name: "Tasks" })
+    .click()
+  await expect.poll(() => marked(page)).toEqual(["Task 4"])
+})
+
+test("marks only the last task when moving fast", async ({ page }) => {
+  await openBoard(page, rows(120, { statusId: "todo" }), "Table")
+  await openTask(page, "Task 1")
+  await page.keyboard.press("Escape")
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("Enter")
+  await expect(page.locator("[data-slot=task-page]")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect.poll(() => marked(page)).toEqual(["Task 2"])
+  await page.keyboard.press("Enter")
+  for (let step = 0; step < 50; step += 1) {
+    await page.keyboard.press("Meta+ArrowDown")
+  }
+  await expect(page.locator("[data-slot=task-page]")).toBeVisible()
+  const openId = new URL(page.url()).pathname.replace("/task/task-", "")
+  expect(Number(openId)).toBeGreaterThan(30)
+  await page.keyboard.press("Escape")
+  await expect.poll(() => marked(page)).toEqual([`Task ${openId}`])
+})
+
+test("keeps its own time after scrolling away and back", async ({ page }) => {
+  await openBoard(page, rows(120, { statusId: "todo" }), "Table")
+  await openTask(page, "Task 1")
+  await page.keyboard.press("Escape")
+  await expect.poll(() => marked(page)).toEqual(["Task 1"])
+  await page.waitForTimeout(700)
+  const scroller = page.getByRole("table")
+  await scroller.evaluate((element) => element.scrollTo({ top: 3000 }))
+  await expect(page.locator("[data-task-id=task-1]")).toHaveCount(0)
+  await scroller.evaluate((element) => element.scrollTo({ top: 0 }))
+  await expect.poll(() => marked(page)).toEqual(["Task 1"])
+  expect(await playedMs(page)).toBeGreaterThan(700)
+  await expect.poll(() => marked(page)).toEqual([])
+  await scroller.evaluate((element) => element.scrollTo({ top: 3000 }))
+  await expect(page.locator("[data-task-id=task-1]")).toHaveCount(0)
+  await scroller.evaluate((element) => element.scrollTo({ top: 0 }))
+  await expect(page.locator("[data-task-id=task-1]")).toBeVisible()
+  expect(await marked(page)).toEqual([])
+})
+
+for (const layout of ["Board", "List", "Table"]) {
+  test(`the mouse and the arrows do not touch the mark in the ${layout.toLowerCase()}`, async ({
+    page,
+  }) => {
+    await openBoard(page, rows(8, { statusId: "todo" }), layout)
+    await openTask(page, "Task 3")
+    await page.keyboard.press("Escape")
+    await expect.poll(() => marked(page)).toEqual(["Task 3"])
+    await page.waitForTimeout(100)
+    const before = await readMark(page)
+    expect(before?.startTime).not.toBeNull()
+    await card(page, "Task 5").hover()
+    await expect(card(page, "Task 5")).toHaveAttribute("data-highlighted")
+    expect(await readMark(page)).toEqual(before)
+    await card(page, "Task 3").hover()
+    expect(await readMark(page)).toEqual(before)
+    await page.keyboard.press("ArrowDown")
+    await expect(card(page, "Task 4")).toHaveAttribute("data-highlighted")
+    expect(await readMark(page)).toEqual(before)
+    expect(await marked(page)).toEqual(["Task 3"])
+  })
+}
+
+test("a selected task stays selected after the mark", async ({ page }) => {
+  await openBoard(page, rows(8), "Table")
+  await card(page, "Task 3").hover()
+  await page.keyboard.press("x")
+  await openTask(page, "Task 3")
+  await page.keyboard.press("Escape")
+  await expect.poll(() => marked(page)).toEqual(["Task 3"])
+  await expect.poll(() => marked(page)).toEqual([])
+  expect(await selected(page)).toEqual(["Task 3"])
+})
+
+test("shows the blue without a fade when motion is reduced", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await openBoard(page, rows(8), "Table")
+  await openTask(page, "Task 3")
+  await page.keyboard.press("Escape")
+  await expect.poll(() => marked(page)).toEqual(["Task 3"])
+  expect(await markOpacity(page, 0)).toBe(1)
+  expect(await markOpacity(page, 2199)).toBe(1)
+})
+
+test("marks a new task in view", async ({ page }) => {
+  await openBoard(page, rows(120, { statusId: "todo" }), "Table")
+  await createTask(page, "Call the bank")
+  await expect.poll(() => marked(page)).toEqual(["Call the bank"])
+  await expect(card(page, "Call the bank")).toBeInViewport()
+})
+
+for (const layout of ["Board", "List", "Table"]) {
+  for (const arrivesFirst of [false, true]) {
+    const order = arrivesFirst ? "before" : "after"
+    test(`stays in place when a task out of view arrives ${order} the form closes in the ${layout.toLowerCase()}`, async ({
+      page,
+    }) => {
+      await openBoard(page, rows(120, { statusId: "todo" }), layout)
+      if (arrivesFirst) await delayCreatedTask(page)
+      await card(page, "Task 1").first().hover()
+      await page.mouse.wheel(0, 2000)
+      await expect(page.locator("[data-task-id=task-1]")).toHaveCount(0)
+      await page.waitForTimeout(300)
+      const before = await scrollTops(page)
+      expect(Math.max(...before)).toBeGreaterThan(1000)
+      await createTask(page, "Call the bank")
+      await page.waitForTimeout(800)
+      expect(await scrollTops(page)).toEqual(before)
+      expect(await marked(page)).toEqual([])
+      await page.keyboard.press("ArrowDown")
+      await expect(page.locator("[data-task-id=task-1]")).toBeInViewport()
+    })
+  }
+}
+
+for (const layout of ["Board", "List", "Table"]) {
+  test(`shows the rest of the mark when scrolling to a new task in the ${layout.toLowerCase()}`, async ({
+    page,
+  }) => {
+    await openBoard(page, rows(120, { statusId: "todo" }), layout)
+    await card(page, "Task 1").first().hover()
+    await page.mouse.wheel(0, 2000)
+    await expect(page.locator("[data-task-id=task-1]")).toHaveCount(0)
+    await createTask(page, "Call the bank")
+    await page.waitForTimeout(600)
+    expect(await marked(page)).toEqual([])
+    await page.mouse.wheel(0, -3000)
+    await expect.poll(() => marked(page)).toEqual(["Call the bank"])
+    expect(await playedMs(page)).toBeGreaterThan(600)
+    await expect(card(page, "Call the bank")).toBeInViewport()
+  })
+}
+
+test("shows the rest of the mark on the page that has the task", async ({
+  page,
+}) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Table")
+  const sidebar = page.locator("[data-slot=sidebar]")
+  await sidebar.getByRole("link", { name: "In progress" }).click()
+  await expect(page).toHaveURL(/status\/in-progress/)
+  await page.keyboard.press("c")
+  await page.keyboard.type("Call the bank")
+  await page.getByLabel("Status", { exact: true }).click()
+  await page.keyboard.type("To do")
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("Meta+Enter")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await page.waitForTimeout(500)
+  await expect(page).toHaveURL(/status\/in-progress/)
+  expect(await marked(page)).toEqual([])
+  await sidebar.getByRole("link", { name: "To do" }).click()
+  await expect.poll(() => marked(page)).toEqual(["Call the bank"])
+  expect(await playedMs(page)).toBeGreaterThan(500)
+})
+
+test("a task created outside the lists is marked when reaching them", async ({
+  page,
+}) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Table")
+  await page.getByRole("link", { name: "Projects" }).click()
+  await expect(page).toHaveURL(/projects/)
+  await createTask(page, "Call the bank")
+  await expect(page).toHaveURL(/projects/)
+  await page.getByRole("link", { name: "Tasks" }).first().click()
+  await expect.poll(() => marked(page)).toEqual(["Call the bank"])
+})
+
+test("a task created over an open task keeps its mark when going back", async ({
+  page,
+}) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Table")
+  await openTask(page, "Task 3")
+  await createTask(page, "Call the bank")
+  await page.keyboard.press("Escape")
+  await expect
+    .poll(async () => (await marked(page)).sort())
+    .toEqual(["Call the bank", "Task 3"])
+})
+
+test("marks every task created before closing the form", async ({ page }) => {
+  await openBoard(page, rows(3), "Table")
+  await page.keyboard.press("c")
+  for (const title of ["Call the bank", "Pay the rent"]) {
+    await page.keyboard.type(title)
+    await page.keyboard.press("Meta+Shift+Enter")
+    await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("")
+  }
+  expect(await marked(page)).toEqual([])
+  await page.keyboard.press("Escape")
+  await expect
+    .poll(async () => (await marked(page)).sort())
+    .toEqual(["Call the bank", "Pay the rent"])
+})
+
+for (const layout of ["Board", "List", "Table"]) {
+  test(`follows a task to its new status and back in the ${layout.toLowerCase()}`, async ({
+    page,
+  }) => {
+    await openBoard(page, rows(6, { statusId: "todo" }), layout)
+    await card(page, "Task 3").hover()
+    await page.keyboard.press("s")
+    await page.keyboard.type("In progress")
+    await page.keyboard.press("Enter")
+    const moved = page
+      .locator("[data-status-id=in-progress]")
+      .locator("[data-task-id=task-3]")
+    await expect(moved).toBeVisible()
+    await expect.poll(() => marked(page)).toEqual(["Task 3"])
+    await expect.poll(() => marked(page)).toEqual([])
+    await page.keyboard.press("Meta+z")
+    await expect(moved).toHaveCount(0)
+    await expect.poll(() => marked(page)).toEqual(["Task 3"])
+  })
+}
+
+test("a change on the task page is marked once when going back", async ({
+  page,
+}) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Table")
+  await openTask(page, "Task 3")
+  await page.keyboard.press("p")
+  await page.keyboard.type("High")
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await expect.poll(() => marked(page)).toEqual(["Task 3"])
+  await expect.poll(() => marked(page)).toEqual([])
+})
+
+test("a deleted task is marked when undo brings it back", async ({ page }) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Table")
+  await card(page, "Task 3").hover()
+  await page.evaluate(() => window.__TAURI_INTERNALS__.invoke("get_tasks", {}))
+  await page.keyboard.press("Backspace")
+  await page.getByRole("alertdialog").waitFor()
+  await page.keyboard.press("Meta+Enter")
+  await expect(card(page, "Task 3")).toHaveCount(0)
+  await page.keyboard.press("Meta+z")
+  await expect.poll(() => marked(page)).toEqual(["Task 3"])
+})
+
+test("changing many tasks at once marks none", async ({ page }) => {
+  await openBoard(page, rows(30, { statusId: "todo" }), "Table")
+  await page.keyboard.press("Meta+a")
+  await page.keyboard.press("p")
+  await page.keyboard.type("High")
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await page.waitForTimeout(300)
+  expect(await marked(page)).toEqual([])
+})

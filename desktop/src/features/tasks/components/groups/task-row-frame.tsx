@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import type { Task } from "@/types/bindings/tasks"
 
 import { DropLine } from "@/features/tasks/components/drag/drop-line"
+import { PlaceMark } from "@/features/tasks/components/motion/place-mark"
 import { SelectBox } from "@/features/tasks/components/selection/select-box"
 
 export interface TaskRowContentProps {
@@ -39,13 +40,14 @@ export const TaskRowFrame = memo(function TaskRowFrame({
       {...mark}
       {...listeners}
       className={cn(
-        "group/task relative flex h-9 items-center rounded-lg pr-3 text-xs transition-[background-color] duration-150",
+        "group/task relative isolate flex h-9 items-center rounded-lg pr-3 text-xs transition-[background-color] duration-150 has-data-[slot=drop-line]:z-20",
         "data-highlighted:bg-row-highlight data-highlighted:duration-0",
         "data-selected:bg-row-selected data-selected:data-highlighted:bg-row-selected-highlight",
         "data-joins-next:rounded-b-none data-joins-previous:rounded-t-none",
         "data-dragged:opacity-40 data-outlined:inset-ring data-outlined:inset-ring-row-outline"
       )}
     >
+      <PlaceMark />
       <SelectBox task={task} className="h-full w-7" />
       <Content task={task} isDone={isDone} />
       <DropLine taskId={task.id} />

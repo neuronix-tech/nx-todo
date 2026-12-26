@@ -158,12 +158,41 @@ page, the next one takes the highlight.
 The quick view is for reading. It shows the code, title, properties, apps and description, and does
 not take the focus, so every shortcut still works.
 
+## Seeing where you are
+
+The task you just worked on turns the blue of the selection and fades in about two seconds, in every
+layout. This is called the mark, and it shows after:
+
+- Going back from the task page: the last open task.
+- Creating a task. With "Create more" on, every task created is marked when the form closes.
+- Changing the status, priority, project, tags, due date or blockers of a task, dragging it or moving
+  it in the order. The mark follows the task to its new place.
+- Undoing or redoing a change, and undoing a deletion.
+
+The mark never moves the person: the list does not scroll and the page does not change. It plays for
+its two seconds even when its task is out of view or on another page, so scrolling to the task or
+going to its page in that time shows what is left of it. After that the task is found without the
+mark. The arrows right after creating a task in the list lead to it, because it has the highlight.
+
+The mark is separate from the highlight of the mouse and the keyboard. It has its own layer, outline
+and time, so moving the mouse or pressing the arrows does not change it. Only another action from
+the list above replaces it, and opening a task ends it. A task created or changed from the task page
+keeps its mark when going back, next to the mark of the last open task.
+
+The mark waits until open menus and dialogs close. Changes that come from an app or an automation
+are not marked, and neither is a change to more than 20 tasks.
+
+The mark does not select the task. A selected task turns a darker blue and stays selected. When
+macOS asks to reduce motion, the blue shows and goes without fading.
+
 ## Task page
 
 Clicking a task, or `Enter`, opens its page over the board: title, description, subtasks,
 alarms, its apps, notes and activity, with its properties on the right. With Google Calendar
 connected, the properties include "Scheduled", its time in the calendar (`⇧C`). Every task shortcut works there.
 `⌘↑` and `⌘↓` go to the previous and next task. `Esc` leaves the text, then the page.
+
+Going back to the page marks the last open task, as in "Seeing where you are".
 
 The description of an imported task follows its issue or pull request until it is edited
 here. After that, the page offers the other version when they differ. Notes are never sent
