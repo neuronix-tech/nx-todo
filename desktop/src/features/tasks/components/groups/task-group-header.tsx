@@ -21,6 +21,7 @@ export function TaskGroupHeader({ group, top }: TaskGroupHeaderProps) {
   const { path } = useTaskListPage()
   const toggleGroup = useViewStore((state) => state.toggleGroup)
   const { status, tasks, isCollapsed, isRecentFirst } = group
+  const focusGroup = useTaskFocusStore((state) => state.focusGroup)
   const header = useRef<HTMLElement>(null)
   const isHighlighted = useTaskFocusStore(
     (state) => state.focusedGroupId === status.id
@@ -32,6 +33,11 @@ export function TaskGroupHeader({ group, top }: TaskGroupHeaderProps) {
   useEffect(() => {
     if (isHighlighted) header.current?.scrollIntoView({ block: "nearest" })
   }, [isHighlighted, isCollapsed])
+
+  function handleClick() {
+    toggleGroup(path, status.id)
+    focusGroup(status.id)
+  }
 
   return (
     <header
@@ -45,7 +51,7 @@ export function TaskGroupHeader({ group, top }: TaskGroupHeaderProps) {
         aria-expanded={!isCollapsed}
         data-highlighted={isHighlighted || undefined}
         data-outlined={isOutlined || undefined}
-        onClick={() => toggleGroup(path, status.id)}
+        onClick={handleClick}
         className="flex h-8 w-full items-center gap-2 rounded-md bg-muted px-2 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/30 data-highlighted:bg-row-highlight data-outlined:inset-ring data-outlined:inset-ring-row-outline"
       >
         <IconChevronDown
