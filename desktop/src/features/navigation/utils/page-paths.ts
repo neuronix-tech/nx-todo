@@ -1,6 +1,6 @@
 const TASK_SUFFIX = /\/task\/([^/]+)$/
 const TASK_LIST =
-  /^\/(status|priority|due|tags|apps|projects|views|show|work)\/[^/]+$/
+  /^\/(status|priority|due|tags|apps|projects|views|show|work|daily)\/[^/]+$/
 
 export function readOpenTaskId(pathname: string): string | null {
   return TASK_SUFFIX.exec(pathname)?.[1] ?? null

@@ -7,6 +7,7 @@ import { keepFocus } from "@/features/tasks/utils/selection/keep-focus"
 interface TaskFocusState extends TaskPageList, ListFocus {
   isFromKeyboard: boolean
   focusTask: (taskId: string | null) => void
+  focusGroup: (groupId: string) => void
   focusFromKeyboard: (taskId: string | null) => void
   focusStop: (focus: ListFocus) => void
   showList: (list: TaskPageList) => void
@@ -22,6 +23,8 @@ export const useTaskFocusStore = create<TaskFocusState>((set) => ({
   groups: [],
   focusTask: (focusedTaskId) =>
     set({ focusedTaskId, focusedGroupId: null, isFromKeyboard: false }),
+  focusGroup: (focusedGroupId) =>
+    set({ focusedGroupId, focusedTaskId: null, isFromKeyboard: false }),
   focusFromKeyboard: (focusedTaskId) =>
     set({ focusedTaskId, focusedGroupId: null, isFromKeyboard: true }),
   focusStop: (focus) => set({ ...focus, isFromKeyboard: true }),

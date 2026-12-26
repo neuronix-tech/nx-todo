@@ -31,6 +31,7 @@ export function DateOptionList({
   const presets = datePresets(new Date()).map((preset) => ({
     value: preset.value,
     label: preset.label,
+    keywords: preset.keywords,
     detail: formatDay(preset.value),
     icon: <IconCalendar />,
   }))

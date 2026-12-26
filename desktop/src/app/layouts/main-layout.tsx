@@ -4,6 +4,7 @@ import { Outlet } from "react-router"
 import { useAppShortcuts } from "@/features/navigation/hooks/use-app-shortcuts"
 import { useOpenTaskRequests } from "@/features/navigation/hooks/use-open-task-requests"
 import { useSidebarKeyGuard } from "@/features/navigation/hooks/use-sidebar-key-guard"
+import { useOpenDailyPrioritiesRequests } from "@/features/daily-priorities/hooks/use-open-daily-priorities-requests"
 import { useUpdateChecks } from "@/features/updates/hooks/use-update-checks"
 import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
 import { useWorktreeRequests } from "@/features/tasks/hooks/actions/use-worktree-requests"
@@ -40,6 +41,7 @@ export function MainLayout() {
   const isTaskOpen = useOpenedTask() !== null
   useAppShortcuts()
   useOpenTaskRequests()
+  useOpenDailyPrioritiesRequests()
   useSidebarKeyGuard()
   useUpdateChecks()
   useTaskFinishedNotices()

@@ -15,6 +15,7 @@ interface ViewState {
   changeTableSort: (path: string, sort: TableSort | null) => void
   changeTab: (path: string, tab: TaskTab) => void
   toggleGroup: (path: string, statusId: string) => void
+  expandGroups: (path: string) => void
 }
 
 export const useViewStore = create<ViewState>()(
@@ -44,6 +45,10 @@ export const useViewStore = create<ViewState>()(
             },
           }
         }),
+      expandGroups: (path) =>
+        set(({ collapsedGroups }) => ({
+          collapsedGroups: { ...collapsedGroups, [path]: [] },
+        })),
     }),
     {
       name: "page-settings",

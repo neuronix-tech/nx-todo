@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button"
 const HINTS: Record<NotificationAccess, string> = {
   allowed: "Notifications are on.",
   denied: "Notifications are off. You can turn them on in System Settings.",
-  notAsked: "Let your automations send you notifications.",
+  notAsked:
+    "Get the priorities of each day, and the messages of your automations.",
   unavailable: "Notifications only work in the installed application.",
 }
 

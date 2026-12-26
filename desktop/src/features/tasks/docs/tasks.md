@@ -75,6 +75,17 @@ takes a key meant for something else. A key or click in its first moment is igno
 The highlight is one task: the one under the pointer or reached with the arrows. The selection is any
 number of tasks. They work the same in the board, the list and the table. The calendar has no selection.
 
+The last one used, the mouse or the keyboard, decides the highlight:
+
+- The mouse highlights a task only while the pointer is over it. On an empty spot, on the header of a
+  group, on the sidebar or out of the window, nothing is highlighted. The selection stays.
+- The arrows keep the highlight where they left it until the mouse moves. Scrolling under a still
+  pointer does not count as moving.
+- The highlight stays on its task while the quick view, `⌘K`, a menu or a dialog is open, so the mouse
+  can reach them. It also stays while the task page is open and while tasks are dragged.
+- Without a highlight, the arrows start at the first task in view.
+- A click on the header of a group highlights that header until the mouse moves.
+
 | Input                    | Result                                                             |
 | ------------------------ | ------------------------------------------------------------------ |
 | `↑` `↓` `←` `→`, `J` `K` | Move the highlight. The selection stays                            |
@@ -159,9 +170,11 @@ the backlog, and from the `+` of a column it starts there.
 
 `C` opens the form with the filters already applied as values. It has the title, the description and
 the properties in one row. `Enter` in the title goes to the description, which works like the one on
-the task page: markdown, `/` for blocks and images. `Tab` moves between properties, `Enter` or any
-letter opens the one in focus, and `⌘Enter` creates the task. Links and items of your apps are added
-with "Apps" or `⌘⇧A`. The quick capture shortcut opens the same form above any application. See
+the task page: markdown, `/` for blocks and images. The title and the form grow with a long title, so
+all of it shows. When the form has no more room, its content scrolls and the buttons stay in sight.
+`Tab` moves between properties, `Enter` or any letter opens the one in focus, and `⌘Enter` creates
+the task. Links and items of your apps are added with "Apps" or `⌘⇧A`. The quick capture shortcut
+opens the same form above any application. See
 `features/preferences/docs/global-shortcuts.md`.
 
 "Apps" also creates a new item with the task, such as a worktree in Orca or an issue in Linear. Its
@@ -190,10 +203,10 @@ remembered.
 
 The due date picker, in the form, on the task page and with `D`, lists Today, Tomorrow, Friday, Next
 week, In two weeks, Next month (the first day of the month) and In a month, by date and without
-repeating a day. Typing filters them, the arrows move and `Enter` chooses. The calendar is next to the
-list: `→`, `Tab` or `↓` on the last choice go to it. There the arrows move by day (by month with
-`Shift`) and `Enter` chooses. `←` on the first column, `↑` on the first week and `Shift Tab` go back to
-the list.
+repeating a day. A day with two names shows the first and is found by both. Typing filters them, the
+arrows move and `Enter` chooses. The calendar is next to the list: `→`, `Tab` or `↓` on the last choice
+go to it. There the arrows move by day (by month with `Shift`) and `Enter` chooses. `←` on the first
+column, `↑` on the first week and `Shift Tab` go back to the list.
 
 | Level | When                   | Shown as                          |
 | ----- | ---------------------- | --------------------------------- |
@@ -205,7 +218,8 @@ the list.
 Finished tasks only show the date and never count as late. Next to the
 search, small numbers say how many are late, due today, due soon and due in
 the next 7 days. Clicking one shows only
-those, and a zero does not show. Each board column has the same counts. `⌘K` finds them by name.
+those, and a zero does not show. Each board column shows how many are late and due today.
+`⌘K` finds the numbers next to the search by name.
 
 ## Blocked tasks
 

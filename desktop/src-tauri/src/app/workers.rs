@@ -5,11 +5,15 @@ use tokio::sync::mpsc::UnboundedReceiver;
 
 use crate::{
     app::{alarm_panel::show_alarm_panel, windows::show_main_window},
-    core::context::app_context::{ContextReceivers, SharedContext},
+    core::{
+        context::app_context::{ContextReceivers, SharedContext},
+        events::open_request::OpenRequest,
+    },
     features::{
         alarms::workers::alarm_worker::run_alarm_worker,
         automations::workers::automation_worker::run_automation_worker,
         backups::workers::backup_worker::run_backup_worker,
+        daily_priorities::workers::daily_priorities_worker::run_daily_priorities_worker,
         integrations::workers::{outbox_worker::run_outbox_worker, sync_worker::run_sync_worker},
         tasks::models::finished_task::FinishedTask,
     },
@@ -17,6 +21,7 @@ use crate::{
 
 const DATA_CHANGED_EVENT: &str = "data-changed";
 const OPEN_TASK_EVENT: &str = "open-task";
+const OPEN_DAILY_PRIORITIES_EVENT: &str = "open-daily-priorities";
 const TASK_FINISHED_EVENT: &str = "task-finished";
 const DATA_CHANGED_PAUSE: Duration = Duration::from_millis(30);
 
@@ -28,7 +33,8 @@ pub fn start_workers(app: &AppHandle, context: &SharedContext, receivers: Contex
     spawn(run_alarm_worker(context.clone()));
     spawn(show_ringing_alarms(app.clone(), context.clone()));
     spawn(forward_data_changes(app.clone(), context.clone()));
-    spawn(show_opened_tasks(app.clone(), receivers.opened_tasks));
+    spawn(run_daily_priorities_worker(context.clone()));
+    spawn(answer_open_requests(app.clone(), receivers.open_requests));
     spawn(announce_finished_tasks(
         app.clone(),
         receivers.finished_tasks,
@@ -45,12 +51,16 @@ async fn forward_data_changes(app: AppHandle, context: SharedContext) {
     }
 }
 
-async fn show_opened_tasks(app: AppHandle, mut opened_tasks: UnboundedReceiver<String>) {
-    while let Some(task_id) = opened_tasks.recv().await {
+async fn answer_open_requests(app: AppHandle, mut requests: UnboundedReceiver<OpenRequest>) {
+    while let Some(request) = requests.recv().await {
         if let Err(error) = show_main_window(&app) {
             log::error!("{error}");
         }
-        if let Err(error) = app.emit(OPEN_TASK_EVENT, task_id) {
+        let sent = match request {
+            OpenRequest::Task(task_id) => app.emit(OPEN_TASK_EVENT, task_id),
+            OpenRequest::DailyPriorities => app.emit(OPEN_DAILY_PRIORITIES_EVENT, ()),
+        };
+        if let Err(error) = sent {
             log::error!("{error}");
         }
     }

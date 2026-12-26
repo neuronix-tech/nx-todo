@@ -3,6 +3,8 @@ import { useNavigate } from "react-router"
 import { useQuickLists } from "@/features/navigation/hooks/use-quick-lists"
 import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
 import type { GlobalTransaction } from "@/features/navigation/types/transaction"
+import { DAILY_PRIORITIES } from "@/features/daily-priorities/constants/daily-priorities"
+import { useOpenDailyPriorities } from "@/features/daily-priorities/hooks/use-open-daily-priorities"
 import { DUE_FILTERS } from "@/features/views/constants/due-filters"
 import { LAYOUTS } from "@/features/views/constants/layouts"
 import { SORTS } from "@/features/views/constants/sorts"
@@ -22,16 +24,18 @@ import {
   IconFilterOff,
   IconLayoutList,
   IconListSearch,
+  IconSunrise,
 } from "@tabler/icons-react"
 
 export function useListTransactions(): GlobalTransaction[] {
   const setFilterOpen = useFilterMenuStore((state) => state.setOpen)
   const openSave = useSaveViewStore((state) => state.openSave)
-  const { path, view } = useTaskListPage()
+  const { path, view, isDailyPriorities } = useTaskListPage()
   const { change, showOnly, clearFilters } = usePageView()
   const hasFilters = useActiveFilters().length > 0
   const navigate = useNavigate()
   const showTab = useShowTab()
+  const openDailyPriorities = useOpenDailyPriorities()
   const findLists = useQuickLists()
 
   function runOnList(action: () => void) {
@@ -59,7 +63,7 @@ export function useListTransactions(): GlobalTransaction[] {
   ]
 
   return [
-    ...(hasFilters && !view ? savable : []),
+    ...(hasFilters && !view && !isDailyPriorities ? savable : []),
     {
       code: "VI02",
       title: "Filter tasks",
@@ -91,6 +95,13 @@ export function useListTransactions(): GlobalTransaction[] {
       icon: <DueLevelIcon level={due.level} />,
       run: () => runOnList(() => showOnly("due", due.value)),
     })),
+    {
+      code: "VI05",
+      title: DAILY_PRIORITIES.action,
+      area: "Views",
+      icon: <IconSunrise />,
+      run: openDailyPriorities,
+    },
     ...TASK_TABS.map(({ value, code, action, keywords, shortcut }) => ({
       code,
       title: action,

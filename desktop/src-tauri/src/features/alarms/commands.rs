@@ -2,7 +2,10 @@ use tauri::{AppHandle, Emitter, State};
 
 use crate::{
     app::{alarm_panel::hide_alarm_panel, windows::show_main_window},
-    core::{context::app_context::SharedContext, errors::app_error::AppResult},
+    core::{
+        context::app_context::SharedContext, errors::app_error::AppResult,
+        events::open_request::OpenRequest,
+    },
     features::{
         alarms::{
             models::{
@@ -82,7 +85,11 @@ pub async fn open_alarm_task(
     task_id: String,
 ) -> AppResult<()> {
     hide_alarm_panel(&app)?;
-    if context.opened_tasks.send(task_id).is_err() {
+    if context
+        .open_requests
+        .send(OpenRequest::Task(task_id))
+        .is_err()
+    {
         log::warn!("The application is closing.");
     }
     Ok(())

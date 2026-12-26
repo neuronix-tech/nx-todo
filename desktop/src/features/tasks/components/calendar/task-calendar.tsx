@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   DndContext,
   DragOverlay,
@@ -13,6 +13,7 @@ import { format } from "date-fns"
 import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
 import { useTaskNavigation } from "@/features/tasks/hooks/selection/use-task-navigation"
 import { useChangeTasks } from "@/features/tasks/queries/use-change-tasks"
+import { useTaskDragStore } from "@/features/tasks/store/task-drag-store"
 import { monthDays } from "@/features/tasks/utils/month-days"
 import { usePageTab } from "@/features/views/hooks/use-page-tab"
 import { useViewKey } from "@/features/views/hooks/use-view-key"
@@ -35,7 +36,7 @@ export function TaskCalendar({ tasks }: { tasks: Task[] }) {
   const [month, setMonth] = useState(() => new Date())
   const { path } = useTaskListPage()
   const { tab } = usePageTab()
-  const [draggedId, setDraggedId] = useState<string | null>(null)
+  const { draggedIds, start, finish } = useTaskDragStore()
   const [grid, setGrid] = useState<HTMLDivElement | null>(null)
   useRememberedScroll(grid, `${useViewKey()}:calendar`)
   const { mutate } = useChangeTasks()
@@ -49,15 +50,17 @@ export function TaskCalendar({ tasks }: { tasks: Task[] }) {
     tasks: tasks.filter((task) => task.dueDate === toDateKey(date)),
   }))
   const unscheduled = tasks.filter((task) => task.dueDate === null)
-  const dragged = tasks.find((task) => task.id === draggedId)
+  const dragged = tasks.find((task) => draggedIds.has(task.id))
   useTaskNavigation({
     listKey: `${path} ${tab ?? ""} calendar`,
     canSelect: false,
     columns: [days.flatMap((day) => day.tasks), unscheduled],
   })
 
+  useEffect(() => finish, [finish])
+
   function handleDragEnd({ over }: DragEndEvent) {
-    setDraggedId(null)
+    finish()
     if (!over || !dragged) return
     const value = over.id === UNSCHEDULED_ID ? null : String(over.id)
     if (value !== dragged.dueDate) {
@@ -69,9 +72,9 @@ export function TaskCalendar({ tasks }: { tasks: Task[] }) {
     <DndContext
       sensors={sensors}
       collisionDetection={pointerWithin}
-      onDragStart={({ active }) => setDraggedId(String(active.id))}
+      onDragStart={({ active }) => start([String(active.id)])}
       onDragEnd={handleDragEnd}
-      onDragCancel={() => setDraggedId(null)}
+      onDragCancel={finish}
     >
       <TaskSurface className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
@@ -104,7 +107,10 @@ export function TaskCalendar({ tasks }: { tasks: Task[] }) {
       </TaskSurface>
       <DragOverlay dropAnimation={null}>
         {dragged && (
-          <div className="truncate rounded-md border bg-card px-2 py-1 text-[0.6875rem] shadow-lg">
+          <div
+            data-drag-stack
+            className="truncate rounded-md border bg-card px-2 py-1 text-[0.6875rem] shadow-lg"
+          >
             {dragged.title}
           </div>
         )}

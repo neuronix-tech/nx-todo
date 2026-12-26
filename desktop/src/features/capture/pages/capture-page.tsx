@@ -38,7 +38,7 @@ export function CapturePage() {
     <main className="p-3">
       <div
         ref={card}
-        className="rounded-xl border bg-popover text-popover-foreground shadow-lg"
+        className="flex max-h-[calc(100vh-1.5rem)] flex-col rounded-xl border bg-popover text-popover-foreground shadow-lg"
       >
         <CreateTaskForm
           key={form}

@@ -22,13 +22,16 @@ their pages, and a task with nothing attached is in "No app".
 | All tasks | Every category              | `3` |
 
 Tasks and each project, tag, priority and app page have them. Pages that already choose the status, the
-Due pages and saved views do not. Active is the first one shown, and each page remembers its last tab.
+Due pages, the daily priorities and saved views do not. Active is the first one shown, and each page remembers its last tab.
 Each tab of a page keeps its own layout, filters and order, so changing Backlog to a list leaves Active
 and All tasks as they were. The numbers of the sidebar count what each
 page shows, with its tab.
 
 "Merged, worktree deleted" is a page without a place in the sidebar. `TA24` opens it with its tasks selected.
 What it means is in `features/integrations/docs/integrations.md`.
+
+"Daily priorities" is another page without a place in the sidebar. `VI05` and the notification of each day open
+it. What it shows is in `features/daily-priorities/docs/daily-priorities.md`.
 
 ## Moving between pages
 

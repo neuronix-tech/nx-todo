@@ -6,7 +6,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react"
-import { Controller, useForm, useWatch } from "react-hook-form"
+import { Controller, useController, useForm, useWatch } from "react-hook-form"
 
 import { useAlarmActions } from "@/features/alarms/hooks/use-alarm-actions"
 import type { AlarmPlan } from "@/features/alarms/types/alarm-plan"
@@ -26,6 +26,7 @@ import { handleFormKeys } from "@/lib/keyboard/handle-form-keys"
 import { cn } from "@/lib/utils"
 import type { NewTask } from "@/types/bindings/tasks"
 
+import { AutosizeTextarea } from "@/components/forms/autosize-textarea"
 import { AlarmPlanPicker } from "@/features/alarms/components/selectors/alarm-plan-picker"
 import { MarkdownField } from "@/features/editor/components/markdown-field"
 import { AppPicker } from "@/features/integrations/components/selectors/app-picker"
@@ -86,7 +87,6 @@ export function CreateTaskForm({
   })
   const {
     control,
-    register,
     handleSubmit,
     formState,
     subscribe,
@@ -94,6 +94,7 @@ export function CreateTaskForm({
     setValue,
     setFocus,
   } = form
+  const { field: title } = useController({ control, name: "title" })
   const projectId = useWatch({ control, name: "projectId" })
   const dueDate = useWatch({ control, name: "dueDate" })
   const [apps, setApps] = useState<AppChoice[]>(draft?.apps ?? [])
@@ -141,7 +142,7 @@ export function CreateTaskForm({
   }
 
   const submit = handleSubmit((values) => {
-    if (!isPending) mutate(values)
+    if (!isPending) mutate({ ...values, title: singleLine(values.title) })
   })
 
   function create(another: boolean) {
@@ -175,16 +176,15 @@ export function CreateTaskForm({
       className="flex min-h-0 flex-1 flex-col"
     >
       <CreateTaskHeader canExpand={canExpand} onClose={onClose} />
-      <div className="flex min-h-0 flex-1 flex-col gap-2 px-4 pt-3 pb-4">
-        <textarea
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pt-3 pb-4">
+        <AutosizeTextarea
+          {...title}
           autoFocus
-          rows={1}
           autoComplete="off"
           aria-label="Title"
           aria-invalid={titleError !== undefined}
           placeholder="Task title"
-          className="field-sizing-content w-full resize-none bg-transparent text-lg font-semibold outline-none placeholder:text-muted-foreground"
-          {...register("title", { setValueAs: singleLine })}
+          className="shrink-0 text-lg font-semibold"
           onKeyDown={handleTitleKeyDown}
         />
         {titleError && (
@@ -204,7 +204,7 @@ export function CreateTaskForm({
               value={field.value}
               onChange={field.onChange}
               className={cn(
-                "min-h-0 flex-1 overflow-y-auto text-sm [&_.markdown]:outline-none",
+                "min-h-16 flex-1 overflow-y-auto text-sm [&_.markdown]:outline-none",
                 isExpanded && "[&_.markdown]:min-h-full",
                 !isExpanded && "[&_.markdown]:min-h-16",
                 !isExpanded && (canExpand ? "max-h-72" : "max-h-48")
