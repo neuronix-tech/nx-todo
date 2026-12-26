@@ -57,10 +57,10 @@ export function CreateTaskDialog() {
         ref={content}
         showCloseButton={false}
         className={cn(
-          "translate-y-0 gap-0 overflow-hidden p-0 transition-none",
+          "flex translate-y-0 flex-col gap-0 overflow-hidden p-0 transition-none",
           isExpanded
-            ? "top-[8vh] flex h-[84vh] flex-col sm:max-w-4xl"
-            : "top-[18vh] sm:max-w-2xl"
+            ? "top-[8vh] h-[84vh] sm:max-w-4xl"
+            : "top-[18vh] max-h-[78vh] sm:max-w-2xl"
         )}
       >
         <DialogHeader className="sr-only">
