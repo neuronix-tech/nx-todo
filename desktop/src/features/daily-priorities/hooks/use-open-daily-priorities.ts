@@ -13,9 +13,10 @@ export function useOpenDailyPriorities() {
   const navigate = useNavigate()
 
   return useCallback(() => {
-    const { pages, changePage } = useViewStore.getState()
+    const { pages, changePage, expandGroups } = useViewStore.getState()
     const config = pages[path]
     if (config) changePage(path, { ...config, filters: EMPTY_FILTERS })
+    expandGroups(path)
     usePageSearchStore.getState().setSearch(path, "")
     useQuickViewStore.getState().close()
     void navigate(path)

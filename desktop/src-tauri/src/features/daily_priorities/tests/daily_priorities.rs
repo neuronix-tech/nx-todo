@@ -5,8 +5,11 @@ use tempfile::TempDir;
 use crate::{
     core::db::connect::connect,
     features::daily_priorities::{
-        models::day_counts::DayCounts, repository::day_counts::count_day,
-        services::announce_day::announce_day,
+        models::day_counts::DayCounts,
+        repository::{
+            announced_day::{is_announced, save_announced_day},
+            day_counts::count_day,
+        },
     },
 };
 
@@ -75,17 +78,15 @@ async fn counts_open_tasks_that_are_due_or_urgent() {
 }
 
 #[tokio::test]
-async fn announces_each_day_once() {
+async fn describes_only_the_parts_with_tasks() {
     let (db, _directory) = database().await;
     add_task(&db, 1, "open", "urgent", Some("2026-12-31"), None).await;
+    add_task(&db, 2, "open", "high", Some("2027-01-20"), None).await;
 
-    let first = announce_day(&db, day("2026-12-31")).await.expect("read");
-    let second = announce_day(&db, day("2026-12-31")).await.expect("read");
-    let next_day = announce_day(&db, day("2027-01-01")).await.expect("read");
-
-    assert_eq!(first.as_deref(), Some("1 due today, 1 urgent"));
-    assert_eq!(second, None);
-    assert_eq!(next_day.as_deref(), Some("1 late, 1 urgent"));
+    let today = count_day(&db, day("2026-12-31")).await.expect("counted");
+    let next_day = count_day(&db, day("2027-01-01")).await.expect("counted");
+    assert_eq!(today.describe().as_deref(), Some("1 due today, 1 urgent"));
+    assert_eq!(next_day.describe().as_deref(), Some("1 late, 1 urgent"));
 }
 
 #[tokio::test]
@@ -93,6 +94,17 @@ async fn says_nothing_on_a_day_without_due_or_urgent_tasks() {
     let (db, _directory) = database().await;
     add_task(&db, 1, "open", "high", Some("2027-01-20"), None).await;
 
-    let message = announce_day(&db, day("2026-12-31")).await.expect("read");
-    assert_eq!(message, None);
+    let counts = count_day(&db, day("2026-12-31")).await.expect("counted");
+    assert_eq!(counts.describe(), None);
+}
+
+#[tokio::test]
+async fn announces_each_day_once() {
+    let (db, _directory) = database().await;
+    let today = day("2026-12-31");
+    assert!(!is_announced(&db, today).await.expect("read"));
+
+    save_announced_day(&db, today).await.expect("saved");
+    assert!(is_announced(&db, today).await.expect("read"));
+    assert!(!is_announced(&db, day("2027-01-01")).await.expect("read"));
 }

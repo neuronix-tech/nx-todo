@@ -16,6 +16,15 @@ export function EmptyBoard() {
   const { scope, isDailyPriorities } = useTaskListPage()
   const newTaskKeys = useShortcutLabel("newTask")
 
+  const newTask = (
+    <Button onClick={() => openCreate(defaults)}>
+      New task
+      <Kbd className="bg-primary-foreground/15 text-primary-foreground">
+        {newTaskKeys}
+      </Kbd>
+    </Button>
+  )
+
   if (scope?.work) {
     return (
       <NoDataEmptyState
@@ -32,6 +41,7 @@ export function EmptyBoard() {
         icon={<IconChecklist />}
         title="Nothing is due or urgent"
         description="Late and urgent tasks, and tasks due today or tomorrow, come here."
+        action={newTask}
       />
     )
   }
@@ -50,12 +60,7 @@ export function EmptyBoard() {
           >
             Connect apps
           </Button>
-          <Button onClick={() => openCreate(defaults)}>
-            New task
-            <Kbd className="bg-primary-foreground/15 text-primary-foreground">
-              {newTaskKeys}
-            </Kbd>
-          </Button>
+          {newTask}
         </div>
       }
     />

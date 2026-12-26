@@ -1,1 +1,1 @@
-pub mod announce_day;
+pub mod send_daily_priorities;

@@ -64,7 +64,7 @@ pub async fn run_action(
         }
         Action::Notify => {
             let opens = OpenRequest::Task(task.id.clone());
-            return deliver_notification(context, &actor.label(), &task.title, opens).await;
+            return deliver_notification(context, &actor.label(), &task.title, opens, None).await;
         }
     };
     change_task(context, &task.id, &change, actor).await

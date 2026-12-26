@@ -1,18 +1,7 @@
-use chrono::Local;
-
 use crate::{
-    core::{
-        context::app_context::{AppContext, SharedContext},
-        errors::app_error::AppResult,
-        events::open_request::OpenRequest,
-    },
-    features::{
-        daily_priorities::services::announce_day::announce_day,
-        notifications::services::deliver_notification::deliver_notification,
-    },
+    core::context::app_context::SharedContext,
+    features::daily_priorities::services::send_daily_priorities::send_daily_priorities,
 };
-
-const TITLE: &str = "Daily priorities";
 
 pub async fn run_daily_priorities_worker(context: SharedContext) {
     loop {
@@ -20,15 +9,5 @@ pub async fn run_daily_priorities_worker(context: SharedContext) {
         if let Err(error) = send_daily_priorities(&context).await {
             log::warn!("{error}");
         }
-    }
-}
-
-async fn send_daily_priorities(context: &AppContext) -> AppResult<()> {
-    let today = Local::now().date_naive();
-    match announce_day(&context.db, today).await? {
-        Some(message) => {
-            deliver_notification(context, TITLE, &message, OpenRequest::DailyPriorities).await
-        }
-        None => Ok(()),
     }
 }

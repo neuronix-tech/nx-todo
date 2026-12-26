@@ -7,7 +7,9 @@ use crate::{
         errors::app_error::{AppError, AppResult},
         events::open_request::OpenRequest,
     },
-    features::notifications::models::notification_access::NotificationAccess,
+    features::notifications::models::{
+        notification_access::NotificationAccess, replaceable_notice::ReplaceableNotice,
+    },
 };
 
 pub async fn deliver_notification(
@@ -15,6 +17,7 @@ pub async fn deliver_notification(
     title: &str,
     message: &str,
     opens: OpenRequest,
+    replaceable: Option<ReplaceableNotice>,
 ) -> AppResult<()> {
     let access = match read_access().await {
         NotificationAccess::NotAsked => request_access().await,
@@ -33,10 +36,14 @@ pub async fn deliver_notification(
             ));
         }
     }
-    let sent = Notification::new()
+    let mut notification = Notification::new()
         .title(title)
         .message(message)
-        .default_sound()
+        .default_sound();
+    if let Some(notice) = replaceable {
+        notification = notification.id(notice.id).timeout(notice.lasts);
+    }
+    let sent = notification
         .send()
         .await
         .map_err(|error| AppError::External(error.to_string()))?;

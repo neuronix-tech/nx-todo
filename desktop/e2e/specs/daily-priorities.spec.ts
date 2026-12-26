@@ -99,6 +99,20 @@ test("the notification shows every task, over an open task and old filters", asy
   await expectDailyPriorities(page)
 })
 
+test("the notification expands the groups that were collapsed", async ({
+  page,
+}) => {
+  await openApp(page)
+  await runDailyPriorities(page)
+  await page.keyboard.press("Shift+V")
+  const group = page.getByRole("button", { name: /^To do/ })
+  await group.click()
+  await expect(card(page, "Pay taxes")).toHaveCount(0)
+
+  await page.evaluate(() => window.openDailyPriorities?.())
+  await expect(card(page, "Pay taxes")).toBeVisible()
+})
+
 test("a task created there is due today and stays", async ({ page }) => {
   await openApp(page)
   await runDailyPriorities(page)
@@ -108,8 +122,12 @@ test("a task created there is due today and stays", async ({ page }) => {
   await expect(card(page, "Call the bank")).toBeVisible()
 })
 
-test("says why it is empty", async ({ page }) => {
+test("says why it is empty and offers to create a task", async ({ page }) => {
   await openApp(page, HIDDEN)
   await runDailyPriorities(page)
   await expect(page.getByText("Nothing is due or urgent")).toBeVisible()
+  await page.getByRole("button", { name: "New task" }).last().click()
+  await page.keyboard.type("Call the bank")
+  await page.keyboard.press("Meta+Enter")
+  await expect(card(page, "Call the bank")).toBeVisible()
 })
