@@ -18,6 +18,7 @@ export interface PickerOption {
   value: string
   label: string
   detail?: string
+  keywords?: string
   group?: string
   icon?: ReactNode
 }
@@ -89,6 +90,7 @@ export function OptionList({
                     option.label,
                     option.group,
                     option.detail,
+                    option.keywords,
                     option.value,
                   ].join(" ")}
                   data-checked={!isMultiple && selected.includes(option.value)}

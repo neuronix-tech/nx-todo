@@ -19,7 +19,13 @@ import {
 
 type ItemScope = Extract<PaletteScope, { kind: "items" }>
 
-function dateOptions() {
+interface ItemOption {
+  label: string
+  value: string
+  keywords?: string
+}
+
+function dateOptions(): ItemOption[] {
   return [...datePresets(new Date()), { label: "No due date", value: "" }]
 }
 
@@ -80,7 +86,8 @@ export function useItemEntries(
       select: () => run(option.value),
     }))
   }
-  const options = action.input === "date" ? dateOptions() : current.options
+  const options: ItemOption[] =
+    action.input === "date" ? dateOptions() : current.options
   return options.map((option) => ({
     id: `option ${option.value}`,
     group,
@@ -93,6 +100,7 @@ export function useItemEntries(
         />
       ),
     title: option.label,
+    keywords: option.keywords,
     select: () => run(option.value),
   }))
 }

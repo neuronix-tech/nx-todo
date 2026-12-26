@@ -255,3 +255,13 @@ test("chooses a custom alarm while creating the task", async ({ app }) => {
     })
   )
 })
+
+test("finds next month when it falls on Friday", async ({ app }) => {
+  await app.clock.setFixedTime(new Date(2026, 11, 26, 12))
+  await card(app, "Review design").hover()
+  await app.keyboard.press("d")
+  await app.keyboard.type("next month")
+  await expect(app.getByRole("option")).toHaveText(/^Friday/)
+  await app.keyboard.press("Enter")
+  await expect(card(app, "Review design")).toContainText("Jan 1, 2027")
+})

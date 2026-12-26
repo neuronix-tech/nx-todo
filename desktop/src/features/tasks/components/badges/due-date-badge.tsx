@@ -22,12 +22,12 @@ export function DueDateBadge({ dueDate, isDone }: DueDateBadgeProps) {
   return (
     <Hint label={`Due ${formatFullDay(dueDate)}`}>
       <Badge
-        variant="ghost"
+        variant="secondary"
         data-due={level}
         className={cn(
           "px-1.5",
           level === "later"
-            ? "px-0 text-muted-foreground hover:bg-transparent"
+            ? "bg-transparent px-0 text-muted-foreground"
             : toneClasses(tone).badge
         )}
       >
