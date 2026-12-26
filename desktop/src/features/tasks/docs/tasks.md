@@ -173,14 +173,16 @@ The mark never moves the person: the list does not scroll and the page does not 
 its two seconds even when its task is out of view or on another page, so scrolling to the task or
 going to its page in that time shows what is left of it. After that the task is found without the
 mark. The arrows right after creating a task in the list lead to it, because it has the highlight.
+Opening a task brings the list to it, so it is in view when going back.
 
 The mark is separate from the highlight of the mouse and the keyboard. It has its own layer, outline
 and time, so moving the mouse or pressing the arrows does not change it. Only another action from
-the list above replaces it, and opening a task ends it. A task created or changed from the task page
-keeps its mark when going back, next to the mark of the last open task.
+the list above replaces it, and opening a task ends it. Going back from the task page within two
+seconds of creating a task there shows both marks: the new task and the last open one.
 
-The mark waits until open menus and dialogs close. Changes that come from an app or an automation
-are not marked, and neither is a change to more than 20 tasks.
+The mark waits until open menus and dialogs close. Only what is done in the main window is marked:
+not the quick capture window, the alarm window, the apps or the automations. A change to more than
+20 tasks is not marked either.
 
 The mark does not select the task. A selected task turns a darker blue and stays selected. When
 macOS asks to reduce motion, the blue shows and goes without fading.

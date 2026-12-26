@@ -244,6 +244,23 @@ for (const layout of ["Board", "List", "Table"]) {
   })
 }
 
+for (const layout of ["Board", "List", "Table"]) {
+  test(`going back from a new task that was out of view shows it in the ${layout.toLowerCase()}`, async ({
+    page,
+  }) => {
+    await openBoard(page, rows(120, { statusId: "todo" }), layout)
+    await card(page, "Task 1").first().hover()
+    await page.mouse.wheel(0, 2000)
+    await expect(page.locator("[data-task-id=task-1]")).toHaveCount(0)
+    await createTask(page, "Call the bank")
+    await page.keyboard.press("Enter")
+    await expect(page.locator("[data-slot=task-page]")).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect.poll(() => marked(page)).toEqual(["Call the bank"])
+    await expect(card(page, "Call the bank")).toBeInViewport()
+  })
+}
+
 test("shows the rest of the mark on the page that has the task", async ({
   page,
 }) => {
