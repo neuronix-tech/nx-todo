@@ -46,6 +46,9 @@ async function runDailyPriorities(page: Page, search = "daily priorities") {
   await page.keyboard.type(search)
   await page.keyboard.press("Enter")
   await expect(page).toHaveURL(/\/daily\/priorities$/)
+  await expect(
+    page.getByRole("region", { name: "Daily priorities" })
+  ).toBeVisible()
 }
 
 async function expectDailyPriorities(page: Page) {
