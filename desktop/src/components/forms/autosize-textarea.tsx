@@ -1,5 +1,4 @@
 import {
-  useCallback,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -17,51 +16,35 @@ export function AutosizeTextarea({
 }: ComponentProps<"textarea">) {
   const field = useRef<HTMLTextAreaElement>(null)
 
-  const fitHeight = useCallback(() => {
-    const element = field.current
-    if (!element) return
-    element.style.height = "auto"
-    element.style.height = `${element.scrollHeight}px`
-  }, [])
-
   useImperativeHandle<HTMLTextAreaElement | null, HTMLTextAreaElement | null>(
     ref,
     () => field.current
   )
-
-  useLayoutEffect(fitHeight, [fitHeight, value])
 
   useLayoutEffect(() => {
     const element = field.current
     if (!element || !autoFocus) return
     const end = element.value.length
     element.setSelectionRange(end, end)
+    element.scrollIntoView({ block: "end" })
   }, [autoFocus])
 
-  useLayoutEffect(() => {
-    const element = field.current
-    if (!element) return
-    let width = element.clientWidth
-    const observer = new ResizeObserver(() => {
-      if (element.clientWidth === width) return
-      width = element.clientWidth
-      fitHeight()
-    })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [fitHeight])
-
   return (
-    <textarea
-      ref={field}
-      autoFocus={autoFocus}
-      rows={1}
-      value={value}
+    <div
+      data-text={value}
       className={cn(
-        "w-full shrink-0 resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted-foreground",
+        "grid w-full min-w-0 wrap-break-word whitespace-pre-wrap after:invisible after:col-start-1 after:row-start-1 after:min-w-0 after:content-[attr(data-text)_'_']",
         className
       )}
-      {...props}
-    />
+    >
+      <textarea
+        ref={field}
+        autoFocus={autoFocus}
+        rows={1}
+        value={value}
+        className="col-start-1 row-start-1 min-w-0 resize-none overflow-hidden bg-transparent outline-none placeholder:text-muted-foreground"
+        {...props}
+      />
+    </div>
   )
 }

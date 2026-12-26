@@ -3,7 +3,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type ChangeEvent,
   type FormEvent,
   type KeyboardEvent,
 } from "react"
@@ -143,7 +142,7 @@ export function CreateTaskForm({
   }
 
   const submit = handleSubmit((values) => {
-    if (!isPending) mutate(values)
+    if (!isPending) mutate({ ...values, title: singleLine(values.title) })
   })
 
   function create(another: boolean) {
@@ -156,10 +155,6 @@ export function CreateTaskForm({
     onToggleExpanded: canExpand ? toggleExpanded : undefined,
     onChooseApps: () => appsTrigger?.click(),
   })
-
-  function handleTitleChange(event: ChangeEvent<HTMLTextAreaElement>) {
-    title.onChange(singleLine(event.target.value))
-  }
 
   function handleTitleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key !== "Enter" || event.metaKey) return
@@ -189,8 +184,7 @@ export function CreateTaskForm({
           aria-label="Title"
           aria-invalid={titleError !== undefined}
           placeholder="Task title"
-          className="text-lg font-semibold"
-          onChange={handleTitleChange}
+          className="shrink-0 text-lg font-semibold"
           onKeyDown={handleTitleKeyDown}
         />
         {titleError && (
