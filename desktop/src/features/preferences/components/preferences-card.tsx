@@ -1,3 +1,4 @@
+import { GLOBAL_SHORTCUTS } from "@/features/preferences/constants/global-shortcuts"
 import { usePreferences } from "@/features/preferences/queries/use-preferences"
 import { recordGlobalShortcut } from "@/features/preferences/services/record-global-shortcut"
 import { saveGlobalShortcut } from "@/features/preferences/services/save-global-shortcut"
@@ -30,14 +31,6 @@ export function PreferencesCard() {
     if (option) setTheme(option.value)
   }
 
-  function handleCaptureRecord(keys: string) {
-    saveShortcut({ shortcut: "capture", keys })
-  }
-
-  function handleOpenRecord(keys: string) {
-    saveShortcut({ shortcut: "open", keys })
-  }
-
   return (
     <SettingsCard>
       <SettingRow
@@ -58,32 +51,22 @@ export function PreferencesCard() {
           </ToggleGroup>
         }
       />
-      <SettingRow
-        label="Quick capture"
-        hint="Press this shortcut in any application to create a task on the display where the mouse is. Press it again there to hide the form."
-        control={
-          <ShortcutRecorder
-            label="Quick capture"
-            keys={preferences?.captureShortcut ?? ""}
-            readKeys={readShortcut}
-            onRecord={handleCaptureRecord}
-            listenOutside={recordGlobalShortcut}
-          />
-        }
-      />
-      <SettingRow
-        label="Open nx-todo"
-        hint="Press this shortcut in any application to open nx-todo on the display where the mouse is. Press it again there to hide nx-todo."
-        control={
-          <ShortcutRecorder
-            label="Open nx-todo"
-            keys={preferences?.openShortcut ?? ""}
-            readKeys={readShortcut}
-            onRecord={handleOpenRecord}
-            listenOutside={recordGlobalShortcut}
-          />
-        }
-      />
+      {GLOBAL_SHORTCUTS.map(({ shortcut, preference, label, hint }) => (
+        <SettingRow
+          key={shortcut}
+          label={label}
+          hint={hint}
+          control={
+            <ShortcutRecorder
+              label={label}
+              keys={preferences?.[preference] ?? ""}
+              readKeys={readShortcut}
+              onRecord={(keys) => saveShortcut({ shortcut, keys })}
+              listenOutside={recordGlobalShortcut}
+            />
+          }
+        />
+      ))}
       <NotificationsRow />
     </SettingsCard>
   )

@@ -9,6 +9,8 @@ import { CommandItem, CommandShortcut } from "@/components/ui/command"
 
 export function PaletteRow({ entry }: { entry: PaletteEntry }) {
   const custom = useShortcutStore((state) => state.custom)
+  const keys =
+    entry.globalKeys ?? (entry.shortcut && shortcutKeys(custom, entry.shortcut))
 
   return (
     <CommandItem value={entry.id} onSelect={entry.select}>
@@ -18,11 +20,7 @@ export function PaletteRow({ entry }: { entry: PaletteEntry }) {
         <span className="shrink-0 text-muted-foreground">{entry.context}</span>
       )}
       <CommandShortcut className="flex shrink-0 items-center gap-3">
-        {entry.shortcut && (
-          <span>
-            {keySymbols(shortcutKeys(custom, entry.shortcut)).join("")}
-          </span>
-        )}
+        {keys && <span>{keySymbols(keys).join("")}</span>}
         {entry.code && <span className="font-mono">{entry.code}</span>}
       </CommandShortcut>
     </CommandItem>

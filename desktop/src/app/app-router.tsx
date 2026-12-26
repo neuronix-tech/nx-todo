@@ -7,6 +7,7 @@ import { AlarmsPage } from "@/features/alarms/pages/alarms-page"
 import { AutomationPage } from "@/features/automations/pages/automation-page"
 import { AutomationsPage } from "@/features/automations/pages/automations-page"
 import { CapturePage } from "@/features/capture/pages/capture-page"
+import { FocusPage } from "@/features/focus/pages/focus-page"
 import { IntegrationPage } from "@/features/integrations/pages/integration-page"
 import { IntegrationsPage } from "@/features/integrations/pages/integrations-page"
 import { ProjectsPage } from "@/features/projects/pages/projects-page"
@@ -31,6 +32,7 @@ const TASK_LISTS = [
 
 const router = createBrowserRouter([
   { path: "/capture", element: <CapturePage /> },
+  { path: "/focus", element: <FocusPage /> },
   { path: "/alarm", element: <AlarmPanelPage /> },
   {
     element: <MainLayout />,

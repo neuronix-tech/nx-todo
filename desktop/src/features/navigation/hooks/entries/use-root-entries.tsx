@@ -60,17 +60,20 @@ export function useRootEntries({
       ...transaction,
       select: () => onEnter({ kind: "pickTask", transaction }),
     })),
-  ].map(({ icon, title, area, keywords, code, shortcut, select }) => ({
-    id: `transaction ${code}`,
-    group: "Transactions",
-    icon,
-    title,
-    context: area,
-    keywords,
-    code,
-    shortcut,
-    select,
-  }))
+  ].map(
+    ({ icon, title, area, keywords, code, shortcut, globalKeys, select }) => ({
+      id: `transaction ${code}`,
+      group: "Transactions",
+      icon,
+      title,
+      context: area,
+      keywords,
+      code,
+      shortcut,
+      globalKeys,
+      select,
+    })
+  )
 
   const places: PaletteEntry[] = [
     ...projects.map((project) => ({

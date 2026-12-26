@@ -1,3 +1,4 @@
+import type { Extensions } from "@tiptap/core"
 import { useEditor, type UseEditorOptions } from "@tiptap/react"
 
 import { editorExtensions } from "@/features/editor/extensions/editor-extensions"
@@ -7,6 +8,7 @@ interface MarkdownEditorOptions {
   label: string
   placeholder: string
   value: string
+  extensions?: Extensions
   onUpdate?: UseEditorOptions["onUpdate"]
 }
 
@@ -15,10 +17,11 @@ export function useMarkdownEditor({
   label,
   placeholder,
   value,
+  extensions = [],
   onUpdate,
 }: MarkdownEditorOptions) {
   return useEditor({
-    extensions: editorExtensions({ taskId, placeholder }),
+    extensions: [...editorExtensions({ taskId, placeholder }), ...extensions],
     content: value,
     contentType: "markdown",
     shouldRerenderOnTransaction: false,

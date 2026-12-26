@@ -10,7 +10,10 @@ use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 use crate::{
-    app::{capture_panel::toggle_capture_panel, main_panel::toggle_main_panel},
+    app::{
+        floating_panel::{FloatingPanel, toggle_floating_panel},
+        main_panel::toggle_main_panel,
+    },
     core::errors::app_error::{AppError, AppResult},
     features::preferences::models::global_shortcut::GlobalShortcut,
 };
@@ -96,7 +99,8 @@ fn press(app: &AppHandle, shortcut: GlobalShortcut, keys: &str) -> AppResult<()>
         return Ok(());
     }
     match shortcut {
-        GlobalShortcut::Capture => toggle_capture_panel(app),
+        GlobalShortcut::Capture => toggle_floating_panel(app, FloatingPanel::Capture),
+        GlobalShortcut::Focus => toggle_floating_panel(app, FloatingPanel::Focus),
         GlobalShortcut::Open => toggle_main_panel(app),
     }
 }

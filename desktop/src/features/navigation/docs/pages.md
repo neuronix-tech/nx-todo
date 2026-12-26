@@ -43,7 +43,9 @@ inside another page. A list of tasks has a second row for what is shown: the tab
 the filter, the order and the layout on the right. Nothing opens in a sheet from the side.
 
 The bar on top has the name, the button that hides the sidebar and the arrows to go back and
-forward. The rest of it is free for tabs.
+forward. Its actions are together on the right, after the only line that divides the bar: "Focus
+list", the state of the apps, the merged tasks to review and the update that waits. An action has no
+border of its own, so it does not look like a tab. The space on the left is free for tabs.
 
 - `⌘F` searches the open page. `⌘K` finds anything.
 - `F` filters. With the keyboard it closes after one filter, with the mouse it stays open.

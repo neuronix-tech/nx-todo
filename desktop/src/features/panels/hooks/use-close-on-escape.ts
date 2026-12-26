@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 
-import { closeCapture } from "@/features/capture/services/close-capture"
+import { closePanel } from "@/features/panels/services/close-panel"
 import { hasOpenOverlay } from "@/lib/keyboard/has-open-overlay"
 
 export function useCloseOnEscape() {
@@ -12,7 +12,7 @@ export function useCloseOnEscape() {
     }
 
     function handleKeyDown({ key, isComposing }: KeyboardEvent) {
-      if (key === "Escape" && !hadOverlay && !isComposing) void closeCapture()
+      if (key === "Escape" && !hadOverlay && !isComposing) void closePanel()
     }
 
     window.addEventListener("keydown", readOverlay, { capture: true })
