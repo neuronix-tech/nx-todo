@@ -44,7 +44,11 @@ export function TaskGroupHeader({ group, top }: TaskGroupHeaderProps) {
       ref={header}
       data-motion-key={`header-${status.id}`}
       className="sticky z-10 bg-background"
-      style={{ top, scrollMarginTop: top, scrollMarginBottom: BAR_SPACE }}
+      style={{
+        top,
+        scrollMarginTop: top,
+        scrollMarginBottom: isOutlined ? BAR_SPACE : 0,
+      }}
     >
       <button
         type="button"

@@ -56,7 +56,7 @@ export function useTaskShortcuts() {
     const {
       columns,
       groups,
-      focusedTaskId,
+      focusedTaskId: keptTaskId,
       focusedGroupId,
       canSelect,
       focusFromKeyboard,
@@ -64,6 +64,8 @@ export function useTaskShortcuts() {
     } = useTaskFocusStore.getState()
     const rowStep = readRowStep(key)
     if (groups.length > 0 && rowStep === 0) return
+    const focusedTaskId =
+      columns.flat().find((taskId) => taskId === keptTaskId) ?? null
     const hasHighlight = focusedTaskId !== null || focusedGroupId !== null
     const start = hasHighlight ? null : readFirstInView()
     if (start !== null) {

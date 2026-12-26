@@ -7,9 +7,14 @@ import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
 import { readTaskId } from "@/features/tasks/utils/read-task-id"
 import { hasOpenOverlay } from "@/lib/keyboard/has-open-overlay"
 
+function isInQuickView(): boolean {
+  const { focusedTaskId } = useTaskFocusStore.getState()
+  return focusedTaskId !== null && useQuickViewStore.getState().isOpen
+}
+
 function isHighlightInUse(): boolean {
   return (
-    useQuickViewStore.getState().isOpen ||
+    isInQuickView() ||
     readOpenTaskId(window.location.pathname) !== null ||
     hasOpenOverlay()
   )

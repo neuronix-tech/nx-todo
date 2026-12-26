@@ -58,7 +58,7 @@ The last one used, the mouse or the keyboard, decides the highlight:
 - The arrows keep the highlight where they left it until the mouse moves. Scrolling under a still
   pointer does not count as moving.
 - The highlight stays on its task while the quick view, `⌘K`, a menu or a dialog is open, so the mouse
-  can reach them. It also stays while the task page is open.
+  can reach them. It also stays while the task page is open and while tasks are dragged.
 - Without a highlight, the arrows start at the first task in view.
 - A click on the header of a group highlights that header until the mouse moves.
 
