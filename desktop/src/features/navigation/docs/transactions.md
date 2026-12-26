@@ -22,7 +22,7 @@ two digits. `00` is the page of the area and `01` creates.
 - "All" and "all tasks" open the All tasks tab. "All" before filters reads as every task that
   matches them: "all orca to do".
 - A name reads the same with or without its spaces: "todo" finds "To do".
-- It controls the application too: "collapse projects", "hide sidebar", "sort by newest",
+- It controls the application too: "collapse projects", "hide sidebar", "show as table",
   "filter by high", "connect GitHub", "turn off" an automation.
 - A transaction that needs a value asks for it, like the name of a new project.
 - Without a task, an action that needs one asks for it.
@@ -48,6 +48,6 @@ two digits. `00` is the page of the area and `01` creates.
 
 `TA17`, and `TA04` with a Done status, ask whether to delete the worktrees of the tasks they finish.
 
-Codes are never reused or renumbered. They live in `hooks/transactions/` and in the `list_actions` of
+Codes are never reused or renumbered. `VI30` to `33` have no action and stay unused. The codes live in `hooks/transactions/` and in the `list_actions` of
 each integration. The codes of the tabs are in `views/constants/task-tabs.ts` and the ones of the
 finished limit in `preferences/constants/finished-limits.ts`.

@@ -42,6 +42,14 @@ export function useTaskWindow({
   const latest = useRef({ findRow, virtualizer })
   useEffect(() => {
     latest.current = { findRow, virtualizer }
+    const { awaitedTaskId, focusedTaskId, stopAwaiting } =
+      useTaskFocusStore.getState()
+    if (!scroller || !awaitedTaskId || awaitedTaskId !== focusedTaskId) return
+    const index = findRow(awaitedTaskId)
+    if (index === -1) return
+    stopAwaiting()
+    scroller.scrollIntoView({ block: "nearest", inline: "nearest" })
+    virtualizer.scrollToIndex(index)
   })
 
   useEffect(

@@ -11,16 +11,16 @@ const tasks = [
 ]
 
 describe("previewChange", () => {
-  it("puts the tasks of a status change first and skips those already there", () => {
+  it("keeps the place of the tasks of a status change and skips those already there", () => {
     const result = previewChange(
       tasks,
       ["b", "c"],
       { field: "statusId", value: "done" },
       finishedIds
     )
-    expect(result.map(({ id }) => id)).toEqual(["c", "a", "b"])
-    expect(result[0]?.completedAt).not.toBeNull()
-    expect(result[2]?.completedAt).toBe("2026-01-01")
+    expect(result.map(({ id }) => id)).toEqual(["a", "b", "c"])
+    expect(result[1]?.completedAt).toBe("2026-01-01")
+    expect(result[2]?.completedAt).not.toBeNull()
   })
 
   it("adds a tag without removing the others", () => {

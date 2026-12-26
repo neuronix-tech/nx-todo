@@ -9,8 +9,9 @@ use crate::{
         tasks::{
             models::{
                 activity_entry::ActivityEntry, change_record::ChangeRecord,
-                deleted_task::DeletedTask, deleted_worktrees::DeletedWorktrees, new_task::NewTask,
-                task::Task, task_change::TaskChange, task_source::TaskSource, task_text::TaskText,
+                deleted_task::DeletedTask, deleted_worktrees::DeletedWorktrees, neighbor::Neighbor,
+                new_task::NewTask, new_task_place::NewTaskPlace, priority::Priority, task::Task,
+                task_change::TaskChange, task_source::TaskSource, task_text::TaskText,
             },
             repository, services,
         },
@@ -33,6 +34,22 @@ pub async fn create_task(context: State<'_, SharedContext>, input: NewTask) -> A
 }
 
 #[tauri::command]
+pub async fn find_new_task_place(
+    context: State<'_, SharedContext>,
+    status_id: String,
+    priority: Priority,
+    due_date: Option<String>,
+) -> AppResult<NewTaskPlace> {
+    services::find_new_task_place::find_new_task_place(
+        &context,
+        &status_id,
+        priority,
+        due_date.as_deref(),
+    )
+    .await
+}
+
+#[tauri::command]
 pub async fn change_tasks(
     context: State<'_, SharedContext>,
     ids: Vec<String>,
@@ -46,16 +63,9 @@ pub async fn move_tasks(
     context: State<'_, SharedContext>,
     ids: Vec<String>,
     status_id: String,
-    next_task_id: Option<String>,
+    neighbor: Neighbor,
 ) -> AppResult<ChangeRecord> {
-    services::move_tasks::move_tasks(
-        &context,
-        &ids,
-        &status_id,
-        next_task_id.as_deref(),
-        &Actor::User,
-    )
-    .await
+    services::move_tasks::move_tasks(&context, &ids, &status_id, &neighbor, &Actor::User).await
 }
 
 #[tauri::command]

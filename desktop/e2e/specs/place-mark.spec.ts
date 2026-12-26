@@ -261,6 +261,21 @@ for (const layout of ["Board", "List", "Table"]) {
   })
 }
 
+test("going back from a task opened in another page shows it in the list", async ({
+  page,
+}) => {
+  await openBoard(page, rows(120, { statusId: "todo" }), "Table")
+  await page.getByRole("link", { name: "Settings" }).click()
+  await expect(page).toHaveURL(/settings/)
+  await page.keyboard.press("Meta+k")
+  await page.keyboard.type("Task 100")
+  await page.getByRole("option", { name: "Task 100" }).first().click()
+  await expect(page.locator("[data-slot=task-page]")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect.poll(() => marked(page)).toEqual(["Task 100"])
+  await expect(card(page, "Task 100")).toBeInViewport()
+})
+
 test("shows the rest of the mark on the page that has the task", async ({
   page,
 }) => {

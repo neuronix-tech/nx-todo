@@ -11,9 +11,8 @@ import {
   SUGGESTED_CATEGORY,
   type SuggestedChange,
 } from "@/features/tasks/utils/suggest-change"
-import { useCanOrder } from "@/features/views/hooks/use-can-order"
+import { usePageView } from "@/features/views/hooks/use-page-view"
 import { firstStatus } from "@/features/workflow/utils/first-status"
-import { isFinished } from "@/features/workflow/utils/finished-status-ids"
 import type { Task } from "@/types/bindings/tasks"
 import type { Status } from "@/types/bindings/workflow"
 
@@ -23,7 +22,7 @@ export function usePlaceTasks() {
   const queryClient = useQueryClient()
   const { mutate: change } = useChangeTasks()
   const { mutate: move } = useMoveTasks()
-  const canOrder = useCanOrder()
+  const { layout } = usePageView()
 
   function readStatuses(): Status[] {
     return queryClient.getQueryData<Status[]>(["statuses"]) ?? []
@@ -36,34 +35,39 @@ export function usePlaceTasks() {
     change({ tasks: moving, change: { field: "statusId", value: status.id } })
   }
 
+  function readShownOrder(tasks: Task[], all: Task[]): string[] {
+    const statusId = tasks[0]?.statusId
+    const own = all.filter((task) => task.statusId === statusId)
+    const ownIds = new Set(own.map(({ id }) => id))
+    const shown = useTaskFocusStore
+      .getState()
+      .columns.flat()
+      .filter((id) => ownIds.has(id))
+    const isShown = tasks.every(({ id }) => shown.includes(id))
+    return isShown ? shown : own.map(({ id }) => id)
+  }
+
   function moveInOrder(tasks: Task[], direction: OrderMove) {
     const [first] = tasks
     if (!first) return
-    const status = readStatuses().find(({ id }) => id === first.statusId)
     if (tasks.some(({ statusId }) => statusId !== first.statusId)) {
       errorToast("Select tasks with the same status to change their order.")
       return
     }
-    if (isFinished(status)) {
-      errorToast("Finished tasks stay ordered by when you finished them.")
-      return
-    }
-    if (!canOrder) {
-      errorToast("Change the order to Manual to move tasks.")
+    const isOneStep = direction === "up" || direction === "down"
+    if (isOneStep && layout === "calendar") {
+      errorToast(
+        "Tasks move one place in the board, the list and the table. Change the layout with ⇧V."
+      )
       return
     }
     const all = queryClient.getQueryData<Task[]>(["tasks"]) ?? []
-    const statusOf = new Map(all.map(({ id, statusId }) => [id, statusId]))
-    const column = useTaskFocusStore
-      .getState()
-      .columns.flat()
-      .filter((id) => statusOf.get(id) === first.statusId)
-    const place = placeInOrder(
-      column,
+    const neighbor = placeInOrder(
+      isOneStep ? readShownOrder(tasks, all) : all.map(({ id }) => id),
       tasks.map(({ id }) => id),
       direction
     )
-    if (place) move({ tasks, statusId: first.statusId, ...place })
+    if (neighbor) move({ tasks, statusId: first.statusId, neighbor })
   }
 
   return { moveToCategory, moveInOrder }

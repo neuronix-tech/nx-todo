@@ -40,7 +40,7 @@ export const TaskRowFrame = memo(function TaskRowFrame({
       {...mark}
       {...listeners}
       className={cn(
-        "group/task relative isolate flex h-9 items-center rounded-lg pr-3 text-xs transition-[background-color] duration-150 has-data-[slot=drop-line]:z-1",
+        "group/task relative flex h-9 items-center rounded-lg pr-3 text-xs transition-[background-color] duration-150 not-has-data-[slot=drop-line]:isolate",
         "data-highlighted:bg-row-highlight data-highlighted:duration-0",
         "data-selected:bg-row-selected data-selected:data-highlighted:bg-row-selected-highlight",
         "data-joins-next:rounded-b-none data-joins-previous:rounded-t-none",

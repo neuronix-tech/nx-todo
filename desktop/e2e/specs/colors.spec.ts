@@ -61,7 +61,7 @@ test("nothing changes its colour under the pointer", async ({ app }) => {
   const buttons = [
     app.getByRole("button", { name: "Soon: 1" }),
     app.getByRole("button", { name: "New task in In progress" }),
-    app.getByRole("button", { name: "Manual" }),
+    app.getByRole("button", { name: "Filter" }),
     app.getByRole("button", { name: /^Search/ }),
   ]
   for (const button of buttons) {

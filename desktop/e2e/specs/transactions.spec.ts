@@ -103,11 +103,9 @@ test("asks for the value a transaction needs", async ({ app }) => {
     .toContain("create_task_worktree")
 })
 
-test("filters, sorts and clears by writing it", async ({ app }) => {
+test("filters and clears by writing it", async ({ app }) => {
   await run(app, "filter by high")
   await expect(card(app, "Send proposal")).toHaveCount(0)
-  await run(app, "sort by newest")
-  await expect(app.getByRole("button", { name: "Newest" })).toBeVisible()
   await run(app, "clear filters")
   await expect(card(app, "Send proposal")).toBeVisible()
 })

@@ -19,6 +19,7 @@ use crate::{
         tasks::{
             models::{
                 deleted_worktrees::{DeletedWorktrees, KeptWorktree},
+                neighbor::{Edge, Neighbor},
                 task_change::TaskChange,
             },
             services::{
@@ -135,9 +136,17 @@ async fn asks_only_for_tasks_that_are_done() {
 
 #[tokio::test]
 async fn asks_after_a_move_and_not_after_its_undo() {
-    let board = board_with(&[worktree("login", "todo", None)]).await;
+    let board = board_with(&[
+        worktree("login", "todo", None),
+        worktree("signup", "todo", None),
+    ])
+    .await;
     let task = ids(&board, &["login"]).await;
-    let record = move_tasks(&board.context, &task, "done", None, &Actor::User)
+    let neighbor = Neighbor {
+        task_id: ids(&board, &["signup"]).await.remove(0),
+        edge: Edge::After,
+    };
+    let record = move_tasks(&board.context, &task, "done", &neighbor, &Actor::User)
         .await
         .expect("the task moves");
     assert_eq!(check(&board, &task).await.len(), 1);
