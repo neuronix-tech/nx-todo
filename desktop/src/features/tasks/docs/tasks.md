@@ -65,10 +65,15 @@ whatever the answer is. `⌘Enter` deletes, and `Enter`, `Esc` or "Keep" leaves 
 - Only worktrees are deleted. Issues, pull requests and events stay.
 - Each worktree is checked again just before it is deleted. If one cannot be deleted, the others
   continue, and the message names the ones that stay and why.
-- `⌘Z` moves the tasks back. It does not bring back a deleted worktree.
+- Coming back to nx-todo while the question is open checks the worktrees again, so one that was
+  resolved in its application can be deleted.
+- When nothing is left to delete, a message says so.
+- `⌘Z` moves the tasks back. It does not bring back a deleted worktree. The question leaves `⌘Z` out
+  for a task finished from an alarm, because the main window cannot undo that move.
 
 The question waits until no menu or window is open and the person stops pressing keys, so it never
-takes a key meant for something else. A key or click in its first moment is ignored.
+takes a key meant for something else. A key or click in its first moment is ignored, and so is one that
+deletes right after the worktrees were checked again.
 
 ## Selecting several
 

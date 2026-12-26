@@ -1,6 +1,7 @@
 pub mod alarm_sound;
 pub mod alarm_tones;
 pub mod alarm_volume;
+pub mod ask_alarm_worktrees;
 pub mod change_alarms;
 pub mod next_ring;
 pub mod preview_tone;

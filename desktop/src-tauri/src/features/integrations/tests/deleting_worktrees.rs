@@ -5,8 +5,9 @@ use tempfile::TempDir;
 
 use super::workspace::{Workspace, issue, worktree};
 use crate::{
-    core::events::actor::Actor,
+    core::events::{actor::Actor, open_request::OpenRequest},
     features::{
+        alarms::services::ask_alarm_worktrees::ask_alarm_worktrees,
         integrations::{
             models::{
                 item_check::{ItemCheck, ItemOutcome},
@@ -313,4 +314,35 @@ async fn refuses_a_worktree_of_a_task_that_is_not_done() {
         .expect("the deletion runs");
     assert_eq!(result, DeletedWorktrees::default());
     assert!(board.calls("worktree rm").is_empty());
+}
+
+#[tokio::test]
+async fn an_alarm_asks_without_waiting_for_orca() {
+    let mut board = board_with(&[worktree("login", "todo", None)]).await;
+    let login = ids(&board, &["login"]).await;
+    board.write(
+        "worktrees.json",
+        &json!({ "ok": false, "error": { "message": "Orca is closed." } }),
+    );
+    ask(&board, &login).await;
+    assert!(board.receivers.open_requests.try_recv().is_err());
+
+    finish(&board, &login).await;
+    ask(&board, &login).await;
+    let request = board.receivers.open_requests.try_recv();
+    assert!(matches!(request, Ok(OpenRequest::DeleteWorktrees(asked)) if asked == login));
+
+    let orca = find_integration(Provider::Orca.key()).expect("the integration");
+    let settings = orca.default_settings();
+    save_integration(&board.context.db, Provider::Orca, false, &settings)
+        .await
+        .expect("it is disconnected");
+    ask(&board, &login).await;
+    assert!(board.receivers.open_requests.try_recv().is_err());
+}
+
+async fn ask(workspace: &Workspace, ids: &[String]) {
+    ask_alarm_worktrees(&workspace.context, ids.to_vec())
+        .await
+        .expect("it is asked");
 }

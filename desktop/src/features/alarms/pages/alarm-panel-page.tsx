@@ -32,7 +32,7 @@ export function AlarmPanelPage() {
   const { data: alarms } = useAlarms()
   const { data: tasks = [] } = useTasks()
   const { data: statuses = [] } = useStatuses()
-  const { mutate: changeTasks } = useChangeTasks()
+  const { mutate: changeTasks, isPending: isMarkingDone } = useChangeTasks()
   const { stop, snooze } = useAlarmActions({ isQuiet: true })
   const { taskIds: doneTaskIds, close: forgetDone } = useDeleteWorktreesStore()
   const card = useRef<HTMLDivElement>(null)
@@ -126,14 +126,12 @@ export function AlarmPanelPage() {
   }, [])
 
   useEffect(() => {
-    if (alarms !== undefined && ringing.length === 0) void closeAlarmPanel()
-  }, [alarms, ringing.length])
-
-  useEffect(() => {
-    if (ringing.length > 0 || doneTaskIds.length === 0) return
+    if (alarms === undefined || ringing.length > 0 || isMarkingDone) return
+    const closing = closeAlarmPanel()
+    if (doneTaskIds.length === 0) return
     forgetDone()
-    void askAlarmWorktrees(doneTaskIds)
-  }, [ringing.length, doneTaskIds, forgetDone])
+    void closing.then(() => askAlarmWorktrees(doneTaskIds))
+  }, [alarms, ringing.length, isMarkingDone, doneTaskIds, forgetDone])
 
   useEffect(() => {
     const element = card.current

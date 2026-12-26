@@ -26,6 +26,11 @@ export function useDeleteWorktrees() {
           `${countOf(deleted.length, "worktrees")} deleted.`,
           deleted.join(", ")
         )
+      } else {
+        errorToast(
+          "Nothing was deleted.",
+          "The worktrees or their tasks changed after the question."
+        )
       }
     },
     onError: (error) => errorToast(error.message),

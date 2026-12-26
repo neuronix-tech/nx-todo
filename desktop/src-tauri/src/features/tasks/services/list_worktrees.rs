@@ -4,7 +4,10 @@ use crate::{
         errors::app_error::{AppError, AppResult},
     },
     features::{
-        integrations::{models::work_state::WorkState, services::registry::integration_for},
+        integrations::{
+            models::work_state::WorkState, repository::integrations::read_integration,
+            services::registry::integration_for,
+        },
         resources::models::resource::Resource,
         tasks::repository::read_tasks::get_tasks,
         workflow::{models::status::StatusCategory, repository::read_statuses::list_statuses},
@@ -26,12 +29,19 @@ pub async fn list_worktrees_of_done(
         .filter(|status| status.category == StatusCategory::Done)
         .map(|status| status.id)
         .collect();
-    Ok(tasks
+    let open = tasks
         .into_iter()
         .filter(|task| done.contains(&task.status_id))
         .flat_map(|task| task.resources)
-        .filter(is_open_worktree)
-        .collect())
+        .filter(is_open_worktree);
+    let mut worktrees = Vec::new();
+    for worktree in open {
+        let integration = integration_for(&worktree.provider);
+        if read_integration(&context.db, integration).await?.is_enabled {
+            worktrees.push(worktree);
+        }
+    }
+    Ok(worktrees)
 }
 
 fn is_open_worktree(resource: &Resource) -> bool {

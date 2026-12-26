@@ -9,6 +9,7 @@ describe("the question about worktrees", () => {
     useDeleteWorktreesStore.setState({
       taskIds: [],
       laterTaskIds: [],
+      alarmTaskIds: [],
       shownAt: null,
     })
   )
@@ -21,7 +22,7 @@ describe("the question about worktrees", () => {
 
   it("asks later about the tasks finished while it is shown", () => {
     read().ask(["a"])
-    read().show()
+    read().show([])
     read().ask(["b"])
     expect(read().taskIds).toEqual(["a"])
     read().close()
@@ -29,5 +30,14 @@ describe("the question about worktrees", () => {
     expect(read().shownAt).toBeNull()
     read().close()
     expect(read().taskIds).toEqual([])
+  })
+
+  it("remembers which tasks an alarm finished until they are finished here", () => {
+    read().ask(["a"])
+    read().askFromAlarm(["b"])
+    expect(read().taskIds).toEqual(["a", "b"])
+    expect(read().alarmTaskIds).toEqual(["b"])
+    read().ask(["b"])
+    expect(read().alarmTaskIds).toEqual([])
   })
 })

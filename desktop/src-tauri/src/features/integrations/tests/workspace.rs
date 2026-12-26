@@ -5,7 +5,7 @@ use tempfile::TempDir;
 
 use crate::{
     core::{
-        context::app_context::{AppContext, Connections, SharedContext},
+        context::app_context::{AppContext, Connections, ContextReceivers, SharedContext},
         db::connect::connect,
         events::actor::Actor,
         secrets::keychain::Keychain,
@@ -106,6 +106,7 @@ esac
 
 pub struct Workspace {
     pub context: SharedContext,
+    pub receivers: ContextReceivers,
     directory: TempDir,
 }
 
@@ -136,8 +137,12 @@ impl Workspace {
             ),
             keychain: Keychain::new(script, "test"),
         };
-        let (context, _) = AppContext::new(db, directory.path().to_owned(), connections);
-        let workspace = Self { context, directory };
+        let (context, receivers) = AppContext::new(db, directory.path().to_owned(), connections);
+        let workspace = Self {
+            context,
+            receivers,
+            directory,
+        };
         workspace.reply("worktrees.json", &json!({ "worktrees": [] }));
         workspace.reply("issues.json", &json!({ "issues": [] }));
         workspace.reply("repos.json", &json!({ "repos": [] }));

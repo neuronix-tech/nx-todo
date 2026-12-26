@@ -6,16 +6,20 @@ import type { Task } from "@/types/bindings/tasks"
 import { card, column, dragTo, expect } from "../support/app"
 import { openBoard, readTasks, rows, test } from "../support/rows"
 
-interface Board {
-  tasks: Task[]
-  opened: string[]
-  deletedWorktrees: string[][]
-  askedByAlarm: string[][]
-  askWorktrees: (taskIds: string[]) => void
-}
-
 const PAUSE_AFTER_OPENING = 450
 const LONGER_THAN_THE_CHECK = 900
+const REOPEN_TASKS = `
+  for (const task of window.board.tasks) task.statusId = "todo"
+`
+const FINISH_TASKS = `
+  for (const task of window.board.tasks) task.statusId = "done"
+`
+const COMMIT_CHANGES = `
+  for (const task of window.board.tasks) {
+    for (const worktree of task.resources) worktree.title = "ready"
+  }
+  window.dispatchEvent(new Event("focus"))
+`
 
 function worktree(taskId: string, title: string): Resource {
   return {
@@ -78,9 +82,7 @@ async function neverAsks(page: Page) {
 }
 
 function deleted(page: Page) {
-  return page.evaluate(
-    () => (window as unknown as { board: Board }).board.deletedWorktrees
-  )
+  return page.evaluate<string[][]>("window.board.deletedWorktrees")
 }
 
 async function statusOf(page: Page, id: string) {
@@ -136,9 +138,6 @@ for (const key of ["Enter", "Escape"]) {
     await neverAsks(page)
     expect(await deleted(page)).toEqual([])
     expect(await page.evaluate("window.board.opened")).toEqual([])
-    expect(await page.evaluate("window.board.commands")).not.toContain(
-      "run_item_action"
-    )
   })
 }
 
@@ -229,8 +228,33 @@ test("deletes only one of several and keeps the question open", async ({
   await expect(question(page)).toContainText("Delete the worktree of “Task 1”?")
   await question(page).getByRole("button", { name: "Keep" }).click()
   await expect(question(page)).toBeHidden()
-  const [task] = await readTasks(page)
-  expect(task?.resources.map(({ title }) => title)).toEqual(["second"])
+  expect(await deleted(page)).toEqual([["first"]])
+})
+
+test("checks again when the person comes back from resolving a worktree", async ({
+  page,
+}) => {
+  await openBoard(page, withWorktrees([["changed"]]), "List")
+  await card(page, "Task 1").hover()
+  await markDone(page)
+  await expect(question(page)).toContainText("not committed")
+  await page.evaluate(COMMIT_CHANGES)
+  await expect(question(page)).not.toContainText("not committed")
+  await expect(
+    question(page).getByRole("button", { name: /^Delete worktree/ })
+  ).toBeEnabled()
+  await answer(page, "Meta+Enter")
+  await expect(page.getByText("1 worktree deleted.")).toBeVisible()
+})
+
+test("says when nothing was left to delete", async ({ page }) => {
+  await openBoard(page, withWorktrees([["login"]]), "List")
+  await card(page, "Task 1").hover()
+  await markDone(page)
+  await expect(question(page)).toBeVisible()
+  await page.evaluate(REOPEN_TASKS)
+  await answer(page, "Meta+Enter")
+  await expect(page.getByText("Nothing was deleted.")).toBeVisible()
 })
 
 test("explains a worktree with changes and never deletes it", async ({
@@ -247,10 +271,7 @@ test("explains a worktree with changes and never deletes it", async ({
   await page.keyboard.press("Meta+Enter")
   await expect(question(page)).toBeVisible()
   await page.getByRole("button", { name: "Open: changed" }).click()
-  const opened = await page.evaluate(
-    () => (window as unknown as { board: Board }).board.opened
-  )
-  expect(opened).toEqual(["changed"])
+  expect(await page.evaluate("window.board.opened")).toEqual(["changed"])
   await answer(page, "Escape")
   expect(await deleted(page)).toEqual([])
 })
@@ -327,10 +348,7 @@ test("an undo before the question cancels it", async ({ page }) => {
   await page.keyboard.press("c")
   await expect(page.getByPlaceholder("Task title")).toBeVisible()
   await neverAsks(page)
-  await page.evaluate(() => {
-    const { board } = window as unknown as { board: Board }
-    for (const task of board.tasks) task.statusId = "todo"
-  })
+  await page.evaluate(REOPEN_TASKS)
   await page.keyboard.press("Escape")
   await neverAsks(page)
 })
@@ -357,9 +375,7 @@ test("a task finished while the question is open is asked about next", async ({
   await card(page, "Task 1").hover()
   await markDone(page)
   await expect(question(page)).toContainText("“Task 1”")
-  await page.evaluate(() =>
-    (window as unknown as { board: Board }).board.askWorktrees(["task-2"])
-  )
+  await page.evaluate("window.board.askWorktrees(['task-2'])")
   await answer(page, "Escape")
   await expect(question(page)).toContainText("“Task 2”")
   await answer(page, "Meta+Enter")
@@ -403,7 +419,20 @@ test("ignores a key pressed as the question appears", async ({ page }) => {
   expect(await deleted(page)).toEqual([])
 })
 
-test("an alarm sends the question to the main window", async ({ page }) => {
+test("a question from an alarm ignores early keys and offers no undo", async ({
+  page,
+}) => {
+  await openBoard(page, withWorktrees([["login"]]), "List")
+  await page.evaluate(FINISH_TASKS)
+  await page.evaluate("window.board.askWorktrees(['task-1'])")
+  await page.keyboard.press("c")
+  await expect(question(page)).toContainText("can't be brought back")
+  await expect(question(page)).not.toContainText("undoes the move")
+  await answer(page, "Escape")
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+})
+
+test("an alarm closes and then asks in the main window", async ({ page }) => {
   await openBoard(page, withWorktrees([["login"]]), "List")
   await page.evaluate(() => {
     const alarm = {
@@ -427,10 +456,9 @@ test("an alarm sends the question to the main window", async ({ page }) => {
   await page.waitForTimeout(LONGER_THAN_THE_CHECK)
   await page.keyboard.press("d")
   await expect
-    .poll(() =>
-      page.evaluate(
-        () => (window as unknown as { board: Board }).board.askedByAlarm
-      )
-    )
+    .poll(() => page.evaluate("window.board.commands"))
+    .toContain("close_alarm_panel")
+  await expect
+    .poll(() => page.evaluate("window.board.askedByAlarm"))
     .toEqual([["task-1"]])
 })

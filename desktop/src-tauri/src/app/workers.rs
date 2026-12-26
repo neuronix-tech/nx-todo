@@ -22,6 +22,7 @@ use crate::{
 const DATA_CHANGED_EVENT: &str = "data-changed";
 const OPEN_TASK_EVENT: &str = "open-task";
 const OPEN_DAILY_PRIORITIES_EVENT: &str = "open-daily-priorities";
+const WORKTREES_ASKED_EVENT: &str = "worktrees-asked";
 const TASK_FINISHED_EVENT: &str = "task-finished";
 const DATA_CHANGED_PAUSE: Duration = Duration::from_millis(30);
 
@@ -59,6 +60,7 @@ async fn answer_open_requests(app: AppHandle, mut requests: UnboundedReceiver<Op
         let sent = match request {
             OpenRequest::Task(task_id) => app.emit(OPEN_TASK_EVENT, task_id),
             OpenRequest::DailyPriorities => app.emit(OPEN_DAILY_PRIORITIES_EVENT, ()),
+            OpenRequest::DeleteWorktrees(task_ids) => app.emit(WORKTREES_ASKED_EVENT, task_ids),
         };
         if let Err(error) = sent {
             log::error!("{error}");

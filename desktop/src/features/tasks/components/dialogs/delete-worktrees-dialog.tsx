@@ -1,15 +1,15 @@
 import { useEffect } from "react"
 
-import { runItemAction } from "@/features/integrations/services/run-item-action"
 import { openResource } from "@/features/resources/services/open-resource"
 import { useShortcutLabel } from "@/features/shortcuts/hooks/use-shortcut-label"
+import { useCalmMoment } from "@/features/tasks/hooks/reading/use-calm-moment"
+import { useWindowFocus } from "@/features/tasks/hooks/reading/use-window-focus"
 import { useDeleteWorktrees } from "@/features/tasks/queries/use-delete-worktrees"
 import { useTasks } from "@/features/tasks/queries/use-tasks"
 import { useWorktreesCheck } from "@/features/tasks/queries/use-worktrees-check"
 import { useDeleteWorktreesStore } from "@/features/tasks/store/delete-worktrees-store"
 import { wasJustShown } from "@/features/tasks/utils/was-just-shown"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
-import { useCalmMoment } from "@/hooks/dom/use-calm-moment"
 import { useLastPresent } from "@/hooks/dom/use-last-present"
 import type { ItemCheck } from "@/types/bindings/integrations"
 
@@ -17,29 +17,40 @@ import { ConfirmDialog } from "@/components/dialogs/confirm-dialog"
 import { DeletionItemList } from "@/features/tasks/components/dialogs/deletion-item-list"
 
 export function DeleteWorktreesDialog() {
-  const { taskIds, shownAt, show, close } = useDeleteWorktreesStore()
+  const { taskIds, alarmTaskIds, shownAt, firstResourceIds, show, close } =
+    useDeleteWorktreesStore()
   const isOpen = shownAt !== null
   const isCalm = useCalmMoment(taskIds.length > 0 && !isOpen)
   const canCheck = isCalm || isOpen
-  const { data, isFetching, isFetched, refetch } = useWorktreesCheck(
-    taskIds,
-    canCheck
-  )
+  const { data, dataUpdatedAt, isFetching, isFetched, refetch } =
+    useWorktreesCheck(taskIds, canCheck)
   const checks = useLastPresent(isOpen ? data : null) ?? []
+  const finishedBy = taskIds.some((id) => alarmTaskIds.includes(id))
+    ? "alarm"
+    : "person"
+  const lastFinishedBy = useLastPresent(isOpen ? finishedBy : null)
   const { data: tasks = [] } = useTasks()
   const { mutate: deleteAll } = useDeleteWorktrees()
   const { mutate: open } = useDesktopMutation(openResource)
   const {
-    mutate: runAction,
+    mutate: deleteOne,
     isPending: isRunning,
     variables: running,
-  } = useDesktopMutation(runItemAction, { onSuccess: () => void refetch() })
+  } = useDeleteWorktrees()
+  useWindowFocus(isOpen, () => void refetch())
+  const isBusy = isRunning || isFetching
   const undo = useShortcutLabel("undo")
 
   useEffect(() => {
     if (taskIds.length === 0 || !canCheck || isFetching || !isFetched) return
     if (!data?.length) close()
-    else if (!isOpen) show()
+    else if (!isOpen) {
+      show(
+        data
+          .filter(({ action }) => action === null)
+          .map(({ resourceId }) => resourceId)
+      )
+    }
   }, [taskIds, canCheck, isFetching, isFetched, data, isOpen, show, close])
 
   function ownerOf({ resourceId }: ItemCheck) {
@@ -53,12 +64,20 @@ export function DeleteWorktreesDialog() {
     return name && name !== check.title ? name : null
   }
 
+  function isFirst({ resourceId }: ItemCheck) {
+    return firstResourceIds.includes(resourceId)
+  }
+
   function keep() {
     if (!wasJustShown(shownAt)) close()
   }
 
+  function canDelete() {
+    return !isBusy && !wasJustShown(shownAt) && !wasJustShown(dataUpdatedAt)
+  }
+
   function deleteNow() {
-    if (wasJustShown(shownAt) || isRunning || closable.length === 0) return
+    if (!canDelete() || closable.length === 0) return
     deleteAll({
       taskIds,
       resourceIds: closable.map(({ resourceId }) => resourceId),
@@ -67,8 +86,11 @@ export function DeleteWorktreesDialog() {
   }
 
   function closeItem({ resourceId, action }: ItemCheck) {
-    if (wasJustShown(shownAt) || !action) return
-    runAction({ resourceId, key: action.key, value: "" })
+    if (!canDelete() || !action) return
+    deleteOne(
+      { taskIds, resourceIds: [resourceId] },
+      { onSettled: () => void refetch() }
+    )
   }
 
   if (checks.length === 0) return null
@@ -95,7 +117,9 @@ export function DeleteWorktreesDialog() {
       "Resolve what is marked in red to delete it, or keep it.",
     closable.length > 0 && blocked.length > 0 && blockedText,
     closable.length > 0 &&
-      `${undo} undoes the move, but doesn't bring back a deleted worktree.`,
+      (lastFinishedBy === "alarm"
+        ? "A deleted worktree can't be brought back."
+        : `${undo} undoes the move, but doesn't bring back a deleted worktree.`),
   ]
     .filter(Boolean)
     .join(" ")
@@ -114,7 +138,7 @@ export function DeleteWorktreesDialog() {
       confirmLabel={
         closable.length > 1 ? "Delete worktrees" : "Delete worktree"
       }
-      isConfirmDisabled={closable.length === 0 || isRunning}
+      isConfirmDisabled={closable.length === 0 || isBusy}
       onConfirm={deleteNow}
     >
       <DeletionItemList
@@ -122,9 +146,12 @@ export function DeleteWorktreesDialog() {
         checks={
           checks.length === 1
             ? checks.map((check) => ({ ...check, action: null }))
-            : [...blocked, ...closable]
+            : [
+                ...checks.filter(isFirst),
+                ...checks.filter((check) => !isFirst(check)),
+              ]
         }
-        runningId={isRunning ? (running?.resourceId ?? null) : null}
+        runningId={isRunning ? (running?.resourceIds[0] ?? null) : null}
         ownerOf={isSingleTask ? undefined : otherNameOf}
         onClose={closeItem}
         onFix={({ resourceId }) => open(resourceId)}

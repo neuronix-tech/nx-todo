@@ -57,8 +57,10 @@ in another application never answers it by accident. When nx-todo starts with al
 waiting, the panel takes the keyboard from the main window. Once answered, the panel hides
 and gives the keyboard back.
 
-Marking a task done here also asks about its worktree. The question shows in the main window, which
-comes to the front once no alarm rings. Without a worktree, the main window stays where it is.
+Marking a task done here also asks about its worktree. Once no alarm rings, the panel closes and the
+main window comes to the front with the question. Keys pressed before the question shows are ignored,
+except inside a text field or an open menu. Without a worktree of a connected application, the main
+window stays where it is.
 
 Stopping a one-time alarm turns it off. It stays on the task, and turning it on again sets
 it for the next time that hour comes. Stopping a repeating alarm sets it for its next day.
