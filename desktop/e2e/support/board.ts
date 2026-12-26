@@ -266,6 +266,14 @@ export function installBackend(tasks: Task[]) {
         ],
       },
       {
+        key: "due-date",
+        code: "LI06",
+        label: "Due date",
+        input: "date",
+        value: null,
+        options: [],
+      },
+      {
         key: "comment",
         code: "LI07",
         label: "Comment",

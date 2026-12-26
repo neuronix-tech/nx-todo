@@ -179,10 +179,10 @@ remembered.
 
 The due date picker, in the form, on the task page and with `D`, lists Today, Tomorrow, Friday, Next
 week, In two weeks, Next month (the first day of the month) and In a month, by date and without
-repeating a day. Typing filters them, the arrows move and `Enter` chooses. The calendar is next to the
-list: `→`, `Tab` or `↓` on the last choice go to it. There the arrows move by day (by month with
-`Shift`) and `Enter` chooses. `←` on the first column, `↑` on the first week and `Shift Tab` go back to
-the list.
+repeating a day. A day with two names shows the first and is found by both. Typing filters them, the
+arrows move and `Enter` chooses. The calendar is next to the list: `→`, `Tab` or `↓` on the last choice
+go to it. There the arrows move by day (by month with `Shift`) and `Enter` chooses. `←` on the first
+column, `↑` on the first week and `Shift Tab` go back to the list.
 
 | Level | When                   | Shown as                          |
 | ----- | ---------------------- | --------------------------------- |
@@ -194,7 +194,8 @@ the list.
 Finished tasks only show the date and never count as late. Next to the
 search, small numbers say how many are late, due today, due soon and due in
 the next 7 days. Clicking one shows only
-those, and a zero does not show. Each board column has the same counts. `⌘K` finds them by name.
+those, and a zero does not show. Each board column shows how many are late and due today.
+`⌘K` finds the numbers next to the search by name.
 
 ## Blocked tasks
 

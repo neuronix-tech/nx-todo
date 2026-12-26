@@ -21,4 +21,13 @@ describe("datePresets", () => {
     expect(new Set(values).size).toBe(values.length)
     expect(presets.map(({ label }) => label)).not.toContain("Next month")
   })
+
+  it("finds a day by the names it leaves out", () => {
+    const presets = datePresets(new Date(2026, 11, 26))
+    expect(presets.find(({ label }) => label === "Friday")).toEqual({
+      label: "Friday",
+      value: "2027-01-01",
+      keywords: "Next month",
+    })
+  })
 })
