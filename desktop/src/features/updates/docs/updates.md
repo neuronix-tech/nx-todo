@@ -6,8 +6,8 @@ When there is one:
   closed, and it comes back one hour after it was closed and every time the app opens.
 - The right end of the top bar says "Update detected" with the version and an "Install" button
   while the update waits. One click installs it and restarts. It goes away when a check finds no
-  update. It has a fixed width, so whatever sits to its left in the top bar scrolls sideways
-  instead of pushing it.
+  update. It never gets shorter: in a narrow window, whatever sits to its left in the top
+  bar does.
 
 Settings shows the version and can check at once, and so does `SE05` in `⌘K`. When someone
 checks, the message shows at once if there is an update, or "You have the latest version." if

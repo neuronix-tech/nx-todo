@@ -14,6 +14,7 @@ use crate::{
 
 pub const PAGE_SETTINGS_KEY: &str = "page_settings";
 pub const FINISHED_LIMIT_KEY: &str = "finished_limit";
+pub const FOCUS_LIST_KEY: &str = "focus_list";
 pub const FINISHED_REVIEW_KEY: &str = "finished_review";
 
 pub async fn read_preferences(db: &SqlitePool) -> AppResult<Preferences> {
@@ -32,6 +33,7 @@ pub async fn read_preferences(db: &SqlitePool) -> AppResult<Preferences> {
         has_finished_review: read_preference(db, FINISHED_REVIEW_KEY).await?.is_some(),
         capture_shortcut: read_shortcut(db, GlobalShortcut::Capture).await?,
         open_shortcut: read_shortcut(db, GlobalShortcut::Open).await?,
+        focus_shortcut: read_shortcut(db, GlobalShortcut::Focus).await?,
     })
 }
 

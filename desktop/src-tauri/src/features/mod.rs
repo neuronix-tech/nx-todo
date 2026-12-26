@@ -1,12 +1,13 @@
 pub mod alarms;
 pub mod automations;
 pub mod backups;
-pub mod capture;
 pub mod daily_priorities;
 pub mod duplicates;
+pub mod focus;
 pub mod images;
 pub mod integrations;
 pub mod notifications;
+pub mod panels;
 pub mod preferences;
 pub mod projects;
 pub mod resources;

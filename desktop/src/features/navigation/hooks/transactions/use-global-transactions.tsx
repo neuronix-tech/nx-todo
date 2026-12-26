@@ -2,6 +2,7 @@ import { useNavigate } from "react-router"
 
 import { APP_PAGES } from "@/config/navigation/app-pages"
 import { useAlarmTransactions } from "@/features/navigation/hooks/transactions/use-alarm-transactions"
+import { useFocusTransactions } from "@/features/navigation/hooks/transactions/use-focus-transactions"
 import { useIntegrationTransactions } from "@/features/navigation/hooks/transactions/use-integration-transactions"
 import { useListTransactions } from "@/features/navigation/hooks/transactions/use-list-transactions"
 import { useProjectTransactions } from "@/features/navigation/hooks/transactions/use-project-transactions"
@@ -52,6 +53,7 @@ export function useGlobalTransactions(): GlobalTransaction[] {
   const listTransactions = useListTransactions()
   const sidebarTransactions = useSidebarTransactions()
   const integrationTransactions = useIntegrationTransactions()
+  const focusTransactions = useFocusTransactions()
   const alarmTransactions = useAlarmTransactions()
   const selectionTransactions = useSelectionTransactions()
   const settingTransactions = useSettingTransactions()
@@ -127,6 +129,7 @@ export function useGlobalTransactions(): GlobalTransaction[] {
       run: () => void navigate("/automations/new"),
     },
     ...integrationTransactions,
+    ...focusTransactions,
     ...alarmTransactions,
     ...selectionTransactions,
     ...settingTransactions,

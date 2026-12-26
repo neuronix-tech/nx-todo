@@ -55,10 +55,12 @@ declare global {
     closings?: number
     openCapture?: () => void
     openDailyPriorities?: () => void
+    openFocus?: () => void
   }
 }
 
 interface CommandArgs {
+  text: string
   link: string
   height: number
   taskId: string
@@ -139,15 +141,17 @@ export function installBackend(tasks: Task[]) {
   const listeners: number[] = []
   const openers: number[] = []
   const dailyPriorityOpeners: number[] = []
+  const focusOpeners: number[] = []
   const shortcutListeners: number[] = []
   const finishListeners: number[] = []
   const worktreeListeners: number[] = []
   const preferences: Preferences = {
     captureShortcut: "CmdOrCtrl+Shift+Space",
     openShortcut: "Alt+Shift+Space",
+    focusShortcut: "Ctrl+Shift+Space",
     joiningRules: ["issue", "branch"],
     finishedLimit: "week",
-    hasFinishedReview: false,
+    hasFinishedReview: localStorage.getItem("finishedReview") !== null,
   }
   const board: Board = {
     tasks,
@@ -502,6 +506,12 @@ export function installBackend(tasks: Task[]) {
     }
   }
 
+  window.openFocus = () => {
+    for (const id of focusOpeners) {
+      callbacks[id]?.({ event: "focus-opened", id, payload: null })
+    }
+  }
+
   function nextRingAt(time: string, date: string | null, repeatDays: number) {
     const [hours = 0, minutes = 0] = time.split(":").map(Number)
     const ring = date ? new Date(`${date}T00:00:00`) : new Date()
@@ -553,10 +563,10 @@ export function installBackend(tasks: Task[]) {
         finishedWork: isFinished(task.statusId) ? null : task.finishedWork,
       })),
     list_alarms: () => board.alarms,
-    close_capture: () => {
+    close_panel: () => {
       window.closings = (window.closings ?? 0) + 1
     },
-    set_capture_clickable_height: ({ height }) => {
+    set_clickable_height: ({ height }) => {
       window.clickableHeight = height
     },
     get_alarm_sound: () => board.sound,
@@ -617,6 +627,17 @@ export function installBackend(tasks: Task[]) {
     },
     restore_alarms: ({ alarms }) => {
       board.alarms = [...board.alarms, ...alarms]
+    },
+    get_focus_list: () => {
+      if (localStorage.getItem("focusListFails")) {
+        throw { code: "database", message: "The database is busy." }
+      }
+      return localStorage.getItem("focusList") ?? ""
+    },
+    save_focus_list: ({ text }) => localStorage.setItem("focusList", text),
+    show_focus_list: () => null,
+    open_focus_task: ({ taskId }) => {
+      board.opened.push(taskId)
     },
     open_alarm_task: ({ taskId }) => {
       board.opened.push(taskId)
@@ -889,17 +910,21 @@ export function installBackend(tasks: Task[]) {
     list_activity: () => [],
     get_preferences: () => preferences,
     save_global_shortcut: ({ shortcut, keys }) => {
-      const [field, other, owner] =
-        shortcut === "open"
-          ? (["openShortcut", "captureShortcut", "Quick capture"] as const)
-          : (["captureShortcut", "openShortcut", "Open nx-todo"] as const)
-      if (preferences[other] === keys) {
+      const fields = {
+        capture: ["captureShortcut", "Quick capture"],
+        open: ["openShortcut", "Open nx-todo"],
+        focus: ["focusShortcut", "Focus list"],
+      } as const
+      const taken = Object.entries(fields).find(
+        ([other, [field]]) => other !== shortcut && preferences[field] === keys
+      )
+      if (taken) {
         throw {
           code: "invalid",
-          message: `“${owner}” already uses this shortcut. Choose another one.`,
+          message: `“${taken[1][1]}” already uses this shortcut. Choose another one.`,
         }
       }
-      preferences[field] = keys
+      preferences[fields[shortcut][0]] = keys
     },
     list_duplicates: () =>
       board.tasks.some(({ id }) => id === "b") &&
@@ -1200,6 +1225,7 @@ export function installBackend(tasks: Task[]) {
           if (args.event === "capture-opened") openers.push(args.handler)
           if (args.event === "open-daily-priorities")
             dailyPriorityOpeners.push(args.handler)
+          if (args.event === "focus-opened") focusOpeners.push(args.handler)
           if (args.event === "global-shortcut-pressed") {
             shortcutListeners.push(args.handler)
           }

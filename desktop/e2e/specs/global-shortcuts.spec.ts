@@ -21,6 +21,14 @@ test("changes the shortcut that opens nx-todo and keeps quick capture", async ({
   await expect(recorder(app, "Quick capture")).toHaveText("⌘⇧Space")
 })
 
+test("changes the shortcut of the focus list", async ({ app }) => {
+  await expect(recorder(app, "Focus list")).toHaveText("⌃⇧Space")
+  await recorder(app, "Focus list").click()
+  await app.keyboard.press("Control+Alt+l")
+  await expect(app.getByText("Shortcut saved.")).toBeVisible()
+  await expect(recorder(app, "Focus list")).toHaveText("⌃⌥L")
+})
+
 test("refuses the keys of the other shortcut while recording", async ({
   app,
 }) => {

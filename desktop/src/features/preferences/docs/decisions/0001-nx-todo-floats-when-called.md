@@ -1,7 +1,7 @@
 # nx-todo floats when it is called
 
 The shortcut opens the main window as a floating panel and then makes nx-todo the active
-application. Quick capture opens the same way.
+application. Quick capture and the focus list open the same way.
 
 ## Why
 
@@ -22,4 +22,4 @@ belong to the active application. Without it they act on the application behind.
 - macOS does not always return to the last application when nx-todo hides. nx-todo remembers
   which one was active when the shortcut was pressed and activates it.
 - Without one to remember, hiding nx-todo hides the whole application and macOS chooses. Quick
-  capture and alarms are excluded and stay visible.
+  capture, the focus list and alarms are excluded and stay visible.

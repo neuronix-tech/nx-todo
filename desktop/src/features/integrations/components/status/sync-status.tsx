@@ -35,16 +35,16 @@ export function SyncStatus() {
   return (
     <div
       data-tauri-drag-region
-      className="flex h-full min-w-0 shrink items-center justify-end pr-2 pl-3"
+      className="flex h-full min-w-7 shrink-10 items-center"
     >
       <Hint label={hint} shortcut={keys}>
         <Button
-          variant="ghost"
+          variant="secondary"
           size="sm"
           aria-label={label}
           aria-busy={state === "syncing"}
           className={cn(
-            "w-44 justify-start text-muted-foreground",
+            "min-w-0 shrink justify-start tabular-nums",
             isFailed && failedText
           )}
           onMouseDown={keepFocus}

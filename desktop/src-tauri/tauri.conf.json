@@ -46,6 +46,22 @@
         "dragDropEnabled": false
       },
       {
+        "label": "focus",
+        "url": "/focus",
+        "title": "Focus list",
+        "width": 440,
+        "height": 700,
+        "visible": false,
+        "decorations": false,
+        "transparent": true,
+        "resizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visibleOnAllWorkspaces": true,
+        "shadow": false,
+        "dragDropEnabled": false
+      },
+      {
         "label": "alarm",
         "url": "/alarm",
         "title": "Alarm",

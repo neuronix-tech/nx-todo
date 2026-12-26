@@ -12,6 +12,7 @@ export interface PaletteEntry {
   keywords?: string
   code?: string
   shortcut?: ShortcutAction
+  globalKeys?: string
   task?: Task
   isOnlyForSearch?: boolean
   score?: number

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react"
 import { listen } from "@tauri-apps/api/event"
 
-import { useClickableHeight } from "@/features/capture/hooks/use-clickable-height"
-import { useCloseOnEscape } from "@/features/capture/hooks/use-close-on-escape"
-import { closeCapture } from "@/features/capture/services/close-capture"
 import { returnToField } from "@/features/capture/utils/return-to-field"
+import { useClickableHeight } from "@/features/panels/hooks/use-clickable-height"
+import { useCloseOnEscape } from "@/features/panels/hooks/use-close-on-escape"
+import { closePanel } from "@/features/panels/services/close-panel"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 
@@ -44,12 +44,12 @@ export function CapturePage() {
           key={form}
           draft={unsaved}
           onDraftChange={keepUnsaved}
-          onClose={() => void closeCapture()}
+          onClose={() => void closePanel()}
           onCreated={(_taskId, keepOpen) => {
             if (keepOpen) return
             keepUnsaved(null)
             setForm((current) => current + 1)
-            void closeCapture()
+            void closePanel()
           }}
         />
       </div>

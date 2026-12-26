@@ -24,11 +24,12 @@ async fn settled(db: &SqlitePool) -> Preferences {
 }
 
 #[tokio::test]
-async fn both_shortcuts_start_with_their_default_keys() {
+async fn every_shortcut_starts_with_its_default_keys() {
     let (_directory, db) = database().await;
     let preferences = settled(&db).await;
     assert_eq!(preferences.capture_shortcut, "CmdOrCtrl+Shift+Space");
     assert_eq!(preferences.open_shortcut, "Alt+Shift+Space");
+    assert_eq!(preferences.focus_shortcut, "Ctrl+Shift+Space");
 }
 
 #[tokio::test]
@@ -49,4 +50,28 @@ async fn chosen_keys_stay_as_they_were() {
         .await
         .expect("saved");
     assert_eq!(settled(&db).await.open_shortcut, "Ctrl+Alt+O");
+}
+
+#[tokio::test]
+async fn the_focus_list_takes_the_free_keys_when_another_shortcut_has_its_default() {
+    let (_directory, db) = database().await;
+    save_shortcut(&db, GlobalShortcut::Open, "Ctrl+Shift+Space")
+        .await
+        .expect("saved");
+    let preferences = settled(&db).await;
+    assert_eq!(preferences.open_shortcut, "Ctrl+Shift+Space");
+    assert_eq!(preferences.capture_shortcut, "CmdOrCtrl+Shift+Space");
+    assert_eq!(preferences.focus_shortcut, "Alt+Shift+Space");
+}
+
+#[tokio::test]
+async fn two_shortcuts_without_their_default_keys_get_different_ones() {
+    let (_directory, db) = database().await;
+    save_shortcut(&db, GlobalShortcut::Capture, "Alt+Shift+Space")
+        .await
+        .expect("saved");
+    save_shortcut(&db, GlobalShortcut::Open, "Ctrl+Shift+Space")
+        .await
+        .expect("saved");
+    assert_eq!(settled(&db).await.focus_shortcut, "CmdOrCtrl+Shift+Space");
 }
