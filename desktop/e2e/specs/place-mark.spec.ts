@@ -25,6 +25,25 @@ function markOpacity(page: Page, time: number) {
   }, time)
 }
 
+async function goBackReadingOpacity(page: Page, title: string) {
+  const opacity = await page.evaluateHandle((name) => {
+    const seen: { atOnce: number | null } = { atOnce: null }
+    const observer = new MutationObserver(() => {
+      if (document.querySelector("[data-slot=task-page]")) return
+      observer.disconnect()
+      const layer = document.querySelector(
+        `[data-task-id][aria-label="${name}"] [data-slot=place-mark]`
+      )
+      seen.atOnce = layer && Number(getComputedStyle(layer).opacity)
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+    return seen
+  }, title)
+  await page.keyboard.press("Escape")
+  await expect(page.locator("[data-slot=task-page]")).toHaveCount(0)
+  return opacity.evaluate(({ atOnce }) => atOnce)
+}
+
 function readMark(page: Page) {
   return page.evaluate(() => {
     const mark = document.getAnimations().find(({ id }) => id === "place-mark")
@@ -91,6 +110,24 @@ for (const layout of ["Board", "List", "Table"]) {
     expect(await markOpacity(page, 400)).toBe(1)
     expect(await markOpacity(page, 2199)).toBeLessThan(0.01)
     expect(await selected(page)).toEqual([])
+  })
+}
+
+for (const layout of ["Board", "List", "Table"]) {
+  test(`the task is in full blue as soon as the ${layout.toLowerCase()} shows and only fades out`, async ({
+    page,
+  }) => {
+    await openBoard(page, rows(8), layout)
+    await openTask(page, "Task 3")
+    expect(await goBackReadingOpacity(page, "Task 3")).toBe(1)
+    let previous = 1
+    for (const time of [0, 50, 110, 220, 660, 1000, 1500, 2199]) {
+      const opacity = Number(await markOpacity(page, time))
+      expect(opacity).toBeLessThanOrEqual(previous)
+      if (time <= 660) expect(opacity).toBe(1)
+      previous = opacity
+    }
+    expect(previous).toBeLessThan(0.01)
   })
 }
 

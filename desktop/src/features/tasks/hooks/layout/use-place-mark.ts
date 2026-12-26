@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 import { useLocation } from "react-router"
 
 import {
@@ -36,7 +36,7 @@ export function usePlaceMark() {
     }
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const from = lastPathname.current
     if (from === pathname) return
     lastPathname.current = pathname
