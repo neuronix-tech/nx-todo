@@ -120,7 +120,7 @@ pub fn toggle_floating_panel(app: &AppHandle, panel: FloatingPanel) -> AppResult
 pub fn show_floating_panel(app: &AppHandle, panel: FloatingPanel) -> AppResult<()> {
     run_on_main_thread(app, move |app| {
         match app.get_webview_panel(panel.window()) {
-            Ok(handle) if handle.is_visible() => take_keyboard(app, panel, &handle),
+            Ok(handle) if handle.is_visible() => bring_forward(app, panel, &handle),
             Ok(handle) => open(app, panel, &handle),
             Err(_) => Ok(()),
         }
@@ -167,21 +167,46 @@ fn open(app: &AppHandle, panel: FloatingPanel, handle: &PanelHandle<Wry>) -> App
     let Some(main_thread) = MainThreadMarker::new() else {
         return Ok(());
     };
-    let window = handle.as_panel();
-    if let Some(display) = display_with_mouse(main_thread) {
-        let frame = window.frame();
-        let size = NSSize::new(frame.size.width, HEIGHT);
-        let full = NSRect::new(frame.origin, size);
-        window.setFrame_display(panel.place(full, display.visibleFrame()), true);
-    }
+    place_on_display_with_mouse(main_thread, panel, handle);
     remember_origin(app, panel, is_active(main_thread));
     remember_previous_application(app, main_thread);
     keep_main_window_hidden(app, main_thread)?;
     app.emit_to(panel.window(), panel.opened_event(), ())?;
     handle.order_front_regardless();
-    keep_in_place_across_spaces(window);
+    keep_in_place_across_spaces(handle.as_panel());
     follow_mouse(app, panel);
     take_keyboard(app, panel, handle)
+}
+
+fn bring_forward(
+    app: &AppHandle,
+    panel: FloatingPanel,
+    handle: &PanelHandle<Wry>,
+) -> AppResult<()> {
+    let Some(main_thread) = MainThreadMarker::new() else {
+        return Ok(());
+    };
+    place_on_display_with_mouse(main_thread, panel, handle);
+    if !handle.as_panel().isKeyWindow() {
+        remember_origin(app, panel, is_active(main_thread));
+        remember_previous_application(app, main_thread);
+    }
+    app.emit_to(panel.window(), panel.opened_event(), ())?;
+    take_keyboard(app, panel, handle)
+}
+
+fn place_on_display_with_mouse(
+    main_thread: MainThreadMarker,
+    panel: FloatingPanel,
+    handle: &PanelHandle<Wry>,
+) {
+    if let Some(display) = display_with_mouse(main_thread) {
+        let window = handle.as_panel();
+        let frame = window.frame();
+        let size = NSSize::new(frame.size.width, HEIGHT);
+        let full = NSRect::new(frame.origin, size);
+        window.setFrame_display(panel.place(full, display.visibleFrame()), true);
+    }
 }
 
 fn remember_origin(app: &AppHandle, panel: FloatingPanel, is_active: bool) {

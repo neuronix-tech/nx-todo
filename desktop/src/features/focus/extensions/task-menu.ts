@@ -6,17 +6,33 @@ import { renderSuggestions } from "@/features/editor/utils/render-suggestions"
 import { TaskMenuList } from "@/features/focus/components/menus/task-menu-list"
 import type { TaskChoice } from "@/features/focus/types/task-choice"
 
-export const TaskMenu = Extension.create({
+const TASK_MENU_KEY = new PluginKey<{ active: boolean }>("taskMenu")
+
+interface TaskMenuOptions {
+  hasMatch: (query: string) => boolean
+}
+
+export const TaskMenu = Extension.create<TaskMenuOptions>({
   name: "taskMenu",
+  addOptions: () => ({ hasMatch: () => true }),
   addProseMirrorPlugins() {
+    const { hasMatch } = this.options
     return [
       Suggestion<TaskChoice, TaskChoice>({
-        pluginKey: new PluginKey("taskMenu"),
+        pluginKey: TASK_MENU_KEY,
         editor: this.editor,
         char: "@",
         allowSpaces: true,
-        allow: ({ editor }) =>
-          !editor.isActive("codeBlock") && !editor.isActive("code"),
+        allow: ({ editor, state, range }) => {
+          if (editor.isActive("codeBlock") || editor.isActive("code")) {
+            return false
+          }
+          const query = state.doc.textBetween(range.from + 1, range.to)
+          return !/^\s/.test(query) && hasMatch(query)
+        },
+        shouldShow: ({ editor, transaction }) =>
+          transaction.docChanged ||
+          TASK_MENU_KEY.getState(editor.state)?.active === true,
         command: ({ editor, range, props }) => {
           editor
             .chain()

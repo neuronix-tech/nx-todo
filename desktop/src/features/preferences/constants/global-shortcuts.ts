@@ -1,6 +1,6 @@
 import type { GlobalShortcut } from "@/types/bindings/preferences"
 
-interface GlobalShortcutOption {
+export interface GlobalShortcutOption {
   shortcut: GlobalShortcut
   preference: "captureShortcut" | "openShortcut" | "focusShortcut"
   label: string

@@ -1,17 +1,11 @@
 import { GLOBAL_SHORTCUTS } from "@/features/preferences/constants/global-shortcuts"
-import { usePreferences } from "@/features/preferences/queries/use-preferences"
-import { recordGlobalShortcut } from "@/features/preferences/services/record-global-shortcut"
-import { saveGlobalShortcut } from "@/features/preferences/services/save-global-shortcut"
-import { readShortcut } from "@/features/preferences/utils/read-shortcut"
-import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 import { useThemeStore, type Theme } from "@/store/theme/theme-store"
 
-import { successToast } from "@/components/feedback/form-toast"
+import { GlobalShortcutRow } from "@/features/preferences/components/global-shortcut-row"
 import { NotificationsRow } from "@/features/notifications/components/notifications-row"
 import { SettingRow } from "@/components/data-display/setting-rows"
 import { SettingsCard } from "@/components/layout/settings-card"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { ShortcutRecorder } from "@/features/shortcuts/components/shortcut-recorder"
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: "light", label: "Light" },
@@ -21,10 +15,6 @@ const THEMES: { value: Theme; label: string }[] = [
 
 export function PreferencesCard() {
   const { theme, setTheme } = useThemeStore()
-  const { data: preferences } = usePreferences()
-  const { mutate: saveShortcut } = useDesktopMutation(saveGlobalShortcut, {
-    onSuccess: () => successToast("Shortcut saved."),
-  })
 
   function handleThemeChange([value]: string[]) {
     const option = THEMES.find((current) => current.value === value)
@@ -51,21 +41,8 @@ export function PreferencesCard() {
           </ToggleGroup>
         }
       />
-      {GLOBAL_SHORTCUTS.map(({ shortcut, preference, label, hint }) => (
-        <SettingRow
-          key={shortcut}
-          label={label}
-          hint={hint}
-          control={
-            <ShortcutRecorder
-              label={label}
-              keys={preferences?.[preference] ?? ""}
-              readKeys={readShortcut}
-              onRecord={(keys) => saveShortcut({ shortcut, keys })}
-              listenOutside={recordGlobalShortcut}
-            />
-          }
-        />
+      {GLOBAL_SHORTCUTS.map((option) => (
+        <GlobalShortcutRow key={option.shortcut} option={option} />
       ))}
       <NotificationsRow />
     </SettingsCard>

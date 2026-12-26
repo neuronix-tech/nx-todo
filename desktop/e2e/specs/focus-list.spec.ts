@@ -73,8 +73,41 @@ test("keeps the name of a deleted task and does not open it", async ({
 }) => {
   await openWith(app, "[Gone](nx-todo:task/z)")
   await app.getByRole("link", { name: "Gone" }).click({ force: true })
+  await list(app).focus()
+  await app.keyboard.press("Meta+Enter")
   expect(await app.evaluate("window.board.opened")).toEqual([])
 })
+
+test("opens the tagged task before the cursor", async ({ app }) => {
+  await openWith(app, "[One](nx-todo:task/c) and [Two](nx-todo:task/b) today")
+  await app.keyboard.press("Meta+Enter")
+  expect(await app.evaluate("window.board.opened")).toEqual(["b"])
+})
+
+test("leaves an @ that names no task as text", async ({ app }) => {
+  await app.keyboard.type("Call Ana @ 1")
+  await app.keyboard.press("Enter")
+  await app.keyboard.type("Ask @someone about lunch")
+  await expect
+    .poll(() => saved(app))
+    .toBe("Call Ana @ 1\n\nAsk @someone about lunch")
+  await expect
+    .poll(() => app.evaluate(() => window.clickableHeight ?? 700))
+    .toBeLessThan(700)
+  await app.keyboard.press("Escape")
+  await expect.poll(() => app.evaluate(() => window.closings)).toBe(1)
+})
+
+for (const text of ["Ask @someone", "Ask @fix"]) {
+  test(`does not open a menu for "${text}" when it opens`, async ({ app }) => {
+    await openWith(app, text)
+    await app.keyboard.press("Enter")
+    await app.keyboard.type("Next")
+    await expect.poll(() => saved(app)).toBe(`${text}\n\nNext`)
+    await app.keyboard.press("Escape")
+    await expect.poll(() => app.evaluate(() => window.closings)).toBe(1)
+  })
+}
 
 test("closes the list of tasks first and the window after", async ({ app }) => {
   await app.keyboard.type("@")

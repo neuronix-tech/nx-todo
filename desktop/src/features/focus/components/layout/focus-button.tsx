@@ -13,13 +13,17 @@ export function FocusButton() {
   const { mutate: show } = useDesktopMutation(showFocusList)
   const keys = keySymbols(preferences?.focusShortcut ?? "").join("")
 
+  function handleClick() {
+    show()
+  }
+
   return (
     <Hint label="Open focus list" shortcut={keys}>
       <Button
         variant="secondary"
         size="sm"
         onMouseDown={keepFocus}
-        onClick={() => show()}
+        onClick={handleClick}
       >
         <IconFocus2 data-icon="inline-start" />
         Focus list

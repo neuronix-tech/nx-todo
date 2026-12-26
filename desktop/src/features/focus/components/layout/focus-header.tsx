@@ -5,6 +5,10 @@ import { Button } from "@/components/ui/button"
 import { IconFocus2, IconX } from "@tabler/icons-react"
 
 export function FocusHeader() {
+  function handleClose() {
+    void closePanel()
+  }
+
   return (
     <div className="flex items-center justify-between gap-2 px-4 pt-3">
       <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -16,7 +20,7 @@ export function FocusHeader() {
           variant="ghost"
           size="icon-sm"
           aria-label="Close list"
-          onClick={() => void closePanel()}
+          onClick={handleClose}
         >
           <IconX />
         </Button>

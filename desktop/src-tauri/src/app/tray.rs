@@ -7,7 +7,7 @@ use tauri::{
 
 use crate::{
     app::{
-        floating_panel::{FloatingPanel, toggle_floating_panel},
+        floating_panel::{FloatingPanel, show_floating_panel, toggle_floating_panel},
         windows::show_main_window,
     },
     core::errors::app_error::AppResult,
@@ -36,7 +36,7 @@ pub fn create_tray(app: &AppHandle) -> AppResult<()> {
             let outcome = match event.id.as_ref() {
                 OPEN => show_main_window(app),
                 CAPTURE => toggle_floating_panel(app, FloatingPanel::Capture),
-                FOCUS => toggle_floating_panel(app, FloatingPanel::Focus),
+                FOCUS => show_floating_panel(app, FloatingPanel::Focus),
                 QUIT => {
                     app.exit(0);
                     Ok(())

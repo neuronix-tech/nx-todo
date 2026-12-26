@@ -17,5 +17,7 @@ export function useSaveFocusList() {
       queryClient.setQueryData<string>(FOCUS_LIST_KEY, text)
     },
     onError: (error) => errorToast(error.message),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: FOCUS_LIST_KEY }),
   })
 }

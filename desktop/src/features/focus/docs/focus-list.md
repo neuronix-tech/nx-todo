@@ -22,12 +22,18 @@ The text saves half a second after the last change and when the window closes. I
 database, so it is there after a restart and in the backups. It never leaves the Mac. The first
 time it opens after a start, the cursor is at the end of the text. After that, it stays where it was.
 
+"Focus list" in the top bar and in the menu bar icon, and `FO00`, never close it. When it is already
+open, they bring it to the display with the mouse and give it the keyboard.
+
 The window grows with the text up to 700 px, and then the text scrolls.
 
 ## Tagged tasks
 
 The list after `@` starts with the tasks in progress. Finished tasks show only when their name is
-typed.
+typed. It opens while typing, never on its own when the window opens. An `@` with a space after it,
+or with a name that no task has, stays as text.
+
+`⌘Enter` opens the task before the cursor, or the first one of the line when there is none before.
 
 A tagged task shows its current status and title, so a change on the board shows here. A finished
 task is crossed out. Checking an item of the list does not change the task. A deleted task keeps

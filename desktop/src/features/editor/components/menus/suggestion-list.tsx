@@ -4,7 +4,7 @@ import type { SuggestionHandle } from "@/features/editor/types/suggestion-handle
 import type { SuggestionItem } from "@/features/editor/types/suggestion-item"
 import { cn } from "@/lib/utils"
 
-import { TruncatedText } from "@/components/data-display/truncated-text"
+import { SuggestionOption } from "@/features/editor/components/menus/suggestion-option"
 
 interface SuggestionListProps {
   label: string
@@ -41,8 +41,8 @@ export function SuggestionList({
 
   useImperativeHandle(ref, () => ({ handleKey }))
 
-  function showActive(element: HTMLElement | null) {
-    element?.scrollIntoView({ block: "nearest" })
+  function handlePoint(id: string) {
+    setPosition(items.findIndex((item) => item.id === id))
   }
 
   if (items.length === 0) return null
@@ -57,27 +57,13 @@ export function SuggestionList({
       )}
     >
       {items.map((item, index) => (
-        <div
+        <SuggestionOption
           key={item.id}
-          ref={index === active ? showActive : undefined}
-          role="option"
-          aria-selected={index === active}
-          onPointerMove={() => setPosition(index)}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => onChoose(item.id)}
-          className={cn(
-            "flex h-7 items-center gap-2 rounded-md px-2 text-xs",
-            index === active && "bg-accent text-accent-foreground"
-          )}
-        >
-          {item.icon}
-          <TruncatedText text={item.label} className="flex-1" />
-          {item.detail && (
-            <span className="shrink-0 text-muted-foreground">
-              {item.detail}
-            </span>
-          )}
-        </div>
+          item={item}
+          isActive={index === active}
+          onPoint={handlePoint}
+          onChoose={onChoose}
+        />
       ))}
     </div>
   )
