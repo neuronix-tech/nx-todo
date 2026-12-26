@@ -195,7 +195,8 @@ together with its blue. This is called the mark, and it shows after:
 - Changing the title, status, priority, project, tags, due date or blockers of a task, dragging it
   or moving it in the order. The mark follows the task to its new place.
 - Undoing or redoing a change, and undoing a deletion. The mark starts when the task is in its
-  restored place, never in the place it leaves.
+  restored place, never in the place it leaves. Changing, deleting or opening a task before that
+  leaves the undone task without its mark.
 
 The mark never moves the person: the list does not scroll and the page does not change. It plays for
 its two seconds even when its task is out of view or on another page, so scrolling to the task or

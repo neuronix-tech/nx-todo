@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { listen } from "@tauri-apps/api/event"
 
-import { WRITE_TASKS_KEY } from "@/features/tasks/queries/use-write-tasks"
+import { WRITE_TASKS_KEY } from "@/features/tasks/constants/write-tasks"
 
 const EXTERNAL_KEY = "external"
 const DATA_CHANGED_EVENT = "data-changed"

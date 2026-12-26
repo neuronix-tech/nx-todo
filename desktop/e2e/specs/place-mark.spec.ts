@@ -98,15 +98,15 @@ function delayCreatedTask(page: Page) {
   })
 }
 
-async function recordMarkedStatuses(page: Page) {
-  const statuses = await page.evaluateHandle(() => {
+async function recordMarks(page: Page, readMs = 200) {
+  const marks = await page.evaluateHandle((delay) => {
     const seen: string[] = []
     const backend = window.__TAURI_INTERNALS__
     const { invoke } = backend
     backend.invoke = async (command, args) => {
       const result = await invoke(command, args)
-      if (command === "get_tasks") {
-        await new Promise((resolve) => setTimeout(resolve, 200))
+      if (command === "list_tasks") {
+        await new Promise((resolve) => setTimeout(resolve, delay))
       }
       return result
     }
@@ -114,13 +114,31 @@ async function recordMarkedStatuses(page: Page) {
     Element.prototype.animate = function (frames, options) {
       if (this.matches("[data-slot=place-mark]")) {
         const group = this.closest("[data-status-id]")
-        seen.push(group?.getAttribute("data-status-id") ?? "")
+        const task = this.closest("[data-task-id]")
+        const title = task?.getAttribute("aria-label")
+        seen.push(`${title}, ${group?.getAttribute("data-status-id")}`)
       }
       return animate.call(this, frames, options)
     }
     return seen
-  })
-  return () => statuses.evaluate((seen) => seen.splice(0))
+  }, readMs)
+  return () => marks.evaluate((seen) => seen.splice(0))
+}
+
+async function setPriority(page: Page, title: string) {
+  await card(page, title).hover()
+  await page.keyboard.press("p")
+  await page.keyboard.type("High")
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("option")).toHaveCount(0)
+}
+
+async function setStatus(page: Page, title: string, status: string) {
+  await card(page, title).hover()
+  await page.keyboard.press("s")
+  await page.keyboard.type(status)
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("option")).toHaveCount(0)
 }
 
 for (const layout of ["Board", "List", "Table"]) {
@@ -451,24 +469,122 @@ for (const layout of ["Board", "List", "Table"]) {
     page,
   }) => {
     await openBoard(page, rows(6, { statusId: "todo" }), layout)
-    const takeStatuses = await recordMarkedStatuses(page)
+    const takeMarks = await recordMarks(page)
     await card(page, "Task 3").hover()
     await page.keyboard.press("s")
     await page.keyboard.type("In progress")
     await page.keyboard.press("Enter")
     await expect.poll(() => marked(page)).toEqual(["Task 3"])
     await expect.poll(() => marked(page)).toEqual([])
-    expect(await takeStatuses()).toEqual(["in-progress"])
+    expect(await takeMarks()).toEqual(["Task 3, in-progress"])
     await page.keyboard.press("Meta+z")
     await expect.poll(() => marked(page)).toEqual(["Task 3"])
     await expect.poll(() => marked(page)).toEqual([])
-    expect(await takeStatuses()).toEqual(["todo"])
+    expect(await takeMarks()).toEqual(["Task 3, todo"])
     await page.keyboard.press("Meta+Shift+z")
     await expect.poll(() => marked(page)).toEqual(["Task 3"])
     await expect.poll(() => marked(page)).toEqual([])
-    expect(await takeStatuses()).toEqual(["in-progress"])
+    expect(await takeMarks()).toEqual(["Task 3, in-progress"])
   })
 }
+
+test("a change made right after an undo keeps the mark", async ({ page }) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Board")
+  await setStatus(page, "Task 3", "In progress")
+  await expect.poll(() => marked(page)).toEqual(["Task 3"])
+  await expect.poll(() => marked(page)).toEqual([])
+  const takeMarks = await recordMarks(page, 1000)
+  await page.keyboard.press("Meta+z")
+  await setPriority(page, "Task 5")
+  await expect.poll(() => marked(page)).toEqual(["Task 5"])
+  await page.waitForTimeout(1200)
+  expect(await marked(page)).toEqual(["Task 5"])
+  expect([...new Set(await takeMarks())]).toEqual(["Task 5, todo"])
+  await expect(
+    page.locator("[data-status-id=todo] [data-task-id=task-3]")
+  ).toBeVisible()
+})
+
+test("undoing twice fast marks the task undone last", async ({ page }) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Board")
+  await setPriority(page, "Task 3")
+  await setPriority(page, "Task 5")
+  await expect.poll(() => marked(page)).toEqual(["Task 5"])
+  await expect.poll(() => marked(page)).toEqual([])
+  await recordMarks(page, 400)
+  await page.keyboard.press("Meta+z")
+  await page.keyboard.press("Meta+z")
+  await expect.poll(() => marked(page)).toEqual(["Task 3"])
+  await page.waitForTimeout(600)
+  expect(await marked(page)).toEqual(["Task 3"])
+})
+
+test("opening a task right after an undo ends the mark", async ({ page }) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Board")
+  await setPriority(page, "Task 3")
+  await expect.poll(() => marked(page)).toEqual(["Task 3"])
+  await expect.poll(() => marked(page)).toEqual([])
+  await recordMarks(page, 600)
+  await page.keyboard.press("Meta+z")
+  await openTask(page, "Task 5")
+  await page.waitForTimeout(900)
+  expect(await marked(page)).toEqual([])
+  await page.keyboard.press("Escape")
+  await expect.poll(() => marked(page)).toEqual(["Task 5"])
+})
+
+test("an undo does not move back a task that is being saved", async ({
+  page,
+}) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Board")
+  await setPriority(page, "Task 3")
+  await page.evaluate(() => {
+    const backend = window.__TAURI_INTERNALS__
+    const { invoke } = backend
+    const waits: Record<string, number> = {
+      undo_task_change: 500,
+      change_tasks: 1500,
+      move_tasks: 1500,
+    }
+    backend.invoke = async (command, args) => {
+      await new Promise((resolve) => setTimeout(resolve, waits[command] ?? 0))
+      return invoke(command, args)
+    }
+  })
+  const takeMarks = await recordMarks(page, 0)
+  await page.keyboard.press("Meta+z")
+  await setStatus(page, "Task 5", "In progress")
+  const moved = page.locator(
+    "[data-status-id=in-progress] [data-task-id=task-5]"
+  )
+  await expect(moved).toBeVisible()
+  for (let step = 0; step < 24; step += 1) {
+    expect(await moved.count()).toBe(1)
+    await page.waitForTimeout(80)
+  }
+  expect([...new Set(await takeMarks())]).toEqual(["Task 5, in-progress"])
+})
+
+test("deleting a task right after an undo does not mark the old place", async ({
+  page,
+}) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Board")
+  await setStatus(page, "Task 3", "In progress")
+  await expect.poll(() => marked(page)).toEqual(["Task 3"])
+  await expect.poll(() => marked(page)).toEqual([])
+  const takeMarks = await recordMarks(page, 1500)
+  await page.keyboard.press("Meta+z")
+  await card(page, "Task 5").hover()
+  await page.keyboard.press("Backspace")
+  await page.getByRole("alertdialog").waitFor()
+  await page.keyboard.press("Meta+Enter")
+  await expect(card(page, "Task 5")).toHaveCount(0)
+  await expect(
+    page.locator("[data-status-id=todo] [data-task-id=task-3]")
+  ).toBeVisible()
+  await page.waitForTimeout(300)
+  expect(await takeMarks()).toEqual([])
+})
 
 test("a change on the task page is marked once when going back", async ({
   page,
