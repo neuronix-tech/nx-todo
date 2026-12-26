@@ -3,6 +3,7 @@ import { useNavigate } from "react-router"
 import { useOpenTask } from "@/features/tasks/hooks/actions/use-open-task"
 import { useResizeAnimation } from "@/features/tasks/hooks/layout/use-resize-animation"
 import { useCreateTaskStore } from "@/features/tasks/store/create-task-store"
+import { usePlaceMarkStore } from "@/features/tasks/store/place-mark-store"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
 import { useTaskFocusStore } from "@/features/tasks/store/task-focus-store"
 import { useLastPresent } from "@/hooks/dom/use-last-present"
@@ -24,13 +25,15 @@ export function CreateTaskDialog() {
   const closeCreate = useTaskDialogStore((state) => state.closeCreate)
   const keepUnsaved = useTaskDialogStore((state) => state.keepUnsaved)
   const isExpanded = useCreateTaskStore((state) => state.isExpanded)
-  const focusTask = useTaskFocusStore((state) => state.focusFromKeyboard)
+  const focusTask = useTaskFocusStore((state) => state.focusInPlace)
+  const markPlace = usePlaceMarkStore((state) => state.mark)
   const { openTask } = useOpenTask()
   const navigate = useNavigate()
   const shownDefaults = useLastPresent(defaults)
   const content = useResizeAnimation(isExpanded)
 
   function handleCreated(taskId: string, keepOpen: boolean) {
+    markPlace([taskId])
     if (keepOpen) {
       successToast("Task created.", undefined, {
         label: "Open",

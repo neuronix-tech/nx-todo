@@ -1,5 +1,7 @@
 import { useCallback, useLayoutEffect, useRef } from "react"
 
+import { prefersLessMotion } from "@/features/tasks/utils/motion/prefers-less-motion"
+
 const ANIMATION_ID = "resize-form"
 const DURATION_MS = 220
 const EASING = "cubic-bezier(0.2, 0, 0, 1)"
@@ -25,10 +27,6 @@ function frame({ top, width, height }: Box): Keyframe {
     maxWidth: `${width}px`,
     height: `${height}px`,
   }
-}
-
-function prefersLessMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
 export function useResizeAnimation(size: unknown) {

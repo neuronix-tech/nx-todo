@@ -52,14 +52,18 @@ test("the form follows the status and the priority", async ({ page }) => {
   await expect(place(page)).toHaveText("This task will be first in Waiting.")
 })
 
-test("a new task out of sight is scrolled into view", async ({ page }) => {
+test("a new task out of sight does not scroll the list and can be moved", async ({
+  page,
+}) => {
   const urgent = rows(60, { priority: "urgent" })
   await openBoard(page, urgent, "List")
   await page.keyboard.press("c")
   await page.keyboard.type("Water the plants")
   await expect(place(page)).toHaveText("This task will be last in To do.")
   await page.keyboard.press("Meta+Enter")
-  await expect(card(page, "Water the plants")).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole("dialog")).toBeHidden()
+  await page.waitForTimeout(300)
+  await expect(card(page, "Task 1").first()).toBeInViewport({ ratio: 1 })
   await page.keyboard.press("Alt+Shift+ArrowUp")
   await expect
     .poll(async () => (await readTasks(page))[0]?.title)
@@ -137,7 +141,7 @@ test("a highlighted task that changes status does not scroll the board", async (
   expect(await column(page, "To do").boundingBox()).toEqual(before)
 })
 
-test("a task created in another page is in view when the list opens", async ({
+test("a task created in another page does not scroll the list when it opens", async ({
   page,
 }) => {
   await openBoard(page, rows(60, { priority: "urgent" }), "List")
@@ -147,5 +151,6 @@ test("a task created in another page is in view when the list opens", async ({
   await page.keyboard.press("Meta+Enter")
   await expect(page.getByRole("dialog")).toBeHidden()
   await page.keyboard.press("Meta+1")
-  await expect(card(page, "Water the plants")).toBeInViewport({ ratio: 1 })
+  await page.waitForTimeout(300)
+  await expect(card(page, "Task 1").first()).toBeInViewport({ ratio: 1 })
 })

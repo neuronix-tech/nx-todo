@@ -55,9 +55,10 @@ export function useTaskWindow({
   useEffect(
     () =>
       useTaskFocusStore.subscribe((state, previous) => {
-        const { focusedTaskId, isFromKeyboard } = state
-        if (focusedTaskId === previous.focusedTaskId) return
-        if (!isFromKeyboard || focusedTaskId === null) return
+        const { focusedTaskId, isFromKeyboard, staysInPlace } = state
+        if (!isFromKeyboard || staysInPlace || focusedTaskId === null) return
+        const isSameTask = focusedTaskId === previous.focusedTaskId
+        if (isSameTask && !previous.staysInPlace) return
         const index = latest.current.findRow(focusedTaskId)
         if (index === -1) return
         scroller?.scrollIntoView({ block: "nearest", inline: "nearest" })

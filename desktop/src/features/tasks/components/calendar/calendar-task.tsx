@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import type { Task } from "@/types/bindings/tasks"
 
 import { TruncatedText } from "@/components/data-display/truncated-text"
+import { PlaceMark } from "@/features/tasks/components/motion/place-mark"
 import { TaskProjectIcon } from "@/features/tasks/components/badges/task-project-icon"
 import { StatusIcon } from "@/features/workflow/components/badges/status-icon"
 
@@ -35,13 +36,14 @@ export function CalendarTask({ task }: { task: Task }) {
       aria-label={task.title}
       data-task-id={task.id}
       className={cn(
-        "flex h-6 shrink-0 items-center gap-1.5 rounded-md border bg-card px-1.5 text-[0.6875rem]",
+        "relative isolate flex h-6 shrink-0 items-center gap-1.5 rounded-md border bg-card px-1.5 text-[0.6875rem]",
         isFocused && "border-ring",
         isFinished && "text-muted-foreground",
         isDragging && "opacity-40"
       )}
       {...listeners}
     >
+      <PlaceMark className="-inset-px" />
       <StatusIcon status={status} className="size-3" />
       <TaskProjectIcon task={task} className="size-3" />
       <TruncatedText text={task.title} />

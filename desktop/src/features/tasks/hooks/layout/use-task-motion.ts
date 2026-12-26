@@ -4,9 +4,8 @@ import { MOST_ANIMATED_CHANGES } from "@/features/tasks/constants/task-motion"
 import type { TaskGroup } from "@/features/tasks/types/task-group"
 import type { TaskPlace } from "@/features/tasks/types/task-place"
 import { animatePlaces } from "@/features/tasks/utils/motion/animate-places"
+import { prefersLessMotion } from "@/features/tasks/utils/motion/prefers-less-motion"
 import { readPlaces } from "@/features/tasks/utils/motion/read-places"
-
-const LESS_MOTION = "(prefers-reduced-motion: reduce)"
 
 function idsOf(groups: TaskGroup[]): Set<string> {
   return new Set(groups.flatMap(({ tasks }) => tasks.map(({ id }) => id)))
@@ -58,7 +57,7 @@ export function useTaskMotion(groups: TaskGroup[]) {
       previousIds !== null &&
       container.closest("[inert]") === null &&
       addedIds.size + removedIds.size <= MOST_ANIMATED_CHANGES &&
-      !window.matchMedia(LESS_MOTION).matches
+      !prefersLessMotion()
     places.current = isCalm
       ? animatePlaces({
           container,

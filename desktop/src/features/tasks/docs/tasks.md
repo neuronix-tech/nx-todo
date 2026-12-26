@@ -54,7 +54,8 @@ This happens once. Changing the priority or the date later does not move the tas
 
 The form says where the task will go, like "This task will go above “Review design” in To do.", and
 changes with the status, the priority and the due date. The `C` dialog and quick capture both show it.
-A task created with `C` is highlighted and scrolled into view, so `⌥↑` and `⌥↓` can move it right away.
+A task created with `C` is highlighted, so `⌥↑` and `⌥↓` can move it right away. The list does not scroll
+to it.
 
 ## Finished tasks
 
@@ -183,12 +184,43 @@ page, the next one takes the highlight.
 The quick view is for reading. It shows the code, title, properties, apps and description, and does
 not take the focus, so every shortcut still works.
 
+## Seeing where you are
+
+The task you just worked on turns the blue of the selection and fades in about two seconds, in every
+layout. This is called the mark, and it shows after:
+
+- Going back from the task page: the last open task.
+- Creating a task. With "Create more" on, every task created is marked when the form closes.
+- Changing the title, status, priority, project, tags, due date or blockers of a task, dragging it
+  or moving it in the order. The mark follows the task to its new place.
+- Undoing or redoing a change, and undoing a deletion.
+
+The mark never moves the person: the list does not scroll and the page does not change. It plays for
+its two seconds even when its task is out of view or on another page, so scrolling to the task or
+going to its page in that time shows what is left of it. After that the task is found without the
+mark. The arrows right after creating a task in the list lead to it, because it has the highlight.
+Opening a task brings the list to it, so it is in view when going back.
+
+The mark is separate from the highlight of the mouse and the keyboard. It has its own layer, outline
+and time, so moving the mouse or pressing the arrows does not change it. Only another action from
+the list above replaces it, and opening a task ends it. Going back from the task page within two
+seconds of creating a task there shows both marks: the new task and the last open one.
+
+The mark waits until open menus and dialogs close. Only what is done in the main window is marked:
+not the quick capture window, the alarm window, the apps or the automations. A change to more than
+20 tasks is not marked either.
+
+The mark does not select the task. A selected task turns a darker blue and stays selected. When
+macOS asks to reduce motion, the blue shows and goes without fading.
+
 ## Task page
 
 Clicking a task, or `Enter`, opens its page over the board: title, description, subtasks,
 alarms, its apps, notes and activity, with its properties on the right. With Google Calendar
 connected, the properties include "Scheduled", its time in the calendar (`⇧C`). Every task shortcut works there.
 `⌘↑` and `⌘↓` go to the previous and next task. `Esc` leaves the text, then the page.
+
+Going back to the page marks the last open task, as in "Seeing where you are".
 
 The description of an imported task follows its issue or pull request until it is edited
 here. After that, the page offers the other version when they differ. Notes are never sent
