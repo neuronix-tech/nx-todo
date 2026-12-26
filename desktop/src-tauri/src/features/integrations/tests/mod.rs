@@ -2,6 +2,7 @@ mod changing_branch;
 mod connections;
 mod control;
 mod deleting_tasks;
+mod deleting_worktrees;
 mod finished_work;
 mod following_branches;
 mod github_sync;

@@ -7,9 +7,13 @@ export type ChangeRecord = { previous: Array<PreviousValue>, };
 
 export type DeletedTask = { id: string, number: number, title: string, deletedAt: string, };
 
+export type DeletedWorktrees = { deleted: Array<string>, kept: Array<KeptWorktree>, };
+
 export type FinishedTask = { title: string, status: string, record: ChangeRecord, };
 
 export type FinishedWork = { openItem: string | null, };
+
+export type KeptWorktree = { title: string, reason: string, };
 
 export type LinkedDescription = { linkTitle: string, description: string, };
 

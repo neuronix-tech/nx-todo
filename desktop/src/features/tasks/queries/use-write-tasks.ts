@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
+import { useDeleteWorktreesStore } from "@/features/tasks/store/delete-worktrees-store"
 import { useUndoStore } from "@/features/tasks/store/undo-store"
 import { changeEntry } from "@/features/tasks/utils/change-entry"
 import { describeTasks } from "@/features/tasks/utils/describe-tasks"
+import { newlyDoneIds } from "@/features/tasks/utils/newly-done-ids"
 import { finishedStatusIds } from "@/features/workflow/utils/finished-status-ids"
 import type { ChangeRecord, Task } from "@/types/bindings/tasks"
 import type { Status } from "@/types/bindings/workflow"
@@ -18,11 +20,13 @@ interface TaskWrite<Variables> {
     variables: Variables,
     finishedIds: Set<string>
   ) => Task[]
+  targetStatusId: (variables: Variables) => string | null
 }
 
 export function useWriteTasks<Variables extends { tasks: Task[] }>({
   save,
   preview,
+  targetStatusId,
 }: TaskWrite<Variables>) {
   const queryClient = useQueryClient()
   const { remember, forget } = useUndoStore.getState()
@@ -50,6 +54,11 @@ export function useWriteTasks<Variables extends { tasks: Task[] }>({
         (tasks) =>
           tasks && preview(tasks, variables, finishedStatusIds(statuses))
       )
+    },
+    onSuccess: (record, variables) => {
+      const statuses = queryClient.getQueryData<Status[]>(["statuses"]) ?? []
+      const ids = newlyDoneIds(record, targetStatusId(variables), statuses)
+      if (ids.length > 0) useDeleteWorktreesStore.getState().ask(ids)
     },
     onError: (error) => errorToast(error.message),
     onSettled: () => {

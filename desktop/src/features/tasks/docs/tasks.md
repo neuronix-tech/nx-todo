@@ -46,6 +46,36 @@ never. It starts with a week. Days are calendar days, so tasks leave at midnight
   the same search.
 - `⌘K` finds every task.
 
+### Deleting the worktrees of done tasks
+
+Marking tasks as done asks whether to delete their worktrees. The tasks move first and stay done
+whatever the answer is. `⌘Enter` deletes, and `Enter`, `Esc` or "Keep" leaves everything as it is.
+
+- It asks after every way a person marks a task as done: `⌘K`, the keys, a right click, dragging, the
+  task page, the quick view and an alarm.
+- It asks once for all the tasks marked together, and lists each worktree with its task. Tasks marked
+  one after another join the same question.
+- It asks only for tasks that arrive at a Done status from another category. Reordering inside Done or
+  moving between two Done statuses does not ask, and neither does Canceled.
+- It does not ask when no task has a worktree that can be deleted or resolved.
+- Syncing, automations, undo and redo never ask.
+- A worktree with changes that are not committed shows first, in red, and stays. "Open" opens it. The
+  others can still be deleted.
+- An agent that is still working is named next to its worktree.
+- Only worktrees are deleted. Issues, pull requests and events stay.
+- Each worktree is checked again just before it is deleted. If one cannot be deleted, the others
+  continue, and the message names the ones that stay and why. That message stays until it is closed.
+- If the worktrees cannot be checked, a message says why and there is no question.
+- Coming back to nx-todo while the question is open checks the worktrees again, so one that was
+  resolved in its application can be deleted.
+- When nothing is left to delete, a message says so.
+- `⌘Z` moves the tasks back. It does not bring back a deleted worktree. The question leaves `⌘Z` out
+  for a task finished from an alarm, because the main window cannot undo that move.
+
+The question waits until no menu or window is open, no text field has the focus and the person stops
+pressing keys, so it never takes a key meant for something else. A key or click in its first moment
+is ignored, and so is one that deletes right after a new check changes the list.
+
 ## Selecting several
 
 The highlight is one task: the one under the pointer or reached with the arrows. The selection is any

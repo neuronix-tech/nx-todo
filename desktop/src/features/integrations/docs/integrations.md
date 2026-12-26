@@ -316,6 +316,18 @@ the deletion with a reason, or only its link is removed.
 
 Why it works this way is in `decisions/0001-a-task-and-its-items-go-together.md`.
 
+### Deleting only the worktrees
+
+Marking tasks as done offers to delete their worktrees and nothing else. A worktree is an item whose
+`work_state` is `Working`, so the rule names no application. The same `check_item` says whether it can
+be deleted, and the same action deletes it.
+
+- Unlike deleting a task, a worktree that blocks does not stop the others.
+- An item that would only lose its link, like the main folder of a repository, is left out.
+- Syncing waits while each worktree is deleted, so it never sees one half done.
+
+What the person sees is in `features/tasks/docs/tasks.md`.
+
 ## Detaching and projects
 
 Detaching an item does not change it in its application. nx-todo stops following it until it is

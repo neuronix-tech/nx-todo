@@ -1,9 +1,12 @@
 pub mod change_task;
 pub mod change_tasks;
 pub mod check_deletion;
+pub mod check_worktrees;
 pub mod create_task;
 pub mod delete_tasks;
 pub mod delete_tasks_and_items;
+pub mod delete_worktrees;
+pub mod list_worktrees;
 pub mod move_tasks;
 pub mod read_text;
 pub mod restore_tasks;

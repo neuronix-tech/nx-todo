@@ -90,6 +90,14 @@ pub async fn open_alarm_task(
 }
 
 #[tauri::command]
+pub async fn ask_alarm_worktrees(
+    context: State<'_, SharedContext>,
+    task_ids: Vec<String>,
+) -> AppResult<()> {
+    services::ask_alarm_worktrees::ask_alarm_worktrees(&context, task_ids).await
+}
+
+#[tauri::command]
 pub async fn get_alarm_sound(context: State<'_, SharedContext>) -> AppResult<AlarmSound> {
     repository::alarm_sound::read_alarm_sound(&context.db).await
 }

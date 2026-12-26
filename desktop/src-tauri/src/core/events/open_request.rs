@@ -2,4 +2,5 @@
 pub enum OpenRequest {
     Task(String),
     DailyPriorities,
+    DeleteWorktrees(Vec<String>),
 }

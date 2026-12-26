@@ -9,8 +9,8 @@ use crate::{
         tasks::{
             models::{
                 activity_entry::ActivityEntry, change_record::ChangeRecord,
-                deleted_task::DeletedTask, new_task::NewTask, task::Task, task_change::TaskChange,
-                task_source::TaskSource, task_text::TaskText,
+                deleted_task::DeletedTask, deleted_worktrees::DeletedWorktrees, new_task::NewTask,
+                task::Task, task_change::TaskChange, task_source::TaskSource, task_text::TaskText,
             },
             repository, services,
         },
@@ -77,6 +77,23 @@ pub async fn check_tasks_deletion(
     ids: Vec<String>,
 ) -> AppResult<Vec<ItemCheck>> {
     services::check_deletion::check_deletion(&context, &ids).await
+}
+
+#[tauri::command]
+pub async fn check_worktrees(
+    context: State<'_, SharedContext>,
+    task_ids: Vec<String>,
+) -> AppResult<Vec<ItemCheck>> {
+    services::check_worktrees::check_worktrees(&context, &task_ids).await
+}
+
+#[tauri::command]
+pub async fn delete_worktrees(
+    context: State<'_, SharedContext>,
+    task_ids: Vec<String>,
+    resource_ids: Vec<String>,
+) -> AppResult<DeletedWorktrees> {
+    services::delete_worktrees::delete_worktrees(&context, &task_ids, &resource_ids).await
 }
 
 #[tauri::command]
