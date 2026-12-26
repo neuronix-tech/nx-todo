@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 import { expect, test } from "../support/app"
 
@@ -140,7 +140,74 @@ test("scrolls a long list inside the window", async ({ app }) => {
   await openWith(app, lines.join("\n"))
   await expect(app.getByText("Line 59")).toBeInViewport()
   await expect(app.getByRole("button", { name: "Close list" })).toBeInViewport()
-  await expect(app.getByText("Open task")).toBeInViewport({ ratio: 1 })
+  await expect(app.getByText("Tag a task")).toBeInViewport({ ratio: 1 })
+})
+
+async function expectInside(menu: Locator) {
+  await expect(menu).toBeVisible()
+  await expect(menu).toBeInViewport({ ratio: 1 })
+  const box = await menu.boundingBox()
+  expect(box?.x).toBeGreaterThanOrEqual(12)
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(428)
+}
+
+test("keeps the list of tasks inside the window", async ({ app }) => {
+  await app.keyboard.type("Call the customer about the @")
+  await expectInside(tasks(app))
+  const before = await tasks(app).boundingBox()
+  await app.keyboard.type("fi")
+  await expect(tasks(app).getByRole("option")).toHaveCount(1)
+  expect((await tasks(app).boundingBox())?.x).toBe(before?.x)
+})
+
+test("keeps the format menu inside the window for a long list", async ({
+  app,
+}) => {
+  const lines = Array.from({ length: 60 }, (_, index) => `- Line ${index}`)
+  await openWith(app, lines.join("\n"))
+  await app.keyboard.press("ControlOrMeta+a")
+  await expectInside(app.getByRole("button", { name: "Bold" }))
+  await expectInside(app.getByRole("button", { name: "Checklist" }))
+  const menu = await app.getByRole("button", { name: "Bold" }).boundingBox()
+  const footer = await app.getByText("Tag a task").boundingBox()
+  expect((menu?.y ?? 0) + (menu?.height ?? 0)).toBeLessThan(footer?.y ?? 0)
+  await app.getByRole("button", { name: "Bold" }).click()
+  await expect.poll(() => saved(app)).toContain("**Line 59**")
+})
+
+test("offers to open a task only on a line that has one", async ({ app }) => {
+  const open = app.getByText("Open task")
+  await openWith(app, "[Gone](nx-todo:task/z)\n\nCall\n\n[One](nx-todo:task/c)")
+  await expect(open).toBeInViewport({ ratio: 1 })
+  await app.keyboard.press("ArrowUp")
+  await expect(open).toHaveCount(0)
+  await app.keyboard.press("ArrowUp")
+  await expect(app.getByText("Tag a task")).toBeVisible()
+  await expect(open).toHaveCount(0)
+})
+
+test("says why a deleted task does not open", async ({ app }) => {
+  await openWith(app, "[Gone](nx-todo:task/z)")
+  await app.getByText("Gone").hover()
+  await expect(app.getByText("This task was deleted")).toBeVisible()
+})
+
+test("says when the text cannot be read and tries again", async ({ app }) => {
+  await app.evaluate(() => {
+    localStorage.setItem("focusList", "Ship")
+    localStorage.setItem("focusListFails", "true")
+  })
+  await app.goto("/focus")
+  await expect(app.getByRole("alert")).toContainText("The database is busy.")
+  await expect(list(app)).toHaveCount(0)
+  await expect(app.getByRole("button", { name: "Try again" })).toBeFocused()
+  await app.keyboard.press("Enter")
+  await expect(app.getByRole("button", { name: "Try again" })).toBeFocused()
+  await app.evaluate(() => localStorage.removeItem("focusListFails"))
+  await app.keyboard.press("Enter")
+  await expect(list(app)).toBeFocused()
+  await app.keyboard.type(" it")
+  await expect.poll(() => saved(app)).toBe("Ship it")
 })
 
 test("opens from the command palette with its code", async ({ app }) => {

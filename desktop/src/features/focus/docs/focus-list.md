@@ -25,6 +25,9 @@ time it opens after a start, the cursor is at the end of the text. After that, i
 "Focus list" in the top bar and in the menu bar icon, and `FO00`, never close it. When it is already
 open, they bring it to the display with the mouse and give it the keyboard.
 
+When the text cannot be read, the window says so and offers "Try again". The editor stays closed until
+the text is read, so nothing can replace it.
+
 The window grows with the text up to 700 px, and then the text scrolls.
 
 ## Tagged tasks
@@ -34,10 +37,11 @@ typed. It opens while typing, never on its own when the window opens. An `@` wit
 or with a name that no task has, stays as text.
 
 `⌘Enter` opens the task before the cursor, or the first one of the line when there is none before.
+The bottom of the window shows this key only on a line with a task that can open.
 
 A tagged task shows its current status and title, so a change on the board shows here. A finished
 task is crossed out. Checking an item of the list does not change the task. A deleted task keeps
-the title it had when it was tagged and does not open.
+the title it had when it was tagged and does not open. Its hint says that it was deleted.
 
 Opening a tagged task closes the focus list and shows the task in nx-todo. In the markdown, a tagged
 task is a link: `[Title](nx-todo:task/<id>)`. Tasks can be tagged only here, because descriptions

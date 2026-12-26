@@ -578,7 +578,12 @@ export function installBackend(tasks: Task[]) {
     restore_alarms: ({ alarms }) => {
       board.alarms = [...board.alarms, ...alarms]
     },
-    get_focus_list: () => localStorage.getItem("focusList") ?? "",
+    get_focus_list: () => {
+      if (localStorage.getItem("focusListFails")) {
+        throw { code: "database", message: "The database is busy." }
+      }
+      return localStorage.getItem("focusList") ?? ""
+    },
     save_focus_list: ({ text }) => localStorage.setItem("focusList", text),
     show_focus_list: () => null,
     open_focus_task: ({ taskId }) => {

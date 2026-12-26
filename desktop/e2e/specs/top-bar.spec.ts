@@ -8,8 +8,8 @@ async function expectNoticesInOrder(page: Page) {
   let end = 0
   for (const name of [
     "Go forward",
-    "Focus list",
     /^Synced/,
+    "Focus list",
     "Review",
     "Install",
   ]) {
@@ -35,7 +35,7 @@ test("leaves the same space between the actions", async ({ page }) => {
       const boxes = [...(button.parentElement?.children ?? [])].map((action) =>
         action.getBoundingClientRect()
       )
-      const sync = button.nextElementSibling?.querySelector("button")
+      const sync = button.previousElementSibling?.querySelector("button")
       const syncEnd = sync?.getBoundingClientRect().right
       return {
         between: boxes
@@ -43,10 +43,26 @@ test("leaves the same space between the actions", async ({ page }) => {
           .map((box, index) =>
             Math.round(box.left - (boxes[index]?.right ?? 0))
           ),
-        afterSync: Math.round((boxes[1]?.right ?? 0) - (syncEnd ?? 0)),
+        afterSync: Math.round((boxes[0]?.right ?? 0) - (syncEnd ?? 0)),
       }
     })
   expect(gaps).toEqual({ between: [8, 8], afterSync: 0 })
+})
+
+test("keeps the focus list in place while the apps sync", async ({ page }) => {
+  await page.addInitScript(installBackend, [seedTask({ title: "Fix login" })])
+  await page.goto("/")
+  const focus = page.getByRole("button", { name: "Focus list", exact: true })
+  const sync = focus.locator("xpath=preceding-sibling::div//button")
+  await expect(sync).toHaveText(/^Synced/)
+  const before = await focus.boundingBox()
+  const wide = await sync.boundingBox()
+  await sync.evaluate((button) => {
+    const label = button.querySelector("span:last-child")
+    if (label) label.textContent = "Syncing..."
+  })
+  expect((await sync.boundingBox())?.width).toBeLessThan(wide?.width ?? 0)
+  expect(await focus.boundingBox()).toEqual(before)
 })
 
 test("fits every notice in the narrowest window", async ({ page }) => {

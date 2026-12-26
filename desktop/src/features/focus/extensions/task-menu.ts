@@ -1,3 +1,4 @@
+import { flip, shift } from "@floating-ui/dom"
 import { Extension } from "@tiptap/core"
 import { PluginKey } from "@tiptap/pm/state"
 import { Suggestion } from "@tiptap/suggestion"
@@ -7,6 +8,8 @@ import { TaskMenuList } from "@/features/focus/components/menus/task-menu-list"
 import type { TaskChoice } from "@/features/focus/types/task-choice"
 
 const TASK_MENU_KEY = new PluginKey<{ active: boolean }>("taskMenu")
+
+const EDGE = 20
 
 interface TaskMenuOptions {
   hasMatch: (query: string) => boolean
@@ -23,6 +26,10 @@ export const TaskMenu = Extension.create<TaskMenuOptions>({
         editor: this.editor,
         char: "@",
         allowSpaces: true,
+        flip: false,
+        floatingUi: {
+          middleware: [flip({ crossAxis: false }), shift({ padding: EDGE })],
+        },
         allow: ({ editor, state, range }) => {
           if (editor.isActive("codeBlock") || editor.isActive("code")) {
             return false

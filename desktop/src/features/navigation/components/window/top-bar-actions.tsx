@@ -9,8 +9,8 @@ export function TopBarActions() {
       data-tauri-drag-region
       className="flex min-w-0 items-center gap-2 border-l px-2"
     >
-      <FocusButton />
       <SyncStatus />
+      <FocusButton />
       <FinishedReviewNotice />
       <UpdateNotice />
     </div>

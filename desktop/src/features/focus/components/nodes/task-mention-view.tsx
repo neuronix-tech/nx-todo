@@ -5,6 +5,7 @@ import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { isFinished } from "@/features/workflow/utils/finished-status-ids"
 import { cn } from "@/lib/utils"
 
+import { Hint } from "@/components/feedback/hint"
 import { StatusIcon } from "@/features/workflow/components/badges/status-icon"
 
 export function TaskMentionView({ node, extension, selected }: NodeViewProps) {
@@ -13,6 +14,7 @@ export function TaskMentionView({ node, extension, selected }: NodeViewProps) {
   const taskId = String(node.attrs.taskId)
   const task = tasks?.find(({ id }) => id === taskId)
   const status = statuses.find(({ id }) => id === task?.statusId)
+  const title = task?.title ?? String(node.attrs.title)
   const isDeleted = tasks !== undefined && !task
 
   function handleClick() {
@@ -36,7 +38,13 @@ export function TaskMentionView({ node, extension, selected }: NodeViewProps) {
       {task && (
         <StatusIcon status={status} className="mr-1 inline align-[-0.15em]" />
       )}
-      {task?.title ?? String(node.attrs.title)}
+      {isDeleted ? (
+        <Hint label="This task was deleted">
+          <span>{title}</span>
+        </Hint>
+      ) : (
+        title
+      )}
     </NodeViewWrapper>
   )
 }
