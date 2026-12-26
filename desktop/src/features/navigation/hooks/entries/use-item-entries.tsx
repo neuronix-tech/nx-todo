@@ -9,6 +9,7 @@ import type { PaletteEntry } from "@/features/navigation/types/palette-entry"
 import type { PaletteScope } from "@/features/navigation/types/palette-scope"
 import { countOf } from "@/lib/format/count-of"
 import { datePresets } from "@/lib/dates/date-presets"
+import { formatDay } from "@/lib/format/dates"
 
 import {
   IconCalendar,
@@ -22,11 +23,16 @@ type ItemScope = Extract<PaletteScope, { kind: "items" }>
 interface ItemOption {
   label: string
   value: string
+  detail?: string
   keywords?: string
 }
 
 function dateOptions(): ItemOption[] {
-  return [...datePresets(new Date()), { label: "No due date", value: "" }]
+  const presets = datePresets(new Date()).map((preset) => ({
+    ...preset,
+    detail: formatDay(preset.value),
+  }))
+  return [...presets, { label: "No due date", value: "" }]
 }
 
 export function useItemEntries(
@@ -100,6 +106,7 @@ export function useItemEntries(
         />
       ),
     title: option.label,
+    context: option.detail,
     keywords: option.keywords,
     select: () => run(option.value),
   }))

@@ -90,9 +90,9 @@ export function OptionList({
                     option.label,
                     option.group,
                     option.detail,
-                    option.keywords,
                     option.value,
                   ].join(" ")}
+                  keywords={option.keywords ? [option.keywords] : undefined}
                   data-checked={!isMultiple && selected.includes(option.value)}
                   aria-checked={
                     isMultiple ? selected.includes(option.value) : undefined

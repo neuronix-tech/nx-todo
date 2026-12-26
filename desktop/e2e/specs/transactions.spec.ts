@@ -116,3 +116,18 @@ test("connects an app by writing it", async ({ app }) => {
   await run(app, "connect github")
   await expect(app.getByRole("region", { name: "GitHub" })).toBeVisible()
 })
+
+test("shows the day of each date for an item of another app", async ({
+  app,
+}) => {
+  await app.clock.setFixedTime(new Date(2026, 11, 26, 12))
+  await card(app, "Review design").hover()
+  await app.keyboard.press("a")
+  await app.getByRole("option", { name: /Linear/ }).click()
+  await app.getByRole("option", { name: /Fix login/ }).click()
+  await expect(card(app, "Review design")).toContainText("ENG-1")
+  await card(app, "Review design").hover()
+  await run(app, "li06")
+  await app.keyboard.type("next month")
+  await expect(app.getByRole("option")).toHaveText(/^Friday.*Jan 1, 2027/)
+})

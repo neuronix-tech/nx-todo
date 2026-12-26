@@ -181,7 +181,8 @@ column, `↑` on the first week and `Shift Tab` go back to the list.
 Finished tasks only show the date and never count as late. Next to the
 search, small numbers say how many are late, due today, due soon and due in
 the next 7 days. Clicking one shows only
-those, and a zero does not show. Each board column has the same counts. `⌘K` finds them by name.
+those, and a zero does not show. Each board column shows how many are late and due today.
+`⌘K` finds the numbers next to the search by name.
 
 ## Blocked tasks
 
