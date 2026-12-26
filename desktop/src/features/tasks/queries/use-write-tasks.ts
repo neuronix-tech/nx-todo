@@ -36,7 +36,11 @@ export function useWriteTasks<Variables extends { tasks: Task[] }>({
     mutationKey: WRITE_TASKS_KEY,
     mutationFn: async (variables: Variables) => {
       const saving = save(variables)
-      const entry = changeEntry(describeTasks(variables.tasks), saving)
+      const entry = changeEntry(
+        queryClient,
+        describeTasks(variables.tasks),
+        saving
+      )
       remember(entry)
       try {
         const record = await saving

@@ -2,9 +2,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { deleteTasks } from "@/features/tasks/services/delete-tasks"
 import { restoreTasks } from "@/features/tasks/services/restore-tasks"
-import { usePlaceMarkStore } from "@/features/tasks/store/place-mark-store"
 import { deleteAgain } from "@/features/tasks/utils/delete-again"
 import { describeTasks } from "@/features/tasks/utils/describe-tasks"
+import { markRestoredTasks } from "@/features/tasks/utils/mark-restored-tasks"
 import { offerUndo } from "@/features/tasks/utils/offer-undo"
 import { pairedEntry } from "@/features/tasks/utils/paired-entry"
 import type { Task } from "@/types/bindings/tasks"
@@ -35,7 +35,7 @@ export function useDeleteTasks() {
           describeTasks(deleted),
           async () => {
             await restoreTasks(ids)
-            usePlaceMarkStore.getState().mark(ids)
+            void markRestoredTasks(queryClient, ids)
           },
           () => deleteAgain(ids)
         )

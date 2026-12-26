@@ -98,6 +98,31 @@ function delayCreatedTask(page: Page) {
   })
 }
 
+async function recordMarkedStatuses(page: Page) {
+  const statuses = await page.evaluateHandle(() => {
+    const seen: string[] = []
+    const backend = window.__TAURI_INTERNALS__
+    const { invoke } = backend
+    backend.invoke = async (command, args) => {
+      const result = await invoke(command, args)
+      if (command === "get_tasks") {
+        await new Promise((resolve) => setTimeout(resolve, 200))
+      }
+      return result
+    }
+    const { animate } = Element.prototype
+    Element.prototype.animate = function (frames, options) {
+      if (this.matches("[data-slot=place-mark]")) {
+        const group = this.closest("[data-status-id]")
+        seen.push(group?.getAttribute("data-status-id") ?? "")
+      }
+      return animate.call(this, frames, options)
+    }
+    return seen
+  })
+  return () => statuses.evaluate((seen) => seen.splice(0))
+}
+
 for (const layout of ["Board", "List", "Table"]) {
   test(`marks the last open task when going back to the ${layout.toLowerCase()}`, async ({
     page,
@@ -418,6 +443,30 @@ for (const layout of ["Board", "List", "Table"]) {
     await page.keyboard.press("Meta+z")
     await expect(moved).toHaveCount(0)
     await expect.poll(() => marked(page)).toEqual(["Task 3"])
+  })
+}
+
+for (const layout of ["Board", "List", "Table"]) {
+  test(`undo and redo show the blue only where the task ends up in the ${layout.toLowerCase()}`, async ({
+    page,
+  }) => {
+    await openBoard(page, rows(6, { statusId: "todo" }), layout)
+    const takeStatuses = await recordMarkedStatuses(page)
+    await card(page, "Task 3").hover()
+    await page.keyboard.press("s")
+    await page.keyboard.type("In progress")
+    await page.keyboard.press("Enter")
+    await expect.poll(() => marked(page)).toEqual(["Task 3"])
+    await expect.poll(() => marked(page)).toEqual([])
+    expect(await takeStatuses()).toEqual(["in-progress"])
+    await page.keyboard.press("Meta+z")
+    await expect.poll(() => marked(page)).toEqual(["Task 3"])
+    await expect.poll(() => marked(page)).toEqual([])
+    expect(await takeStatuses()).toEqual(["todo"])
+    await page.keyboard.press("Meta+Shift+z")
+    await expect.poll(() => marked(page)).toEqual(["Task 3"])
+    await expect.poll(() => marked(page)).toEqual([])
+    expect(await takeStatuses()).toEqual(["in-progress"])
   })
 }
 
