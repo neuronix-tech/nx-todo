@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test"
 
 import { card, expect } from "../support/app"
-import { openBoard, rows, selected, test } from "../support/rows"
+import { openBoard, readTasks, rows, selected, test } from "../support/rows"
 
 function marked(page: Page) {
   return page.evaluate(() =>
@@ -122,7 +122,7 @@ for (const layout of ["Board", "List", "Table"]) {
     expect(await goBackReadingOpacity(page, "Task 3")).toBe(1)
     let previous = 1
     for (const time of [0, 50, 110, 220, 660, 1000, 1500, 2199]) {
-      const opacity = Number(await markOpacity(page, time))
+      const opacity = (await markOpacity(page, time)) ?? NaN
       expect(opacity).toBeLessThanOrEqual(previous)
       if (time <= 660) expect(opacity).toBe(1)
       previous = opacity
@@ -144,6 +144,32 @@ test("marks the task after going back in the history or with the breadcrumb", as
     .getByRole("link", { name: "Tasks" })
     .click()
   await expect.poll(() => marked(page)).toEqual(["Task 4"])
+})
+
+test("opening another task ends the mark of a title saved on the way", async ({
+  page,
+}) => {
+  await openBoard(page, rows(8), "Table")
+  await openTask(page, "Task 3")
+  const title = page
+    .locator("[data-slot=task-page]")
+    .getByRole("textbox", { name: "Title", exact: true })
+  await title.fill("Call the bank")
+  await page.evaluate(() => {
+    const { idx } = window.history.state
+    window.history.pushState({ idx: idx + 1 }, "", "/task/task-5")
+    window.dispatchEvent(new PopStateEvent("popstate"))
+  })
+  await expect(title).toHaveValue("Task 5")
+  await expect
+    .poll(async () => (await readTasks(page)).map((task) => task.title))
+    .toContain("Call the bank")
+  expect(await marked(page)).toEqual([])
+  await page
+    .locator("[data-slot=task-page]")
+    .getByRole("link", { name: "Tasks" })
+    .click()
+  await expect.poll(() => marked(page)).toEqual(["Task 5"])
 })
 
 test("marks only the last task when moving fast", async ({ page }) => {
