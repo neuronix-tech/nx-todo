@@ -4,8 +4,13 @@ use crate::{
         integrations::tests::workspace::Workspace,
         tags::repository::find_or_create_tag::find_or_create_tag,
         tasks::{
-            models::{new_task::NewTask, task_change::TaskChange, task_source::TaskSource},
-            repository::read_tasks::{get_task, list_tasks_in},
+            models::{
+                neighbor::{Edge, Neighbor},
+                new_task::NewTask,
+                task_change::TaskChange,
+                task_source::TaskSource,
+            },
+            repository::read_tasks::{get_task, list_tasks, list_tasks_in},
             services::{
                 change_tasks::change_tasks, create_task::create_task,
                 delete_tasks_and_items::delete_tasks_and_items, move_tasks::move_tasks,
@@ -39,6 +44,25 @@ async fn titles(context: &AppContext, status_id: &str) -> String {
     titles.join("")
 }
 
+fn before(task_id: &str) -> Neighbor {
+    Neighbor {
+        task_id: task_id.into(),
+        edge: Edge::Before,
+    }
+}
+
+fn after(task_id: &str) -> Neighbor {
+    Neighbor {
+        task_id: task_id.into(),
+        edge: Edge::After,
+    }
+}
+
+async fn all_titles(context: &AppContext) -> String {
+    let tasks = list_tasks(&context.db).await.expect("the tasks");
+    tasks.into_iter().map(|task| task.title).collect()
+}
+
 fn pick(ids: &[String], places: &[usize]) -> Vec<String> {
     places.iter().map(|place| ids[*place].clone()).collect()
 }
@@ -51,7 +75,7 @@ async fn several_tasks_land_together_in_their_order() {
     let done = add(context, &["x", "y"], "done").await;
 
     let moving = pick(&ids, &[0, 2, 4]);
-    let record = move_tasks(context, &moving, "done", Some(&done[1]), &Actor::User)
+    let record = move_tasks(context, &moving, "done", &before(&done[1]), &Actor::User)
         .await
         .expect("they move");
     assert_eq!(titles(context, "done").await, "xacey");
@@ -70,7 +94,7 @@ async fn an_undone_change_can_be_redone_and_undone_again() {
     let done = add(context, &["x"], "done").await;
 
     let moving = pick(&ids, &[1, 3]);
-    let record = move_tasks(context, &moving, "done", Some(&done[0]), &Actor::User)
+    let record = move_tasks(context, &moving, "done", &before(&done[0]), &Actor::User)
         .await
         .expect("they move");
     let renamed = change_tasks(
@@ -111,7 +135,7 @@ async fn tasks_move_inside_their_own_status() {
             context,
             &pick(&ids, &[2, 3]),
             "todo",
-            Some(&ids[1]),
+            &before(&ids[1]),
             &Actor::User,
         )
         .await
@@ -121,30 +145,100 @@ async fn tasks_move_inside_their_own_status() {
             context,
             &pick(&ids, &[1]),
             "todo",
-            Some(&ids[2]),
+            &before(&ids[2]),
             &Actor::User,
         )
         .await
         .expect("it moves up");
         assert_eq!(titles(context, "todo").await, "abcd");
     }
-    move_tasks(context, &pick(&ids, &[0, 1]), "todo", None, &Actor::User)
-        .await
-        .expect("they go last");
+    move_tasks(
+        context,
+        &pick(&ids, &[0, 1]),
+        "todo",
+        &after(&ids[3]),
+        &Actor::User,
+    )
+    .await
+    .expect("they go last");
     assert_eq!(titles(context, "todo").await, "cdab");
 }
 
 #[tokio::test]
-async fn a_status_chosen_for_many_puts_them_at_the_top_in_order() {
+async fn hidden_tasks_keep_their_place_around_a_move() {
+    let workspace = Workspace::new().await;
+    let context = &workspace.context;
+    let ids = add(context, &["a", "b", "c", "d"], "todo").await;
+    let record = move_tasks(context, &ids[3..], "todo", &before(&ids[0]), &Actor::User)
+        .await
+        .expect("it moves up");
+    assert_eq!(all_titles(context).await, "dabc");
+    undo_change(context, &record).await.expect("it is undone");
+    move_tasks(context, &ids[..1], "todo", &after(&ids[2]), &Actor::User)
+        .await
+        .expect("it moves down");
+    assert_eq!(all_titles(context).await, "bcad");
+}
+
+#[tokio::test]
+async fn moved_tasks_keep_their_shared_order() {
     let workspace = Workspace::new().await;
     let context = &workspace.context;
     let ids = add(context, &["a", "b", "c"], "todo").await;
-    add(context, &["x"], "waiting").await;
-    let change = TaskChange::StatusId("waiting".into());
-    change_tasks(context, &ids, &change, &Actor::User)
+    let moving = pick(&ids, &[2, 0]);
+    move_tasks(context, &moving, "done", &after(&ids[1]), &Actor::User)
         .await
         .expect("they move");
-    assert_eq!(titles(context, "waiting").await, "abcx");
+    assert_eq!(all_titles(context).await, "bac");
+    assert_eq!(titles(context, "done").await, "ac");
+}
+
+#[tokio::test]
+async fn undoing_a_move_that_needed_more_room_brings_the_order_back() {
+    let workspace = Workspace::new().await;
+    let context = &workspace.context;
+    add(context, &["a", "b", "c"], "todo").await;
+    sqlx::query("UPDATE tasks SET position = 7")
+        .execute(&context.db)
+        .await
+        .expect("every task has the same place");
+    let tasks = list_tasks(&context.db).await.expect("the tasks");
+    let [first, second, third] = &tasks[..] else {
+        panic!("there are three tasks");
+    };
+    let record = move_tasks(
+        context,
+        std::slice::from_ref(&third.id),
+        "todo",
+        &before(&second.id),
+        &Actor::User,
+    )
+    .await
+    .expect("it moves");
+    let expected = [&first.title, &third.title, &second.title].map(String::as_str);
+    assert_eq!(all_titles(context).await, expected.concat());
+    undo_change(context, &record).await.expect("it is undone");
+    let expected = [&first.title, &second.title, &third.title].map(String::as_str);
+    assert_eq!(all_titles(context).await, expected.concat());
+}
+
+#[tokio::test]
+async fn a_status_chosen_for_many_keeps_their_place() {
+    let workspace = Workspace::new().await;
+    let context = &workspace.context;
+    let ids = add(context, &["a", "b", "c", "d"], "todo").await;
+    let waiting = TaskChange::StatusId("waiting".into());
+    change_tasks(context, &ids[1..2], &waiting, &Actor::User)
+        .await
+        .expect("it moves");
+    let record = change_tasks(context, &pick(&ids, &[3, 0]), &waiting, &Actor::User)
+        .await
+        .expect("they move");
+    assert_eq!(all_titles(context).await, "abcd");
+    assert_eq!(titles(context, "waiting").await, "abd");
+    undo_change(context, &record).await.expect("it is undone");
+    assert_eq!(all_titles(context).await, "abcd");
+    assert_eq!(titles(context, "todo").await, "acd");
 }
 
 #[tokio::test]

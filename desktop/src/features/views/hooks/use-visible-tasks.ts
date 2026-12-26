@@ -8,12 +8,11 @@ import { useTaskSearch } from "@/features/views/hooks/use-task-search"
 import { filterTasks } from "@/features/views/utils/filter-tasks"
 import { isOlderTask } from "@/features/views/utils/is-older-task"
 import { searchTasks } from "@/features/views/utils/search-tasks"
-import { sortTasks } from "@/features/views/utils/sort-tasks"
 import { orderStatuses } from "@/features/workflow/utils/order-statuses"
 import { useToday } from "@/hooks/dates/use-today"
 
 export function useVisibleTasks() {
-  const { filters, sort, layout } = usePageView()
+  const { filters, layout } = usePageView()
   const { value: search } = useTaskSearch()
   const { data: projects } = useProjects()
   const { data: tags } = useTags()
@@ -49,7 +48,7 @@ export function useVisibleTasks() {
       total: tasks?.length ?? 0,
       otherCount,
       statuses: shown,
-      tasks: sortTasks(visible, sort),
+      tasks: visible,
       olderCounts,
     }
   }, [
@@ -57,7 +56,6 @@ export function useVisibleTasks() {
     projects,
     tags,
     filters,
-    sort,
     layout,
     tasks,
     statuses,

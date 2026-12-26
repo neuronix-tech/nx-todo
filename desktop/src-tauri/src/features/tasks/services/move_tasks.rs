@@ -8,12 +8,10 @@ use crate::{
         tasks::{
             models::{
                 change_record::{ChangeRecord, TaskPlace},
+                neighbor::Neighbor,
                 task::Task,
             },
-            repository::{
-                read_tasks::get_tasks_within,
-                task_positions::{bottom_positions, positions_before},
-            },
+            repository::{read_tasks::get_tasks_within, task_positions::positions_beside},
         },
         workflow::{models::status::Status, repository::read_statuses::get_status},
     },
@@ -23,31 +21,30 @@ pub async fn move_tasks(
     context: &AppContext,
     ids: &[String],
     status_id: &str,
-    next_task_id: Option<&str>,
+    neighbor: &Neighbor,
     actor: &Actor,
 ) -> AppResult<ChangeRecord> {
     let mut writer = TaskWriter::begin(context, actor).await?;
-    let tasks = get_tasks_within(writer.db(), ids).await?;
+    let positions = positions_beside(writer.db(), ids, neighbor).await?;
+    let mut tasks = get_tasks_within(writer.db(), ids).await?;
+    tasks.sort_by(|first, second| {
+        (first.position.total_cmp(&second.position)).then_with(|| first.id.cmp(&second.id))
+    });
     let status = get_status(writer.db(), status_id).await?;
-    write_moves(&mut writer, &tasks, &status, next_task_id).await?;
+    write_places(&mut writer, &tasks, &status, &positions).await?;
     writer.finish(context).await
 }
 
-pub async fn write_moves(
+pub async fn write_status(
     writer: &mut TaskWriter<'_>,
     tasks: &[Task],
     status: &Status,
-    next_task_id: Option<&str>,
 ) -> AppResult<()> {
-    let ids: Vec<String> = tasks.iter().map(|task| task.id.clone()).collect();
-    let positions = match next_task_id {
-        Some(next) => positions_before(writer.db(), &status.id, &ids, next).await?,
-        None => bottom_positions(writer.db(), &status.id, ids.len()).await?,
-    };
+    let positions: Vec<f64> = tasks.iter().map(|task| task.position).collect();
     write_places(writer, tasks, status, &positions).await
 }
 
-pub async fn write_places(
+async fn write_places(
     writer: &mut TaskWriter<'_>,
     tasks: &[Task],
     status: &Status,

@@ -1,27 +1,27 @@
 import { useWriteTasks } from "@/features/tasks/queries/use-write-tasks"
 import { moveTasks } from "@/features/tasks/services/move-tasks"
 import { reorderTasks } from "@/features/tasks/utils/reorder-tasks"
-import type { Task } from "@/types/bindings/tasks"
+import type { Neighbor, Task } from "@/types/bindings/tasks"
 
 interface MoveTasksVariables {
   tasks: Task[]
   statusId: string
-  nextTaskId: string | null
+  neighbor: Neighbor
 }
 
 export function useMoveTasks() {
   return useWriteTasks<MoveTasksVariables>({
-    save: ({ tasks, statusId, nextTaskId }) =>
+    save: ({ tasks, statusId, neighbor }) =>
       moveTasks(
         tasks.map(({ id }) => id),
         statusId,
-        nextTaskId
+        neighbor
       ),
-    preview: (current, { tasks, statusId, nextTaskId }, finishedIds) =>
+    preview: (current, { tasks, statusId, neighbor }, finishedIds) =>
       reorderTasks(
         current,
         tasks.map(({ id }) => id),
-        { statusId, nextTaskId },
+        { statusId, neighbor },
         finishedIds
       ),
     targetStatusId: ({ statusId }) => statusId,

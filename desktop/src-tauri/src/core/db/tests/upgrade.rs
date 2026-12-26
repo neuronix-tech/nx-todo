@@ -1,7 +1,7 @@
 use sqlx::{Executor, SqlitePool};
 use tempfile::TempDir;
 
-use crate::core::db::connect::connect;
+use crate::{core::db::connect::connect, features::views::repository::saved_views::list_views};
 
 #[tokio::test]
 async fn keeps_tasks_and_links_from_the_first_version() {
@@ -235,4 +235,29 @@ async fn deleted_worktrees_of_open_tasks_are_remembered() {
             .await
             .expect("the preference");
     assert_eq!(review.as_deref(), Some("pending"));
+}
+
+#[tokio::test]
+async fn tasks_share_one_order_that_keeps_the_one_of_each_status() {
+    let (_directory, db) = upgrade_with_statuses(
+        r#"INSERT INTO tasks (id, number, title, status_id, position, source, created_at, updated_at)
+           VALUES ('a', 1, '', 'done', -4, 'manual', '2026', '2026'),
+                  ('b', 2, '', 'todo', 2, 'manual', '2026', '2026'),
+                  ('c', 3, '', 'todo', 1, 'manual', '2026', '2026'),
+                  ('d', 4, '', 'waiting', 1.5, 'manual', '2026', '2026'),
+                  ('e', 5, '', 'in-progress', 9, 'manual', '2026', '2026'),
+                  ('f', 6, '', 'in-progress', 8, 'manual', '2026', '2026'),
+                  ('g', 7, '', 'archived', -9, 'manual', '2026', '2026');
+         INSERT INTO saved_views (id, name, config, position)
+           VALUES ('v', 'Old', '{"filters":{"statusIds":[],"priorities":[],"tagIds":[],
+             "projectIds":[],"apps":[],"due":[]},"layout":"list","sort":"dueDate"}', 1);"#,
+    )
+    .await;
+    let order: Vec<String> = sqlx::query_scalar("SELECT id FROM tasks ORDER BY position")
+        .fetch_all(&db)
+        .await
+        .expect("the tasks");
+    assert_eq!(order.concat(), "fedcbag");
+    let views = list_views(&db).await.expect("the old view opens");
+    assert_eq!(views.len(), 1);
 }

@@ -31,6 +31,6 @@ The first time nx-todo is opened in a day, a notification says what needs attent
   Each one is there once.
 - The backlog is included, like in the Due pages. Finished tasks are not.
 - Opening it from the notification or `⌘K` clears its filters and its search, and expands its
-  groups, so none of them hides a task. It keeps its layout and its order.
+  groups, so none of them hides a task. It keeps its layout.
 - A task created there is due today.
 - It cannot be saved as a view, because the filters of a view cannot say "due or urgent".

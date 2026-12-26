@@ -173,7 +173,7 @@ export function CreateTaskForm({
       onSubmit={handleSubmitEvent}
       onKeyDownCapture={handleKeyDownCapture}
       onKeyDown={handleFormKeys}
-      className="flex min-h-0 flex-1 flex-col"
+      className="flex min-h-0 min-w-0 flex-1 flex-col"
     >
       <CreateTaskHeader canExpand={canExpand} onClose={onClose} />
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pt-3 pb-4">
@@ -262,7 +262,7 @@ export function CreateTaskForm({
           />
         </div>
       </div>
-      <CreateTaskFooter isCreating={isPending} />
+      <CreateTaskFooter control={control} isCreating={isPending} />
     </form>
   )
 }

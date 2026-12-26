@@ -23,7 +23,9 @@ import type {
 import type {
   ChangeRecord,
   FinishedTask,
+  Neighbor,
   NewTask,
+  NewTaskPlace,
   PreviousValue,
   Task,
   TaskChange,
@@ -80,7 +82,9 @@ interface CommandArgs {
   projects: Project[]
   id: string
   statusId: string
-  nextTaskId: string | null
+  neighbor: Neighbor
+  priority: Task["priority"]
+  dueDate: string | null
   replacementId: string
   input: NewTask & AlarmInput & StatusInput
   ids: string[]
@@ -363,10 +367,46 @@ export function installBackend(tasks: Task[]) {
     else if (!wasFinished) task.completedAt = new Date().toISOString()
   }
 
-  function renumber() {
-    board.tasks.forEach((task, index) => {
-      task.position = index
+  board.tasks.forEach((task, index) => {
+    task.position = index
+  })
+
+  function insert(tasks: Task[], neighbor: Neighbor | null) {
+    const index = board.tasks.findIndex(({ id }) => id === neighbor?.taskId)
+    const place = neighbor?.edge === "after" ? index + 1 : Math.max(index, 0)
+    const next = board.tasks[place]?.position
+    const previous = board.tasks[place - 1]?.position ?? (next ?? 0) - 2
+    const step = ((next ?? previous + 2) - previous) / (tasks.length + 1)
+    tasks.forEach((task, order) => {
+      task.position = previous + step * (order + 1)
     })
+    board.tasks.splice(place, 0, ...tasks)
+  }
+
+  function findPlace({
+    statusId,
+    priority,
+    dueDate,
+  }: Pick<Task, "statusId" | "priority" | "dueDate">): NewTaskPlace {
+    const ranks = ["urgent", "high", "medium", "low", "none"]
+    const rankOf = (task: Pick<Task, "priority" | "dueDate">) =>
+      `${ranks.indexOf(task.priority)} ${task.dueDate ?? "9999"}`
+    const own = board.tasks.filter((task) => task.statusId === statusId)
+    const rank = rankOf({ priority, dueDate })
+    const below = own.find((task) => rankOf(task) >= rank)
+    const last = own.at(-1)
+    if (below) {
+      return {
+        neighbor: { taskId: below.id, edge: "before" },
+        titleBelow: below.title,
+        isFirst: below === own[0],
+      }
+    }
+    return {
+      neighbor: last ? { taskId: last.id, edge: "after" } : null,
+      titleBelow: null,
+      isFirst: !last,
+    }
   }
 
   function placeOf({ id, statusId, position, completedAt }: Task) {
@@ -411,7 +451,6 @@ export function installBackend(tasks: Task[]) {
     switch (field) {
       case "statusId":
         putInStatus(task, value)
-        board.tasks = [task, ...board.tasks.filter((one) => one !== task)]
         break
       case "description":
       case "notes":
@@ -885,22 +924,20 @@ export function installBackend(tasks: Task[]) {
     create_task: ({ input }) => {
       const id = `created-${board.tasks.length}`
       const number = board.tasks.length + 1
-      board.tasks = [
-        {
-          position: 0,
-          createdAt: "2026-01-01T00:00:00.000Z",
-          updatedAt: "2026-01-01T00:00:00.000Z",
-          completedAt: null,
-          finishedWork: null,
-          blockerIds: [],
-          subtasks: [],
-          resources: [],
-          ...input,
-          id,
-          number,
-        },
-        ...board.tasks,
-      ]
+      const created: Task = {
+        position: 0,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+        completedAt: null,
+        finishedWork: null,
+        blockerIds: [],
+        subtasks: [],
+        resources: [],
+        ...input,
+        id,
+        number,
+      }
+      insert([created], findPlace(input).neighbor)
       return id
     },
     change_tasks: ({ ids, change }) => {
@@ -912,18 +949,15 @@ export function installBackend(tasks: Task[]) {
         if (previous.some(({ taskId }) => taskId === task.id))
           applyChange(task, change)
       }
-      renumber()
       return { previous }
     },
-    move_tasks: ({ ids, statusId, nextTaskId }) => {
-      const moved = ids.map(find)
+    find_new_task_place: findPlace,
+    move_tasks: ({ ids, statusId, neighbor }) => {
+      const moved = board.tasks.filter(({ id }) => ids.includes(id))
       const previous = moved.map(placeOf)
-      const others = board.tasks.filter(({ id }) => !ids.includes(id))
-      const next = others.findIndex(({ id }) => id === nextTaskId)
-      others.splice(next === -1 ? others.length : next, 0, ...moved)
+      board.tasks = board.tasks.filter(({ id }) => !ids.includes(id))
       for (const task of moved) putInStatus(task, statusId)
-      board.tasks = others
-      renumber()
+      insert(moved, neighbor)
       return { previous }
     },
     undo_task_change: ({ record }) => {

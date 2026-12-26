@@ -10,7 +10,7 @@ is never reused.
 | -------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Board    | One column per status. Drag a task to move or order it.                                                                |
 | List     | The same tasks in rows, grouped by status. Drag works here too.                                                        |
-| Table    | The groups of the list with one column per property. Click a cell to change it and a header to sort inside each group. |
+| Table    | The groups of the list with one column per property. Click a cell to change it. |
 | Calendar | Tasks on their due date. Drag one to another day, or to "No due date".                                                 |
 
 The board needs at least two statuses. When a tab or the filters leave only one, like the Backlog tab,
@@ -24,18 +24,41 @@ the list and the table collapse, and each page remembers which ones.
 While tasks are dragged, a line shows where they will land. Statuses that are not on screen appear
 at the right edge, so a task can go to Done without leaving the Active tab.
 
-A new task goes to the top of its status, whether it was created here or came from a
-connected app. Several tasks that come from an app at once keep the order that app lists
-them in. Sorting by priority, due date or newest still applies on top of that.
-
 `⇧V` changes between them. Statuses and their categories are in `features/workflow/docs/statuses.md`.
+
+## The order of tasks
+
+All tasks share one order. Imagine a list with every task, without filters: each page, tab, filter,
+saved view and layout shows a part of it and never rearranges it. When one task is above another, it is
+above it everywhere both appear in the same column or group. Nothing sorts tasks by a property.
+
+- Only people change the order, by dragging or with the keys below. A move puts the task directly
+  above or below the one it was dropped on. Tasks that are not on screen keep their place: with A, B, C and D,
+  moving D above A in a page that shows only those two gives D, A, B, C.
+- "Move to the top" and "Move to the bottom" go to the ends of the whole order, whatever the page shows.
+- Changing the status keeps the place of the task, also when a connected app finishes it. Dropping it on
+  a status without tasks, or on one at the right edge, does the same.
+- Several tasks that move together keep their order.
+- The calendar places tasks by due date. Tasks of the same day follow the shared order.
+
+### Where a new task goes
+
+A new task starts among the tasks of its status, above the first one that does not go before it. A
+higher priority goes before a lower one. With the same priority, the sooner due date goes first, and
+a task without a date goes last. When both are equal, the newest goes first. This includes the tasks that
+come from a connected app, so several with the same priority and date keep the order that app lists them in.
+
+This happens once. Changing the priority or the date later does not move the task.
+
+The form says where the task will go, like "This task will go above “Review design” in To do.", and
+changes with the status, the priority and the due date. The `C` dialog and quick capture both show it.
+A task created with `C` is highlighted and scrolled into view, so `⌥↑` and `⌥↓` can move it right away.
 
 ## Finished tasks
 
 A task is finished in a status of Done or Canceled. It keeps the moment it was finished: moving it
 between two finished statuses keeps that moment, reopening it clears it, and undo brings back the one
-it had. Finished groups show the most recent first, whatever the order of the page, and say so in
-their header. Dragging inside them does not order them. Only a column header of the table sorts them.
+it had. Finished groups follow the shared order, like any other.
 
 "Show finished tasks", in the settings, says how long they stay: a day, a week, a month, always or
 never. It starts with a week. Days are calendar days, so tasks leave at midnight.
@@ -103,8 +126,8 @@ The last one used, the mouse or the keyboard, decides the highlight:
 | `Space`                  | Open or close the quick view, which follows the highlight          |
 | `Esc`                    | Close the quick view, then clear the selection, then go up a level |
 | `Enter`, or a click      | Open that task. The selection stays                                |
-| `⌥↑` `⌥↓`                | Move the tasks one place, in the manual order                      |
-| `⌥⇧↑` `⌥⇧↓`              | Move them to the top or the bottom, in the manual order            |
+| `⌥↑` `⌥↓`                | Move the tasks one place. Not in the calendar                      |
+| `⌥⇧↑` `⌥⇧↓`              | Move them to the top or the bottom of all tasks                    |
 
 In the list and the table, `↑` and `↓` also stop on the header of each group. There, `X`, `Space` and
 `Enter` collapse or expand the group, and `VI60` in `⌘K` does the same. The highlight stays on the

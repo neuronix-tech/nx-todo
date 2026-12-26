@@ -69,8 +69,8 @@ export function usePageView() {
     layouts,
     hasChanges:
       view !== null &&
-      JSON.stringify([config.filters, config.sort]) !==
-        JSON.stringify([withoutDeleted(view.config.filters), view.config.sort]),
+      JSON.stringify(config.filters) !==
+        JSON.stringify(withoutDeleted(view.config.filters)),
     change,
     toggleFilter,
     showOnly,
@@ -79,7 +79,7 @@ export function usePageView() {
       change({ filters: { ...config.filters, [key]: [] } }),
     clearFilters: () => change({ filters: EMPTY_FILTERS }),
     reset: () => {
-      if (view) change({ filters: view.config.filters, sort: view.config.sort })
+      if (view) change({ filters: view.config.filters })
     },
   }
 }

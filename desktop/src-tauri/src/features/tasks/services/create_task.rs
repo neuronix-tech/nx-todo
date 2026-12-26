@@ -12,7 +12,10 @@ use crate::{
         tasks::{
             models::{new_task::NewTask, priority::Priority, task_source::TaskSource},
             repository::{
-                activity::record_activity, task_positions::top_position, task_tags::replace_tags,
+                activity::record_activity,
+                new_task_place::find_new_task_place,
+                task_positions::{position_beside, top_position},
+                task_tags::replace_tags,
             },
         },
         workflow::repository::read_statuses::get_status,
@@ -33,9 +36,20 @@ pub async fn create_task(
         detect_link(link)?;
     }
     let status = get_status(&context.db, &input.status_id).await?;
-    let position = top_position(&context.db, &status.id).await?;
     let has_own_project = input.project_id.is_some() && !matches!(actor, Actor::Integration(_));
     let id = new_id();
+    let mut db = context.db.begin_with("BEGIN IMMEDIATE").await?;
+    let place = find_new_task_place(
+        &mut db,
+        &status.id,
+        input.priority,
+        input.due_date.as_deref(),
+    )
+    .await?;
+    let position = match &place.neighbor {
+        Some(neighbor) => position_beside(&mut db, &id, neighbor).await?,
+        None => top_position(&mut db).await?,
+    };
     let created_at = now();
     sqlx::query(
         "INSERT INTO tasks (id, number, title, description, status_id, priority, project_id,
@@ -56,8 +70,9 @@ pub async fn create_task(
     .bind(&created_at)
     .bind(&created_at)
     .bind(status.category.is_finished().then_some(&created_at))
-    .execute(&context.db)
+    .execute(&mut *db)
     .await?;
+    db.commit().await?;
     replace_tags(&context.db, &id, &input.tag_ids).await?;
     record_activity(&context.db, &id, actor, "created the task").await?;
     for link in &input.links {

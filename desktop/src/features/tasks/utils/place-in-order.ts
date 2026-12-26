@@ -1,37 +1,40 @@
+import { insertBeside } from "@/features/tasks/utils/insert-beside"
+import type { Neighbor } from "@/types/bindings/tasks"
+
 export type OrderMove = "up" | "down" | "top" | "bottom"
 
-function findNext(
-  column: string[],
+function findNeighbor(
+  order: string[],
   ids: Set<string>,
   move: OrderMove
-): string | null {
-  const firstOther = column.find((id) => !ids.has(id)) ?? null
-  if (move === "top") return firstOther
-  if (move === "bottom") return null
-  const first = column.findIndex((id) => ids.has(id))
-  const last = column.findLastIndex((id) => ids.has(id))
-  if (move === "up") return column[first - 1] ?? firstOther
-  return column[last + 2] ?? null
+): Neighbor | null {
+  const others = order.filter((id) => !ids.has(id))
+  const isUp = move === "up" || move === "top"
+  const beside = {
+    up: order[order.findIndex((id) => ids.has(id)) - 1],
+    down: order[order.findLastIndex((id) => ids.has(id)) + 1],
+    top: undefined,
+    bottom: undefined,
+  }[move]
+  const taskId = beside ?? (isUp ? others[0] : others.at(-1))
+  return taskId ? { taskId, edge: isUp ? "before" : "after" } : null
 }
 
 export function changesOrder(
-  column: string[],
+  order: string[],
   ids: string[],
-  nextTaskId: string | null
+  neighbor: Neighbor
 ): boolean {
-  const moved = new Set(ids)
-  const others = column.filter((id) => !moved.has(id))
-  const found = nextTaskId === null ? -1 : others.indexOf(nextTaskId)
-  const index = found === -1 ? others.length : found
-  const order = [...others.slice(0, index), ...ids, ...others.slice(index)]
-  return order.some((id, position) => id !== column[position])
+  return insertBeside(order, ids, neighbor, (id) => id).some(
+    (id, index) => id !== order[index]
+  )
 }
 
 export function placeInOrder(
-  column: string[],
+  order: string[],
   ids: string[],
   move: OrderMove
-): { nextTaskId: string | null } | null {
-  const nextTaskId = findNext(column, new Set(ids), move)
-  return changesOrder(column, ids, nextTaskId) ? { nextTaskId } : null
+): Neighbor | null {
+  const neighbor = findNeighbor(order, new Set(ids), move)
+  return neighbor && changesOrder(order, ids, neighbor) ? neighbor : null
 }

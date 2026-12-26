@@ -8,7 +8,6 @@ import { useViewStore } from "@/features/views/store/view-store"
 import { cn } from "@/lib/utils"
 
 import { TruncatedText } from "@/components/data-display/truncated-text"
-import { RecentFirst } from "@/features/tasks/components/groups/recent-first"
 import { StatusIcon } from "@/features/workflow/components/badges/status-icon"
 import { IconChevronDown } from "@tabler/icons-react"
 
@@ -20,7 +19,7 @@ interface TaskGroupHeaderProps {
 export function TaskGroupHeader({ group, top }: TaskGroupHeaderProps) {
   const { path } = useTaskListPage()
   const toggleGroup = useViewStore((state) => state.toggleGroup)
-  const { status, tasks, isCollapsed, isRecentFirst } = group
+  const { status, tasks, isCollapsed } = group
   const focusGroup = useTaskFocusStore((state) => state.focusGroup)
   const header = useRef<HTMLElement>(null)
   const isHighlighted = useTaskFocusStore(
@@ -69,7 +68,6 @@ export function TaskGroupHeader({ group, top }: TaskGroupHeaderProps) {
         <span className="font-normal text-muted-foreground tabular-nums">
           {tasks.length}
         </span>
-        {isRecentFirst && tasks.length > 0 && <RecentFirst />}
       </button>
     </header>
   )
