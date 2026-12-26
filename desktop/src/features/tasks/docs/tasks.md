@@ -135,9 +135,11 @@ the backlog, and from the `+` of a column it starts there.
 
 `C` opens the form with the filters already applied as values. It has the title, the description and
 the properties in one row. `Enter` in the title goes to the description, which works like the one on
-the task page: markdown, `/` for blocks and images. `Tab` moves between properties, `Enter` or any
-letter opens the one in focus, and `⌘Enter` creates the task. Links and items of your apps are added
-with "Apps" or `⌘⇧A`. The quick capture shortcut opens the same form above any application. See
+the task page: markdown, `/` for blocks and images. The title and the form grow with a long title, so
+all of it shows. When the form has no more room, its content scrolls and the buttons stay in sight.
+`Tab` moves between properties, `Enter` or any letter opens the one in focus, and `⌘Enter` creates
+the task. Links and items of your apps are added with "Apps" or `⌘⇧A`. The quick capture shortcut
+opens the same form above any application. See
 `features/preferences/docs/global-shortcuts.md`.
 
 "Apps" also creates a new item with the task, such as a worktree in Orca or an issue in Linear. Its
