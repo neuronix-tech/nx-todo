@@ -41,7 +41,7 @@ export const TaskMention = Node.create<TaskMentionOptions>({
   addNodeView: () => ReactNodeViewRenderer(TaskMentionView, { as: "span" }),
   addKeyboardShortcuts() {
     return {
-      "Mod-Enter": ({ editor }) => {
+      "Meta-Enter": ({ editor }) => {
         const taskId = findMention(editor.state.selection, this.name)
         if (taskId) this.options.onOpen(taskId)
         return true
