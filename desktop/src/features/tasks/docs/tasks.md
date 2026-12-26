@@ -51,6 +51,17 @@ never. It starts with a week. Days are calendar days, so tasks leave at midnight
 The highlight is one task: the one under the pointer or reached with the arrows. The selection is any
 number of tasks. They work the same in the board, the list and the table. The calendar has no selection.
 
+The last one used, the mouse or the keyboard, decides the highlight:
+
+- The mouse highlights a task only while the pointer is over it. On an empty spot, on the header of a
+  group, on the sidebar or out of the window, nothing is highlighted. The selection stays.
+- The arrows keep the highlight where they left it until the mouse moves. Scrolling under a still
+  pointer does not count as moving.
+- The highlight stays on its task while the quick view, `⌘K`, a menu or a dialog is open, so the mouse
+  can reach them. It also stays while the task page is open and while tasks are dragged.
+- Without a highlight, the arrows start at the first task in view.
+- A click on the header of a group highlights that header until the mouse moves.
+
 | Input                    | Result                                                             |
 | ------------------------ | ------------------------------------------------------------------ |
 | `↑` `↓` `←` `→`, `J` `K` | Move the highlight. The selection stays                            |
