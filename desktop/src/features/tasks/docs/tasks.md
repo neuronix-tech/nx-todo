@@ -186,14 +186,17 @@ not take the focus, so every shortcut still works.
 
 ## Seeing where you are
 
-The task you just worked on turns the blue of the selection and fades in about two seconds, in every
-layout. This is called the mark, and it shows after:
+The task you just worked on has the blue of the selection, which fades out in about two seconds, in
+every layout. The blue starts full and only fades out. A task that appears in another place fades in
+together with its blue. This is called the mark, and it shows after:
 
 - Going back from the task page: the last open task.
 - Creating a task. With "Create more" on, every task created is marked when the form closes.
 - Changing the title, status, priority, project, tags, due date or blockers of a task, dragging it
   or moving it in the order. The mark follows the task to its new place.
-- Undoing or redoing a change, and undoing a deletion.
+- Undoing or redoing a change, and undoing a deletion. The mark starts when the task is in its
+  restored place, never in the place it leaves. Changing, deleting or opening a task before that
+  leaves the undone task without its mark.
 
 The mark never moves the person: the list does not scroll and the page does not change. It plays for
 its two seconds even when its task is out of view or on another page, so scrolling to the task or

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
+import { WRITE_TASKS_KEY } from "@/features/tasks/constants/write-tasks"
 import { useDeleteWorktreesStore } from "@/features/tasks/store/delete-worktrees-store"
 import { usePlaceMarkStore } from "@/features/tasks/store/place-mark-store"
 import { useUndoStore } from "@/features/tasks/store/undo-store"
@@ -11,8 +12,6 @@ import type { ChangeRecord, Task } from "@/types/bindings/tasks"
 import type { Status } from "@/types/bindings/workflow"
 
 import { errorToast } from "@/components/feedback/form-toast"
-
-export const WRITE_TASKS_KEY = ["write-tasks"]
 
 interface TaskWrite<Variables> {
   save: (variables: Variables) => Promise<ChangeRecord>
@@ -36,7 +35,11 @@ export function useWriteTasks<Variables extends { tasks: Task[] }>({
     mutationKey: WRITE_TASKS_KEY,
     mutationFn: async (variables: Variables) => {
       const saving = save(variables)
-      const entry = changeEntry(describeTasks(variables.tasks), saving)
+      const entry = changeEntry(
+        queryClient,
+        describeTasks(variables.tasks),
+        saving
+      )
       remember(entry)
       try {
         const record = await saving

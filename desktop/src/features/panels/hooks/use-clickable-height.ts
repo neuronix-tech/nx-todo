@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 
-import { setClickableHeight } from "@/features/capture/services/set-clickable-height"
+import { setClickableHeight } from "@/features/panels/services/set-clickable-height"
 
 const MARGIN = 24
 const EMPTY_TOASTS = "[data-slot='toast-portal']:not(:has([data-slot='toast']))"

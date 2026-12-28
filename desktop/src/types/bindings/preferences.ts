@@ -3,6 +3,6 @@ import type { JoiningRule } from "./duplicates";
 
 export type FinishedLimit = "day" | "week" | "month" | "all" | "none";
 
-export type GlobalShortcut = "capture" | "open";
+export type GlobalShortcut = "capture" | "open" | "focus";
 
-export type Preferences = { captureShortcut: string, openShortcut: string, joiningRules: Array<JoiningRule>, finishedLimit: FinishedLimit, hasFinishedReview: boolean, };
+export type Preferences = { captureShortcut: string, openShortcut: string, focusShortcut: string, joiningRules: Array<JoiningRule>, finishedLimit: FinishedLimit, hasFinishedReview: boolean, };

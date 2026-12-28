@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test"
 
 import { card, expect } from "../support/app"
-import { openBoard, rows, selected, test } from "../support/rows"
+import { openBoard, readTasks, rows, selected, test } from "../support/rows"
 
 function marked(page: Page) {
   return page.evaluate(() =>
@@ -23,6 +23,25 @@ function markOpacity(page: Page, time: number) {
     const { target } = mark.effect
     return target && Number(getComputedStyle(target).opacity)
   }, time)
+}
+
+async function goBackReadingOpacity(page: Page, title: string) {
+  const opacity = await page.evaluateHandle((name) => {
+    const seen: { atOnce: number | null } = { atOnce: null }
+    const observer = new MutationObserver(() => {
+      if (document.querySelector("[data-slot=task-page]")) return
+      observer.disconnect()
+      const layer = document.querySelector(
+        `[data-task-id][aria-label="${name}"] [data-slot=place-mark]`
+      )
+      seen.atOnce = layer && Number(getComputedStyle(layer).opacity)
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+    return seen
+  }, title)
+  await page.keyboard.press("Escape")
+  await expect(page.locator("[data-slot=task-page]")).toHaveCount(0)
+  return opacity.evaluate(({ atOnce }) => atOnce)
 }
 
 function readMark(page: Page) {
@@ -79,6 +98,49 @@ function delayCreatedTask(page: Page) {
   })
 }
 
+async function recordMarks(page: Page, readMs = 200) {
+  const marks = await page.evaluateHandle((delay) => {
+    const seen: string[] = []
+    const backend = window.__TAURI_INTERNALS__
+    const { invoke } = backend
+    backend.invoke = async (command, args) => {
+      const result = await invoke(command, args)
+      if (command === "list_tasks") {
+        await new Promise((resolve) => setTimeout(resolve, delay))
+      }
+      return result
+    }
+    const { animate } = Element.prototype
+    Element.prototype.animate = function (frames, options) {
+      if (this.matches("[data-slot=place-mark]")) {
+        const group = this.closest("[data-status-id]")
+        const task = this.closest("[data-task-id]")
+        const title = task?.getAttribute("aria-label")
+        seen.push(`${title}, ${group?.getAttribute("data-status-id")}`)
+      }
+      return animate.call(this, frames, options)
+    }
+    return seen
+  }, readMs)
+  return () => marks.evaluate((seen) => seen.splice(0))
+}
+
+async function setPriority(page: Page, title: string) {
+  await card(page, title).hover()
+  await page.keyboard.press("p")
+  await page.keyboard.type("High")
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("option")).toHaveCount(0)
+}
+
+async function setStatus(page: Page, title: string, status: string) {
+  await card(page, title).hover()
+  await page.keyboard.press("s")
+  await page.keyboard.type(status)
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("option")).toHaveCount(0)
+}
+
 for (const layout of ["Board", "List", "Table"]) {
   test(`marks the last open task when going back to the ${layout.toLowerCase()}`, async ({
     page,
@@ -91,6 +153,24 @@ for (const layout of ["Board", "List", "Table"]) {
     expect(await markOpacity(page, 400)).toBe(1)
     expect(await markOpacity(page, 2199)).toBeLessThan(0.01)
     expect(await selected(page)).toEqual([])
+  })
+}
+
+for (const layout of ["Board", "List", "Table"]) {
+  test(`the task is in full blue as soon as the ${layout.toLowerCase()} shows and only fades out`, async ({
+    page,
+  }) => {
+    await openBoard(page, rows(8), layout)
+    await openTask(page, "Task 3")
+    expect(await goBackReadingOpacity(page, "Task 3")).toBe(1)
+    let previous = 1
+    for (const time of [0, 50, 110, 220, 660, 1000, 1500, 2199]) {
+      const opacity = (await markOpacity(page, time)) ?? NaN
+      expect(opacity).toBeLessThanOrEqual(previous)
+      if (time <= 660) expect(opacity).toBe(1)
+      previous = opacity
+    }
+    expect(previous).toBeLessThan(0.01)
   })
 }
 
@@ -107,6 +187,32 @@ test("marks the task after going back in the history or with the breadcrumb", as
     .getByRole("link", { name: "Tasks" })
     .click()
   await expect.poll(() => marked(page)).toEqual(["Task 4"])
+})
+
+test("opening another task ends the mark of a title saved on the way", async ({
+  page,
+}) => {
+  await openBoard(page, rows(8), "Table")
+  await openTask(page, "Task 3")
+  const title = page
+    .locator("[data-slot=task-page]")
+    .getByRole("textbox", { name: "Title", exact: true })
+  await title.fill("Call the bank")
+  await page.evaluate(() => {
+    const { idx } = window.history.state
+    window.history.pushState({ idx: idx + 1 }, "", "/task/task-5")
+    window.dispatchEvent(new PopStateEvent("popstate"))
+  })
+  await expect(title).toHaveValue("Task 5")
+  await expect
+    .poll(async () => (await readTasks(page)).map((task) => task.title))
+    .toContain("Call the bank")
+  expect(await marked(page)).toEqual([])
+  await page
+    .locator("[data-slot=task-page]")
+    .getByRole("link", { name: "Tasks" })
+    .click()
+  await expect.poll(() => marked(page)).toEqual(["Task 5"])
 })
 
 test("marks only the last task when moving fast", async ({ page }) => {
@@ -357,6 +463,128 @@ for (const layout of ["Board", "List", "Table"]) {
     await expect.poll(() => marked(page)).toEqual(["Task 3"])
   })
 }
+
+for (const layout of ["Board", "List", "Table"]) {
+  test(`undo and redo show the blue only where the task ends up in the ${layout.toLowerCase()}`, async ({
+    page,
+  }) => {
+    await openBoard(page, rows(6, { statusId: "todo" }), layout)
+    const takeMarks = await recordMarks(page)
+    await card(page, "Task 3").hover()
+    await page.keyboard.press("s")
+    await page.keyboard.type("In progress")
+    await page.keyboard.press("Enter")
+    await expect.poll(() => marked(page)).toEqual(["Task 3"])
+    await expect.poll(() => marked(page)).toEqual([])
+    expect(await takeMarks()).toEqual(["Task 3, in-progress"])
+    await page.keyboard.press("Meta+z")
+    await expect.poll(() => marked(page)).toEqual(["Task 3"])
+    await expect.poll(() => marked(page)).toEqual([])
+    expect(await takeMarks()).toEqual(["Task 3, todo"])
+    await page.keyboard.press("Meta+Shift+z")
+    await expect.poll(() => marked(page)).toEqual(["Task 3"])
+    await expect.poll(() => marked(page)).toEqual([])
+    expect(await takeMarks()).toEqual(["Task 3, in-progress"])
+  })
+}
+
+test("a change made right after an undo keeps the mark", async ({ page }) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Board")
+  await setStatus(page, "Task 3", "In progress")
+  await expect.poll(() => marked(page)).toEqual(["Task 3"])
+  await expect.poll(() => marked(page)).toEqual([])
+  const takeMarks = await recordMarks(page, 1000)
+  await page.keyboard.press("Meta+z")
+  await setPriority(page, "Task 5")
+  await expect.poll(() => marked(page)).toEqual(["Task 5"])
+  await page.waitForTimeout(1200)
+  expect(await marked(page)).toEqual(["Task 5"])
+  expect([...new Set(await takeMarks())]).toEqual(["Task 5, todo"])
+  await expect(
+    page.locator("[data-status-id=todo] [data-task-id=task-3]")
+  ).toBeVisible()
+})
+
+test("undoing twice fast marks the task undone last", async ({ page }) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Board")
+  await setPriority(page, "Task 3")
+  await setPriority(page, "Task 5")
+  await expect.poll(() => marked(page)).toEqual(["Task 5"])
+  await expect.poll(() => marked(page)).toEqual([])
+  await recordMarks(page, 400)
+  await page.keyboard.press("Meta+z")
+  await page.keyboard.press("Meta+z")
+  await expect.poll(() => marked(page)).toEqual(["Task 3"])
+  await page.waitForTimeout(600)
+  expect(await marked(page)).toEqual(["Task 3"])
+})
+
+test("opening a task right after an undo ends the mark", async ({ page }) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Board")
+  await setPriority(page, "Task 3")
+  await expect.poll(() => marked(page)).toEqual(["Task 3"])
+  await expect.poll(() => marked(page)).toEqual([])
+  await recordMarks(page, 600)
+  await page.keyboard.press("Meta+z")
+  await openTask(page, "Task 5")
+  await page.waitForTimeout(900)
+  expect(await marked(page)).toEqual([])
+  await page.keyboard.press("Escape")
+  await expect.poll(() => marked(page)).toEqual(["Task 5"])
+})
+
+test("an undo does not move back a task that is being saved", async ({
+  page,
+}) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Board")
+  await setPriority(page, "Task 3")
+  await page.evaluate(() => {
+    const backend = window.__TAURI_INTERNALS__
+    const { invoke } = backend
+    const waits: Record<string, number> = {
+      undo_task_change: 500,
+      change_tasks: 1500,
+      move_tasks: 1500,
+    }
+    backend.invoke = async (command, args) => {
+      await new Promise((resolve) => setTimeout(resolve, waits[command] ?? 0))
+      return invoke(command, args)
+    }
+  })
+  const takeMarks = await recordMarks(page, 0)
+  await page.keyboard.press("Meta+z")
+  await setStatus(page, "Task 5", "In progress")
+  const moved = page.locator(
+    "[data-status-id=in-progress] [data-task-id=task-5]"
+  )
+  await expect(moved).toBeVisible()
+  for (let step = 0; step < 24; step += 1) {
+    expect(await moved.count()).toBe(1)
+    await page.waitForTimeout(80)
+  }
+  expect([...new Set(await takeMarks())]).toEqual(["Task 5, in-progress"])
+})
+
+test("deleting a task right after an undo does not mark the old place", async ({
+  page,
+}) => {
+  await openBoard(page, rows(6, { statusId: "todo" }), "Board")
+  await setStatus(page, "Task 3", "In progress")
+  await expect.poll(() => marked(page)).toEqual(["Task 3"])
+  await expect.poll(() => marked(page)).toEqual([])
+  const takeMarks = await recordMarks(page, 1500)
+  await page.keyboard.press("Meta+z")
+  await card(page, "Task 5").hover()
+  await page.keyboard.press("Backspace")
+  await page.getByRole("alertdialog").waitFor()
+  await page.keyboard.press("Meta+Enter")
+  await expect(card(page, "Task 5")).toHaveCount(0)
+  await expect(
+    page.locator("[data-status-id=todo] [data-task-id=task-3]")
+  ).toBeVisible()
+  await page.waitForTimeout(300)
+  expect(await takeMarks()).toEqual([])
+})
 
 test("a change on the task page is marked once when going back", async ({
   page,

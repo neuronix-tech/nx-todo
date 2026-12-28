@@ -1,6 +1,5 @@
 import {
   PLACE_MARK_FADES_AT,
-  PLACE_MARK_FULL_AT,
   PLACE_MARK_ID,
   PLACE_MARK_MS,
 } from "@/features/tasks/constants/place-mark"
@@ -11,8 +10,7 @@ export function fadePlaceMark(layer: HTMLElement, playedMs: number): Animation {
   const frames: Keyframe[] = prefersLessMotion()
     ? [{ opacity: 1 }, { opacity: 1 }]
     : [
-        { opacity: 0 },
-        { opacity: 1, offset: PLACE_MARK_FULL_AT },
+        { opacity: 1 },
         { opacity: 1, offset: PLACE_MARK_FADES_AT, easing: "ease-in-out" },
         { opacity: 0 },
       ]
@@ -20,8 +18,7 @@ export function fadePlaceMark(layer: HTMLElement, playedMs: number): Animation {
     id: PLACE_MARK_ID,
     duration: PLACE_MARK_MS,
   })
-  const start = shown.length > 0 ? PLACE_MARK_FULL_AT * PLACE_MARK_MS : 0
-  mark.currentTime = Math.max(start, playedMs)
+  mark.currentTime = playedMs
   for (const animation of shown) animation.cancel()
   return mark
 }

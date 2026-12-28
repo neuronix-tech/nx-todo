@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { limitShift } from "@floating-ui/dom"
 import { useEditorState, type Editor } from "@tiptap/react"
 import { BubbleMenu } from "@tiptap/react/menus"
 
@@ -14,6 +15,12 @@ import {
   IconListCheck,
   IconStrikethrough,
 } from "@tabler/icons-react"
+
+const KEEP_IN_VIEW = {
+  crossAxis: true,
+  padding: { top: 8, bottom: 16 },
+  limiter: limitShift({ mainAxis: false }),
+}
 
 export function SelectionMenu({ editor }: { editor: Editor }) {
   const [isLinking, setLinking] = useState(false)
@@ -36,7 +43,11 @@ export function SelectionMenu({ editor }: { editor: Editor }) {
       editor={editor}
       pluginKey="selectionMenu"
       updateDelay={100}
-      options={{ placement: "top-start", onHide: () => setLinking(false) }}
+      options={{
+        placement: "top-start",
+        shift: KEEP_IN_VIEW,
+        onHide: () => setLinking(false),
+      }}
       shouldShow={({ editor: current, state }) =>
         !state.selection.empty &&
         current.isEditable &&

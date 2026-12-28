@@ -17,6 +17,7 @@ interface TransactionBase {
   icon: ReactNode
   keywords?: string
   shortcut?: ShortcutAction
+  globalKeys?: string
 }
 
 export interface GlobalTransaction extends TransactionBase {

@@ -8,8 +8,7 @@ use tauri_plugin_window_state::StateFlags;
 
 use crate::{
     app::{
-        capture_clicks::CaptureClicks,
-        capture_panel::CaptureOrigin,
+        floating_panel::FloatingPanels,
         main_panel::{
             FullScreenExit, close_main_window, float_when_full_screen_ends,
             leave_keyboard_to_active_application,
@@ -17,21 +16,20 @@ use crate::{
         main_window_opening::notice_main_window_opening,
         previous_application::PreviousApplication,
         setup::setup,
-        windows::{ALARM_WINDOW, CAPTURE_WINDOW, MAIN_WINDOW, show_main_window},
+        windows::{ALARM_WINDOW, CAPTURE_WINDOW, FOCUS_WINDOW, MAIN_WINDOW, show_main_window},
     },
     core::context::app_context::SharedContext,
     features::{
-        alarms, automations, backups, capture, duplicates, images,
-        images::services::serve_image::serve_image, integrations, notifications, preferences,
-        projects, resources, tags, tasks, updates, views, workflow,
+        alarms, automations, backups, duplicates, focus, images,
+        images::services::serve_image::serve_image, integrations, notifications, panels,
+        preferences, projects, resources, tags, tasks, updates, views, workflow,
     },
 };
 
 pub fn run() {
     let application = tauri::Builder::default()
         .manage(FullScreenExit::default())
-        .manage(CaptureClicks::default())
-        .manage(CaptureOrigin::default())
+        .manage(FloatingPanels::default())
         .manage(PreviousApplication::default())
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Err(error) = show_main_window(app) {
@@ -50,7 +48,7 @@ pub fn run() {
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(StateFlags::FULLSCREEN | StateFlags::MAXIMIZED)
-                .with_denylist(&[CAPTURE_WINDOW, ALARM_WINDOW])
+                .with_denylist(&[CAPTURE_WINDOW, FOCUS_WINDOW, ALARM_WINDOW])
                 .build(),
         )
         .register_asynchronous_uri_scheme_protocol("nx-image", |app, request, responder| {
@@ -82,8 +80,10 @@ pub fn run() {
             backups::commands::export_backup,
             backups::commands::open_backups_folder,
             backups::commands::restore_backup,
-            capture::commands::close_capture,
-            capture::commands::set_capture_clickable_height,
+            focus::commands::get_focus_list,
+            focus::commands::open_focus_task,
+            focus::commands::save_focus_list,
+            focus::commands::show_focus_list,
             images::commands::add_image,
             integrations::commands::attach_item,
             integrations::commands::create_task_issue,
@@ -124,6 +124,8 @@ pub fn run() {
             notifications::commands::get_notification_access,
             notifications::commands::open_notification_settings,
             notifications::commands::request_notification_access,
+            panels::commands::close_panel,
+            panels::commands::set_clickable_height,
             preferences::commands::get_preferences,
             preferences::commands::read_page_settings,
             preferences::commands::record_global_shortcut,

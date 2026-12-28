@@ -184,13 +184,17 @@ body:has([data-slot="selection-bar"] [aria-expanded="true"])
 
 html[data-window="capture"],
 html[data-window="capture"] body,
+html[data-window="focus"],
+html[data-window="focus"] body,
 html[data-window="alarm"],
 html[data-window="alarm"] body {
   background: transparent;
 }
 
 html[data-window="capture"],
-html[data-window="capture"] body {
+html[data-window="capture"] body,
+html[data-window="focus"],
+html[data-window="focus"] body {
   overflow: clip;
 }
 

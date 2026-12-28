@@ -1,5 +1,6 @@
 import { usePreferences } from "@/features/preferences/queries/use-preferences"
 import { recordGlobalShortcut } from "@/features/preferences/services/record-global-shortcut"
+import { globalShortcutOwner } from "@/features/preferences/utils/global-shortcut-owner"
 import {
   SHORTCUT_ACTION_IDS,
   SHORTCUT_ACTIONS,
@@ -19,8 +20,8 @@ export function ShortcutsCard() {
   const { data: preferences } = usePreferences()
 
   function findOwner(action: ShortcutAction, keys: string) {
-    if (keys === preferences?.captureShortcut) return "Quick capture"
-    if (keys === preferences?.openShortcut) return "Open nx-todo"
+    const globalOwner = globalShortcutOwner(preferences, keys)
+    if (globalOwner) return globalOwner
     const owner = SHORTCUT_ACTION_IDS.find(
       (other) => other !== action && shortcutKeys(custom, other) === keys
     )

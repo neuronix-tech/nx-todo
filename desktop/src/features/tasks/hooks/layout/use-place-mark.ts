@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 import { useLocation } from "react-router"
 
 import {
@@ -16,7 +16,8 @@ export function usePlaceMark() {
   const stops = useRef<(() => void)[]>([])
 
   useEffect(() => {
-    const unsubscribe = usePlaceMarkStore.subscribe(({ taskIds }) => {
+    const unsubscribe = usePlaceMarkStore.subscribe(({ taskIds }, last) => {
+      if (taskIds === last.taskIds) return
       const previous = stops.current
       const ids = [...new Set([...waitingIds.current, ...taskIds])]
       waitingIds.current = []
@@ -36,17 +37,19 @@ export function usePlaceMark() {
     }
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const from = lastPathname.current
     if (from === pathname) return
     lastPathname.current = pathname
-    if (readOpenTaskId(pathname) !== null) {
-      for (const stop of stops.current) stop()
-      stops.current = []
-      waitingIds.current = []
-      return
-    }
     const returnedId = readReturnedTaskId(from, pathname)
     if (returnedId !== null) stops.current.push(playPlaceMark([returnedId]))
+  }, [pathname])
+
+  useEffect(() => {
+    if (readOpenTaskId(pathname) === null) return
+    usePlaceMarkStore.getState().takeTurn()
+    for (const stop of stops.current) stop()
+    stops.current = []
+    waitingIds.current = []
   }, [pathname])
 }

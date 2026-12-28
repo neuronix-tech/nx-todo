@@ -5,7 +5,7 @@ use tauri::{App, AppHandle, Manager, async_runtime::block_on};
 use crate::{
     app::{
         alarm_panel::create_alarm_panel,
-        capture_panel::create_capture_panel,
+        floating_panel::create_floating_panels,
         shortcuts::{GlobalShortcuts, assign_shortcut},
         tray::create_tray,
         window_frame::keep_main_window_frame,
@@ -51,13 +51,10 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(GlobalShortcuts::default());
     keep_main_window_frame(handle)?;
     create_tray(handle)?;
-    create_capture_panel(handle)?;
+    create_floating_panels(handle)?;
     create_alarm_panel(handle)?;
-    for (shortcut, keys) in [
-        (GlobalShortcut::Capture, &preferences.capture_shortcut),
-        (GlobalShortcut::Open, &preferences.open_shortcut),
-    ] {
-        if let Err(error) = assign_shortcut(handle, shortcut, keys) {
+    for shortcut in GlobalShortcut::ALL {
+        if let Err(error) = assign_shortcut(handle, shortcut, preferences.shortcut(shortcut)) {
             log::warn!("{error}");
         }
     }
