@@ -5,6 +5,7 @@ import {
   IconCircleCheckFilled,
   IconCircleDotted,
   IconCircleHalf2,
+  IconCircleMinus,
   IconCircleXFilled,
   type Icon,
 } from "@tabler/icons-react"
@@ -17,6 +18,12 @@ interface StatusCategoryDefinition {
 }
 
 export const STATUS_CATEGORIES: StatusCategoryDefinition[] = [
+  {
+    value: "inactive",
+    label: "Inactive",
+    icon: IconCircleMinus,
+    color: "zinc",
+  },
   {
     value: "backlog",
     label: "Backlog",

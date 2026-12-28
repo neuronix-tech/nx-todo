@@ -361,7 +361,7 @@ test("dragging several cards to the Done column asks once", async ({
 }) => {
   await page.setViewportSize({ width: 2000, height: 900 })
   await openBoard(page, withWorktrees([["first"], ["second"], []]), "Board")
-  await page.keyboard.press("3")
+  await page.keyboard.press("4")
   await selectAll(page, 3)
   await dragTo(page, card(page, "Task 2"), column(page, "Done"))
   await answersForTwo(page)

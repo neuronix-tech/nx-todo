@@ -8,8 +8,8 @@ import {
   type OrderMove,
 } from "@/features/tasks/utils/place-in-order"
 import {
-  SUGGESTED_CATEGORY,
-  type SuggestedChange,
+  CHANGE_CATEGORY,
+  type CategoryChange,
 } from "@/features/tasks/utils/suggest-change"
 import { usePageView } from "@/features/views/hooks/use-page-view"
 import { firstStatus } from "@/features/workflow/utils/first-status"
@@ -28,8 +28,8 @@ export function usePlaceTasks() {
     return queryClient.getQueryData<Status[]>(["statuses"]) ?? []
   }
 
-  function moveToCategory(tasks: Task[], suggestion: SuggestedChange) {
-    const status = firstStatus(readStatuses(), SUGGESTED_CATEGORY[suggestion])
+  function moveToCategory(tasks: Task[], to: CategoryChange) {
+    const status = firstStatus(readStatuses(), CHANGE_CATEGORY[to])
     const moving = tasks.filter(({ statusId }) => statusId !== status?.id)
     if (!status || moving.length === 0) return
     change({ tasks: moving, change: { field: "statusId", value: status.id } })

@@ -49,6 +49,22 @@ test("acts on the selection even when another task is highlighted", async ({
     .toEqual(["task-1", "task-2", "task-3"])
 })
 
+test("makes the selection inactive and suggests To do for it", async ({
+  page,
+}) => {
+  await openBoard(page, rows(6), "List")
+  await page.keyboard.press("4")
+  await selectThree(page)
+  await page.keyboard.press("Meta+k")
+  await page.keyboard.type("ta31")
+  await page.keyboard.press("Enter")
+  await expect
+    .poll(() => idsIn(page, "inactive"))
+    .toEqual(["task-1", "task-2", "task-3"])
+  await page.getByRole("button", { name: "Move to To do" }).click()
+  await expect.poll(() => idsIn(page, "inactive")).toEqual([])
+})
+
 test("right-clicking outside the selection acts on that task only", async ({
   page,
 }) => {

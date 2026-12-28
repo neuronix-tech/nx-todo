@@ -72,6 +72,9 @@ async fn a_task_records_when_it_was_finished() {
     move_to(context, &id, "in-progress").await;
     assert_eq!(date_of(context, &id).await, None);
 
+    move_to(context, &id, "inactive").await;
+    assert_eq!(date_of(context, &id).await, None);
+
     let finished = add(context, "done").await;
     assert!(date_of(context, &finished).await.is_some());
 }

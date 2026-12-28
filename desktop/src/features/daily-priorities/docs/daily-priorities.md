@@ -29,7 +29,7 @@ The first time nx-todo is opened in a day, a notification says what needs attent
 
 - It has the open tasks that are late, due today, due tomorrow or urgent, with any due date or none.
   Each one is there once.
-- The backlog is included, like in the Due pages. Finished tasks are not.
+- The backlog and inactive tasks are included, like in the Due pages. Finished tasks are not.
 - Opening it from the notification or `⌘K` clears its filters and its search, and expands its
   groups, so none of them hides a task. It keeps its layout.
 - A task created there is due today.

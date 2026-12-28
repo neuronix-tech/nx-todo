@@ -188,6 +188,7 @@ export function installBackend(tasks: Task[]) {
   }
   const statuses: Status[] = (
     [
+      ["inactive", "Inactive", "zinc", "inactive"],
       ["backlog", "Backlog", "zinc", "backlog"],
       ["todo", "To do", "slate", "open"],
       ["in-progress", "In progress", "amber", "active"],

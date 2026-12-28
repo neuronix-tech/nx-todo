@@ -9,6 +9,7 @@ function build(id: string, category: StatusCategory): Status {
 }
 
 const statuses = [
+  build("inactive", "inactive"),
   build("backlog", "backlog"),
   build("todo", "open"),
   build("in-progress", "active"),
@@ -32,6 +33,7 @@ describe("orderStatuses", () => {
       "waiting",
       "todo",
       "backlog",
+      "inactive",
       "done",
       "canceled",
     ]

@@ -56,7 +56,7 @@ test("deleting a status shows every status to take its tasks", async ({
   await app.getByRole("button", { name: "Options of Needs review" }).click()
   await app.getByRole("menuitem", { name: "Delete status" }).click()
   const choices = app.getByRole("radiogroup", { name: "Where its tasks go" })
-  await expect(choices.getByRole("radio")).toHaveCount(6)
+  await expect(choices.getByRole("radio")).toHaveCount(7)
   await expect(
     choices.getByRole("radio", { name: /In progress/ })
   ).toBeChecked()

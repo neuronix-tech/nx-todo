@@ -19,7 +19,8 @@ their pages, and a task with nothing attached is in "No app".
 | --------- | --------------------------- | --- |
 | Active    | Not started and In progress | `1` |
 | Backlog   | The backlog                 | `2` |
-| All tasks | Every category              | `3` |
+| Inactive  | What exists but is not work | `3` |
+| All tasks | Every category              | `4` |
 
 Tasks and each project, tag, priority and app page have them. Pages that already choose the status, the
 Due pages, the daily priorities and saved views do not. Active is the first one shown, and each page remembers its last tab.
@@ -57,4 +58,6 @@ border of its own, so it does not look like a tab. The space on the left is free
 - The order of tasks is the same in every page and only changes by moving them. See
   `features/tasks/docs/tasks.md`.
 - `⌘1` to `⌘7` go to a page, `Esc` goes up one level, `⌘←` and `⌘→` go back and forward. In a text field they move the cursor instead.
+- The keys listed in Settings can be changed there. Keys someone chose for an action win over the same
+  keys that come with another one, which then needs other keys.
 - `[` hides the sidebar and `⌘⌥P` collapses its sections.

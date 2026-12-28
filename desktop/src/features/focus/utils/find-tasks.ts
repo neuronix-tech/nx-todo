@@ -7,6 +7,7 @@ const CATEGORY_ORDER: StatusCategory[] = [
   "active",
   "open",
   "backlog",
+  "inactive",
   "done",
   "canceled",
 ]

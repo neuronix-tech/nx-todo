@@ -3,8 +3,8 @@ import type { ShortcutAction } from "@/features/shortcuts/constants/shortcut-act
 import { usePlaceTasks } from "@/features/tasks/hooks/actions/use-place-tasks"
 import type { OrderMove } from "@/features/tasks/utils/place-in-order"
 import {
-  suggestionLabel,
-  type SuggestedChange,
+  changeLabel,
+  type CategoryChange,
 } from "@/features/tasks/utils/suggest-change"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 
@@ -16,12 +16,13 @@ import {
   IconCircle,
   IconCircleCheck,
   IconCircleDotted,
+  IconCircleMinus,
   type Icon,
 } from "@tabler/icons-react"
 
 interface CategoryMove {
   code: string
-  change: SuggestedChange
+  change: CategoryChange
   keywords: string
   icon: Icon
 }
@@ -52,6 +53,12 @@ const CATEGORY_MOVES: CategoryMove[] = [
     change: "moveToDo",
     keywords: "to do start plan",
     icon: IconCircle,
+  },
+  {
+    code: "TA31",
+    change: "moveToInactive",
+    keywords: "inactive park pause not work",
+    icon: IconCircleMinus,
   },
 ]
 
@@ -93,7 +100,7 @@ export function usePlacementTransactions(): TaskTransaction[] {
   return [
     ...CATEGORY_MOVES.map(({ code, change, keywords, icon: MoveIcon }) => ({
       code,
-      title: suggestionLabel(change, statuses),
+      title: changeLabel(change, statuses),
       area: "Tasks",
       keywords,
       icon: <MoveIcon />,

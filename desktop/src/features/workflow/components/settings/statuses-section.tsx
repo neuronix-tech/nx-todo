@@ -14,7 +14,7 @@ export function StatusesSection() {
   return (
     <PageSection
       title="Statuses"
-      description="Every status belongs to one of five categories. Drag a status to change its order inside its category."
+      description="Every status belongs to one of six categories. Drag a status to change its order inside its category."
     >
       <div className="divide-y overflow-hidden rounded-lg border bg-card">
         {STATUS_CATEGORIES.map(({ value, label }) => (

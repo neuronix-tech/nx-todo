@@ -8,15 +8,10 @@ import {
   isTaskList,
   readOpenTaskId,
 } from "@/features/navigation/utils/page-paths"
-import {
-  SHORTCUT_ACTION_IDS,
-  type ShortcutAction,
-} from "@/features/shortcuts/constants/shortcut-actions"
-import {
-  shortcutKeys,
-  useShortcutStore,
-} from "@/features/shortcuts/store/shortcut-store"
+import type { ShortcutAction } from "@/features/shortcuts/constants/shortcut-actions"
+import { useShortcutStore } from "@/features/shortcuts/store/shortcut-store"
 import { eventKeys } from "@/features/shortcuts/utils/event-keys"
+import { findShortcutAction } from "@/features/shortcuts/utils/find-shortcut-action"
 import { useSyncAll } from "@/features/integrations/hooks/use-sync-all"
 import { useTaskShortcuts } from "@/features/tasks/hooks/actions/use-task-shortcuts"
 import { useTaskDialogStore } from "@/features/tasks/store/task-dialog-store"
@@ -105,9 +100,7 @@ export function useAppShortcuts() {
     const isListOpen = isTaskList(pathname) && readOpenTaskId(pathname) === null
     const isTyping = isTypingTarget(event.target)
     const keys = eventKeys(event)
-    const action = SHORTCUT_ACTION_IDS.find(
-      (current) => shortcutKeys(custom, current) === keys
-    )
+    const action = findShortcutAction(custom, keys)
     const isPressingControl =
       CONTROL_KEYS.includes(event.key) && isControl(event.target)
     const hasOverlay = hasOpenOverlay()

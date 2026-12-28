@@ -98,7 +98,7 @@ test("finished tasks can be ordered too", async ({ page }) => {
     [...done, seedTask({ id: "x", title: "Task 1 open" })],
     "List"
   )
-  await page.keyboard.press("3")
+  await page.keyboard.press("4")
   await card(page, "Task 3").hover()
   await page.keyboard.press("Alt+ArrowUp")
   await expect.poll(() => order(page)).toBe("acbdx")

@@ -9,6 +9,7 @@ use crate::core::errors::app_error::{AppError, AppResult};
 #[sqlx(rename_all = "lowercase")]
 #[ts(export, export_to = "workflow.ts")]
 pub enum StatusCategory {
+    Inactive,
     Backlog,
     Open,
     Active,
@@ -23,6 +24,7 @@ impl StatusCategory {
 
     pub fn label(self) -> &'static str {
         match self {
+            Self::Inactive => "Inactive",
             Self::Backlog => "Backlog",
             Self::Open => "Not started",
             Self::Active => "In progress",

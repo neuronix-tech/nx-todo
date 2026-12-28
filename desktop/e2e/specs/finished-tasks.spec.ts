@@ -24,7 +24,7 @@ test("keeps finished tasks in the shared order and links to the older ones", asy
   page,
 }) => {
   await openBoard(page, TASKS, "List")
-  await page.keyboard.press("3")
+  await page.keyboard.press("4")
   const done = column(page, "Done")
   expect(
     await done
@@ -39,7 +39,7 @@ test("keeps finished tasks in the shared order and links to the older ones", asy
 
 test("changes the limit from a transaction", async ({ page }) => {
   await openBoard(page, TASKS, "Board")
-  await page.keyboard.press("3")
+  await page.keyboard.press("4")
   await page.keyboard.press("Meta+k")
   await page.keyboard.type("vi53")
   await page.keyboard.press("Enter")
@@ -54,7 +54,7 @@ test("a search that only finds old tasks says where they are", async ({
   page,
 }) => {
   await openBoard(page, TASKS, "List")
-  await page.keyboard.press("3")
+  await page.keyboard.press("4")
   await page.keyboard.press("Meta+f")
   await page.keyboard.type("Two weeks")
   await page.getByRole("button", { name: "1 older task" }).click()
@@ -89,7 +89,7 @@ test("reviews the merged tasks with a deleted worktree and marks them done", asy
   await page.keyboard.press("Meta+Enter")
   await expect(page.getByText("Nothing to review")).toBeVisible()
   await page.keyboard.press("Meta+1")
-  await page.keyboard.press("3")
+  await page.keyboard.press("4")
   await expect(column(page, "Done").locator("[data-task-id]")).toHaveCount(3)
 })
 

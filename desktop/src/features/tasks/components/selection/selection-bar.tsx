@@ -4,7 +4,7 @@ import { useTasks } from "@/features/tasks/queries/use-tasks"
 import { useTaskSelectionStore } from "@/features/tasks/store/task-selection-store"
 import {
   suggestChange,
-  suggestionLabel,
+  changeLabel,
 } from "@/features/tasks/utils/suggest-change"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
 import { keepFocus } from "@/lib/pointer/keep-focus"
@@ -45,7 +45,7 @@ export function SelectionBar() {
           className="rounded-full"
           onClick={() => moveToCategory(selected, suggestion)}
         >
-          {suggestionLabel(suggestion, statuses)}
+          {changeLabel(suggestion, statuses)}
           {suggestion === "markDone" && <Kbd>{finishKeys}</Kbd>}
         </Button>
         <SelectionMenu tasks={selected} />

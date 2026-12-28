@@ -1,4 +1,5 @@
 import { useTaskListPage } from "@/features/navigation/hooks/use-task-list-page"
+import { TASK_TABS } from "@/features/views/constants/task-tabs"
 import { usePageTab } from "@/features/views/hooks/use-page-tab"
 import { usePageView } from "@/features/views/hooks/use-page-view"
 import { useStatuses } from "@/features/workflow/queries/use-statuses"
@@ -16,9 +17,12 @@ export function useNewTaskDefaults(): Partial<NewTask> {
   const { tab } = usePageTab()
   const { data: statuses = [] } = useStatuses()
   const today = useToday()
+  const tabCategory = onlyOne(
+    TASK_TABS.find(({ value }) => value === tab)?.categories ?? []
+  )
   const statusId =
     onlyOne(scope?.statusIds ?? filters.statusIds) ??
-    (tab === "backlog" ? firstStatus(statuses, "backlog")?.id : undefined)
+    (tabCategory && firstStatus(statuses, tabCategory)?.id)
   const priority = onlyOne(scope?.priorities ?? filters.priorities)
   const projectId = onlyOne(scope?.projectIds ?? filters.projectIds)
 
