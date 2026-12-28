@@ -58,4 +58,6 @@ border of its own, so it does not look like a tab. The space on the left is free
 - The order of tasks is the same in every page and only changes by moving them. See
   `features/tasks/docs/tasks.md`.
 - `⌘1` to `⌘7` go to a page, `Esc` goes up one level, `⌘←` and `⌘→` go back and forward. In a text field they move the cursor instead.
+- The keys listed in Settings can be changed there. Keys someone chose for an action win over the same
+  keys that come with another one, which then needs other keys.
 - `[` hides the sidebar and `⌘⌥P` collapses its sections.

@@ -48,6 +48,20 @@ test("finds finished tasks by their name, after the open ones", () => {
   expect(titles("send")).toEqual(["Send the proposal", "Send the invoice"])
 })
 
+test("offers inactive tasks after the backlog", () => {
+  const mixed = [
+    task(1, "Website main", "inactive"),
+    task(2, "Learn Rust", "backlog"),
+    task(3, "Fix login", "active"),
+  ]
+  const all = [status("inactive"), status("backlog"), status("active")]
+  expect(findTasks(mixed, all, "").map(({ title }) => title)).toEqual([
+    "Fix login",
+    "Learn Rust",
+    "Website main",
+  ])
+})
+
 test("finds a task by its code", () => {
   expect(titles("nx-2")).toEqual(["Fix login"])
 })

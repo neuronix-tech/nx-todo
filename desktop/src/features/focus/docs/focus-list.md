@@ -32,8 +32,8 @@ The window grows with the text up to 700 px, and then the text scrolls.
 
 ## Tagged tasks
 
-The list after `@` starts with the tasks in progress. Finished tasks show only when their name is
-typed. It opens while typing, never on its own when the window opens. An `@` with a space after it,
+The list after `@` starts with the tasks in progress, then Not started, Backlog and Inactive. Finished
+tasks show only when their name is typed. It opens while typing, never on its own when the window opens. An `@` with a space after it,
 or with a name that no task has, stays as text.
 
 `⌘Enter` opens the task before the cursor, or the first one of the line when there is none before.

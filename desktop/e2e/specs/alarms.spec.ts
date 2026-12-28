@@ -174,7 +174,7 @@ test("snoozes every alarm due together with one key", async ({ app }) => {
     ringing({ id: "two", taskId: "c" }),
   ])
   await expect(app.getByRole("button", { name: /Snooze all/ })).toBeVisible()
-  await app.keyboard.press("4")
+  await app.keyboard.press("3")
   await expect
     .poll(async () => (await savedAlarms(app)).map((alarm) => alarm.isSnoozed))
     .toEqual([true, true])

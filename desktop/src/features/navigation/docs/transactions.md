@@ -40,7 +40,7 @@ two digits. `00` is the page of the area and `01` creates.
 | `TA24`         | Select the merged tasks with a deleted worktree, to review them       |
 | `TA25` to `28` | Move up, down, to the top and to the bottom                           |
 | `TA31`         | Move to inactive                                                      |
-| `VI05`         | Open the daily priorities                                                |
+| `VI05`         | Open the daily priorities                                             |
 | `VI40` to `43` | Show active tasks, the backlog, all tasks, inactive tasks             |
 | `VI50` to `54` | Show finished tasks of the past day, week or month, all of them, none |
 | `VI60`         | Collapse or expand the group of the task                              |
