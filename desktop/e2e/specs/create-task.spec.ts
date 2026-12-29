@@ -84,6 +84,25 @@ test("opens the task created from the message", async ({ app }) => {
   await expect(app.getByText("Task created.")).toBeHidden()
 })
 
+for (const place of ["the board", "another page"]) {
+  test(`opens a task from the message after the form closes on ${place}`, async ({
+    app,
+  }) => {
+    if (place === "another page")
+      await app.getByRole("link", { name: "Settings" }).click()
+    await app.keyboard.press("c")
+    await title(app).fill("Created and closed")
+    await app.keyboard.press("Meta+Enter")
+    await expect(title(app)).toHaveCount(0)
+    await expect(app.getByText("Task created.")).toBeVisible()
+    await app.getByRole("button", { name: "Open", exact: true }).click()
+    await expect(app.getByRole("textbox", { name: "Title" })).toHaveText(
+      "Created and closed"
+    )
+    await expect(app.getByText("Task created.")).toBeHidden()
+  })
+}
+
 test("adds an image dropped on the description", async ({ app }) => {
   await app.keyboard.press("c")
   await title(app).fill("With a screenshot")

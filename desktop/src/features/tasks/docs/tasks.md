@@ -57,6 +57,9 @@ changes with the status, the priority and the due date. The `C` dialog and quick
 A task created with `C` is highlighted, so `⌥↑` and `⌥↓` can move it right away. The list does not scroll
 to it.
 
+Every task created with the form in the main window shows the message "Task created.", on any page.
+"Open" in the message opens the task, also when it is out of view.
+
 ## Finished tasks
 
 A task is finished in a status of Done or Canceled. It keeps the moment it was finished: moving it
@@ -261,9 +264,7 @@ picker. It is saved once the task exists.
 
 With "Create more" on, creating a task keeps the form open: the title and the description are cleared,
 and the status, priority, project, tags, due date, alarm and new issues or worktrees stay for the next
-task.
-A message offers to open the task that was created. The switch and the size of the form are
-remembered.
+task. The switch and the size of the form are remembered.
 
 ## Due dates
 
