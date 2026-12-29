@@ -81,7 +81,7 @@ async function createTask(page: Page, title: string) {
   await page.keyboard.press("c")
   await page.keyboard.type(title)
   await page.keyboard.press("Meta+Enter")
-  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(page.getByRole("dialog", { name: "New task" })).toHaveCount(0)
 }
 
 function delayCreatedTask(page: Page) {
@@ -395,7 +395,7 @@ test("shows the rest of the mark on the page that has the task", async ({
   await page.keyboard.type("To do")
   await page.keyboard.press("Enter")
   await page.keyboard.press("Meta+Enter")
-  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(page.getByRole("dialog", { name: "New task" })).toHaveCount(0)
   await page.waitForTimeout(500)
   await expect(page).toHaveURL(/status\/in-progress/)
   expect(await marked(page)).toEqual([])

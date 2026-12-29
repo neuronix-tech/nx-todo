@@ -34,16 +34,14 @@ export function CreateTaskDialog() {
 
   function handleCreated(taskId: string, keepOpen: boolean) {
     markPlace([taskId])
-    if (keepOpen) {
-      successToast("Task created.", undefined, {
-        label: "Open",
-        onClick: () => {
-          closeCreate()
-          openTask(taskId)
-        },
-      })
-      return
-    }
+    successToast("Task created.", undefined, {
+      label: "Open",
+      onClick: () => {
+        closeCreate()
+        openTask(taskId)
+      },
+    })
+    if (keepOpen) return
     keepUnsaved(null)
     closeCreate()
     focusTask(taskId)

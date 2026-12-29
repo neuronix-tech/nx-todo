@@ -40,8 +40,11 @@ test("creates a task with a worktree", async ({ app }) => {
   )
   await app.keyboard.press("Meta+Enter")
   await expect(card(app, "Plan launch")).toBeVisible()
-  await expect(app.getByText("Worktree created in Website.")).toBeVisible()
-  await app.getByRole("button", { name: "Open", exact: true }).click()
+  const message = app.getByRole("dialog", {
+    name: "Worktree created in Website.",
+  })
+  await expect(message).toBeVisible()
+  await message.getByRole("button", { name: "Open", exact: true }).click()
   expect(await app.evaluate("window.board.opened")).toEqual(["new-worktree"])
 })
 
