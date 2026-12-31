@@ -15,7 +15,9 @@ async function openTask(app: Page) {
   await card(app, "Review design").click()
   await expect(title(app)).toHaveValue("Review design")
   await title(app).focus()
-  await app.keyboard.press("Meta+ArrowRight")
+  await title(app).evaluate((field: HTMLTextAreaElement) =>
+    field.setSelectionRange(field.value.length, field.value.length)
+  )
 }
 
 test("one edit with pauses is one change and one undo", async ({ app }) => {
