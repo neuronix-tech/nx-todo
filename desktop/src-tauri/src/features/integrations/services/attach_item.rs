@@ -8,7 +8,7 @@ use crate::{
         integrations::{
             models::provider::Provider,
             services::{
-                claim_resource::claim_resource, follow_description::follow_description,
+                claim_resource::claim_resource, follow_description::import_description,
                 registry::find_integration,
             },
         },
@@ -58,7 +58,7 @@ async fn attach(
         &item.metadata,
     )
     .await?;
-    follow_description(context, provider.key(), external_id, &item.description).await?;
+    import_description(context, provider.key(), external_id, &item.description).await?;
     record_activity(
         &context.db,
         task_id,

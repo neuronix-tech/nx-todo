@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { emitTo, listen } from "@tauri-apps/api/event"
 
 import {
@@ -33,6 +33,7 @@ function addMessage({ id, action, ...message }: Message) {
 export function MessagesPage() {
   const { toasts } = useToastManager()
   const isEmpty = toasts.length === 0
+  const lastCommand = useRef<Promise<void>>(Promise.resolve())
 
   useStackHeight()
   useHoldUnderMouse()
@@ -53,7 +54,8 @@ export function MessagesPage() {
   }, [])
 
   useEffect(() => {
-    void (isEmpty ? hideMessages() : showMessages())
+    const next = isEmpty ? hideMessages : showMessages
+    lastCommand.current = lastCommand.current.then(next, next)
   }, [isEmpty])
 
   return null

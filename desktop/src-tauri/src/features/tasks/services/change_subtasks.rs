@@ -29,13 +29,16 @@ pub async fn add_subtask(
 pub async fn update_subtask(
     context: &AppContext,
     id: &str,
-    title: &str,
-    is_done: bool,
+    title: Option<&str>,
+    is_done: Option<bool>,
     actor: &Actor,
 ) -> AppResult<()> {
-    let title = title.trim();
     let mut db = context.db.begin_with("BEGIN IMMEDIATE").await?;
-    let previous = subtasks::get_subtask(&mut db, id).await?;
+    let Some(previous) = subtasks::find_subtask(&mut db, id).await? else {
+        return Ok(());
+    };
+    let title = title.map_or(previous.title.as_str(), str::trim);
+    let is_done = is_done.unwrap_or(previous.is_done);
     subtasks::update_subtask(&mut db, id, title, is_done).await?;
     record_changes(&mut db, &previous, title, is_done, actor).await?;
     db.commit().await?;
@@ -45,7 +48,9 @@ pub async fn update_subtask(
 
 pub async fn delete_subtask(context: &AppContext, id: &str, actor: &Actor) -> AppResult<()> {
     let mut db = context.db.begin_with("BEGIN IMMEDIATE").await?;
-    let subtask = subtasks::get_subtask(&mut db, id).await?;
+    let Some(subtask) = subtasks::find_subtask(&mut db, id).await? else {
+        return Ok(());
+    };
     subtasks::delete_subtask(&mut db, id).await?;
     let message = format!("removed the subtask “{}”", subtask.title);
     record_activity(&mut *db, &subtask.task_id, actor, &message).await?;

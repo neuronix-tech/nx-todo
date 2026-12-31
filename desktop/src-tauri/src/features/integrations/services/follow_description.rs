@@ -7,15 +7,35 @@ use crate::{
     },
 };
 
+pub async fn import_description(
+    context: &AppContext,
+    provider: &str,
+    external_id: &str,
+    description: &str,
+) -> AppResult<()> {
+    write_description(context, provider, external_id, description, false).await
+}
+
 pub async fn follow_description(
     context: &AppContext,
     provider: &str,
     external_id: &str,
     description: &str,
 ) -> AppResult<()> {
+    write_description(context, provider, external_id, description, true).await
+}
+
+async fn write_description(
+    context: &AppContext,
+    provider: &str,
+    external_id: &str,
+    description: &str,
+    is_recorded: bool,
+) -> AppResult<()> {
     let Some(resource) = find_by_external_id(&context.db, provider, external_id).await? else {
         return Ok(());
     };
+    let was_read = resource.external_status.is_some();
     if resource.description == description {
         return Ok(());
     }
@@ -26,7 +46,7 @@ pub async fn follow_description(
         .bind(&resource.description)
         .execute(&mut *change)
         .await?;
-    if followed.rows_affected() > 0 && !resource.description.is_empty() {
+    if is_recorded && was_read && followed.rows_affected() > 0 {
         let actor = Actor::Integration(integration_for(provider).provider());
         record_edit(
             &mut change,

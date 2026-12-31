@@ -18,7 +18,7 @@ use crate::{
     core::errors::app_error::AppResult,
 };
 
-const MOUSE_OVER_PANEL_EVENT: &str = "mouse-over-panel";
+pub const MOUSE_OVER_PANEL_EVENT: &str = "mouse-over-panel";
 const MOUSE_PAUSE: Duration = Duration::from_millis(16);
 
 #[derive(Default)]

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 
-import { useWindowLeft } from "@/hooks/dom/use-window-left"
+import { useWindowLeft } from "@/features/tasks/hooks/reading/use-window-left"
 
 interface DraftEvents {
   onSave: (value: string) => void

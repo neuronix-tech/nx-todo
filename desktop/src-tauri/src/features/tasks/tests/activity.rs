@@ -3,6 +3,10 @@ use crate::{
     features::{
         integrations::tests::workspace::Workspace,
         projects::repository::find_or_create_project::find_or_create_project,
+        resources::services::{
+            attach_link::attach_link,
+            change_resource::{remove_resource, rename_resource},
+        },
         tags::repository::find_or_create_tag::find_or_create_tag,
         tasks::{
             models::{
@@ -266,13 +270,15 @@ async fn subtasks_are_in_the_activity() {
         ("Find the number", true),
         ("Find the number", false),
     ] {
-        update_subtask(context, &id, title, is_done, &Actor::User)
+        update_subtask(context, &id, Some(title), Some(is_done), &Actor::User)
             .await
             .expect("updated");
     }
-    delete_subtask(context, &id, &Actor::User)
-        .await
-        .expect("removed");
+    for _ in 0..2 {
+        delete_subtask(context, &id, &Actor::User)
+            .await
+            .expect("removed");
+    }
     assert_eq!(
         board.lines().await,
         [
@@ -281,6 +287,65 @@ async fn subtasks_are_in_the_activity() {
             "completed the subtask “Find the number”",
             "reopened the subtask “Find the number”",
             "removed the subtask “Find the number”",
+        ]
+    );
+}
+
+#[tokio::test]
+async fn completing_a_subtask_keeps_its_name() {
+    let board = Board::new().await;
+    let context = &board.workspace.context;
+    add_subtask(context, &board.task_id, "Find", &Actor::User)
+        .await
+        .expect("added");
+    let subtasks = || async {
+        get_task(&context.db, &board.task_id)
+            .await
+            .expect("the task")
+            .subtasks
+    };
+    let id = subtasks().await[0].id.clone();
+    for (title, is_done) in [(Some("Find the number"), None), (None, Some(true))] {
+        update_subtask(context, &id, title, is_done, &Actor::User)
+            .await
+            .expect("updated");
+    }
+    let changed = subtasks().await;
+    assert_eq!(changed[0].title, "Find the number");
+    assert!(changed[0].is_done);
+}
+
+#[tokio::test]
+async fn links_are_in_the_activity() {
+    let board = Board::new().await;
+    let context = &board.workspace.context;
+    attach_link(
+        context,
+        &board.task_id,
+        "https://example.com/plan",
+        &Actor::User,
+    )
+    .await
+    .expect("linked");
+    let link = get_task(&context.db, &board.task_id)
+        .await
+        .expect("the task")
+        .resources[0]
+        .clone();
+    for _ in 0..2 {
+        rename_resource(context, &link.id, "Plan", &Actor::User)
+            .await
+            .expect("renamed");
+    }
+    remove_resource(context, &link.id, &Actor::User)
+        .await
+        .expect("removed");
+    assert_eq!(
+        board.lines().await,
+        [
+            format!("linked {}", link.title),
+            format!("renamed {} to Plan", link.title),
+            "removed Plan".to_owned(),
         ]
     );
 }

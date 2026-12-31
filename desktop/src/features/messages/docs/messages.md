@@ -5,7 +5,7 @@ bottom right corner of the display with the mouse, with the look of the messages
 
 - "Task created.", with "Open", which opens the task in the main window.
 - "Alarm set.", with "Undo", behind the first one.
-- What could not be done, like an item that could not be created in an app. It stays until it is closed.
+- What could not be done, like an item that could not be created in an app.
 
 The window is above every application, in every Space and over full-screen applications, and does
 not move with the desktop. It uses the same layer as quick capture, described in

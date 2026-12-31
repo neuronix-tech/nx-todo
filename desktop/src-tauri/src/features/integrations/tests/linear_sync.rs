@@ -5,11 +5,14 @@ use crate::{
     core::events::actor::Actor,
     features::{
         integrations::{models::provider::Provider, providers::linear::issue::Issue},
-        resources::repository::end_resource::end_resource,
+        resources::{repository::end_resource::end_resource, services::attach_link::attach_link},
         tasks::{
-            models::{priority::Priority, task_change::TaskChange},
+            models::{
+                new_task::NewTask, priority::Priority, task_change::TaskChange,
+                task_source::TaskSource,
+            },
             repository::activity::list_activity,
-            services::{change_task::change_task, read_text::read_text},
+            services::{change_task::change_task, create_task::create_task, read_text::read_text},
         },
     },
 };
@@ -98,26 +101,71 @@ async fn leaves_linear_alone_when_pushing_is_off() {
 }
 
 #[tokio::test]
+async fn reading_a_pasted_issue_is_not_an_edit() {
+    let workspace = Workspace::new().await;
+    workspace.enable(Provider::Linear, false).await;
+    let task_id = create_task(
+        &workspace.context,
+        &NewTask {
+            title: "Call the client".into(),
+            status_id: "todo".into(),
+            ..NewTask::default()
+        },
+        TaskSource::Manual,
+        &Actor::User,
+    )
+    .await
+    .expect("a task");
+    attach_link(
+        &workspace.context,
+        &task_id,
+        "https://linear.app/team/issue/ENG-1",
+        &Actor::User,
+    )
+    .await
+    .expect("linked");
+    let mut linear = issue("ENG-1", "Todo", "unstarted", "none");
+    linear["description"] = json!("First");
+    workspace.reply("issues.json", &json!({ "issues": [linear] }));
+    workspace.sync(Provider::Linear).await;
+
+    assert_eq!(workspace.only_task().await.description, "First");
+    let activity = list_activity(&workspace.context.db, &task_id)
+        .await
+        .expect("the activity");
+    assert!(
+        activity
+            .iter()
+            .all(|entry| entry.message != "updated the description")
+    );
+}
+
+#[tokio::test]
 async fn follows_the_description_until_it_is_edited_here() {
     let workspace = Workspace::new().await;
     workspace.enable(Provider::Linear, false).await;
     let mut linear = issue("ENG-1", "Todo", "unstarted", "none");
-    for text in ["First", "Second"] {
+    for (text, editors) in [
+        ("", [].as_slice()),
+        ("First", &["Linear"]),
+        ("Second", &["Linear"]),
+    ] {
         linear["description"] = json!(text);
         workspace.reply("issues.json", &json!({ "issues": [linear] }));
         workspace.sync(Provider::Linear).await;
-        assert_eq!(workspace.only_task().await.description, text);
+        let task = workspace.only_task().await;
+        assert_eq!(task.description, text);
+        let edits: Vec<String> = list_activity(&workspace.context.db, &task.id)
+            .await
+            .expect("the activity")
+            .into_iter()
+            .filter(|entry| entry.message == "updated the description")
+            .map(|entry| entry.actor)
+            .collect();
+        assert_eq!(edits, editors);
     }
 
     let task = workspace.only_task().await;
-    let edits: Vec<String> = list_activity(&workspace.context.db, &task.id)
-        .await
-        .expect("the activity")
-        .into_iter()
-        .filter(|entry| entry.message == "updated the description")
-        .map(|entry| entry.actor)
-        .collect();
-    assert_eq!(edits, ["Linear"]);
     let change = TaskChange::Description("Mine".into());
     change_task(&workspace.context, &task.id, &change, &Actor::User)
         .await

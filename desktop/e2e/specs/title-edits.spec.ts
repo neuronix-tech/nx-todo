@@ -73,3 +73,20 @@ test("saves a title that was being written when nx-todo closed", async ({
   await expect(card(app, "Review design again")).toBeVisible()
   expect(await renames(app)).toEqual(["Review design again"])
 })
+
+test("Enter saves the title before the description is on screen", async ({
+  app,
+}) => {
+  await app.evaluate(`
+    const desktop = window.__TAURI_INTERNALS__
+    const { invoke } = desktop
+    desktop.invoke = (command, args) =>
+      command === "get_task_text"
+        ? new Promise(() => undefined)
+        : invoke(command, args)
+  `)
+  await openTask(app)
+  await app.keyboard.type(" today")
+  await app.keyboard.press("Enter")
+  await expect.poll(() => renames(app)).toEqual(["Review design today"])
+})

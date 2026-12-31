@@ -121,10 +121,17 @@ pub async fn add_subtask(
 pub async fn update_subtask(
     context: State<'_, SharedContext>,
     id: String,
-    title: String,
-    is_done: bool,
+    title: Option<String>,
+    is_done: Option<bool>,
 ) -> AppResult<()> {
-    services::change_subtasks::update_subtask(&context, &id, &title, is_done, &Actor::User).await
+    services::change_subtasks::update_subtask(
+        &context,
+        &id,
+        title.as_deref(),
+        is_done,
+        &Actor::User,
+    )
+    .await
 }
 
 #[tauri::command]

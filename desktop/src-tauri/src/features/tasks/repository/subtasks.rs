@@ -8,12 +8,11 @@ use crate::{
     features::tasks::models::subtask::Subtask,
 };
 
-pub async fn get_subtask(db: &mut SqliteConnection, id: &str) -> AppResult<Subtask> {
-    sqlx::query_as("SELECT * FROM subtasks WHERE id = ?")
+pub async fn find_subtask(db: &mut SqliteConnection, id: &str) -> AppResult<Option<Subtask>> {
+    Ok(sqlx::query_as("SELECT * FROM subtasks WHERE id = ?")
         .bind(id)
         .fetch_optional(db)
-        .await?
-        .ok_or(AppError::NotFound("The subtask"))
+        .await?)
 }
 
 pub async fn add_subtask(db: &mut SqliteConnection, task_id: &str, title: &str) -> AppResult<()> {

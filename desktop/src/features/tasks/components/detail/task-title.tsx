@@ -2,7 +2,7 @@ import type { ChangeEvent, KeyboardEvent } from "react"
 
 import { useChangeTasks } from "@/features/tasks/queries/use-change-tasks"
 import { useUnsavedTitleStore } from "@/features/tasks/store/unsaved-title-store"
-import { useDraftUntilLeave } from "@/hooks/forms/use-draft-until-leave"
+import { useDraftUntilLeave } from "@/features/tasks/hooks/actions/use-draft-until-leave"
 import type { Task } from "@/types/bindings/tasks"
 
 import { AutosizeTextarea } from "@/components/forms/autosize-textarea"
@@ -29,8 +29,9 @@ export function TaskTitle({ task, onSubmit }: TaskTitleProps) {
   }
 
   function handleKeyDown(event: KeyboardEvent) {
-    if (event.key !== "Enter") return
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return
     event.preventDefault()
+    title.leave()
     onSubmit()
   }
 

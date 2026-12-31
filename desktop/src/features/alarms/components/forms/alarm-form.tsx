@@ -16,7 +16,7 @@ import { timeLeft } from "@/features/alarms/utils/time-left"
 import { useNow } from "@/hooks/dates/use-now"
 import { toDateKey } from "@/lib/format/dates"
 import { handleFormKeys } from "@/lib/keyboard/handle-form-keys"
-import { handlePickerFormKeys } from "@/lib/keyboard/handle-picker-form-keys"
+import { handlePickerFormKeys } from "@/features/alarms/utils/handle-picker-form-keys"
 import { cn } from "@/lib/utils"
 
 import { AppDialogFooter } from "@/components/dialogs/app-dialog"

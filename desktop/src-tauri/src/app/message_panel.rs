@@ -1,4 +1,4 @@
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 use tauri_nspanel::{
     CollectionBehavior, ManagerExt, PanelLevel, StyleMask, WebviewWindowExt, tauri_panel,
 };
@@ -8,7 +8,9 @@ use crate::{
         display_with_mouse::display_with_mouse,
         fixed_layer::keep_in_place_across_spaces,
         main_panel::keep_main_window_hidden,
-        panel_clicks::{ClickablePanel, PanelClicks, follow_mouse, stop_following_mouse},
+        panel_clicks::{
+            ClickablePanel, MOUSE_OVER_PANEL_EVENT, PanelClicks, follow_mouse, stop_following_mouse,
+        },
         place_window::place_in_bottom_right_corner,
         run_on_main_thread::run_on_main_thread,
         windows::MESSAGES_WINDOW,
@@ -73,6 +75,10 @@ pub fn show_message_panel(app: &AppHandle) -> AppResult<()> {
         keep_main_window_hidden(app, main_thread)?;
         handle.order_front_regardless();
         keep_in_place_across_spaces(handle.as_panel());
+        handle.as_panel().setIgnoresMouseEvents(true);
+        if let Err(error) = app.emit_to(MESSAGES_WINDOW, MOUSE_OVER_PANEL_EVENT, false) {
+            log::error!("{error}");
+        }
         follow_mouse(app, ClickablePanel::Messages);
         Ok(())
     })
