@@ -14,7 +14,7 @@ export function SubtaskRow({ subtask }: { subtask: Subtask }) {
   const { mutate: update } = useDesktopMutation(updateSubtask)
   const { mutate: remove } = useDesktopMutation(deleteSubtask)
   const title = useDraftValue(subtask.title, (value) => {
-    if (value.trim()) update({ ...subtask, title: value })
+    if (value.trim()) update({ id: subtask.id, title: value })
   })
 
   return (
@@ -22,7 +22,7 @@ export function SubtaskRow({ subtask }: { subtask: Subtask }) {
       <Checkbox
         aria-label={subtask.title}
         checked={subtask.isDone}
-        onCheckedChange={(isDone) => update({ ...subtask, isDone })}
+        onCheckedChange={(isDone) => update({ id: subtask.id, isDone })}
       />
       <input
         aria-label="Subtask"

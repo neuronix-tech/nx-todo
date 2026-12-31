@@ -142,12 +142,16 @@ async fn merged_work_is_done_when_its_worktree_is_deleted() {
         .expect("the activity");
     let reason = activity
         .iter()
-        .find(|entry| entry.message.starts_with("moved the task to Done"))
+        .find(|entry| {
+            entry
+                .message
+                .starts_with("moved the task from In progress to Done")
+        })
         .expect("the move");
     assert_eq!(reason.actor, "Orca");
     assert_eq!(
         reason.message,
-        "moved the task to Done, because its work is merged and its worktree was deleted"
+        "moved the task from In progress to Done, because its work is merged and its worktree was deleted"
     );
     open_resource(&board.workspace.context, ended)
         .await

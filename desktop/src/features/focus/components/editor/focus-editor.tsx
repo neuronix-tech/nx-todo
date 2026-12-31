@@ -8,8 +8,8 @@ import { TaskMenu } from "@/features/focus/extensions/task-menu"
 import { useFocusOnOpen } from "@/features/focus/hooks/use-focus-on-open"
 import { useTaskLookup } from "@/features/focus/hooks/use-task-lookup"
 import { useSaveFocusList } from "@/features/focus/queries/use-save-focus-list"
-import { openFocusTask } from "@/features/focus/services/open-focus-task"
 import { findMention } from "@/features/focus/utils/find-mention"
+import { openTaskFromPanel } from "@/features/panels/services/open-task-from-panel"
 import { useDesktopMutation } from "@/hooks/data/use-desktop-mutation"
 
 import { SelectionMenu } from "@/features/editor/components/menus/selection-menu"
@@ -18,7 +18,7 @@ import { FocusFooter } from "@/features/focus/components/layout/focus-footer"
 
 export function FocusEditor({ text }: { text: string }) {
   const { mutate: save, isPending, isError } = useSaveFocusList()
-  const { mutate: openTask } = useDesktopMutation(openFocusTask)
+  const { mutate: openTask } = useDesktopMutation(openTaskFromPanel)
   const { hasTask, hasMatch } = useTaskLookup()
 
   function handleOpen(taskId: string) {

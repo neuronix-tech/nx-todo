@@ -304,5 +304,8 @@ async fn the_activity_names_the_new_name() {
             .fetch_all(&workspace.context.db)
             .await
             .expect("the activity");
-    assert!(messages.contains(&"Orca renamed the task to “Sign in with Google”".to_owned()));
+    assert!(
+        messages
+            .contains(&"Orca renamed the task from “Login” to “Sign in with Google”".to_owned())
+    );
 }

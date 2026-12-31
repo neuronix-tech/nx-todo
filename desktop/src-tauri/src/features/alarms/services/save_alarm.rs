@@ -1,11 +1,13 @@
 use chrono::{DateTime, Local, Utc};
 
+use super::describe_alarm::describe_alarm;
 use super::next_ring::{EVERY_DAY, next_ring, parse_date, parse_time};
 use crate::{
     core::{
         clock::timestamps::{now, timestamp},
         context::app_context::AppContext,
         errors::app_error::{AppError, AppResult},
+        events::actor::Actor,
         identity::new_id::new_id,
     },
     features::{
@@ -13,7 +15,7 @@ use crate::{
             models::{alarm::Alarm, alarm_input::AlarmInput},
             repository::alarms::{get_alarm, write_alarm},
         },
-        tasks::repository::read_tasks::get_task,
+        tasks::repository::{activity::record_activity, read_tasks::get_task},
     },
 };
 
@@ -23,10 +25,13 @@ pub async fn save_alarm(
     input: &AlarmInput,
 ) -> AppResult<Alarm> {
     get_task(&context.db, &input.task_id).await?;
-    let created_at = match id {
-        Some(id) => get_alarm(&context.db, id).await?.created_at,
-        None => now(),
+    let previous = match id {
+        Some(id) => Some(get_alarm(&context.db, id).await?),
+        None => None,
     };
+    let created_at = previous
+        .as_ref()
+        .map_or_else(now, |alarm| alarm.created_at.clone());
     let mut alarm = Alarm {
         id: id.map_or_else(new_id, str::to_owned),
         task_id: input.task_id.clone(),
@@ -41,8 +46,23 @@ pub async fn save_alarm(
     };
     schedule(&mut alarm, input.date.is_some())?;
     write_alarm(&context.db, &alarm).await?;
+    if let Some(message) = describe_save(previous.as_ref(), &alarm) {
+        record_activity(&context.db, &alarm.task_id, &Actor::User, &message).await?;
+    }
     alarm_changed(context);
     Ok(alarm)
+}
+
+fn describe_save(previous: Option<&Alarm>, alarm: &Alarm) -> Option<String> {
+    let next = describe_alarm(alarm);
+    let Some(previous) = previous else {
+        return Some(format!("set an alarm for {next}"));
+    };
+    let before = describe_alarm(previous);
+    if before != next {
+        return Some(format!("changed the alarm from {before} to {next}"));
+    }
+    (!previous.is_on).then(|| format!("turned on the alarm for {next}"))
 }
 
 pub fn schedule(alarm: &mut Alarm, keeps_date: bool) -> AppResult<()> {

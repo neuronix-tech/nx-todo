@@ -5,9 +5,7 @@ use crate::{
         context::app_context::SharedContext, errors::app_error::AppResult, events::actor::Actor,
     },
     features::{
-        integrations::{
-            repository::ignored_items::ignore_item, services::is_property::is_property,
-        },
+        integrations::services::is_property::is_property,
         resources::{repository, services},
         tasks::repository::read_tasks::get_task,
     },
@@ -28,22 +26,12 @@ pub async fn rename_resource(
     id: String,
     title: String,
 ) -> AppResult<()> {
-    repository::update_resource::rename_resource(&context.db, &id, &title).await?;
-    context.notify_data_changed();
-    Ok(())
+    services::change_resource::rename_resource(&context, &id, &title, &Actor::User).await
 }
 
 #[tauri::command]
 pub async fn delete_resource(context: State<'_, SharedContext>, id: String) -> AppResult<()> {
-    let resource = repository::find_resource::get_resource(&context.db, &id).await?;
-    if let Some(external_id) = &resource.external_id
-        && resource.ended_at.is_none()
-    {
-        ignore_item(&context.db, &resource.provider, external_id).await?;
-    }
-    repository::delete_resource::delete_resource(&context.db, &id).await?;
-    context.notify_data_changed();
-    Ok(())
+    services::change_resource::remove_resource(&context, &id, &Actor::User).await
 }
 
 #[tauri::command]

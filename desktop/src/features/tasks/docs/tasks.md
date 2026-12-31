@@ -52,13 +52,13 @@ In a status without tasks, it goes to the top of the whole order.
 
 This happens once. Changing the priority or the date later does not move the task.
 
-The form says where the task will go, like "This task will go above “Review design” in To do.", and
-changes with the status, the priority and the due date. The `C` dialog and quick capture both show it.
 A task created with `C` is highlighted, so `⌥↑` and `⌥↓` can move it right away. The list does not scroll
 to it.
 
-Every task created with the form in the main window shows the message "Task created.", on any page.
-"Open" in the message opens the task, also when it is out of view.
+Every task created with the form shows the message "Task created.", on any page and also from quick
+capture. "Open" in the message opens the task, also when it is out of view. A task created with an
+alarm shows "Alarm set." behind it. How the message shows above other applications is in
+`features/messages/docs/messages.md`.
 
 ## Finished tasks
 
@@ -226,6 +226,24 @@ alarms, its apps, notes and activity, with its properties on the right. With Goo
 connected, the properties include "Scheduled", its time in the calendar (`⇧C`). Every task shortcut works there.
 `⌘↑` and `⌘↓` go to the previous and next task. `Esc` leaves the text, then the page.
 
+The title is saved when the person leaves it: with `Enter`, a click elsewhere, by going to another page,
+or by changing to another window. Everything typed until then is one change: one line in the activity,
+one undo and one rename in the connected apps. Leaving it as it was, or empty, changes nothing. A title
+that was being written when nx-todo quit is saved the next time it opens.
+
+"Activity" lists what happened to the task, the latest first. Every change has its own line with who
+made it, what it was and what it is, like "You changed the priority from Low to High":
+
+- Title, status, priority, project, due date, tags and the tasks that block it. The task that blocks
+  another says so in its own activity too.
+- Alarms that are set, changed, turned on or off, or removed, and apps that are linked, renamed or removed.
+- Subtasks that are added, renamed, completed, reopened or removed.
+- The description and the notes, as "updated the description", without their text. They save while the
+  person writes, so saves less than five minutes apart are one line. So are the saves of a subtask's name.
+
+Choosing the value a task already has adds nothing. Undoing a change adds a line. A task that moves to
+another project because its source did, or because projects were joined, does not get one.
+
 Going back to the page marks the last open task, as in "Seeing where you are".
 
 The description of an imported task follows its issue or pull request until it is edited
@@ -242,7 +260,8 @@ the properties in one row. `Enter` in the title goes to the description, which w
 the task page: markdown, `/` for blocks and images. The title and the form grow with a long title, so
 all of it shows. When the form has no more room, its content scrolls and the buttons stay in sight.
 `Tab` moves between properties, `Enter` or any letter opens the one in focus, and `⌘Enter` creates
-the task. Links and items of your apps are added with "Apps" or `⌘⇧A`. The quick capture shortcut
+the task. While a list is open, its keys only choose: `Enter` or `⌘Enter` picks, and the task is created
+with the next `⌘Enter`. Holding `⌘Enter` creates one task. Links and items of your apps are added with "Apps" or `⌘⇧A`. The quick capture shortcut
 opens the same form above any application. See
 `features/preferences/docs/global-shortcuts.md`.
 

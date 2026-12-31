@@ -1,5 +1,7 @@
 import type { KeyboardEvent } from "react"
 
+import { hasOpenPicker } from "@/lib/keyboard/has-open-picker"
+
 interface CreateTaskKeys {
   onCreate: (startAnother: boolean) => void
   onToggleExpanded?: () => void
@@ -20,12 +22,13 @@ export function useCreateTaskKeys({
     if (!event.metaKey || isInAnotherForm(event)) return
     const key = event.key.toLowerCase()
     let action: (() => void) | undefined
+    if (key === "enter" && hasOpenPicker(event.currentTarget)) return
     if (key === "enter") action = () => onCreate(event.shiftKey)
     else if (event.shiftKey && key === "e") action = onToggleExpanded
     else if (event.shiftKey && key === "a") action = onChooseApps
     if (!action) return
     event.preventDefault()
     event.stopPropagation()
-    action()
+    if (!event.repeat) action()
   }
 }

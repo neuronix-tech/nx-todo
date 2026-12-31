@@ -11,7 +11,7 @@ use crate::{
         display_with_mouse::display_with_mouse,
         fixed_layer::keep_in_place_across_spaces,
         main_panel::keep_main_window_hidden,
-        panel_clicks::{PanelClicks, follow_mouse, stop_following_mouse},
+        panel_clicks::{ClickablePanel, PanelClicks, follow_mouse, stop_following_mouse},
         place_window::{place_in_top_right_corner, place_window},
         previous_application::{
             is_active, remember_previous_application, return_to_previous_application,
@@ -174,7 +174,7 @@ fn open(app: &AppHandle, panel: FloatingPanel, handle: &PanelHandle<Wry>) -> App
     app.emit_to(panel.window(), panel.opened_event(), ())?;
     handle.order_front_regardless();
     keep_in_place_across_spaces(handle.as_panel());
-    follow_mouse(app, panel);
+    follow_mouse(app, ClickablePanel::Floating(panel));
     take_keyboard(app, panel, handle)
 }
 
@@ -262,7 +262,7 @@ fn close(app: &AppHandle, panel: FloatingPanel, handle: &PanelHandle<Wry>) -> Ap
 
 fn hide(app: &AppHandle, panel: FloatingPanel, handle: &PanelHandle<Wry>) {
     handle.hide();
-    stop_following_mouse(app, panel);
+    stop_following_mouse(app, ClickablePanel::Floating(panel));
 }
 
 fn panel_window(app: &AppHandle, panel: FloatingPanel) -> AppResult<WebviewWindow> {

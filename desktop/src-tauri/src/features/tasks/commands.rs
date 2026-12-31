@@ -10,8 +10,8 @@ use crate::{
             models::{
                 activity_entry::ActivityEntry, change_record::ChangeRecord,
                 deleted_task::DeletedTask, deleted_worktrees::DeletedWorktrees, neighbor::Neighbor,
-                new_task::NewTask, new_task_place::NewTaskPlace, priority::Priority, task::Task,
-                task_change::TaskChange, task_source::TaskSource, task_text::TaskText,
+                new_task::NewTask, task::Task, task_change::TaskChange, task_source::TaskSource,
+                task_text::TaskText,
             },
             repository, services,
         },
@@ -31,22 +31,6 @@ pub async fn get_task_text(context: State<'_, SharedContext>, id: String) -> App
 #[tauri::command]
 pub async fn create_task(context: State<'_, SharedContext>, input: NewTask) -> AppResult<String> {
     services::create_task::create_task(&context, &input, TaskSource::Manual, &Actor::User).await
-}
-
-#[tauri::command]
-pub async fn find_new_task_place(
-    context: State<'_, SharedContext>,
-    status_id: String,
-    priority: Priority,
-    due_date: Option<String>,
-) -> AppResult<NewTaskPlace> {
-    services::find_new_task_place::find_new_task_place(
-        &context,
-        &status_id,
-        priority,
-        due_date.as_deref(),
-    )
-    .await
 }
 
 #[tauri::command]
@@ -130,26 +114,27 @@ pub async fn add_subtask(
     task_id: String,
     title: String,
 ) -> AppResult<()> {
-    repository::subtasks::add_subtask(&context.db, &task_id, &title).await?;
-    context.notify_data_changed();
-    Ok(())
+    services::change_subtasks::add_subtask(&context, &task_id, &title, &Actor::User).await
 }
 
 #[tauri::command]
 pub async fn update_subtask(
     context: State<'_, SharedContext>,
     id: String,
-    title: String,
-    is_done: bool,
+    title: Option<String>,
+    is_done: Option<bool>,
 ) -> AppResult<()> {
-    repository::subtasks::update_subtask(&context.db, &id, &title, is_done).await?;
-    context.notify_data_changed();
-    Ok(())
+    services::change_subtasks::update_subtask(
+        &context,
+        &id,
+        title.as_deref(),
+        is_done,
+        &Actor::User,
+    )
+    .await
 }
 
 #[tauri::command]
 pub async fn delete_subtask(context: State<'_, SharedContext>, id: String) -> AppResult<()> {
-    repository::subtasks::delete_subtask(&context.db, &id).await?;
-    context.notify_data_changed();
-    Ok(())
+    services::change_subtasks::delete_subtask(&context, &id, &Actor::User).await
 }

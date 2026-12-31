@@ -10,6 +10,7 @@ pub const MAIN_WINDOW: &str = "main";
 pub const CAPTURE_WINDOW: &str = "capture";
 pub const FOCUS_WINDOW: &str = "focus";
 pub const ALARM_WINDOW: &str = "alarm";
+pub const MESSAGES_WINDOW: &str = "messages";
 
 pub fn show_main_window(app: &AppHandle) -> AppResult<()> {
     let window = app

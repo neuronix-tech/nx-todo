@@ -22,7 +22,7 @@ use crate::{
             },
             repository::status_mappings::{add_default_mapping, list_mappings},
             services::{
-                follow_description::follow_description,
+                follow_description::{follow_description, import_description},
                 follow_title::follow_title,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
@@ -213,7 +213,7 @@ async fn import(
         &pull_request.metadata(),
     )
     .await?;
-    follow_description(
+    import_description(
         context,
         PROVIDER.key(),
         &pull_request.id(),

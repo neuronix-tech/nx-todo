@@ -9,7 +9,7 @@ use crate::{
                 priority::Priority,
                 task_source::TaskSource,
             },
-            repository::{new_task_place::find_new_task_place, read_tasks::list_tasks_in},
+            repository::read_tasks::list_tasks_in,
             services::{create_task::create_task, move_tasks::move_tasks},
         },
     },
@@ -97,26 +97,4 @@ async fn a_new_task_respects_what_a_person_moved() {
         .expect("it moves");
     add(context, "high", "todo", Priority::High, None).await;
     assert_eq!(titles(context, "todo").await, ["high", "plain", "urgent"]);
-}
-
-#[tokio::test]
-async fn the_place_is_known_before_the_task_exists() {
-    let workspace = Workspace::new().await;
-    let context = &workspace.context;
-    let find = async |priority| {
-        let mut db = context.db.acquire().await.expect("a connection");
-        find_new_task_place(&mut db, "todo", priority, None)
-            .await
-            .expect("a place")
-    };
-    let empty = find(Priority::None).await;
-    assert!(empty.is_first && empty.neighbor.is_none());
-    add(context, "urgent", "todo", Priority::Urgent, None).await;
-    let last = find(Priority::None).await;
-    assert!(!last.is_first && last.title_below.is_none());
-    add(context, "plain", "todo", Priority::None, None).await;
-    let middle = find(Priority::High).await;
-    assert_eq!(middle.title_below.as_deref(), Some("plain"));
-    assert!(!middle.is_first);
-    assert!(find(Priority::Urgent).await.is_first);
 }

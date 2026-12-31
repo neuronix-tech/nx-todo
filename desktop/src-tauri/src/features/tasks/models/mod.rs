@@ -6,7 +6,6 @@ pub mod finished_task;
 pub mod finished_work;
 pub mod neighbor;
 pub mod new_task;
-pub mod new_task_place;
 pub mod priority;
 pub mod subtask;
 pub mod task;

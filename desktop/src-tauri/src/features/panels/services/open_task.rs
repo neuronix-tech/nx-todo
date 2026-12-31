@@ -8,8 +8,13 @@ use crate::{
     },
 };
 
-pub fn open_focus_task(app: &AppHandle, context: &AppContext, task_id: String) -> AppResult<()> {
-    hide_floating_panel(app, FloatingPanel::Focus)?;
+pub fn open_task(
+    app: &AppHandle,
+    context: &AppContext,
+    panel: FloatingPanel,
+    task_id: String,
+) -> AppResult<()> {
+    hide_floating_panel(app, panel)?;
     let request = OpenRequest::Task(task_id);
     if context.open_requests.send(request).is_err() {
         log::warn!("The application is closing.");

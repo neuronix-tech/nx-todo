@@ -27,7 +27,7 @@ use crate::{
             },
             repository::status_mappings::{add_default_mapping, list_mappings},
             services::{
-                follow_description::follow_description,
+                follow_description::import_description,
                 import_task::{ImportedTask, import_task},
                 intake::Intake,
                 list_here::list_here,
@@ -258,7 +258,7 @@ async fn import_issue(
         &issue.metadata(),
     )
     .await?;
-    follow_description(
+    import_description(
         context,
         PROVIDER.key(),
         &issue.identifier,

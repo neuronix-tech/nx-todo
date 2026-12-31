@@ -6,6 +6,7 @@ use crate::{
     app::{
         alarm_panel::create_alarm_panel,
         floating_panel::create_floating_panels,
+        message_panel::create_message_panel,
         shortcuts::{GlobalShortcuts, assign_shortcut},
         tray::create_tray,
         window_frame::keep_main_window_frame,
@@ -53,6 +54,7 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     create_tray(handle)?;
     create_floating_panels(handle)?;
     create_alarm_panel(handle)?;
+    create_message_panel(handle)?;
     for shortcut in GlobalShortcut::ALL {
         if let Err(error) = assign_shortcut(handle, shortcut, preferences.shortcut(shortcut)) {
             log::warn!("{error}");

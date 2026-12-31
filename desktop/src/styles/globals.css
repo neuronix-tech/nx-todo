@@ -187,14 +187,18 @@ html[data-window="capture"] body,
 html[data-window="focus"],
 html[data-window="focus"] body,
 html[data-window="alarm"],
-html[data-window="alarm"] body {
+html[data-window="alarm"] body,
+html[data-window="messages"],
+html[data-window="messages"] body {
   background: transparent;
 }
 
 html[data-window="capture"],
 html[data-window="capture"] body,
 html[data-window="focus"],
-html[data-window="focus"] body {
+html[data-window="focus"] body,
+html[data-window="messages"],
+html[data-window="messages"] body {
   overflow: clip;
 }
 

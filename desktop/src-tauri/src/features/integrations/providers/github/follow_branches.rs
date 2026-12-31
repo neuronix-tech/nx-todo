@@ -8,7 +8,7 @@ use crate::{
         integrations::{
             models::provider::Provider,
             repository::ignored_items::list_ignored,
-            services::{follow_description::follow_description, settle_task::settle_task},
+            services::{follow_description::import_description, settle_task::settle_task},
         },
         preferences::repository::joining_rules::is_rule_enabled,
         resources::{
@@ -55,7 +55,7 @@ pub async fn follow_branches(context: &AppContext) -> AppResult<()> {
             &pull_request.metadata(),
         )
         .await?;
-        follow_description(
+        import_description(
             context,
             PROVIDER.key(),
             &pull_request.id(),

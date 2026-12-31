@@ -51,7 +51,11 @@ export function useAlarmActions({ isQuiet = false } = {}) {
     )
   }
 
-  const { mutate: save, isPending: isSaving } = useDesktopMutation(
+  const {
+    mutate: save,
+    mutateAsync: saveNow,
+    isPending: isSaving,
+  } = useDesktopMutation(
     ({ id, taskId, plan }: SaveVariables) => saveAlarm(id, { ...plan, taskId }),
     {
       onSuccess: (alarm, { id }) => {
@@ -152,5 +156,5 @@ export function useAlarmActions({ isQuiet = false } = {}) {
     turn({ alarm, isOn })
   }
 
-  return { save, isSaving, saveForTasks, toggle, stop, snooze, remove }
+  return { save, saveNow, isSaving, saveForTasks, toggle, stop, snooze, remove }
 }

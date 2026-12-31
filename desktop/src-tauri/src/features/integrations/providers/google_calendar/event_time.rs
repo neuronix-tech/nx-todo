@@ -4,7 +4,10 @@ use chrono::{DateTime, Datelike, Days, FixedOffset, Local, NaiveDate, TimeZone, 
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::core::errors::app_error::{AppError, AppResult};
+use crate::core::{
+    clock::labels::{clock_label, day_label},
+    errors::app_error::{AppError, AppResult},
+};
 
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -104,10 +107,14 @@ impl EventWhen {
                 let (start, end) = (start.with_timezone(zone), end.with_timezone(zone));
                 let day = day_label(start.date_naive(), this_year);
                 if start.date_naive() == end.date_naive() {
-                    format!("{day}, {} to {}", clock(&start), clock(&end))
+                    format!("{day}, {} to {}", clock_label(&start), clock_label(&end))
                 } else {
                     let last = day_label(end.date_naive(), this_year);
-                    format!("{day}, {} to {last}, {}", clock(&start), clock(&end))
+                    format!(
+                        "{day}, {} to {last}, {}",
+                        clock_label(&start),
+                        clock_label(&end)
+                    )
                 }
             }
             Self::AllDay { start, end } => {
@@ -131,21 +138,6 @@ impl EventWhen {
             Self::AllDay { start, end } => end > start,
         }
     }
-}
-
-fn day_label(day: NaiveDate, this_year: i32) -> String {
-    if day.year() == this_year {
-        day.format("%a, %b %-d").to_string()
-    } else {
-        day.format("%a, %b %-d, %Y").to_string()
-    }
-}
-
-fn clock<Zone: TimeZone>(time: &DateTime<Zone>) -> String
-where
-    Zone::Offset: Display,
-{
-    time.format("%-I:%M %p").to_string()
 }
 
 #[cfg(test)]

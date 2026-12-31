@@ -99,7 +99,7 @@ export function CreateTaskForm({
   const dueDate = useWatch({ control, name: "dueDate" })
   const [apps, setApps] = useState<AppChoice[]>(draft?.apps ?? [])
   const [alarm, setAlarm] = useState<AlarmPlan | null>(draft?.alarm ?? null)
-  const { save: saveAlarm } = useAlarmActions()
+  const { saveNow: saveAlarm } = useAlarmActions()
   const [editorKey, setEditorKey] = useState(0)
   const description = useRef<MarkdownFieldHandle>(null)
   const [appsTrigger, setAppsTrigger] = useState<HTMLButtonElement | null>(null)
@@ -110,9 +110,11 @@ export function CreateTaskForm({
   const toggleExpanded = useCreateTaskStore((state) => state.toggleExpanded)
   const { mutate: attach } = useAttachChoice()
   const { mutate, isPending } = useDesktopMutation(createTask, {
-    onSuccess: (taskId) => {
+    onSuccess: async (taskId) => {
       for (const choice of apps) attach({ taskId, choice })
-      if (alarm) saveAlarm({ id: null, taskId, plan: alarm })
+      if (alarm) {
+        await Promise.allSettled([saveAlarm({ id: null, taskId, plan: alarm })])
+      }
       const keepOpen =
         startAnother.current || useCreateTaskStore.getState().createMore
       if (keepOpen) startNext()
@@ -262,7 +264,7 @@ export function CreateTaskForm({
           />
         </div>
       </div>
-      <CreateTaskFooter control={control} isCreating={isPending} />
+      <CreateTaskFooter isCreating={isPending} />
     </form>
   )
 }
