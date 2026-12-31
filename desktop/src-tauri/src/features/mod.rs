@@ -6,6 +6,7 @@ pub mod duplicates;
 pub mod focus;
 pub mod images;
 pub mod integrations;
+pub mod messages;
 pub mod notifications;
 pub mod panels;
 pub mod preferences;

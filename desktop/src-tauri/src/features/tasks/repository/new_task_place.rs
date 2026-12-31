@@ -4,7 +4,6 @@ use crate::{
     core::errors::app_error::AppResult,
     features::tasks::models::{
         neighbor::{Edge, Neighbor},
-        new_task_place::NewTaskPlace,
         priority::Priority,
     },
 };
@@ -16,10 +15,10 @@ pub async fn find_new_task_place(
     status_id: &str,
     priority: Priority,
     due_date: Option<&str>,
-) -> AppResult<NewTaskPlace> {
-    let below: Option<(String, String, bool)> = sqlx::query_as(
-        "SELECT id, title, place = 1 FROM (
-           SELECT id, title, ROW_NUMBER() OVER (ORDER BY position, id) AS place,
+) -> AppResult<Option<Neighbor>> {
+    let below: Option<String> = sqlx::query_scalar(
+        "SELECT id FROM (
+           SELECT id, position,
              CASE priority
                WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3
                ELSE 4
@@ -27,7 +26,7 @@ pub async fn find_new_task_place(
              COALESCE(due_date, ?1) AS due
            FROM tasks WHERE status_id = ?2 AND deleted_at IS NULL
          )
-         WHERE (rank, due) >= (?3, ?4) ORDER BY place LIMIT 1",
+         WHERE (rank, due) >= (?3, ?4) ORDER BY position, id LIMIT 1",
     )
     .bind(NO_DUE_DATE)
     .bind(status_id)
@@ -35,15 +34,11 @@ pub async fn find_new_task_place(
     .bind(due_date.unwrap_or(NO_DUE_DATE))
     .fetch_optional(&mut *db)
     .await?;
-    if let Some((task_id, title, is_first)) = below {
-        return Ok(NewTaskPlace {
-            neighbor: Some(Neighbor {
-                task_id,
-                edge: Edge::Before,
-            }),
-            title_below: Some(title),
-            is_first,
-        });
+    if let Some(task_id) = below {
+        return Ok(Some(Neighbor {
+            task_id,
+            edge: Edge::Before,
+        }));
     }
     let last: Option<String> = sqlx::query_scalar(
         "SELECT id FROM tasks WHERE status_id = ? AND deleted_at IS NULL
@@ -52,12 +47,8 @@ pub async fn find_new_task_place(
     .bind(status_id)
     .fetch_optional(db)
     .await?;
-    Ok(NewTaskPlace {
-        is_first: last.is_none(),
-        neighbor: last.map(|task_id| Neighbor {
-            task_id,
-            edge: Edge::After,
-        }),
-        title_below: None,
-    })
+    Ok(last.map(|task_id| Neighbor {
+        task_id,
+        edge: Edge::After,
+    }))
 }

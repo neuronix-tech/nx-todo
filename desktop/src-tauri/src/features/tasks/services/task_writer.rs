@@ -20,10 +20,12 @@ use crate::{
                 task_place::TaskPlace,
             },
             repository::{
-                activity::record_activity, save_task::save_place, task_positions::find_neighbor,
+                activity::{record_activity, record_edit},
+                save_task::save_place,
+                task_positions::find_neighbor,
             },
         },
-        workflow::models::status::Status,
+        workflow::{models::status::Status, repository::read_statuses::get_status},
     },
 };
 
@@ -61,7 +63,22 @@ impl<'a> TaskWriter<'a> {
     }
 
     pub async fn record(&mut self, task: &Task, message: &str) -> AppResult<()> {
-        record_activity(&mut *self.transaction, &task.id, self.actor, message).await
+        self.record_on(&task.id, message).await
+    }
+
+    pub async fn record_on(&mut self, task_id: &str, message: &str) -> AppResult<()> {
+        record_activity(&mut *self.transaction, task_id, self.actor, message).await
+    }
+
+    pub async fn record_edit(&mut self, task: &Task, message: &str) -> AppResult<()> {
+        record_edit(
+            &mut self.transaction,
+            &task.id,
+            self.actor,
+            message,
+            message,
+        )
+        .await
     }
 
     pub fn remember(&mut self, task: &Task, previous: TaskChange) {
@@ -107,8 +124,12 @@ impl<'a> TaskWriter<'a> {
             return Ok(());
         }
         let reason = reason.map_or_else(String::new, |reason| format!(", {reason}"));
-        self.record(task, &format!("moved the task to {}{reason}", status.name))
-            .await?;
+        let previous = get_status(&mut *self.transaction, &task.status_id).await?;
+        let message = format!(
+            "moved the task from {} to {}{reason}",
+            previous.name, status.name
+        );
+        self.record(task, &message).await?;
         for resource in self.apps.items_to_move(task) {
             enqueue(&mut *self.transaction, &resource.id, &status.id).await?;
         }

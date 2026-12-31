@@ -80,6 +80,12 @@ export function PickerPopover({
     }
   }
 
+  function ignoreHeldEnter(event: KeyboardEvent) {
+    if (event.key !== "Enter" || !event.repeat) return
+    event.preventDefault()
+    event.stopPropagation()
+  }
+
   return (
     <Popover open={isOpen} onOpenChange={handleRootChange}>
       <PopoverTrigger
@@ -96,6 +102,7 @@ export function PickerPopover({
               className
             )}
             onKeyDown={handleKeyDown}
+            onKeyDownCapture={ignoreHeldEnter}
           />
         }
       >
@@ -105,6 +112,7 @@ export function PickerPopover({
       <PopoverContent
         align="start"
         className={cn("w-60 p-0", contentClassName)}
+        onKeyDownCapture={ignoreHeldEnter}
       >
         <div key={opening}>{renderContent({ initialSearch, close })}</div>
       </PopoverContent>

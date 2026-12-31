@@ -14,14 +14,18 @@ use crate::{
             leave_keyboard_to_active_application,
         },
         main_window_opening::notice_main_window_opening,
+        message_panel::MessagePanel,
         previous_application::PreviousApplication,
         setup::setup,
-        windows::{ALARM_WINDOW, CAPTURE_WINDOW, FOCUS_WINDOW, MAIN_WINDOW, show_main_window},
+        windows::{
+            ALARM_WINDOW, CAPTURE_WINDOW, FOCUS_WINDOW, MAIN_WINDOW, MESSAGES_WINDOW,
+            show_main_window,
+        },
     },
     core::context::app_context::SharedContext,
     features::{
         alarms, automations, backups, duplicates, focus, images,
-        images::services::serve_image::serve_image, integrations, notifications, panels,
+        images::services::serve_image::serve_image, integrations, messages, notifications, panels,
         preferences, projects, resources, tags, tasks, updates, views, workflow,
     },
 };
@@ -30,6 +34,7 @@ pub fn run() {
     let application = tauri::Builder::default()
         .manage(FullScreenExit::default())
         .manage(FloatingPanels::default())
+        .manage(MessagePanel::default())
         .manage(PreviousApplication::default())
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Err(error) = show_main_window(app) {
@@ -48,7 +53,7 @@ pub fn run() {
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(StateFlags::FULLSCREEN | StateFlags::MAXIMIZED)
-                .with_denylist(&[CAPTURE_WINDOW, FOCUS_WINDOW, ALARM_WINDOW])
+                .with_denylist(&[CAPTURE_WINDOW, FOCUS_WINDOW, ALARM_WINDOW, MESSAGES_WINDOW])
                 .build(),
         )
         .register_asynchronous_uri_scheme_protocol("nx-image", |app, request, responder| {
@@ -81,7 +86,6 @@ pub fn run() {
             backups::commands::open_backups_folder,
             backups::commands::restore_backup,
             focus::commands::get_focus_list,
-            focus::commands::open_focus_task,
             focus::commands::save_focus_list,
             focus::commands::show_focus_list,
             images::commands::add_image,
@@ -121,10 +125,13 @@ pub fn run() {
             integrations::commands::save_sync_settings,
             integrations::commands::set_integration_enabled,
             integrations::commands::sync_now,
+            messages::commands::hide_messages,
+            messages::commands::show_messages,
             notifications::commands::get_notification_access,
             notifications::commands::open_notification_settings,
             notifications::commands::request_notification_access,
             panels::commands::close_panel,
+            panels::commands::open_task_from_panel,
             panels::commands::set_clickable_height,
             preferences::commands::get_preferences,
             preferences::commands::read_page_settings,
@@ -170,7 +177,6 @@ pub fn run() {
             tasks::commands::list_activity,
             tasks::commands::list_deleted_tasks,
             tasks::commands::list_tasks,
-            tasks::commands::find_new_task_place,
             tasks::commands::move_tasks,
             tasks::commands::restore_tasks,
             tasks::commands::undo_task_change,

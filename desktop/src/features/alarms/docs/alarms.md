@@ -23,13 +23,15 @@ passed shows as such and cannot be chosen. Setting an alarm offers Undo.
 
 The new task form has the same picker under "Alarm", here and in quick capture. "Choose a date and
 time..." opens the calendar and the time inside the picker: the arrows choose the day, `Enter` goes
-to the time, `⌘Enter` sets the alarm and `Esc` goes back to the list. The alarm is saved when the
-task is created.
+to the time, `Enter` sets the alarm and `Esc` goes back to the list. `Tab` goes from the calendar to the
+hour, the minutes, AM or PM, the shortcuts to repeat, and each day of the week. `Space` or `Enter` picks
+a day, `Space` clears it, and `Enter` on a picked day sets the alarm. The keys pressed in the picker
+never create the task. The alarm is saved when the task is created.
 
 The editor has a field that accepts the same text, the calendar, the time, and the days it
 repeats on, with Never, Weekdays and Every day as shortcuts. Choosing a day on the calendar
-turns repeating off. It says when the alarm rings next before saving. `Enter` moves to the next
-field and `⌘Enter` saves.
+turns repeating off. It says when the alarm rings next before saving. In its own window, `Enter` moves
+to the next field and `⌘Enter` saves.
 
 ## When it rings
 

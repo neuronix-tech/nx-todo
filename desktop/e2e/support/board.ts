@@ -22,10 +22,8 @@ import type {
 } from "@/types/bindings/preferences"
 import type {
   ChangeRecord,
-  FinishedTask,
   Neighbor,
   NewTask,
-  NewTaskPlace,
   PreviousValue,
   Task,
   TaskChange,
@@ -38,6 +36,9 @@ interface Board {
   automation: unknown
   opened: string[]
   commands: string[]
+  sent: SentEvent[]
+  renames: string[]
+  tell: (event: string, payload: unknown) => void
   alarms: Alarm[]
   sound: AlarmSound
   previews: { tone: string; volume: number }[]
@@ -47,6 +48,12 @@ interface Board {
   deletedWorktrees: string[][]
   askedByAlarm: string[][]
   worktreeCheck: "normal" | "slow" | "fails"
+}
+
+interface SentEvent {
+  target: { label: string }
+  event: string
+  payload: unknown
 }
 
 declare global {
@@ -106,12 +113,14 @@ interface CommandArgs {
   handler: number
   shortcut: GlobalShortcut
   keys: string
+  target: SentEvent["target"]
+  payload: unknown
 }
 
 type EventCallback = (event: {
   event: string
   id: number
-  payload: string | string[] | FinishedTask | null
+  payload: unknown
 }) => void
 
 export function seedTask(values: Partial<Task>): Task {
@@ -139,6 +148,7 @@ export function seedTask(values: Partial<Task>): Task {
 export function installBackend(tasks: Task[]) {
   const callbacks: EventCallback[] = []
   const listeners: number[] = []
+  const handlersOf: Record<string, number[]> = {}
   const openers: number[] = []
   const dailyPriorityOpeners: number[] = []
   const focusOpeners: number[] = []
@@ -159,6 +169,13 @@ export function installBackend(tasks: Task[]) {
     automation: null,
     opened: [],
     commands: [],
+    sent: [],
+    renames: [],
+    tell: (event, payload) => {
+      for (const id of handlersOf[event] ?? []) {
+        callbacks[id]?.({ event, id, payload })
+      }
+    },
     alarms: JSON.parse(localStorage.getItem("alarms") ?? "[]") as Alarm[],
     sound: { tone: "ringtone/Radar", volume: 50, startsQuietly: true },
     previews: [],
@@ -392,7 +409,7 @@ export function installBackend(tasks: Task[]) {
     statusId,
     priority,
     dueDate,
-  }: Pick<Task, "statusId" | "priority" | "dueDate">): NewTaskPlace {
+  }: Pick<Task, "statusId" | "priority" | "dueDate">): Neighbor | null {
     const ranks = ["urgent", "high", "medium", "low", "none"]
     const rankOf = (task: Pick<Task, "priority" | "dueDate">) =>
       `${ranks.indexOf(task.priority)} ${task.dueDate ?? "9999"}`
@@ -400,18 +417,8 @@ export function installBackend(tasks: Task[]) {
     const rank = rankOf({ priority, dueDate })
     const below = own.find((task) => rankOf(task) >= rank)
     const last = own.at(-1)
-    if (below) {
-      return {
-        neighbor: { taskId: below.id, edge: "before" },
-        titleBelow: below.title,
-        isFirst: below === own[0],
-      }
-    }
-    return {
-      neighbor: last ? { taskId: last.id, edge: "after" } : null,
-      titleBelow: null,
-      isFirst: !last,
-    }
+    if (below) return { taskId: below.id, edge: "before" }
+    return last ? { taskId: last.id, edge: "after" } : null
   }
 
   function neighborOf(task: Task): Neighbor | null {
@@ -637,7 +644,7 @@ export function installBackend(tasks: Task[]) {
     },
     save_focus_list: ({ text }) => localStorage.setItem("focusList", text),
     show_focus_list: () => null,
-    open_focus_task: ({ taskId }) => {
+    open_task_from_panel: ({ taskId }) => {
       board.opened.push(taskId)
     },
     open_alarm_task: ({ taskId }) => {
@@ -974,10 +981,11 @@ export function installBackend(tasks: Task[]) {
         id,
         number,
       }
-      insert([created], findPlace(input).neighbor)
+      insert([created], findPlace(input))
       return id
     },
     change_tasks: ({ ids, change }) => {
+      if (change.field === "title") board.renames.push(change.value)
       const tasks = board.tasks.filter(({ id }) => ids.includes(id))
       const previous = tasks.flatMap(
         (task) => previousValue(task, change) ?? []
@@ -988,7 +996,6 @@ export function installBackend(tasks: Task[]) {
       }
       return { previous }
     },
-    find_new_task_place: findPlace,
     move_tasks: ({ ids, statusId, neighbor }) => {
       const moved = board.tasks.filter(({ id }) => ids.includes(id))
       const previous: PreviousValue[] = []
@@ -1221,7 +1228,16 @@ export function installBackend(tasks: Task[]) {
         callbacks.push(callback) - 1,
       invoke: async (command: string, args: CommandArgs) => {
         board.commands.push(command)
+        if (command === "plugin:event|emit_to") {
+          const { target, event, payload } = args
+          board.sent.push({ target, event, payload })
+          return null
+        }
         if (command === "plugin:event|listen") {
+          handlersOf[args.event] = [
+            ...(handlersOf[args.event] ?? []),
+            args.handler,
+          ]
           if (args.event === "data-changed") listeners.push(args.handler)
           if (args.event === "capture-opened") openers.push(args.handler)
           if (args.event === "open-daily-priorities")

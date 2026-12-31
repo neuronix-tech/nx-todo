@@ -1,11 +1,11 @@
-import { toast } from "@/components/ui/toast"
+import { toastSender } from "@/components/feedback/toast-sender"
 
 export function errorToast(message: string, description?: string) {
-  toast.add({ title: message, description, type: "error" })
+  toastSender().add({ title: message, description, type: "error" })
 }
 
 export function lastingErrorToast(message: string, description: string) {
-  toast.add({ title: message, description, type: "error", timeout: 0 })
+  toastSender().add({ title: message, description, type: "error", timeout: 0 })
 }
 
 interface ToastActionOptions {
@@ -18,7 +18,7 @@ export function successToast(
   description?: string,
   action?: ToastActionOptions
 ) {
-  const id: string = toast.add({
+  const id: string = toastSender().add({
     title: message,
     description,
     type: "success",
@@ -26,7 +26,7 @@ export function successToast(
       ? {
           children: action.label,
           onClick: () => {
-            toast.close(id)
+            toastSender().close(id)
             action.onClick()
           },
         }
@@ -39,7 +39,7 @@ export function waitingToast(
   description: string,
   action: ToastActionOptions
 ): string {
-  return toast.add({
+  return toastSender().add({
     title: message,
     description,
     type: "loading",
@@ -49,9 +49,9 @@ export function waitingToast(
 }
 
 export function closeToast(id: string) {
-  toast.close(id)
+  toastSender().close(id)
 }
 
 export function loadingToast(message: string): string {
-  return toast.add({ title: message, type: "loading", timeout: 0 })
+  return toastSender().add({ title: message, type: "loading", timeout: 0 })
 }

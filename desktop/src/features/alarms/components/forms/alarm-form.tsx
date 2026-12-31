@@ -16,6 +16,7 @@ import { timeLeft } from "@/features/alarms/utils/time-left"
 import { useNow } from "@/hooks/dates/use-now"
 import { toDateKey } from "@/lib/format/dates"
 import { handleFormKeys } from "@/lib/keyboard/handle-form-keys"
+import { handlePickerFormKeys } from "@/lib/keyboard/handle-picker-form-keys"
 import { cn } from "@/lib/utils"
 
 import { AppDialogFooter } from "@/components/dialogs/app-dialog"
@@ -30,7 +31,7 @@ interface AlarmFormProps {
   start: AlarmPlan | null
   submitLabel: string
   closeLabel?: string
-  startsOnCalendar?: boolean
+  isInPicker?: boolean
   isSaving?: boolean
   onSave: (plan: AlarmPlan) => void
   onDelete?: () => void
@@ -59,7 +60,7 @@ export function AlarmForm({
   start,
   submitLabel,
   closeLabel = "Cancel",
-  startsOnCalendar = false,
+  isInPicker = false,
   isSaving = false,
   onSave,
   onDelete,
@@ -94,6 +95,11 @@ export function AlarmForm({
     if (plan.repeatDays === 0 && plan.date !== date) change({ date })
   }
 
+  function chooseRepeat(repeatDays: number) {
+    change({ repeatDays })
+    if (isInPicker) time.current?.focus()
+  }
+
   function setDays(values: string[]) {
     change({
       repeatDays: values.reduce((mask, day) => mask | (1 << Number(day)), 0),
@@ -117,20 +123,20 @@ export function AlarmForm({
   return (
     <form
       onSubmit={submit}
-      onKeyDown={handleFormKeys}
+      onKeyDown={isInPicker ? handlePickerFormKeys : handleFormKeys}
       className="flex flex-col"
     >
       <div className="flex">
         <DayCalendar
           value={plan.repeatDays === 0 ? plan.date : null}
-          autoFocus={startsOnCalendar}
+          autoFocus={isInPicker}
           disabled={{ before: startOfDay(now) }}
           className="shrink-0 border-r"
           onSelect={chooseDay}
           onDayFocus={followFocusedDay}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-4 p-3">
-          {!startsOnCalendar && (
+          {!isInPicker && (
             <Field className="gap-1">
               <FieldLabel htmlFor="alarm-when">Type when</FieldLabel>
               <Input
@@ -169,7 +175,7 @@ export function AlarmForm({
                     variant={
                       plan.repeatDays === preset.days ? "secondary" : "ghost"
                     }
-                    onClick={() => change({ repeatDays: preset.days })}
+                    onClick={() => chooseRepeat(preset.days)}
                   >
                     {preset.label}
                   </Button>
@@ -188,6 +194,7 @@ export function AlarmForm({
                 <ToggleGroupItem
                   key={day}
                   value={String(day)}
+                  tabIndex={0}
                   aria-label={DAY_NAMES[day]}
                   className="flex-1"
                 >
@@ -226,7 +233,7 @@ export function AlarmForm({
         <Button type="submit" isLoading={isSaving}>
           {submitLabel}
           <Kbd className="bg-primary-foreground/15 text-primary-foreground">
-            ⌘↵
+            {isInPicker ? "↵" : "⌘↵"}
           </Kbd>
         </Button>
       </AppDialogFooter>

@@ -1,15 +1,20 @@
 use chrono::{DateTime, Utc};
 
+use super::describe_alarm::describe_alarm;
 use super::save_alarm::{alarm_changed, schedule};
 use crate::{
     core::{
         clock::timestamps::timestamp,
         context::app_context::AppContext,
         errors::app_error::{AppError, AppResult},
+        events::actor::Actor,
     },
-    features::alarms::{
-        models::alarm::Alarm,
-        repository::alarms::{delete_alarm, get_alarm, write_alarm},
+    features::{
+        alarms::{
+            models::alarm::Alarm,
+            repository::alarms::{delete_alarm, get_alarm, write_alarm},
+        },
+        tasks::repository::activity::record_activity,
     },
 };
 
@@ -21,6 +26,8 @@ pub async fn set_alarm_on(context: &AppContext, id: &str, is_on: bool) -> AppRes
         turn_off(&mut alarm);
     }
     write_alarm(&context.db, &alarm).await?;
+    let state = if is_on { "on" } else { "off" };
+    record_alarm(context, &alarm, &format!("turned {state} the alarm for")).await?;
     alarm_changed(context);
     Ok(alarm)
 }
@@ -57,6 +64,7 @@ pub async fn delete_alarms(context: &AppContext, ids: &[String]) -> AppResult<Ve
     for id in ids {
         let alarm = get_alarm(&context.db, id).await?;
         delete_alarm(&context.db, id).await?;
+        record_alarm(context, &alarm, "removed the alarm for").await?;
         deleted.push(alarm);
     }
     alarm_changed(context);
@@ -75,9 +83,15 @@ pub async fn restore_alarms(context: &AppContext, alarms: &[Alarm]) -> AppResult
             finish_ring(&mut restored)?;
         }
         write_alarm(&context.db, &restored).await?;
+        record_alarm(context, &restored, "restored the alarm for").await?;
     }
     alarm_changed(context);
     Ok(())
+}
+
+async fn record_alarm(context: &AppContext, alarm: &Alarm, action: &str) -> AppResult<()> {
+    let message = format!("{action} {}", describe_alarm(alarm));
+    record_activity(&context.db, &alarm.task_id, &Actor::User, &message).await
 }
 
 pub fn finish_ring(alarm: &mut Alarm) -> AppResult<()> {

@@ -75,6 +75,24 @@
         "skipTaskbar": true,
         "visibleOnAllWorkspaces": true,
         "shadow": false
+      },
+      {
+        "label": "messages",
+        "url": "/messages",
+        "title": "Messages",
+        "width": 416,
+        "height": 520,
+        "visible": false,
+        "decorations": false,
+        "transparent": true,
+        "resizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visibleOnAllWorkspaces": true,
+        "acceptFirstMouse": true,
+        "focus": false,
+        "shadow": false,
+        "dragDropEnabled": false
       }
     ],
     "macOSPrivateApi": true,

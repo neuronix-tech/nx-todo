@@ -26,6 +26,16 @@ impl Priority {
         }
     }
 
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Urgent => "Urgent",
+            Self::High => "High",
+            Self::Medium => "Medium",
+            Self::Low => "Low",
+            Self::None => "No priority",
+        }
+    }
+
     pub fn rank(self) -> i64 {
         match self {
             Self::Urgent => 0,

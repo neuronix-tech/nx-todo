@@ -23,8 +23,6 @@ export type Neighbor = { taskId: string, edge: Edge, };
 
 export type NewTask = { title: string, description: string, statusId: string, priority: Priority, projectId: string | null, dueDate: string | null, tagIds: Array<string>, links: Array<string>, };
 
-export type NewTaskPlace = { neighbor: Neighbor | null, titleBelow: string | null, isFirst: boolean, };
-
 export type PreviousPlace = { statusId: string, neighbor: Neighbor | null, completedAt: string | null, };
 
 export type PreviousValue = { taskId: string, value: TaskValue, };

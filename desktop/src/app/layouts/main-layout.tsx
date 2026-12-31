@@ -7,6 +7,7 @@ import { useSidebarKeyGuard } from "@/features/navigation/hooks/use-sidebar-key-
 import { useOpenDailyPrioritiesRequests } from "@/features/daily-priorities/hooks/use-open-daily-priorities-requests"
 import { useUpdateChecks } from "@/features/updates/hooks/use-update-checks"
 import { useSidebarStore } from "@/features/navigation/store/sidebar-store"
+import { useSaveUnsavedTitle } from "@/features/tasks/hooks/actions/use-save-unsaved-title"
 import { useWorktreeRequests } from "@/features/tasks/hooks/actions/use-worktree-requests"
 import { usePlaceMark } from "@/features/tasks/hooks/layout/use-place-mark"
 import { useOpenedTask } from "@/features/tasks/hooks/reading/use-opened-task"
@@ -45,6 +46,7 @@ export function MainLayout() {
   useUpdateChecks()
   useTaskFinishedNotices()
   useWorktreeRequests()
+  useSaveUnsavedTitle()
   usePlaceMark()
 
   return (

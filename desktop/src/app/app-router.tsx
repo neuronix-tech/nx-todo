@@ -10,6 +10,7 @@ import { CapturePage } from "@/features/capture/pages/capture-page"
 import { FocusPage } from "@/features/focus/pages/focus-page"
 import { IntegrationPage } from "@/features/integrations/pages/integration-page"
 import { IntegrationsPage } from "@/features/integrations/pages/integrations-page"
+import { MessagesPage } from "@/features/messages/pages/messages-page"
 import { ProjectsPage } from "@/features/projects/pages/projects-page"
 import { SettingsPage } from "@/features/settings/pages/settings-page"
 import { TasksPage } from "@/features/tasks/pages/tasks-page"
@@ -34,6 +35,7 @@ const router = createBrowserRouter([
   { path: "/capture", element: <CapturePage /> },
   { path: "/focus", element: <FocusPage /> },
   { path: "/alarm", element: <AlarmPanelPage /> },
+  { path: "/messages", element: <MessagesPage /> },
   {
     element: <MainLayout />,
     errorElement: <ErrorPage />,

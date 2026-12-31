@@ -1,5 +1,7 @@
 import type { KeyboardEvent } from "react"
 
+import { hasOpenPicker } from "@/lib/keyboard/has-open-picker"
+
 const FIELDS = "input, textarea, button:not(:disabled)"
 
 export function handleFormKeys(event: KeyboardEvent<HTMLFormElement>) {
@@ -9,7 +11,7 @@ export function handleFormKeys(event: KeyboardEvent<HTMLFormElement>) {
   if (!form.contains(target)) return
   if (event.metaKey) {
     event.preventDefault()
-    form.requestSubmit()
+    if (!event.repeat && !hasOpenPicker(form)) form.requestSubmit()
   } else if (target instanceof HTMLInputElement) {
     event.preventDefault()
     const fields = [...form.querySelectorAll<HTMLElement>(FIELDS)]

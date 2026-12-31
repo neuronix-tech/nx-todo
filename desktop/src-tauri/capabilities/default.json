@@ -6,7 +6,8 @@
     "main",
     "capture",
     "focus",
-    "alarm"
+    "alarm",
+    "messages"
   ],
   "permissions": [
     "core:default",

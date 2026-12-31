@@ -34,6 +34,9 @@ when a list opens. The application behind takes the clicks around the form. Whil
 open, the whole window takes them, so a click outside closes the list. The main window stays
 where it is: behind the other applications, or hidden.
 
+Creating the task shows "Task created." in the bottom right corner of the display, above every
+application. See `features/messages/docs/messages.md`.
+
 ## Focus list
 
 The focus list opens in the top right corner of the display. Everything else is like quick capture:

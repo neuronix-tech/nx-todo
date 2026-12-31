@@ -20,12 +20,3 @@ pub async fn save_focus_list(context: State<'_, SharedContext>, text: String) ->
 pub async fn show_focus_list(app: AppHandle) -> AppResult<()> {
     show_floating_panel(&app, FloatingPanel::Focus)
 }
-
-#[tauri::command]
-pub async fn open_focus_task(
-    app: AppHandle,
-    context: State<'_, SharedContext>,
-    task_id: String,
-) -> AppResult<()> {
-    services::open_focus_task::open_focus_task(&app, &context, task_id)
-}

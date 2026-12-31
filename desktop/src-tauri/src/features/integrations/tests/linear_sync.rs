@@ -8,6 +8,7 @@ use crate::{
         resources::repository::end_resource::end_resource,
         tasks::{
             models::{priority::Priority, task_change::TaskChange},
+            repository::activity::list_activity,
             services::{change_task::change_task, read_text::read_text},
         },
     },
@@ -109,6 +110,14 @@ async fn follows_the_description_until_it_is_edited_here() {
     }
 
     let task = workspace.only_task().await;
+    let edits: Vec<String> = list_activity(&workspace.context.db, &task.id)
+        .await
+        .expect("the activity")
+        .into_iter()
+        .filter(|entry| entry.message == "updated the description")
+        .map(|entry| entry.actor)
+        .collect();
+    assert_eq!(edits, ["Linear"]);
     let change = TaskChange::Description("Mine".into());
     change_task(&workspace.context, &task.id, &change, &Actor::User)
         .await

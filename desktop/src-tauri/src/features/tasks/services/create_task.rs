@@ -39,14 +39,14 @@ pub async fn create_task(
     let has_own_project = input.project_id.is_some() && !matches!(actor, Actor::Integration(_));
     let id = new_id();
     let mut db = context.db.begin_with("BEGIN IMMEDIATE").await?;
-    let place = find_new_task_place(
+    let neighbor = find_new_task_place(
         &mut db,
         &status.id,
         input.priority,
         input.due_date.as_deref(),
     )
     .await?;
-    let position = match &place.neighbor {
+    let position = match &neighbor {
         Some(neighbor) => position_beside(&mut db, &id, neighbor).await?,
         None => top_position(&mut db).await?,
     };

@@ -28,6 +28,16 @@ pub fn place_in_top_right_corner(window: NSSize, display: NSRect) -> NSRect {
     )
 }
 
+pub fn place_in_bottom_right_corner(window: NSSize, display: NSRect) -> NSRect {
+    let width = window.width.min(display.size.width);
+    let height = window.height.min(display.size.height);
+    let right = display.origin.x + display.size.width;
+    NSRect::new(
+        NSPoint::new(right - width, display.origin.y),
+        NSSize::new(width, height),
+    )
+}
+
 fn place_axis(
     (start, length): (f64, f64),
     current_length: Option<f64>,
@@ -120,6 +130,19 @@ mod tests {
         assert_eq!(
             place_in_top_right_corner(size, external()),
             rect(-440.0, 555.0, 440.0, 700.0)
+        );
+    }
+
+    #[test]
+    fn goes_to_the_bottom_right_corner_of_any_display() {
+        let size = NSSize::new(416.0, 520.0);
+        assert_eq!(
+            place_in_bottom_right_corner(size, laptop()),
+            rect(1096.0, 0.0, 416.0, 520.0)
+        );
+        assert_eq!(
+            place_in_bottom_right_corner(size, external()),
+            rect(-416.0, 200.0, 416.0, 520.0)
         );
     }
 

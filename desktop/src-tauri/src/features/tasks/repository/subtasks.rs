@@ -1,11 +1,22 @@
-use sqlx::SqlitePool;
+use sqlx::SqliteConnection;
 
-use crate::core::{
-    errors::app_error::{AppError, AppResult},
-    identity::new_id::new_id,
+use crate::{
+    core::{
+        errors::app_error::{AppError, AppResult},
+        identity::new_id::new_id,
+    },
+    features::tasks::models::subtask::Subtask,
 };
 
-pub async fn add_subtask(db: &SqlitePool, task_id: &str, title: &str) -> AppResult<()> {
+pub async fn get_subtask(db: &mut SqliteConnection, id: &str) -> AppResult<Subtask> {
+    sqlx::query_as("SELECT * FROM subtasks WHERE id = ?")
+        .bind(id)
+        .fetch_optional(db)
+        .await?
+        .ok_or(AppError::NotFound("The subtask"))
+}
+
+pub async fn add_subtask(db: &mut SqliteConnection, task_id: &str, title: &str) -> AppResult<()> {
     let title = title.trim();
     if title.is_empty() {
         return Err(AppError::Invalid("Write a title for the subtask.".into()));
@@ -24,13 +35,13 @@ pub async fn add_subtask(db: &SqlitePool, task_id: &str, title: &str) -> AppResu
 }
 
 pub async fn update_subtask(
-    db: &SqlitePool,
+    db: &mut SqliteConnection,
     id: &str,
     title: &str,
     is_done: bool,
 ) -> AppResult<()> {
     sqlx::query("UPDATE subtasks SET title = ?, is_done = ? WHERE id = ?")
-        .bind(title.trim())
+        .bind(title)
         .bind(is_done)
         .bind(id)
         .execute(db)
@@ -38,7 +49,7 @@ pub async fn update_subtask(
     Ok(())
 }
 
-pub async fn delete_subtask(db: &SqlitePool, id: &str) -> AppResult<()> {
+pub async fn delete_subtask(db: &mut SqliteConnection, id: &str) -> AppResult<()> {
     sqlx::query("DELETE FROM subtasks WHERE id = ?")
         .bind(id)
         .execute(db)

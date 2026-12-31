@@ -44,7 +44,7 @@ export function AlarmPlanMenu({
     <div className="w-[29rem]" onKeyDown={goBackOnEscape}>
       <AlarmForm
         start={value}
-        startsOnCalendar
+        isInPicker
         submitLabel="Set alarm"
         closeLabel="Back"
         onSave={onChoose}

@@ -124,7 +124,7 @@ test("sets an alarm for a chosen day and time", async ({ app }) => {
   await app.keyboard.press("Enter")
   await expect(app.getByLabel("Time")).toBeFocused()
   await app.getByLabel("Time").fill("17:30")
-  await app.keyboard.press("Meta+Enter")
+  await app.keyboard.press("Enter")
   await expect(alarm).toContainText("5:30 PM")
   await expect(alarm).toBeFocused()
   await expect(title(app)).toHaveValue("Water the plants")

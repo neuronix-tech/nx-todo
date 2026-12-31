@@ -34,6 +34,7 @@ use crate::{
         },
         tasks::{
             models::{new_task::NewTask, task_change::TaskChange, task_source::TaskSource},
+            repository::activity::list_activity,
             services::{change_task::change_task, create_task::create_task},
         },
         workflow::repository::read_statuses::list_statuses,
@@ -331,5 +332,55 @@ async fn alarms_due_together_ring_together() {
         !ring_due_alarms(&board.context)
             .await
             .expect("checked again")
+    );
+}
+
+#[tokio::test]
+async fn alarm_changes_are_in_the_activity() {
+    let board = board().await;
+    let mut input = AlarmInput {
+        task_id: board.task_id.clone(),
+        time: "08:30".into(),
+        date: None,
+        repeat_days: 0b011_1110,
+    };
+    let alarm = save_alarm(&board.context, None, &input)
+        .await
+        .expect("an alarm");
+    input.repeat_days = 0b011_0000;
+    for _ in 0..2 {
+        save_alarm(&board.context, Some(&alarm.id), &input)
+            .await
+            .expect("changed");
+    }
+    for is_on in [false, true] {
+        set_alarm_on(&board.context, &alarm.id, is_on)
+            .await
+            .expect("turned");
+    }
+    let deleted = delete_alarms(&board.context, &[alarm.id])
+        .await
+        .expect("deleted");
+    restore_alarms(&board.context, &deleted)
+        .await
+        .expect("restored");
+    let mut lines: Vec<String> = list_activity(&board.context.db, &board.task_id)
+        .await
+        .expect("the activity")
+        .into_iter()
+        .map(|entry| entry.message)
+        .collect();
+    lines.reverse();
+    assert_eq!(
+        lines,
+        [
+            "created the task",
+            "set an alarm for weekdays at 8:30 AM",
+            "changed the alarm from weekdays at 8:30 AM to every Thu and Fri at 8:30 AM",
+            "turned off the alarm for every Thu and Fri at 8:30 AM",
+            "turned on the alarm for every Thu and Fri at 8:30 AM",
+            "removed the alarm for every Thu and Fri at 8:30 AM",
+            "restored the alarm for every Thu and Fri at 8:30 AM",
+        ]
     );
 }

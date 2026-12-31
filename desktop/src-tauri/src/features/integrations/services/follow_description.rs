@@ -1,6 +1,10 @@
+use super::registry::integration_for;
 use crate::{
-    core::{context::app_context::AppContext, errors::app_error::AppResult},
-    features::resources::repository::find_resource::find_by_external_id,
+    core::{context::app_context::AppContext, errors::app_error::AppResult, events::actor::Actor},
+    features::{
+        resources::repository::find_resource::find_by_external_id,
+        tasks::{repository::activity::record_edit, services::describe_change::DESCRIPTION_EDITED},
+    },
 };
 
 pub async fn follow_description(
@@ -16,12 +20,23 @@ pub async fn follow_description(
         return Ok(());
     }
     let mut change = context.db.begin().await?;
-    sqlx::query("UPDATE tasks SET description = ? WHERE id = ? AND description = ?")
+    let followed = sqlx::query("UPDATE tasks SET description = ? WHERE id = ? AND description = ?")
         .bind(description)
         .bind(&resource.task_id)
         .bind(&resource.description)
         .execute(&mut *change)
         .await?;
+    if followed.rows_affected() > 0 && !resource.description.is_empty() {
+        let actor = Actor::Integration(integration_for(provider).provider());
+        record_edit(
+            &mut change,
+            &resource.task_id,
+            &actor,
+            DESCRIPTION_EDITED,
+            DESCRIPTION_EDITED,
+        )
+        .await?;
+    }
     sqlx::query("UPDATE resources SET description = ? WHERE id = ?")
         .bind(description)
         .bind(&resource.id)

@@ -3,6 +3,7 @@ pub mod alarm_tones;
 pub mod alarm_volume;
 pub mod ask_alarm_worktrees;
 pub mod change_alarms;
+pub mod describe_alarm;
 pub mod next_ring;
 pub mod preview_tone;
 pub mod ring_due_alarms;
